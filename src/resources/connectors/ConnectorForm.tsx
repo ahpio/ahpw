@@ -16,7 +16,7 @@ import { EMOJIcon } from '../emojis.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { meOn } from './actions.js';
 import { AdapterPicker } from './AdapterPicker.js';
-import { adapterSchema, configForForm, configForPut, configForSignIn, ID_PATTERN, idFor, ownerChoices, signInFills, topSchema, type TopValues } from './form.js';
+import { adapterSchema, configForForm, configForPut, configForSignIn, ID_PATTERN, idFor, ownerChoices, signInFills, tagsForPut, topSchema, type TopValues } from './form.js';
 import { SignInStep } from './SignInStep.js';
 import { newConnectorTab } from './state.js';
 import './sign-in-step.css';
@@ -61,6 +61,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     id: connector?.id ?? '',
     title: connector?.title ?? '',
     owner: connector?.owner ?? me ?? 'host',
+    tags: connector?.tags ?? [],
   }), [connector, me]);
   const heldConfig = useMemo<Bag>(() => configForForm(connector?.config ?? {}), [connector]);
   const [top, setTop] = useState<TopValues>(heldTop);
@@ -111,7 +112,9 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     title: t('connectors/form/title'),
     titleHint: t('connectors/form/titleHint'),
     owner: t('connectors/form/owner'),
-  });
+    tags: t('connectors/form/tags'),
+    tagsHint: t('connectors/form/tagsHint'),
+  }, offers.tags === true);
   const fields: JsonSchemaObject | undefined = adapter === undefined ? undefined : adapterSchema(adapter.schema, connector?.config ?? {}, t('connectors/form/secretKept'), hidden);
 
   // Without connector:list the host lists no adapters, so a new connector has nothing to be made from.
@@ -128,6 +131,8 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     adapter: top.adapter,
     owner: top.owner as ConnectorOwner,
     ...(top.title.trim() === '' ? {} : { title: top.title.trim() }),
+    // A put without tags clears them, so a host that keeps tags always gets the list.
+    ...(offers.tags === true ? { tags: tagsForPut(top.tags) } : {}),
     config: sent,
   });
   // What a put or a new connector's sign-in answered: a new form gives way to the connector, a made one says it is saved.
