@@ -25,7 +25,7 @@ export function useChatCanvases(host: string, refs: readonly CanvasReference[] |
  * gives it and a 1.1.0 host still sends beside `uri`.
  */
 export function canvasUriOf(state: CanvasState | undefined): string | undefined {
-  const named = state as (CanvasState & { uri?: string }) | undefined;
+  const named = state as (CanvasState & { uri?: string; url?: string }) | undefined;
   return named?.uri ?? named?.url;
 }
 

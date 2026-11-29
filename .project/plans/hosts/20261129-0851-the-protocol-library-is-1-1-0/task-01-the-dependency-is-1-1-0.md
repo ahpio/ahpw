@@ -1,6 +1,6 @@
 ---
 title: The dependency is 1.1.0
-status: todo
+status: done
 depends: []
 layer: "deps"
 refs:
@@ -37,3 +37,7 @@ ahpw depends on `@microsoft/agent-host-protocol` `^1.1.0`, and the lockfile reso
 - `pnpm test` passes, except `protocol-versions.test.ts` cases that task 03 changes.
 
 ## Resume
+
+Done. `package.json` asks for `^1.1.0`, and `pnpm install` left one `@microsoft/agent-host-protocol@1.1.0` in the lockfile, shared by the page and `@ahpd/sdk`. `pnpm typecheck` and `pnpm test` pass. `pnpm why @microsoft/agent-host-protocol` reports 1.1.0 only. The changelog line is under *Unreleased*, *Changed*.
+
+One type change the plan's searches did not show: 1.1.0 removed `CanvasState.url`, so `canvasUriOf` widened its cast to `CanvasState & { uri?: string; url?: string }`, and the test's `url` case gained `as never`. The runtime fallback from `uri` to `url` stays, as *Answers* says the canvas code does.
