@@ -79,7 +79,7 @@ OFFERED_PROTOCOL_VERSIONS -> offering() rewrites initialize -> host answers its 
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the-dependency-is-1-1-0](task-01-the-dependency-is-1-1-0.md) | todo | - |
+| [01 - the-dependency-is-1-1-0](task-01-the-dependency-is-1-1-0.md) | done | - |
 | [02 - a-steering-message-shows-once](task-02-a-steering-message-shows-once.md) | todo | 01 |
 | [03 - initialize-offers-1-1-0](task-03-initialize-offers-1-1-0.md) | todo | 01 |
 
@@ -91,8 +91,8 @@ OFFERED_PROTOCOL_VERSIONS -> offering() rewrites initialize -> host answers its 
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-the-dependency-is-1-1-0.md](task-01-the-dependency-is-1-1-0.md).
+- **Done so far:** task 01, the dependency is 1.1.0.
+- **Next action:** [task-02-a-steering-message-shows-once.md](task-02-a-steering-message-shows-once.md).
 - **Open questions:** none.
 - **Watch out for:** the 1.1.0 library's `SUPPORTED_PROTOCOL_VERSIONS` does not list 1.1.0, so the offer must add it by hand.
 
