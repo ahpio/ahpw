@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A field's hint shows above its control**, as in scena, not below it.
 - **A read-only text field shows a lock** at the end of its box.
 - **On the bot form, Model has a hint where Agent has one, and a new bot's Name has one beside Owner**, so the fields in each row line up.
+- **ahpw builds against `@ahpd/sdk` 0.16.0-rc.1**, and its peer range takes 0.15 and 0.16. ahpw knows when a host keeps tags, and an agent's or a connector's put sends them when it has them.
 - **The connector, agent and computer settings title their sections as the other pages do**, with a line above and an icon before the title.
 - **The browser, canvas, log and changes bars are scena toolbars**, with the toolbar's background and height.
 

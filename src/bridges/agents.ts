@@ -72,6 +72,8 @@ export interface AgentRow {
   /** The icons the host draws the agent with: its own `icon`, else its template's, light and dark. */
   icons?: Icon[];
   model?: string;
+  /** Its tags, from a host that keeps them; absent when it has none. */
+  tags?: string[];
   /** The engine's own values, each secret as a `{ $secret }` reference. */
   config: Record<string, unknown>;
   state: AgentState;
@@ -136,6 +138,8 @@ export interface AgentWanted {
   description?: string;
   icon?: Icon;
   model?: string;
+  /** The whole list, sent on a host that keeps tags: a put without it clears them. */
+  tags?: string[];
   config: Record<string, unknown>;
 }
 
@@ -154,6 +158,7 @@ export async function putAgent(host: string, wanted: AgentWanted): Promise<Agent
     ...(wanted.description === undefined || wanted.description === '' ? {} : { description: wanted.description }),
     ...(wanted.icon === undefined ? {} : { icon: wanted.icon }),
     ...(wanted.model === undefined || wanted.model === '' ? {} : { model: wanted.model }),
+    ...(wanted.tags === undefined ? {} : { tags: wanted.tags }),
     config: wanted.config,
   };
   const answer = await hostBridge(host).request(AGENTS.put as never, params as never) as unknown;
