@@ -135,9 +135,11 @@ export function AgentForm({ host, record }: { host: string; record?: AgentRow })
     idHint: t('agents/form/idHint'),
     owner: t('agents/form/owner'),
     description: t('agents/form/description'),
+    tags: t('agents/form/tags'),
+    tagsHint: t('agents/form/tagsHint'),
     model: t('agents/form/model'),
     modelHint: t('agents/form/modelHint'),
-  }, models);
+  }, models, offers.tags === true);
   const fields: JsonSchemaObject | undefined = engine === undefined ? undefined : engineSchema(engine, heldConfig, top.owner, t('connectors/form/secretKept'));
 
   // Without agent:list the host lists no engines, so a new agent has nothing to be made from.
@@ -153,7 +155,7 @@ export function AgentForm({ host, record }: { host: string; record?: AgentRow })
     if (engine === undefined) return;
     setBusy(true);
     setFailure(null);
-    putAgent(host, agentWanted(engine, top, config, heldConfig, icon)).then(
+    putAgent(host, agentWanted(engine, top, config, heldConfig, icon, offers.tags === true)).then(
       (row) => {
         setBusy(false);
         if (editing) { setSaved(true); return; }
