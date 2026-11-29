@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A new session opens where its New session page is.** Moved to the right sidebar, the page is replaced there by the session it starts. The page itself opens where Interface > Session says, as a session does; the dock's menu still offers both places.
 - **Pages draw from one set of components.** Buttons, fields, notes, sections, lists and dialogs come from `src/ui`, copied from scena, and each view's CSS sits beside its component. `app.css` keeps only the page-wide styles.
 - **A field's hint shows above its control**, as in scena, not below it.
+- **A read-only text field shows a lock** at the end of its box.
+- **On the bot form, Model has a hint where Agent has one, and a new bot's Name has one beside Owner**, so the fields in each row line up.
 - **The connector, agent and computer settings title their sections as the other pages do**, with a line above and an icon before the title.
 - **The browser, canvas, log and changes bars are scena toolbars**, with the toolbar's background and height.
 
