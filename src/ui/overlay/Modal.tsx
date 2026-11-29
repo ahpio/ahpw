@@ -26,6 +26,8 @@ export interface ModalProps {
   alert?: boolean | undefined;
   // ahpw extension: it covers its nearest positioned parent, not the page, such as a card's own question.
   contained?: boolean | undefined;
+  // ahpw extension: the card's widest size in CSS pixels, where the default is most of the page.
+  maxWidth?: number | undefined;
 }
 
 // Backdrop + centered card. `open` is bindable via `useWriteBack('open')` so
@@ -44,6 +46,7 @@ export function Modal({
   onSubmit,
   alert,
   contained,
+  maxWidth,
 }: ModalProps) {
   // ahpw extension: the card takes the focus when it opens, not a button, so Enter cannot answer before the question is read; Escape closes it.
   const card = useRef<HTMLDivElement>(null);
@@ -114,7 +117,7 @@ export function Modal({
           borderRadius: 'var(--oo-radius-sm, 4px)',
           padding: 16,
           minWidth: 320,
-          maxWidth: '80vw',
+          maxWidth: maxWidth === undefined ? '80vw' : `min(80vw, ${maxWidth}px)`,
           maxHeight: '80vh',
           overflow: 'auto',
         }}
