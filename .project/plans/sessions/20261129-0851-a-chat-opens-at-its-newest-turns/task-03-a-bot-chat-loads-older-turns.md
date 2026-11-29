@@ -1,6 +1,6 @@
 ---
 title: A bot chat loads older turns
-status: todo
+status: done
 depends: [task-01-a-chat-subscribe-names-a-view.md]
 layer: "sessions, bots"
 refs:
@@ -35,3 +35,5 @@ A bot chat with older turns not loaded shows "load older" above its first turn, 
 - A click adds older turns, and the view stays where it was.
 
 ## Resume
+
+Done. `OlderTurns` moved from `Page.tsx` to its own `OlderTurns.tsx`, exported, and `Page.tsx` imports it. `BotChat.tsx` draws it above the turns while `chat.state.turnsNextCursor` is set, passing the bot chat's host and chat URI. A new older page does not scroll the bot chat to its end. `following` is already false once the person scrolls up to reach the button. `pnpm typecheck` and `pnpm test` pass. The by-hand check against a bot chat of more than 20 turns was not run: no live host is reachable from this worktree.

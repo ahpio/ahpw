@@ -1,7 +1,7 @@
 ---
 title: A chat opens at its newest turns
 domain: sessions
-status: planned
+status: built
 priority: high
 created: 2026-11-29
 revalidated: 2026-11-29
@@ -95,10 +95,10 @@ connect -> runtime initialize/reconnect -> windowing() removes ahp-chat: URIs ->
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - a-chat-subscribe-names-a-view](task-01-a-chat-subscribe-names-a-view.md) | todo | - |
-| [02 - the-handshake-leaves-chats-out](task-02-the-handshake-leaves-chats-out.md) | todo | 01 |
-| [03 - a-bot-chat-loads-older-turns](task-03-a-bot-chat-loads-older-turns.md) | todo | 01 |
-| [04 - the-turn-count-says-there-are-more](task-04-the-turn-count-says-there-are-more.md) | todo | 01 |
+| [01 - a-chat-subscribe-names-a-view](task-01-a-chat-subscribe-names-a-view.md) | done | - |
+| [02 - the-handshake-leaves-chats-out](task-02-the-handshake-leaves-chats-out.md) | done | 01 |
+| [03 - a-bot-chat-loads-older-turns](task-03-a-bot-chat-loads-older-turns.md) | done | 01 |
+| [04 - the-turn-count-says-there-are-more](task-04-the-turn-count-says-there-are-more.md) | done | 01 |
 
 ## Risks and tradeoffs
 
@@ -113,16 +113,16 @@ connect -> runtime initialize/reconnect -> windowing() removes ahp-chat: URIs ->
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-a-chat-subscribe-names-a-view.md](task-01-a-chat-subscribe-names-a-view.md).
+- **Done so far:** task 01, the view; task 02, the handshake; task 03, the bot chat; task 04, the count.
+- **Next action:** write `implemented.md` and set `status: built`.
 - **Open questions:** none.
-- **Watch out for:** `openChannel` at `data.ts:494` is for shared files, not chats; the chat subscribe is `subscribeShared` at `data.ts:239`.
+- **Watch out for:** none left.
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` and `pnpm test` pass.
-- [ ] On the Log page, the `subscribe` of a chat carries `view: { turns: 20 }`, and a session's does not.
-- [ ] A chat of more than 20 turns opens at its newest 20, with "load older" above them; each click adds up to 50 older turns.
-- [ ] A bot chat of more than 20 turns shows "load older".
-- [ ] After a restart of ahpd with a chat open, no frame carries the whole chat, and the page shows the newest turns.
-- [ ] The summary's Turns figure reads `20+` on a long chat.
+- [x] `pnpm typecheck` and `pnpm test` pass.
+- [ ] On the Log page, the `subscribe` of a chat carries `view: { turns: 20 }`, and a session's does not. Not run: no live host was reachable.
+- [ ] A chat of more than 20 turns opens at its newest 20, with "load older" above them; each click adds up to 50 older turns. Not run: no live host was reachable.
+- [ ] A bot chat of more than 20 turns shows "load older". Not run: no live host was reachable.
+- [ ] After a restart of ahpd with a chat open, no frame carries the whole chat, and the page shows the newest turns. Not run: no live host was reachable.
+- [ ] The summary's Turns figure reads `20+` on a long chat. Not run: no live host was reachable.

@@ -9,7 +9,7 @@ const STATE = { instanceId: 'i', extensionId: 'me.canvas', canvasId: 'board' };
 describe('canvasUriOf', () => {
   it('reads uri, the 1.1.0 name, before url, the 1.0.0 one', () => {
     expect(canvasUriOf({ ...STATE, uri: 'https://example.com/new', url: 'https://example.com/old' } as never)).toBe('https://example.com/new');
-    expect(canvasUriOf({ ...STATE, url: 'https://example.com/old' })).toBe('https://example.com/old');
+    expect(canvasUriOf({ ...STATE, url: 'https://example.com/old' } as never)).toBe('https://example.com/old');
     expect(canvasUriOf(STATE)).toBeUndefined();
     expect(canvasUriOf(undefined)).toBeUndefined();
   });

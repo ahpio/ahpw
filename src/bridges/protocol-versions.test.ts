@@ -28,8 +28,8 @@ test('an initialize object offers every supported version and keeps its other pa
   expect(initialize.params.protocolVersions).toEqual(['1.0.0']);
 });
 
-test('an initialize offers 1.0.0, 0.10.0 and 0.9.0 in that order', () => {
-  expect(offeringEveryVersion(initialize).params.protocolVersions).toEqual(['1.0.0', '0.10.0', '0.9.0']);
+test('an initialize offers 1.1.0, 1.0.0, 0.10.0 and 0.9.0 in that order', () => {
+  expect(offeringEveryVersion(initialize).params.protocolVersions).toEqual(['1.1.0', '1.0.0', '0.10.0', '0.9.0']);
 });
 
 test('an initialize string is rewritten as a string', () => {

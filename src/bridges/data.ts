@@ -9,6 +9,7 @@ import { rootReducer, type AgentInfo, type CommandMap, type RootState, type Sess
 import { readToken, servedDaemon, serverHoldsToken } from '../lib/api.js';
 import { embedder, embedMode, type EmbedHost } from '../shell/embed/index.js';
 import { offering } from './protocol-versions.js';
+import { windowing } from './chat-view.js';
 import { readingServerInfo } from './server-info.js';
 import { offersOf } from './offers.js';
 import { aboutOf, rootMetaOf } from './host-about.js';
@@ -848,7 +849,7 @@ async function addOne(store: ReactiveStore, multi: MultiHostClient, id: string):
     await multi.addHost({
       id,
       label: embedder !== undefined ? (await embeddedHost(id)).name : window.location.host,
-      transportFactory: async () => readingServerInfo(offering(observing(id, await openSocket(id))), (info, meta, result) => {
+      transportFactory: async () => readingServerInfo(windowing(offering(observing(id, await openSocket(id)))), (info, meta, result) => {
         store.set(ahpPaths(id).server, info);
         store.set(ahpPaths(id).offers, offersOf(meta));
         store.set(ahpPaths(id).about, aboutOf(rootMetaOf(result, ROOT_RESOURCE_URI)));

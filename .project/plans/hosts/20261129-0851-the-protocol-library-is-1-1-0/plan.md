@@ -1,7 +1,7 @@
 ---
 title: The protocol library is 1.1.0
 domain: hosts
-status: planned
+status: built
 priority: medium
 created: 2026-11-29
 revalidated: 2026-11-29
@@ -79,9 +79,9 @@ OFFERED_PROTOCOL_VERSIONS -> offering() rewrites initialize -> host answers its 
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the-dependency-is-1-1-0](task-01-the-dependency-is-1-1-0.md) | todo | - |
-| [02 - a-steering-message-shows-once](task-02-a-steering-message-shows-once.md) | todo | 01 |
-| [03 - initialize-offers-1-1-0](task-03-initialize-offers-1-1-0.md) | todo | 01 |
+| [01 - the-dependency-is-1-1-0](task-01-the-dependency-is-1-1-0.md) | done | - |
+| [02 - a-steering-message-shows-once](task-02-a-steering-message-shows-once.md) | done | 01 |
+| [03 - initialize-offers-1-1-0](task-03-initialize-offers-1-1-0.md) | done | 01 |
 
 ## Risks and tradeoffs
 
@@ -91,16 +91,16 @@ OFFERED_PROTOCOL_VERSIONS -> offering() rewrites initialize -> host answers its 
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-the-dependency-is-1-1-0.md](task-01-the-dependency-is-1-1-0.md).
+- **Done so far:** task 01, the dependency is 1.1.0; task 02, a steering message shows once; task 03, initialize offers 1.1.0.
+- **Next action:** write `implemented.md` and set `status: built`.
 - **Open questions:** none.
-- **Watch out for:** the 1.1.0 library's `SUPPORTED_PROTOCOL_VERSIONS` does not list 1.1.0, so the offer must add it by hand.
+- **Watch out for:** none left.
 
 ## Final verification checklist
 
-- [ ] `pnpm-lock.yaml` holds one `@microsoft/agent-host-protocol`, 1.1.0.
-- [ ] `pnpm typecheck` and `pnpm test` pass.
-- [ ] Against ahpd 0.16, the status bar reads `AHP 1.1.0`.
-- [ ] A steering message sent while a turn runs shows once, and the folded composer counts it once.
-- [ ] Against VS Code 1.148's host, the status bar reads `AHP 1.1.0`.
-- [ ] Against VS Code 1.141's host, ahpw still connects with `0.10.0`.
+- [x] `pnpm-lock.yaml` holds one `@microsoft/agent-host-protocol`, 1.1.0.
+- [x] `pnpm typecheck` and `pnpm test` pass.
+- [ ] Against ahpd 0.16, the status bar reads `AHP 1.1.0`. Not run: no live host was reachable.
+- [ ] A steering message sent while a turn runs shows once, and the folded composer counts it once. Not run: no live host was reachable.
+- [ ] Against VS Code 1.148's host, the status bar reads `AHP 1.1.0`. Not run: no live host was reachable.
+- [ ] Against VS Code 1.141's host, ahpw still connects with `0.10.0`. Not run: no live host was reachable.
