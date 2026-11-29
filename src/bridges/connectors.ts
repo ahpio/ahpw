@@ -113,6 +113,8 @@ export interface ConnectorRow {
   adapter?: string;
   owner: ConnectorOwner;
   title?: string;
+  /** Its tags, from a host that keeps them; absent when it has none. */
+  tags?: string[];
   /** The values filled in, each secret as a `{ $secret }` reference. */
   config: Record<string, unknown>;
   state: ConnectorState;
@@ -162,6 +164,8 @@ export interface ConnectorWanted {
   adapter: string;
   owner: ConnectorOwner;
   title?: string;
+  /** The whole list, sent on a host that keeps tags: a put without it clears them. */
+  tags?: string[];
   config: Record<string, unknown>;
 }
 
@@ -170,12 +174,13 @@ const isRow = (value: unknown): value is ConnectorRow => {
   return typeof held === 'object' && held !== null && typeof held.id === 'string' && typeof held.owner === 'string';
 };
 
-/** A put's params: the title only when there is one. */
+/** A put's params: the title only when there is one, and the tags whenever they are given. */
 const putParams = (wanted: ConnectorWanted): Bag => ({
   id: wanted.id,
   adapter: wanted.adapter,
   owner: wanted.owner,
   ...(wanted.title === undefined || wanted.title === '' ? {} : { title: wanted.title }),
+  ...(wanted.tags === undefined ? {} : { tags: wanted.tags }),
   config: wanted.config,
 });
 

@@ -1,6 +1,6 @@
 ---
 title: ahpw knows a host has tags
-status: todo
+status: done
 depends: [task-01-a-mockup-of-tags.md]
 layer: "bridges"
 refs:
@@ -28,6 +28,8 @@ ahpw builds against `@ahpd/sdk` 0.16.0-rc.1, so its usage types carry `tag` and 
 - `UPDATE: src/bridges/agents.ts:63` - `tags?: string[]` on `AgentRow` and `AgentWanted`.
 - `UPDATE: src/bridges/connectors.ts:110` - `tags?: string[]` on `ConnectorRow` and `ConnectorWanted`.
 - `UPDATE: src/bridges/offers.test.ts` - cases for the flag.
+- `UPDATE: src/bridges/agents.ts:148` and `src/bridges/connectors.ts:174` - `putAgent` and `putParams` send `tags` when the wanted record has them.
+- `UPDATE: src/bridges/agents.test.ts` and `src/bridges/connectors.test.ts` - a case each for the tags of a put.
 
 ## Steps
 
@@ -43,3 +45,7 @@ ahpw builds against `@ahpd/sdk` 0.16.0-rc.1, so its usage types carry `tag` and 
 - `pnpm typecheck` passes, and the full suite passes.
 
 ## Resume
+
+Done on 2026-11-29.
+The puts send `tags` too, since each put lists its params one by one and would drop them.
+The bridge tests pass 220 of 220.
