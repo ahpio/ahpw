@@ -40,10 +40,11 @@ export function SessionInfo({ host, summary, session, chat, chatUri, onTool }: {
   const turns = chat?.turns;
   const active = chat?.activeTurn;
   const figures = useMemo(() => figuresOf(turns ?? [], active), [turns, active]);
+  const more = chat?.turnsNextCursor !== undefined;
   return (
     <div className="web-head-info__panel">
       <DetailList items={sessionFacts(scena, t, { host, summary, session, chat, chatUri, hostFacts, title: false, figures: false })} columns={2} />
-      <Summary figures={figures} summary={summary} session={session} onTool={onTool} />
+      <Summary figures={figures} summary={summary} session={session} more={more} onTool={onTool} />
     </div>
   );
 }

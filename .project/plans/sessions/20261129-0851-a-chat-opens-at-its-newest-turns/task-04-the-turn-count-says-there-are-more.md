@@ -1,6 +1,6 @@
 ---
 title: The turn count says there are more
-status: todo
+status: done
 depends: [task-01-a-chat-subscribe-names-a-view.md]
 layer: "sessions"
 refs:
@@ -31,3 +31,5 @@ The summary's Turns figure reads `20+` while the chat has older turns not loaded
 - With every older page in, the summary shows the total with no `+`.
 
 ## Resume
+
+Done. `Summary` takes `more?: boolean`, and its Turns figure appends `+` when it is true, as `facts.tsx` does. `SessionInfo` computes `more` from `chat.turnsNextCursor` and passes it. `Summary` has one caller, so only `HeaderInfo.tsx` changed. `pnpm typecheck` and `pnpm test` pass. The by-hand checks against a chat of more than 20 turns were not run: no live host is reachable from this worktree.
