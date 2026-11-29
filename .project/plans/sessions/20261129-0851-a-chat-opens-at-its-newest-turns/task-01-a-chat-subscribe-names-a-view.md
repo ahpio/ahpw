@@ -1,6 +1,6 @@
 ---
 title: A chat subscribe names a view
-status: todo
+status: done
 depends: []
 layer: "bridges"
 refs:
@@ -48,3 +48,5 @@ A `subscribe` that already names a view, and every other frame, goes as it came.
 - Check the Log page shows the `subscribe` with its view, and the page shows "load older".
 
 ## Resume
+
+Done. `chat-view.ts` holds `CHAT_VIEW_TURNS`, `windowingChats` and `windowing`. `windowingChats` adds `view: { turns: 20 }` to a `subscribe` of an `ahp-chat:` channel that has no view. It keeps a view the frame already has, and passes every other frame as it came, as a string or an object. `data.ts` wraps the transport as `windowing(offering(observing(...)))`, so the Log page shows the frame as sent. `chat-view.test.ts` covers the view, the untouched channels, the kept view, the delivery and the non-JSON or response frames. The changelog gained a line. `pnpm typecheck` and `pnpm test` pass. The by-hand check against ahpd was not run: no live host is reachable from this worktree.

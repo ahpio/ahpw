@@ -7,6 +7,7 @@ import { hostBridge } from '../../../bridges/data.js';
 import { saveFile } from '../../../lib/save-file.js';
 import { EMOJIcon } from '../../emojis.js';
 import { Composer } from '../../sessions/Composer.js';
+import { OlderTurns } from '../../sessions/OlderTurns.js';
 import { Part, type Send } from '../../sessions/Parts.js';
 import { activityOf } from '../../sessions/status.js';
 import { Bood } from '../Bood.js';
@@ -159,6 +160,9 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
       {chatUri !== undefined && chat.state === undefined && chat.error === null ? <Spinner label={t('bots/chat/reading')} /> : null}
       {rawView ?? (
         <>
+          {chatUri === undefined || chat.state?.turnsNextCursor === undefined ? null : (
+            <OlderTurns host={host} chatUri={chatUri} cursor={chat.state.turnsNextCursor} />
+          )}
           {turns.map((turn) => chatItems(turn, false).map((item, at) => <Item key={`${turn.id}:${at}`} host={host} mark={mark} item={item} send={send} live={false} turnId={turn.id} />))}
           {active === undefined ? null : chatItems(active, true).map((item, at) => <Item key={`${active.id}:${at}`} host={host} mark={mark} item={item} send={send} live turnId={active.id} />)}
         </>

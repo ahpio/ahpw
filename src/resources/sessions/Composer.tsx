@@ -18,6 +18,7 @@ import type {
 import { ahpPaths, hostBridge } from '../../bridges/data.js';
 import { folderLabel, newId } from '../../bridges/words.js';
 import type { Send } from './Parts.js';
+import { pendingOf } from './pending.js';
 import { pillCloses } from './pills.js';
 import { isArchived, ringOf } from './status.js';
 import { AgentPicker } from './AgentPicker.js';
@@ -102,7 +103,7 @@ const FOLDED_KEY = 'ahpw.composerFolded';
  * and send, queue, steer and stop. Folded, it is one line: the `+`, the
  * draft's first line or the agent and model, what waits, and send or stop.
  */
-export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering, draft, lastModel, lastAgent, lastUsage, usage, onUsage, config, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
+export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering: steeringProp, draft, lastModel, lastAgent, lastUsage, usage, onUsage, config, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
   /** The session's host. */
   host: string;
   chatUri: string;
@@ -160,7 +161,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   const area = useRef<HTMLTextAreaElement>(null);
 
   const active = activeId === undefined ? undefined : { id: activeId, startedAt: activeStart ?? '' };
-  const queued = held ?? [];
+  const { queued, steering } = pendingOf(held, steeringProp);
   const shells = useMemo(() => shellsOf(backgroundWork), [backgroundWork]);
   const pullRequests = useMemo(() => pullRequestsOf(summary._meta), [summary._meta]);
   const { artifacts, references } = useMemo(() => artifactPills(summary._meta), [summary._meta]);

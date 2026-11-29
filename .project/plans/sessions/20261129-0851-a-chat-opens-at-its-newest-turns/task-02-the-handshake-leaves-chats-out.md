@@ -1,6 +1,6 @@
 ---
 title: The handshake leaves chats out
-status: todo
+status: done
 depends: [task-01-a-chat-subscribe-names-a-view.md]
 layer: "bridges"
 refs:
@@ -46,3 +46,5 @@ Each followed chat comes back through ahpw's own subscribe after the connect, wi
 - Check that a prompt sent just before the restart shows.
 
 ## Resume
+
+Done. `windowingChats` filters `ahp-chat:` URIs out of `initialSubscriptions` on an `initialize`, and out of `subscriptions` on a `reconnect`. A list with no chat goes as it came. `chat-view.test.ts` gained the three handshake unit cases and a fake host behind `MultiHostClient`, wrapped in `windowing`. The host records frames and answers the handshake, subscribe and unsubscribe. Three integration tests cover the replay answer, the snapshot answer and a refused reconnect. Each checks the handshake names the root and the session, not the chat. The root is in every list, as `resolveConfig` defaults `initialSubscriptions` to `['ahp-root://']`; the plan did not say. The snapshot test checks the client prunes the chat from its subscriptions. The replay test checks a later chat subscribe carries the view, and its unsubscribe reaches the host. `pnpm typecheck` and `pnpm test` pass. The by-hand check against a restarted ahpd was not run: no live host is reachable from this worktree.

@@ -1,6 +1,6 @@
 ---
 title: Initialize offers 1.1.0
-status: todo
+status: done
 depends: [task-01-the-dependency-is-1-1-0.md]
 layer: "bridges"
 refs:
@@ -41,3 +41,5 @@ A 1.1.0 host and a VS Code 1.148 host answer `1.1.0`; a VS Code 1.141 host still
 - By hand: against VS Code 1.141, it reads `AHP 0.10.0`.
 
 ## Resume
+
+Done. `OFFERED_PROTOCOL_VERSIONS` starts with `PROTOCOL_VERSION` when `SUPPORTED_PROTOCOL_VERSIONS` does not hold it, so the offer is `1.1.0`, `1.0.0`, `0.10.0`, `0.9.0` with no duplicate. The module comment says the supported list leaves out its own `PROTOCOL_VERSION`, and that VS Code 1.148 answers the highest `^1.0.0` offered. `0.10.0` serves only 1.141. The test title and expected order changed, and the changelog gained a line. `pnpm typecheck` and `pnpm test` pass. The by-hand checks against ahpd 0.16 and VS Code hosts were not run: no live host is reachable from this worktree.
