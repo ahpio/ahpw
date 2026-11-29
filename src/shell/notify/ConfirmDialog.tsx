@@ -16,6 +16,7 @@ export function ConfirmDialog(): ReactElement | null {
       key={request.id}
       open
       alert
+      maxWidth={480}
       title={request.title}
       {...(request.body === undefined ? {} : { description: request.body })}
       onClose={() => settle(null)}
