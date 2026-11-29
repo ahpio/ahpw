@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **ahpw builds against `@ahpd/sdk` 0.16.0-rc.2**, and its peer range takes 0.15 and 0.16. ahpw knows when a host keeps tags, and an agent's or a connector's put sends them when it has them.
 - **ahpw builds on AHP 1.1.0**, one copy of `@microsoft/agent-host-protocol` shared with `@ahpd/sdk`.
 - **A host that speaks AHP 1.1.0 is offered it first.** Every `initialize` offers `1.1.0`, `1.0.0`, `0.10.0` and `0.9.0`, in that order.
+- **A long chat opens at its newest 20 turns.** The page names a view on every chat subscribe, with "load older" above them.
 - **The connector, agent and computer settings title their sections as the other pages do**, with a line above and an icon before the title.
 - **The browser, canvas, log and changes bars are scena toolbars**, with the toolbar's background and height.
 
