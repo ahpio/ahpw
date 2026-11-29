@@ -1,6 +1,6 @@
 ---
 title: A Tags field on agents and connectors
-status: todo
+status: done
 depends: [task-02-ahpw-knows-a-host-has-tags.md]
 layer: "agents, connectors"
 refs:
@@ -52,3 +52,12 @@ On a host with tags, the agent form has a Tags field after Description, and the 
 - Compare both forms with states 1 to 3 of `.scratch/mockups/tags.html`, at 1280 and 760, light and dark.
 
 ## Resume
+
+Done on 2026-11-29.
+`tagsField` and `tagsForPut` live in `connectors/form.ts`, and the agent form takes them from there.
+Step 9 needed no code: each form's alert already shows a refusal of a put.
+The check by hand ran on a test daemon, not on Softov's daemon, so his agents were not changed.
+On it, an agent took two tags and kept them after a save of its description.
+A new Anthropic connector kept its tag after a save of its title.
+Both forms match states 1 to 3 of the mockup, at 1280 in light and 760 in dark.
+The suite passes 1179 of 1179.

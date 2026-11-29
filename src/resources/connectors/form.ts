@@ -18,12 +18,14 @@ const bagOf = (value: unknown): Bag => (typeof value === 'object' && value !== n
 /** A connector's id: a slug, as ahpd's records take one. SchemaForm checks no `pattern`, so the form does. */
 export const ID_PATTERN = /^[a-z][a-z0-9-]{0,39}$/u;
 
-/** The top of the form: adapter, id, title, owner. */
+/** The top of the form: adapter, id, title, owner, tags. */
 export interface TopValues {
   adapter: string;
   id: string;
   title: string;
   owner: string;
+  /** The tags as typed, one per line of the list; empty lines and repeats are dropped on a put. */
+  tags: string[];
 }
 
 /** The words the top schema is drawn with. */
@@ -33,22 +35,31 @@ export interface TopWords {
   title: string;
   titleHint: string;
   owner: string;
+  tags: string;
+  tagsHint: string;
 }
+
+/** A list of strings, drawn by SchemaForm as one line per item with "+ add item". */
+export const tagsField = (title: string, hint: string): Bag => ({ type: 'array', title, description: hint, items: { type: 'string' } });
+
+/** The tags a put sends: each trimmed, the empty ones and the repeats dropped. */
+export const tagsForPut = (tags: readonly string[]): string[] => [...new Set(tags.map((one) => one.trim()).filter((one) => one !== ''))];
 
 /**
  * The top schema: the title, the id and the owner. The adapter is picked
  * above it; a made connector has its adapter and id fixed, so its form draws
- * only its title and owner.
+ * only its title and owner. On a host that keeps tags, Tags follows the owner.
  */
-export function topSchema(owners: readonly EnumOption[], editing: boolean, words: TopWords): JsonSchemaObject {
+export function topSchema(owners: readonly EnumOption[], editing: boolean, words: TopWords, tags = false): JsonSchemaObject {
   const title = { type: 'string', title: words.title, description: words.titleHint };
   const owner = { type: 'string', title: words.owner, enum: owners.map((one) => one.value), 'x-enumOptions': [...owners] };
-  if (editing) return { type: 'object', properties: { title, owner }, required: ['owner'] };
+  const tagged = tags ? { tags: tagsField(words.tags, words.tagsHint) } : {};
+  if (editing) return { type: 'object', properties: { title, owner, ...tagged }, required: ['owner'] } as JsonSchemaObject;
   return {
     type: 'object',
-    properties: { title, id: { type: 'string', title: words.id, description: words.idHint }, owner },
+    properties: { title, id: { type: 'string', title: words.id, description: words.idHint }, owner, ...tagged },
     required: ['id', 'owner'],
-  };
+  } as JsonSchemaObject;
 }
 
 /** A text as a connector id: lower case, without accents, words joined by `-`, starting with a letter. */
