@@ -153,7 +153,7 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
 
       <FormRow>
         {fresh ? (
-          <TextField label={t('bots/edit/name')} value={shown.name} autoFocus onChange={(next) => set({ name: next })} />
+          <TextField label={t('bots/edit/name')} {...(owners.length < 2 ? {} : { hint: t('bots/edit/nameHint') })} value={shown.name} autoFocus onChange={(next) => set({ name: next })} />
         ) : null}
         {fresh ? (
           owners.length < 2 ? null : (

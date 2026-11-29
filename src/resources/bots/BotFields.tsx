@@ -120,7 +120,7 @@ export function BotFields({ host, offers, fresh, draft, folderPlaceholder, set }
       <Section icon={EMOJIcon.agents} title={t('bots/edit/runsOn')} />
       <FormRow>
         <Pick label={t('bots/edit/agent')} {...(agentHint === undefined ? {} : { hint: agentHint })} value={draft.agent} choices={agentList.choices} onPick={(value) => set(withAgent(draft, value))} />
-        <Pick label={t('bots/edit/model')} value={draft.model} choices={modelList.choices} onPick={(model) => set({ model })} />
+        <Pick label={t('bots/edit/model')} {...(agentHint === undefined ? {} : { hint: t('bots/edit/modelHint') })} value={draft.model} choices={modelList.choices} onPick={(model) => set({ model })} />
       </FormRow>
       {computerList === undefined ? folder : (
         <FormRow>
