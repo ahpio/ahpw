@@ -1,6 +1,6 @@
 ---
 title: Usage by tag
-status: todo
+status: done
 depends: [task-02-ahpw-knows-a-host-has-tags.md]
 layer: "usage, shell/explorer"
 refs:
@@ -53,3 +53,12 @@ The usage Group menu has "By tag" when one shown host has tags. The list then ha
 - Compare the list and the details with states 4 to 6 of `.scratch/mockups/tags.html`, at 1280 and 760, light and dark.
 
 ## Resume
+
+Done on 2026-11-29.
+`USAGE_TAGGED` is true while a shown host keeps tags, through `trackHosts`, and the Group menu shows "By tag" only then.
+`itemsOf` is exported, so a test shows that a host without tags gets its one row and no request.
+A row by tag opens no pool.
+The chips of a record's Pools and Tags now have a gap between them, as the mockup draws them.
+The checks by hand ran on a test daemon with three seeded records, not on Softov's daemon.
+No 0.15.0 host was at hand, so the host without tags is checked by `Explorer.test.ts` and `index.test.ts` only.
+The suite passes 1185 of 1185.

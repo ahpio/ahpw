@@ -20,7 +20,10 @@ export const USAGE_RANGE = '$/ahp/usage/range' as BindingPath;
 export const USAGE_ASKED = '$/ahp/usage/asked' as BindingPath;
 
 export const USAGE_PERIODS: readonly Period[] = ['day', 'week', 'month', 'range'];
-export const USAGE_GROUPS: readonly UsageKey[] = ['user', 'team', 'project'];
+export const USAGE_GROUPS: readonly UsageKey[] = ['user', 'team', 'project', 'tag'];
+
+/** Whether a shown host keeps tags; "By tag" shows while one does. */
+export const USAGE_TAGGED = '$/ahp/usage/tagged' as BindingPath;
 export const CHOICE_KEYS = { period: 'ahpd-web.usage-period', group: 'ahpd-web.usage-group' } as const;
 
 /** The days a range starts on: the first of this month to today. */

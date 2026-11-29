@@ -44,7 +44,7 @@ export function sourceWord(source: string): string {
 
 /** What a pool key's kind is called; a kind ahpw has no word for reads as it is. */
 export function kindWord(kind: string): string {
-  return ['user', 'team', 'project', 'root', 'plugin'].includes(kind) ? translate(`usage/kind/${kind}`) : kind;
+  return ['user', 'team', 'project', 'tag', 'root', 'plugin'].includes(kind) ? translate(`usage/kind/${kind}`) : kind;
 }
 
 /** A measure's word after its amount; `usd` is already the currency, so it has none. */

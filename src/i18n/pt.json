@@ -2790,6 +2790,7 @@
       "notServed": "Nenhum dos seus hosts registra uso.",
       "nothing": "Sem uso",
       "none": "Nenhum",
+      "noTags": "Este host não tem tags",
       "refused": "Não foi possível carregar"
     },
     "period": {
@@ -2801,12 +2802,14 @@
     "group": {
       "user": "Por usuário",
       "team": "Por equipe",
-      "project": "Por projeto"
+      "project": "Por projeto",
+      "tag": "Por tag"
     },
     "kind": {
       "user": "Usuários",
       "team": "Equipes",
       "project": "Projetos",
+      "tag": "Tags",
       "root": "Hosts",
       "plugin": "Plugins"
     },
@@ -2901,6 +2904,7 @@
       "turn": "Turno",
       "opens": "abre o turno",
       "pools": "Pools",
+      "tags": "Tags",
       "sources": {
         "gateway": "Gateway",
         "agent": "Agente",
