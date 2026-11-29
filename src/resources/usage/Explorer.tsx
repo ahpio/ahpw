@@ -26,13 +26,15 @@ interface Item {
   kind: string;
   total: UsageTotal;
   pool?: string;
+  /** A host asked by tag that keeps none: one row that says so, with no total. */
+  untagged?: true;
 }
 
 /** What one host answered: its items, or why it did not. */
 type Answer = { host: string; items: Item[] } | { host: string; error: string };
 
-/** The groups' order: the person's limits, a host's refusal, then users, teams and projects, then any other kind. */
-const ORDER = ['limits', 'problem', 'user', 'team', 'project'];
+/** The groups' order: the person's limits, a host's refusal, then users, teams, projects and tags, then any other kind. */
+const ORDER = ['limits', 'problem', 'user', 'team', 'project', 'tag'];
 const rank = (kind: string | undefined): number => {
   const at = ORDER.indexOf(kind ?? '');
   return at < 0 ? ORDER.length : at;
@@ -47,13 +49,17 @@ const byCost = (a: Item, b: Item): number => (b.total.usd ?? 0) - (a.total.usd ?
 /**
  * One host's items for the period: its pools with their totals, or its records
  * summed by the keys in `by` together, each named by every key's name. A sum by
- * one key opens that key's pool; a sum by several has none to open.
+ * one key opens that key's pool; a sum by several, or by tag, has none to open.
+ * A host asked by tag that keeps none is asked nothing, and has one row saying so.
  */
-async function itemsOf(host: string, offers: Offers, period: Period, range: DayRange, by: readonly UsageKey[]): Promise<Item[]> {
+export async function itemsOf(host: string, offers: Offers, period: Period, range: DayRange, by: readonly UsageKey[]): Promise<Item[]> {
+  if (by.includes('tag') && offers.tags !== true) {
+    return [{ host, key: 'untagged', name: translate('usage/explorer/noTags'), kind: by.join('+'), total: {}, untagged: true }];
+  }
   if (by.length > 0) {
     const rows = await usageGroups(host, offers, by, periodRange(period, range, new Date()));
     return rows.map((row) => {
-      const pool = by.length === 1 ? row.keys[by[0]!] : undefined;
+      const pool = by.length === 1 && by[0] !== 'tag' ? row.keys[by[0]!] : undefined;
       return {
         host,
         key: by.map((one) => row.keys[one] ?? '').join('|'),
@@ -150,7 +156,7 @@ export default function UsageExplorer(): ReactElement {
         title: item.name,
         group: { key: item.kind, label: item.kind.split('+').map(kindWord).join(' \u{00B7} ') },
         lines: [
-          totalLine(item.total) || t('usage/explorer/nothing'),
+          ...(item.untagged === true ? [] : [totalLine(item.total) || t('usage/explorer/nothing')]),
           ...(multi ? [hostName(item.host)] : []),
         ],
         menu: item.pool === undefined ? [] : [{ title: t('usage/actions/open'), onSelect: (menu) => { menu.closeMenu(); void scena.commands.execute('ahp.openUsagePool', { host: item.host, pool: item.pool, name: item.name }); } }],

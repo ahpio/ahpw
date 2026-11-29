@@ -85,6 +85,8 @@ export interface Ticks<T extends string> {
   values: readonly T[];
   /** Where each browser keeps them, as one comma separated line. */
   key: string;
+  /** Whether a value shows in the menu; every value shows without it. */
+  when?: (value: T) => boolean;
 }
 
 /** The ticked values kept in storage, in `values`' order; none when none is kept or storage is shut. */
@@ -104,7 +106,7 @@ export function readTicks<T extends string>(key: string, values: readonly T[]): 
  * `<resource>/<name>/<value>`.
  */
 export function registerTicks<T extends string>(scena: Scena, ticks: Ticks<T>): Disposable {
-  const { resource, name, slot, path, values, key } = ticks;
+  const { resource, name, slot, path, values, key, when } = ticks;
   const held = readTicks(key, values);
   scena.store.set(path, held.length === 0 ? null : held);
   return combineDisposables(
@@ -122,6 +124,7 @@ export function registerTicks<T extends string>(scena: Scena, ticks: Ticks<T>): 
       title: () => translate(`${resource}/${name}/${value}`),
       slots: [slot],
       active: (ctx) => (ctx.store.get<T[] | null>(path) ?? []).includes(value),
+      ...(when === undefined ? {} : { when: () => when(value) }),
       run: (ctx) => {
         const now = ctx.store.get<T[] | null>(path) ?? [];
         const next = values.filter((one) => (one === value ? !now.includes(one) : now.includes(one)));
