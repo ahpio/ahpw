@@ -1,7 +1,7 @@
 ---
 title: Tags on agents, connectors and usage
 domain: organization
-status: active
+status: built
 priority: medium
 created: 2026-11-22
 revalidated: 2026-11-29
@@ -100,8 +100,8 @@ usage record tags -> Records.tsx Where -> the record's details
 
 ## Resume state
 
-- **Done so far:** task 01, the mockup, approved on 2026-11-21. Tasks 02, 03 and 04 on 2026-11-29. [implemented.md](implemented.md) says what was built.
-- **Next action:** Softov reviews tags in ahpw and says built. The ahpd plan is built on ahpd main, with its `implemented.md`, and waits for review.
+- **Done so far:** task 01, the mockup, approved on 2026-11-21. Tasks 02, 03 and 04 on 2026-11-29. [implemented.md](implemented.md) says what was built. Softov reviewed tags in ahpw on 2026-11-29.
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** a put that leaves `tags` out clears them on the host.
   So the forms send the list even when it is empty.
