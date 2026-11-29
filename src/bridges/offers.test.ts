@@ -51,3 +51,10 @@ test('whether the host removes a session artifact', () => {
   expect('removesArtifacts' in offersOf({ 'vscode.removeSessionArtifact': 'yes' })).toBe(false);
   expect('removesArtifacts' in offersOf({})).toBe(false);
 });
+
+test('whether the host keeps tags', () => {
+  expect(offersOf({ 'ahpd.tags': {} }).tags).toBe(true);
+  expect('tags' in offersOf({ 'ahpd.tags': true })).toBe(false);
+  expect('tags' in offersOf({ 'ahpd.tags': ['a'] })).toBe(false);
+  expect('tags' in offersOf({})).toBe(false);
+});

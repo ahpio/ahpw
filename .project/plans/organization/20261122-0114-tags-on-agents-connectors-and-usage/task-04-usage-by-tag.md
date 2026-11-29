@@ -22,9 +22,9 @@ The usage Group menu has "By tag" when one shown host has tags. The list then ha
 - `UPDATE: src/resources/usage/state.ts:23` - `'tag'` last in `USAGE_GROUPS`.
 - `UPDATE: src/shell/explorer/choice.ts:76-134` - an optional `when` on `Ticks`, for one value, given to that value's command.
 - `UPDATE: src/resources/usage/index.ts:36` - "By tag" shows when one shown host has `Offers.tags`.
-- `UPDATE: src/resources/usage/Explorer.tsx:51-64` - a host without tags, asked by `tag`, gives one row and sends no request.
+- `UPDATE: src/resources/usage/Explorer.tsx:52-65` - a host without tags, asked by `tag`, gives one row and sends no request.
 - `UPDATE: src/resources/usage/words.ts:46-48` - `kindWord` knows `tag`.
-- `UPDATE: src/resources/usage/Records.tsx:156` - Tags under Where, after Pools, as chips.
+- `UPDATE: src/resources/usage/Records.tsx:151` - Tags under Where, after Pools, as chips.
 - `UPDATE: src/i18n/en.json` - `usage/group/tag`, `usage/kind/tag`, `usage/record/tags`, `usage/explorer/noTags`.
 - `UPDATE: src/i18n/pt.json` - the same keys in Portuguese.
 - `UPDATE: src/i18n/es.json` - the same keys in Spanish.
