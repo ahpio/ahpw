@@ -1,7 +1,7 @@
 ---
 title: The protocol library is 1.1.0
 domain: hosts
-status: planned
+status: built
 priority: medium
 created: 2026-11-29
 revalidated: 2026-11-29
@@ -98,9 +98,9 @@ OFFERED_PROTOCOL_VERSIONS -> offering() rewrites initialize -> host answers its 
 
 ## Final verification checklist
 
-- [ ] `pnpm-lock.yaml` holds one `@microsoft/agent-host-protocol`, 1.1.0.
-- [ ] `pnpm typecheck` and `pnpm test` pass.
-- [ ] Against ahpd 0.16, the status bar reads `AHP 1.1.0`.
-- [ ] A steering message sent while a turn runs shows once, and the folded composer counts it once.
-- [ ] Against VS Code 1.148's host, the status bar reads `AHP 1.1.0`.
-- [ ] Against VS Code 1.141's host, ahpw still connects with `0.10.0`.
+- [x] `pnpm-lock.yaml` holds one `@microsoft/agent-host-protocol`, 1.1.0.
+- [x] `pnpm typecheck` and `pnpm test` pass.
+- [ ] Against ahpd 0.16, the status bar reads `AHP 1.1.0`. Not run: no live host was reachable.
+- [ ] A steering message sent while a turn runs shows once, and the folded composer counts it once. Not run: no live host was reachable.
+- [ ] Against VS Code 1.148's host, the status bar reads `AHP 1.1.0`. Not run: no live host was reachable.
+- [ ] Against VS Code 1.141's host, ahpw still connects with `0.10.0`. Not run: no live host was reachable.
