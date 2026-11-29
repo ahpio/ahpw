@@ -37,7 +37,7 @@ function toolValue(t: (key: string, values?: Record<string, unknown>) => string,
  * cards for the newest turns, the tools, the MCP servers and the skills. A
  * click on a tool calls `onTool` with its name.
  */
-export function Summary({ figures, summary, session, onTool }: { figures: SessionFigures; summary: SessionSummary; session: SessionState | undefined; onTool: (name: string) => void }): ReactElement {
+export function Summary({ figures, summary, session, more, onTool }: { figures: SessionFigures; summary: SessionSummary; session: SessionState | undefined; more?: boolean; onTool: (name: string) => void }): ReactElement {
   const { t } = useI18n();
   const kinds = useMemo(() => customizationKinds(session?.customizations), [session?.customizations]);
   const servers = kinds.find((one) => one.kind === 'mcpServer')?.groups.flatMap((group) => group.items) ?? [];
@@ -57,7 +57,7 @@ export function Summary({ figures, summary, session, onTool }: { figures: Sessio
           color="purple"
         />
         <Kpi icon={EMOJIcon.running} label={t('sessions/info/working')} value={elapsed(figures.working)} note={t('sessions/info/open', { time: elapsed(open) })} color="green" />
-        <Kpi icon={EMOJIcon.sessions} label={t('sessions/info/turns')} value={String(figures.turns)} note={figures.cancelled === 0 ? '' : plural('sessions/info/cancelled', figures.cancelled)} color="blue" />
+        <Kpi icon={EMOJIcon.sessions} label={t('sessions/info/turns')} value={`${figures.turns}${more === true ? '+' : ''}`} note={figures.cancelled === 0 ? '' : plural('sessions/info/cancelled', figures.cancelled)} color="blue" />
         <Kpi
           icon={EMOJIcon.log}
           label={t('sessions/info/steps')}
