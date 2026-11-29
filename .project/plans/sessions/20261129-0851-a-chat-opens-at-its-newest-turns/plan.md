@@ -1,7 +1,7 @@
 ---
 title: A chat opens at its newest turns
 domain: sessions
-status: planned
+status: built
 priority: high
 created: 2026-11-29
 revalidated: 2026-11-29
@@ -120,9 +120,9 @@ connect -> runtime initialize/reconnect -> windowing() removes ahp-chat: URIs ->
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` and `pnpm test` pass.
-- [ ] On the Log page, the `subscribe` of a chat carries `view: { turns: 20 }`, and a session's does not.
-- [ ] A chat of more than 20 turns opens at its newest 20, with "load older" above them; each click adds up to 50 older turns.
-- [ ] A bot chat of more than 20 turns shows "load older".
-- [ ] After a restart of ahpd with a chat open, no frame carries the whole chat, and the page shows the newest turns.
-- [ ] The summary's Turns figure reads `20+` on a long chat.
+- [x] `pnpm typecheck` and `pnpm test` pass.
+- [ ] On the Log page, the `subscribe` of a chat carries `view: { turns: 20 }`, and a session's does not. Not run: no live host was reachable.
+- [ ] A chat of more than 20 turns opens at its newest 20, with "load older" above them; each click adds up to 50 older turns. Not run: no live host was reachable.
+- [ ] A bot chat of more than 20 turns shows "load older". Not run: no live host was reachable.
+- [ ] After a restart of ahpd with a chat open, no frame carries the whole chat, and the page shows the newest turns. Not run: no live host was reachable.
+- [ ] The summary's Turns figure reads `20+` on a long chat. Not run: no live host was reachable.
