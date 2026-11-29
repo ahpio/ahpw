@@ -1,7 +1,7 @@
 ---
 title: The bot form sets every field
 domain: plugins
-status: active
+status: built
 priority: high
 created: 2026-11-25
 revalidated: 2026-11-25
@@ -59,13 +59,13 @@ The files read and the patterns to reuse are the `refs` in the frontmatter, each
 
 ## Resume state
 
-- **Done so far:** both tasks are done, and [implemented.md](implemented.md) says what was built.
-- **Next action:** Softov reviews the form and says built.
+- **Done so far:** both tasks are done, on 2026-11-25. [implemented.md](implemented.md) says what was built. Softov reviewed the form on 2026-11-29.
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** nothing about a plugin or a key is written by name except the fields of a bot record.
 
 ## Final verification checklist
 
 - [x] Each state of the mockup matches the form on a test daemon.
-- [ ] A bot that names an agent keeps it after an edit of its name.
+- [x] A bot that names an agent keeps it after an edit of its name. On a test daemon from ahpd main, 2026-11-29: a bot with `provider: claude-b` and `model: sonnet` kept both after two edits of its name, at 1280 and 760.
 - [x] `pnpm typecheck` and the ahpw suite pass.
