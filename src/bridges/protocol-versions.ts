@@ -3,14 +3,18 @@
  *
  * The SDK's host runtime offers only `PROTOCOL_VERSION`, though its own
  * `SUPPORTED_PROTOCOL_VERSIONS` also lists the releases it stays compatible
- * with. A host answers with one version in its caret range or refuses, so a
- * `0.9` host such as VS Code's refused a client offering `1.0.0` alone. The
- * transport rewrites the request on its way out (pure).
+ * with. That supported list leaves out the library's own `PROTOCOL_VERSION`,
+ * so the offer adds it first by hand. A host answers with one version in its
+ * caret range or refuses, so a `0.9` host such as VS Code's refused a client
+ * offering `1.0.0` alone. The transport rewrites the request on its way out
+ * (pure).
  *
  * `0.10.0` is the version VS Code 1.141's host speaks, and that host accepts
  * only `^0.10.0`. It is not a published release: VS Code gives it the wire
  * contract of `1.0.0`, and adds only the canvas actions, which the SDK's
  * reducers already fold. A host that answers `0.10.0` is read as a `1.0.0` host.
+ * VS Code 1.148's host accepts `^1.0.0` and answers the highest version
+ * offered, so it answers `1.1.0`; `0.10.0` serves only 1.141.
  *
  * The same rewrite adds the page's language, which the SDK's host runtime
  * leaves out: as `locale` on `initialize`, and on `reconnect`, which has no
@@ -22,7 +26,7 @@
  */
 
 import { getLocale } from '@softov/scena';
-import { SUPPORTED_PROTOCOL_VERSIONS } from '@microsoft/agent-host-protocol';
+import { PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from '@microsoft/agent-host-protocol';
 import type { AhpTransport } from '@microsoft/agent-host-protocol/client';
 import { clientInfoOf, type ClientInfo } from './client-info.js';
 
@@ -30,11 +34,12 @@ import { clientInfoOf, type ClientInfo } from './client-info.js';
 export const VSCODE_1_141_VERSION = '0.10.0';
 
 /** The versions an `initialize` offers, most preferred first. */
-export const OFFERED_PROTOCOL_VERSIONS: readonly string[] = Object.freeze(
-  SUPPORTED_PROTOCOL_VERSIONS.flatMap((version) =>
+export const OFFERED_PROTOCOL_VERSIONS: readonly string[] = Object.freeze([
+  ...(SUPPORTED_PROTOCOL_VERSIONS.includes(PROTOCOL_VERSION) ? [] : [PROTOCOL_VERSION]),
+  ...SUPPORTED_PROTOCOL_VERSIONS.flatMap((version) =>
     version === '1.0.0' ? [version, VSCODE_1_141_VERSION] : version === VSCODE_1_141_VERSION ? [] : [version],
   ),
-);
+]);
 
 /** The `_meta` key a `reconnect` carries the language under. */
 export const RECONNECT_LOCALE = 'ahpd.locale';
