@@ -49,6 +49,17 @@ describe('put, check and remove', () => {
     expect(request).toHaveBeenLastCalledWith(AGENTS.put, { id: 'claude', engine: 'claude', owner: 'host', name: 'Claude', config: { apiKey: '' } });
   });
 
+  it('put sends the tags whenever they are given, an empty list too', async () => {
+    request.mockResolvedValue(AGENT);
+    const wanted = { id: 'claude', engine: 'claude', owner: 'host' as const, name: 'Claude', config: {} };
+    await putAgent('h', { ...wanted, tags: ['ops', 'eu'] });
+    expect(request).toHaveBeenLastCalledWith(AGENTS.put, { ...wanted, tags: ['ops', 'eu'] });
+    await putAgent('h', { ...wanted, tags: [] });
+    expect(request).toHaveBeenLastCalledWith(AGENTS.put, { ...wanted, tags: [] });
+    await putAgent('h', wanted);
+    expect(request).toHaveBeenLastCalledWith(AGENTS.put, wanted);
+  });
+
   it('put refuses an answer that is no agent', async () => {
     request.mockResolvedValue({});
     await expect(putAgent('h', { id: 'claude', engine: 'claude', owner: 'host', name: 'Claude', config: {} })).rejects.toThrow('answered no agent');

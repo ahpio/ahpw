@@ -59,6 +59,17 @@ describe('put and remove', () => {
     expect(request).toHaveBeenLastCalledWith(CONNECTORS.put, { id: 'ci', adapter: 'webhook', owner: 'user:ana', config: { secret: '' } });
   });
 
+  it('put sends the tags whenever they are given, an empty list too', async () => {
+    request.mockResolvedValue(HOOK);
+    const wanted = { id: 'ci', adapter: 'webhook', owner: 'host' as const, config: {} };
+    await putConnector('h', { ...wanted, tags: ['ops'] });
+    expect(request).toHaveBeenLastCalledWith(CONNECTORS.put, { ...wanted, tags: ['ops'] });
+    await putConnector('h', { ...wanted, tags: [] });
+    expect(request).toHaveBeenLastCalledWith(CONNECTORS.put, { ...wanted, tags: [] });
+    await putConnector('h', wanted);
+    expect(request).toHaveBeenLastCalledWith(CONNECTORS.put, wanted);
+  });
+
   it('put refuses an answer that is no connector', async () => {
     request.mockResolvedValue({});
     await expect(putConnector('h', { id: 'ci', adapter: 'webhook', owner: 'host', config: {} })).rejects.toThrow('answered no connector');

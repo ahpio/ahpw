@@ -40,6 +40,8 @@ export interface Offers {
   principal?: string;
   /** `true` when the host serves `vscode/removeSessionArtifact`, as its `vscode.removeSessionArtifact` flag says. */
   removesArtifacts?: true;
+  /** `true` when the host keeps tags on agents, connectors and usage, as its `ahpd.tags` object says. */
+  tags?: true;
 }
 
 export const NO_OFFERS: Offers = { methods: [], described: {}, channels: [], channelWords: {}, providers: {} };
@@ -123,6 +125,7 @@ export function offersOf(meta: unknown): Offers {
     ...(Object.keys(catalog).length === 0 ? {} : { catalog }),
     ...(typeof principal === 'string' && principal !== '' ? { principal } : {}),
     ...(bag(meta)?.['vscode.removeSessionArtifact'] === true ? { removesArtifacts: true as const } : {}),
+    ...(bag(ahpdKey(meta, 'tags')) === null ? {} : { tags: true as const }),
   };
 }
 

@@ -20,10 +20,10 @@ On a host with tags, the agent form has a Tags field after Description, and the 
 
 - `UPDATE: src/resources/agents/form.ts:21-68` - `tags` on `AgentTop`, in `agentTopSchema` after `description` when the host has tags, and in `topOf`.
 - `UPDATE: src/resources/agents/form.ts:208-220` - `agentWanted` sends `tags` when the host has tags.
-- `UPDATE: src/resources/agents/AgentForm.tsx:133-141` - pass `Offers.tags` and the words to `agentTopSchema` and `agentWanted`.
-- `UPDATE: src/resources/connectors/form.ts:23-52` - `tags` on `TopValues`, and in `topSchema` after `owner` when the host has tags.
-- `UPDATE: src/resources/connectors/ConnectorForm.tsx:61-66` - `heldTop` takes the connector's `tags`.
-- `UPDATE: src/resources/connectors/ConnectorForm.tsx:128-134` - `wantedWith` sends `tags` when the host has tags.
+- `UPDATE: src/resources/agents/AgentForm.tsx:131-139` - pass `Offers.tags` and the words to `agentTopSchema` and `agentWanted`.
+- `UPDATE: src/resources/connectors/form.ts:22-51` - `tags` on `TopValues`, and in `topSchema` after `owner` when the host has tags.
+- `UPDATE: src/resources/connectors/ConnectorForm.tsx:59-64` - `heldTop` takes the connector's `tags`.
+- `UPDATE: src/resources/connectors/ConnectorForm.tsx:126-132` - `wantedWith` sends `tags` when the host has tags.
 - `UPDATE: src/i18n/en.json` - `agents/form/tags`, `agents/form/tagsHint`, `connectors/form/tags`, `connectors/form/tagsHint`.
 - `UPDATE: src/i18n/pt.json` - the same keys in Portuguese.
 - `UPDATE: src/i18n/es.json` - the same keys in Spanish.
