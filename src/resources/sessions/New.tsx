@@ -145,8 +145,12 @@ export default function NewSessionPage({ provider: offered, host: given }: { pro
     setProvider(agents.some((one) => one.provider === last) ? last as string : agents[0].provider);
   }, [agents, provider, host]);
   useEffect(() => {
-    if (folder === '' && home !== undefined && home !== null) setFolder(folderLabel(home));
-  }, [home, folder]);
+    if (folder !== '') return;
+    // The folder the last session on this host started in, else the host's own.
+    const last = readLastChoice(host)?.folder;
+    if (last !== undefined) setFolder(last);
+    else if (home !== undefined && home !== null) setFolder(folderLabel(home));
+  }, [home, folder, host]);
   useEffect(() => fitToText(area.current), [text]);
 
   // The host says which settings a session would have, given what is chosen so far.
@@ -532,7 +536,7 @@ export default function NewSessionPage({ provider: offered, host: given }: { pro
         ...(Object.keys(config).length === 0 ? {} : { config }),
       } as never);
       writeLastHost(host);
-      writeLastChoice(host, provider, model, config);
+      writeLastChoice(host, provider, model, config, folder.trim().replace(/[\\/]+$/, '') || folder.trim());
       // The session takes the page's place: on the right sidebar if the page is there, else on `main`.
       const place = surfaceOf(scena, 'session:new') === RIGHT_SIDEBAR ? 'right' : 'main';
       await scena.commands.execute('ahp.openSession', { host, resource, place });
