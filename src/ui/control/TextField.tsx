@@ -4,6 +4,7 @@ import { useWriteBack } from '@softov/scena/react';
 import { weightStyle } from '../_utils.js';
 import { Checks, type CheckRuleResolved } from './Checks.js';
 import { ControlLabel, ControlHint, ControlError } from './_field-parts.js';
+import { EMOJIcon } from '../../resources/emojis.js';
 import './TextField.css';
 
 export type InputType = React.HTMLInputTypeAttribute;
@@ -190,6 +191,8 @@ export function TextField({
             onFocus={focus}
           />
         )}
+        {/* ahpw extension: a read-only field shows a lock at its end. */}
+        {readOnly === true ? <span className="oo-control__lock" aria-hidden="true">{EMOJIcon.lock}</span> : null}
       </div>
       <ControlError text={error} />
       {checks === undefined ? null : <Checks checks={checks} />}
