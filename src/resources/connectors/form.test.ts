@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AdapterRow } from '../../bridges/connectors.js';
 import type { ListedUser } from '../../bridges/people.js';
-import { adapterGroups, adapterSchema, capabilityGroups, configForForm, configForPut, configForSignIn, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, topSchema } from './form.js';
+import { adapterGroups, adapterSchema, capabilityGroups, configForForm, configForPut, configForSignIn, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, tagsForPut, topSchema } from './form.js';
 
 const SCHEMA = { type: 'object', properties: { bot: { type: 'string' }, secret: { type: 'string', writeOnly: true } }, required: ['secret'] };
 const WEBHOOK: AdapterRow = { name: 'webhook', title: 'Webhook', description: 'Calls in.', schema: SCHEMA, capabilities: [], plugin: 'webhook' };
 const OWNER_WORDS = { me: 'Me', team: (team: string) => `Team ${team}`, user: (user: string) => `User ${user}`, host: 'The host' };
-const TOP_WORDS = { id: 'Id', idHint: '', title: 'Title', titleHint: '', owner: 'Owner' };
+const TOP_WORDS = { id: 'Id', idHint: '', title: 'Title', titleHint: '', owner: 'Owner', tags: 'Tags', tagsHint: '' };
 
 const user = (grants: string[], memberships: string[] = []): ListedUser => ({ id: 'ana', grants, memberships } as unknown as ListedUser);
 const values = (grants: string[], memberships: string[] = []): string[] =>
@@ -22,6 +22,17 @@ describe('topSchema', () => {
   it('leaves the id out once made', () => {
     const schema = topSchema([], true, TOP_WORDS);
     expect(Object.keys(schema.properties ?? {})).toEqual(['title', 'owner']);
+  });
+
+  it('draws Tags after the owner only on a host that keeps them', () => {
+    expect(Object.keys(topSchema([], true, TOP_WORDS, true).properties ?? {})).toEqual(['title', 'owner', 'tags']);
+    expect(Object.keys(topSchema([], false, TOP_WORDS, true).properties ?? {})).toEqual(['title', 'id', 'owner', 'tags']);
+  });
+});
+
+describe('tagsForPut', () => {
+  it('trims each tag and drops the empty ones and the repeats', () => {
+    expect(tagsForPut([' ops ', '', 'eu', 'ops', '  '])).toEqual(['ops', 'eu']);
   });
 });
 

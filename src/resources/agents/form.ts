@@ -11,18 +11,20 @@ import type { EnumOption, JsonSchemaObject } from '../../ui/index.js';
 import type { EngineRow, AgentOwner, AgentRow, AgentWanted } from '../../bridges/agents.js';
 import { isSecret, isSecretRef } from '../../bridges/connectors.js';
 import type { Icon } from '../../bridges/icons.js';
-import { configForPut } from '../connectors/form.js';
+import { configForPut, tagsField, tagsForPut } from '../connectors/form.js';
 
 type Bag = Record<string, unknown>;
 
 const bagOf = (value: unknown): Bag => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Bag) : {});
 
-/** The top of the form: name, id, owner, description, model. */
+/** The top of the form: name, id, owner, description, tags, model. */
 export interface AgentTop {
   id: string;
   owner: string;
   name: string;
   description: string;
+  /** The tags as typed, one per line of the list; empty lines and repeats are dropped on a put. */
+  tags: string[];
   model: string;
 }
 
@@ -33,6 +35,8 @@ export interface AgentTopWords {
   idHint: string;
   owner: string;
   description: string;
+  tags: string;
+  tagsHint: string;
   model: string;
   modelHint: string;
 }
@@ -40,14 +44,15 @@ export interface AgentTopWords {
 /**
  * The top schema; a made agent has its id fixed, so its form draws no id. The
  * model is a choice among `models` when the host lists the agent's, and free
- * text otherwise.
+ * text otherwise. On a host that keeps tags, Tags follows the description.
  */
-export function agentTopSchema(owners: readonly EnumOption[], editing: boolean, words: AgentTopWords, models: readonly EnumOption[] = []): JsonSchemaObject {
+export function agentTopSchema(owners: readonly EnumOption[], editing: boolean, words: AgentTopWords, models: readonly EnumOption[] = [], tags = false): JsonSchemaObject {
   const properties: Bag = {
     name: { type: 'string', title: words.name },
     ...(editing ? {} : { id: { type: 'string', title: words.id, description: words.idHint } }),
     owner: { type: 'string', title: words.owner, enum: owners.map((one) => one.value), 'x-enumOptions': [...owners] },
     description: { type: 'string', title: words.description },
+    ...(tags ? { tags: tagsField(words.tags, words.tagsHint) } : {}),
     model: models.length === 0
       ? { type: 'string', title: words.model, description: words.modelHint }
       // The form puts its own empty choice first, which leaves the model to the agent.
@@ -63,6 +68,7 @@ export function topOf(record: AgentRow | undefined, owner: string): AgentTop {
     owner: record?.owner ?? owner,
     name: record?.name ?? '',
     description: record?.description ?? '',
+    tags: record?.tags ?? [],
     model: record?.model ?? '',
   };
 }
@@ -204,8 +210,12 @@ export function hasSecrets(engine: EngineRow): boolean {
   return any(engine.schema);
 }
 
-/** What a put sends for a form: the top trimmed, the config made from the engine, and the icon the agent has. */
-export function agentWanted(engine: EngineRow, top: AgentTop, form: Bag, held: Bag, icon?: Icon): AgentWanted {
+/**
+ * What a put sends for a form: the top trimmed, the config made from the engine,
+ * and the icon the agent has. On a host that keeps tags, the tags go every time,
+ * since a put without them clears them.
+ */
+export function agentWanted(engine: EngineRow, top: AgentTop, form: Bag, held: Bag, icon?: Icon, tags = false): AgentWanted {
   return {
     ...(icon === undefined ? {} : { icon }),
     id: top.id,
@@ -213,16 +223,17 @@ export function agentWanted(engine: EngineRow, top: AgentTop, form: Bag, held: B
     owner: top.owner as AgentOwner,
     name: top.name.trim(),
     description: top.description.trim(),
+    ...(tags ? { tags: tagsForPut(top.tags) } : {}),
     model: top.model.trim(),
     config: agentConfigForPut(engine, form, held, top.owner),
   };
 }
 
 /** What a new record of an engine starts from: its template at `at`, or a blank record for -1. */
-export function startOf(engine: EngineRow, at: number): { top: Pick<AgentTop, 'name' | 'description' | 'model'>; config: Bag; icon?: Icon } {
+export function startOf(engine: EngineRow, at: number): { top: Pick<AgentTop, 'name' | 'description' | 'tags' | 'model'>; config: Bag; icon?: Icon } {
   const template = at === -1 ? undefined : engine.templates?.[at];
   return {
-    top: { name: template?.name ?? '', description: template?.description ?? '', model: template?.model ?? '' },
+    top: { name: template?.name ?? '', description: template?.description ?? '', tags: [], model: template?.model ?? '' },
     config: agentConfigForForm(bagOf(template?.config), engine.schema),
     ...(template?.icon === undefined ? {} : { icon: template.icon }),
   };

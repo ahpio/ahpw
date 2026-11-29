@@ -89,7 +89,7 @@ usage record tags -> Records.tsx Where -> the record's details
 | --- | --- | --- |
 | [01 - A mockup of tags](task-01-a-mockup-of-tags.md) | done | - |
 | [02 - ahpw knows a host has tags](task-02-ahpw-knows-a-host-has-tags.md) | done | 01 |
-| [03 - A Tags field on agents and connectors](task-03-a-tags-field-on-agents-and-connectors.md) | todo | 02 |
+| [03 - A Tags field on agents and connectors](task-03-a-tags-field-on-agents-and-connectors.md) | done | 02 |
 | [04 - Usage by tag](task-04-usage-by-tag.md) | todo | 02 |
 
 ## Risks and tradeoffs
@@ -100,8 +100,8 @@ usage record tags -> Records.tsx Where -> the record's details
 
 ## Resume state
 
-- **Done so far:** task 01, the mockup, approved on 2026-11-21. Task 02 on 2026-11-29.
-- **Next action:** [task-03-a-tags-field-on-agents-and-connectors.md](task-03-a-tags-field-on-agents-and-connectors.md). The ahpd plan is built on ahpd main, with its `implemented.md`, and waits for review.
+- **Done so far:** task 01, the mockup, approved on 2026-11-21. Tasks 02 and 03 on 2026-11-29.
+- **Next action:** [task-04-usage-by-tag.md](task-04-usage-by-tag.md). The ahpd plan is built on ahpd main, with its `implemented.md`, and waits for review.
 - **Open questions:** none.
 - **Watch out for:** a put that leaves `tags` out clears them on the host.
   So the forms send the list even when it is empty.

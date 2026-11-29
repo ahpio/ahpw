@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EngineRow } from '../../bridges/agents.js';
 import { idFor } from '../connectors/form.js';
-import { agentConfigForForm, agentConfigForPut, agentTopSchema, agentWanted, engineSchema, hasSecrets, SECRET_NAME, startOf } from './form.js';
+import { agentConfigForForm, agentConfigForPut, agentTopSchema, agentWanted, engineSchema, hasSecrets, SECRET_NAME, startOf, topOf } from './form.js';
 
 const ENGINE: EngineRow = {
   name: 'claude',
@@ -134,9 +134,27 @@ describe('a kept secret where the schema offers a reference', () => {
 describe('agentWanted', () => {
   it('trims the top and keeps the icon', () => {
     const icon = { src: 'data:image/svg+xml;base64,eA==' };
-    expect(agentWanted(ENGINE, { id: 'claude', owner: 'host', name: ' Claude ', description: '', model: '' }, {}, {}, icon)).toEqual({
+    expect(agentWanted(ENGINE, { id: 'claude', owner: 'host', name: ' Claude ', description: '', tags: ['work'], model: '' }, {}, {}, icon)).toEqual({
       icon, id: 'claude', engine: 'claude', owner: 'host', name: 'Claude', description: '', model: '', config: { apiKey: '' },
     });
+  });
+
+  it('sends the tags on a host that keeps them, trimmed, without empty lines or repeats', () => {
+    const top = { id: 'claude', owner: 'host', name: 'Claude', description: '', tags: [' work ', '', 'claude-a', 'work'], model: '' };
+    expect(agentWanted(ENGINE, top, {}, {}, undefined, true).tags).toEqual(['work', 'claude-a']);
+  });
+
+  it('sends an empty list when every tag goes, so the host clears them', () => {
+    const top = { id: 'claude', owner: 'host', name: 'Claude', description: '', tags: ['', ' '], model: '' };
+    expect(agentWanted(ENGINE, top, {}, {}, undefined, true).tags).toEqual([]);
+  });
+});
+
+describe('topOf', () => {
+  it('reads the tags of a made agent, and none for a new one', () => {
+    const row = { id: 'claude', engine: 'claude', owner: 'host' as const, name: 'Claude', tags: ['work'], config: {}, state: 'ready' as const };
+    expect(topOf(row, 'host').tags).toEqual(['work']);
+    expect(topOf(undefined, 'host').tags).toEqual([]);
   });
 });
 
@@ -145,21 +163,28 @@ describe('a new record', () => {
 
   it('starts from a template, as the template holds it', () => {
     expect(startOf(engine, 0)).toEqual({
-      top: { name: 'Claude Code', description: 'As the host runs it.', model: 'opus' },
+      top: { name: 'Claude Code', description: 'As the host runs it.', tags: [], model: 'opus' },
       config: { outputStyle: 'brief' },
       icon: { src: 'data:image/png;base64,eA==' },
     });
   });
 
   it('starts blank, and takes its id from its name', () => {
-    expect(startOf(engine, -1)).toEqual({ top: { name: '', description: '', model: '' }, config: {} });
+    expect(startOf(engine, -1)).toEqual({ top: { name: '', description: '', tags: [], model: '' }, config: {} });
     expect(idFor('Claude Code', 'claude', ['claude-code'])).toBe('claude-code-2');
     expect(idFor('', 'claude', [])).toBe('claude');
   });
 });
 
 describe('agentTopSchema', () => {
-  const words = { name: 'Name', id: 'ID', idHint: '', owner: 'Owner', description: 'Description', model: 'Model', modelHint: 'Leave empty to let the agent choose.' };
+  const words = { name: 'Name', id: 'ID', idHint: '', owner: 'Owner', description: 'Description', tags: 'Tags', tagsHint: 'Usage can be grouped by these.', model: 'Model', modelHint: 'Leave empty to let the agent choose.' };
+
+  it('draws Tags after the description only on a host that keeps them', () => {
+    expect(Object.keys(agentTopSchema([], true, words).properties ?? {})).toEqual(['name', 'owner', 'description', 'model']);
+    const schema = agentTopSchema([], true, words, [], true);
+    expect(Object.keys(schema.properties ?? {})).toEqual(['name', 'owner', 'description', 'tags', 'model']);
+    expect((schema.properties as Record<string, unknown>).tags).toEqual({ type: 'array', title: 'Tags', description: 'Usage can be grouped by these.', items: { type: 'string' } });
+  });
 
   it('lists the models with no empty choice, which the form adds itself', () => {
     const schema = agentTopSchema([{ value: 'host', label: 'Host' }], true, words, [{ value: 'opus', label: 'Opus' }, { value: 'sonnet', label: 'Sonnet' }]);
