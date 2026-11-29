@@ -96,7 +96,7 @@ connect -> runtime initialize/reconnect -> windowing() removes ahp-chat: URIs ->
 | Task | Status | Depends on |
 | --- | --- | --- |
 | [01 - a-chat-subscribe-names-a-view](task-01-a-chat-subscribe-names-a-view.md) | done | - |
-| [02 - the-handshake-leaves-chats-out](task-02-the-handshake-leaves-chats-out.md) | todo | 01 |
+| [02 - the-handshake-leaves-chats-out](task-02-the-handshake-leaves-chats-out.md) | done | 01 |
 | [03 - a-bot-chat-loads-older-turns](task-03-a-bot-chat-loads-older-turns.md) | todo | 01 |
 | [04 - the-turn-count-says-there-are-more](task-04-the-turn-count-says-there-are-more.md) | todo | 01 |
 
@@ -113,8 +113,8 @@ connect -> runtime initialize/reconnect -> windowing() removes ahp-chat: URIs ->
 
 ## Resume state
 
-- **Done so far:** task 01, a chat subscribe names a view.
-- **Next action:** [task-02-the-handshake-leaves-chats-out.md](task-02-the-handshake-leaves-chats-out.md).
+- **Done so far:** task 01, a chat subscribe names a view; task 02, the handshake leaves chats out.
+- **Next action:** [task-03-a-bot-chat-loads-older-turns.md](task-03-a-bot-chat-loads-older-turns.md).
 - **Open questions:** none.
 - **Watch out for:** `openChannel` at `data.ts:494` is for shared files, not chats; the chat subscribe is `subscribeShared` at `data.ts:239`.
 
