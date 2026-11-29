@@ -1,6 +1,6 @@
 ---
 title: A steering message shows once
-status: todo
+status: done
 depends: [task-01-the-dependency-is-1-1-0.md]
 layer: "sessions"
 refs:
@@ -41,3 +41,5 @@ The folded composer's waiting count counts it once.
 - By hand against ahpd 0.16: steer a running turn, and see one steering row and a waiting count of 1.
 
 ## Resume
+
+Done. `pending.ts` holds `pendingOf(queued, steering)`: `queued` keeps entries with no `kind` or with `kind: 'queued'`, and `steering` is the first entry with `kind: 'steering'`, else the given steering message. `Composer` calls it where it took `held ?? []`, and keeps its props, so `Page.tsx` and `BotChat.tsx` did not change. `pending.test.ts` covers the 1.0.0 state, the 1.1.0 state and an entry with no `kind`. `pnpm typecheck` and `pnpm test` pass. The by-hand check against ahpd 0.16 was not run: no live host is reachable from this worktree.
