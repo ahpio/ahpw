@@ -2790,6 +2790,7 @@
       "notServed": "None of your hosts track usage.",
       "nothing": "No usage",
       "none": "None",
+      "noTags": "This host has no tags",
       "refused": "Couldn't load"
     },
     "period": {
@@ -2801,12 +2802,14 @@
     "group": {
       "user": "By user",
       "team": "By team",
-      "project": "By project"
+      "project": "By project",
+      "tag": "By tag"
     },
     "kind": {
       "user": "Users",
       "team": "Teams",
       "project": "Projects",
+      "tag": "Tags",
       "root": "Hosts",
       "plugin": "Plugins"
     },
@@ -2901,6 +2904,7 @@
       "turn": "Turn",
       "opens": "opens the turn",
       "pools": "Pools",
+      "tags": "Tags",
       "sources": {
         "gateway": "Gateway",
         "agent": "Agent",

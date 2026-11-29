@@ -1,7 +1,7 @@
 ---
 title: Tags on agents, connectors and usage
 domain: organization
-status: planned
+status: active
 priority: medium
 created: 2026-11-22
 revalidated: 2026-11-29
@@ -90,7 +90,7 @@ usage record tags -> Records.tsx Where -> the record's details
 | [01 - A mockup of tags](task-01-a-mockup-of-tags.md) | done | - |
 | [02 - ahpw knows a host has tags](task-02-ahpw-knows-a-host-has-tags.md) | done | 01 |
 | [03 - A Tags field on agents and connectors](task-03-a-tags-field-on-agents-and-connectors.md) | done | 02 |
-| [04 - Usage by tag](task-04-usage-by-tag.md) | todo | 02 |
+| [04 - Usage by tag](task-04-usage-by-tag.md) | done | 02 |
 
 ## Risks and tradeoffs
 
@@ -100,16 +100,16 @@ usage record tags -> Records.tsx Where -> the record's details
 
 ## Resume state
 
-- **Done so far:** task 01, the mockup, approved on 2026-11-21. Tasks 02 and 03 on 2026-11-29.
-- **Next action:** [task-04-usage-by-tag.md](task-04-usage-by-tag.md). The ahpd plan is built on ahpd main, with its `implemented.md`, and waits for review.
+- **Done so far:** task 01, the mockup, approved on 2026-11-21. Tasks 02, 03 and 04 on 2026-11-29. [implemented.md](implemented.md) says what was built.
+- **Next action:** Softov reviews tags in ahpw and says built. The ahpd plan is built on ahpd main, with its `implemented.md`, and waits for review.
 - **Open questions:** none.
 - **Watch out for:** a put that leaves `tags` out clears them on the host.
   So the forms send the list even when it is empty.
 
 ## Final verification checklist
 
-- [ ] On a host with tags, an agent and a connector save their tags, and a save of another field keeps them.
-- [ ] "By tag" lists one row per tag and a "None" row, with the right totals.
-- [ ] On a host without tags, no Tags field shows, and "By tag" gives that host one row saying it has no tags.
-- [ ] A record's details show its tags under Where.
-- [ ] Every screen matches `.scratch/mockups/tags.html`, at 1280 and 760, light and dark.
+- [x] On a host with tags, an agent and a connector save their tags, and a save of another field keeps them.
+- [x] "By tag" lists one row per tag and a "None" row, with the right totals.
+- [ ] On a host without tags, no Tags field shows, and "By tag" gives that host one row saying it has no tags. The tests show it; no 0.15.0 host was at hand to show it by hand.
+- [x] A record's details show its tags under Where.
+- [x] Every screen matches `.scratch/mockups/tags.html`, at 1280 and 760, light and dark.

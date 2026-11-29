@@ -158,3 +158,10 @@
     text-align: left;
   }
 }
+
+/* A record's pools or tags: one chip each, with a gap between them. */
+.web-spend__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--oo-spacing-xs, 4px);
+}
