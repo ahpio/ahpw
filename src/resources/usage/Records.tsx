@@ -158,7 +158,8 @@ export function UsageRecords({ host, records }: { host: string; records: readonl
                   )],
                   [t('usage/record/team'), record.team],
                   [t('usage/record/project'), record.project],
-                  [t('usage/record/pools'), record.pools.length === 0 ? undefined : <>{record.pools.map((pool) => <Chip key={pool} text={pool} />)}</>],
+                  [t('usage/record/pools'), record.pools.length === 0 ? undefined : <span className="web-spend__chips">{record.pools.map((pool) => <Chip key={pool} text={pool} />)}</span>],
+                  [t('usage/record/tags'), record.tags === undefined || record.tags.length === 0 ? undefined : <span className="web-spend__chips">{record.tags.map((tag) => <Chip key={tag} text={tag} />)}</span>],
                 ]} />
               </div>
             ) : null}

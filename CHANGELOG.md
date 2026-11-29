@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Usage by tag.** On a host that keeps tags, the usage Group menu has By tag: a row for each tag, and None for usage with no tag. A record with two tags counts under both. A record's details show its tags under Where, and a host without tags has one row saying so.
 - **Agents and connectors have tags.** On a host that keeps them, the agent form has a Tags list after Description, and the connector form one after Owner. A save sends the whole list, so changing another field keeps the tags.
 - **A long chat stays at its newest turn.** A session opens at its end and stays there as turns grow, even ones drawn late or in a hidden tab. Scrolled up, a round button with a down arrow goes back to the end.
 - **The host has a profile.** A connection as the host itself opens one from the Manage menu, with its grants, usage and limits, and the keys of a person it picks. A person's profile also marks the roles their sign-in added.
