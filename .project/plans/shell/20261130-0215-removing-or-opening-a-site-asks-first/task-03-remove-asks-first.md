@@ -1,6 +1,6 @@
 ---
 title: Remove asks first
-status: todo
+status: done
 depends: []
 layer: "resources sessions"
 refs:
@@ -34,4 +34,6 @@ No answers remove nothing.
 - Run `pnpm vitest run src/resources/sessions/composer-commands.test.ts`; every case passes.
 
 ## Resume
+
+Done 2026-11-30. A pull request is named by its title, else its URL.
 

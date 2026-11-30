@@ -284,7 +284,7 @@ export function pullRequestRows(pullRequests: readonly PullRequest[], open: (hos
 }
 
 /** The picker entries of one pull request: open it, copy its URL, and remove it when an artifact records it and the host allows. */
-export function pullRequestItems(pullRequest: PullRequest, removes: boolean, remove: (artifactId: string) => void): PickerAction[] {
+export function pullRequestItems(pullRequest: PullRequest, removes: boolean, remove: (artifactId: string, name: string) => void): PickerAction[] {
   const close = (host: HostCtx): void => host.closeMenu();
   const artifactId = pullRequest.artifactId;
   return [
@@ -295,7 +295,7 @@ export function pullRequestItems(pullRequest: PullRequest, removes: boolean, rem
     },
     { title: translate('sessions/pullRequests/copyUrl'), description: pullRequest.url, onSelect: (host) => { close(host); void copyText(pullRequest.url); } },
     ...(removes && artifactId !== undefined
-      ? [{ title: translate('sessions/pullRequests/remove'), description: translate('sessions/pullRequests/removeHint'), onSelect: (host: HostCtx) => { close(host); remove(artifactId); } }]
+      ? [{ title: translate('sessions/pullRequests/remove'), description: translate('sessions/pullRequests/removeHint'), onSelect: (host: HostCtx) => { close(host); remove(artifactId, pullRequest.title ?? pullRequest.url); } }]
       : []),
   ];
 }
@@ -527,7 +527,7 @@ export function registerComposerCommands(scena: Scena): Disposable {
         const api = apiOf(ctx);
         const pullRequests = api?.pullRequests?.() ?? [];
         const removes = api?.removesArtifacts?.() ?? false;
-        const remove = (artifactId: string): void => api?.removeArtifact?.(artifactId);
+        const remove = (artifactId: string, name: string): void => api?.removeArtifact?.(artifactId, name);
         const listOf = (pullRequest: PullRequest): ListSpec => ({
           title: translate('sessions/pullRequests/title'),
           sentinel: '/session.pr',
