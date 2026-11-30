@@ -8,6 +8,7 @@ import { everyHost } from '../../bridges/hosts.js';
 import { clock, filterLog, LOG_LEVELS, LOG_SCOPES, lineText, logText, piecesOf, useLog, type LogEntry, type LogLevel, type LogScope } from './log.js';
 import { EMOJIcon } from '../emojis.js';
 import { copyText } from '../../ui/control/CopyButton.js';
+import { openSite } from '../../shell/sites/index.js';
 import { Button, Link, Note, Pill, TextField, Toolbar } from '../../ui/index.js';
 import './log-page.css';
 
@@ -29,7 +30,7 @@ function followOf(scena: Scena, uri: string): { tip: string; run: () => void } |
     return { tip: translate('log/follow/session'), run: () => void scena.commands.execute('ahp.openSession', { host, resource: uri }) };
   }
   if (uri.startsWith('file:')) return { tip: translate('log/follow/file'), run: () => void scena.commands.execute('ahp.openFile', { uri }) };
-  if (/^https?:/i.test(uri)) return { tip: translate('log/follow/page'), run: () => void window.open(uri, '_blank', 'noopener') };
+  if (/^https?:/i.test(uri)) return { tip: translate('log/follow/page'), run: () => void openSite(uri, 'noopener') };
   return null;
 }
 
