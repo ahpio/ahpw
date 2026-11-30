@@ -3,6 +3,7 @@ import { refKey } from '../../bridges/hosts.js';
 import { CONNECTOR_STATES, type AdapterRow, type ConnectorOwner, type ConnectorRow, type ConnectorState } from '../../bridges/connectors.js';
 import type { Dot, Row } from '../../shell/explorer/ExplorerList.js';
 import { arrange } from '../sessions/grouping.js';
+import { alertLines, alertTip } from '../../shell/explorer/alertLines.js';
 
 /** How the list groups its connectors. */
 export type ConnectorGrouping = 'adapter' | 'owner' | 'state';
@@ -95,8 +96,9 @@ export function connectorRows(entries: readonly ConnectorEntry[], by: ConnectorG
           by === 'adapter' ? undefined : adapterOf(entry),
           by === 'owner' ? undefined : words.owner(row.owner, entry.me),
         ].filter((bit) => bit !== undefined).join(' \u{00B7} '),
-        ...(error === undefined ? [] : [error.text]),
+        ...alertLines(row.alerts),
       ].filter((line) => line !== ''),
+      ...(alertTip(row.alerts) === undefined ? {} : { tip: alertTip(row.alerts) as string }),
       menu: words.menu(entry),
       group: { key: group.key, label: group.label, ...(by === 'adapter' ? iconsOf(entry) : {}) },
     };

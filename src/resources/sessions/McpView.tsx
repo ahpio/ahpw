@@ -65,7 +65,7 @@ export default function McpView(): ReactElement {
               key={row.id}
               off={!row.enabled}
               lead={<span aria-hidden="true">{EMOJIcon.mcpServer}</span>}
-              title={<><Mark row={row} />{row.name}</>}
+              title={<><Mark row={row} /><span className="web-tooling__dot" />{row.name}</>}
               line={<span title={row.line}>{row.line}</span>}
               trail={(
                 <>

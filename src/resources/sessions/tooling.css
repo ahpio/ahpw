@@ -14,3 +14,9 @@
   gap: var(--oo-spacing-xs);
   padding: 0 0 var(--oo-spacing-sm) calc(12px + var(--oo-spacing-sm));
 }
+
+/* The gap between a server's state dot and its name. */
+.web-tooling__dot {
+  display: inline-block;
+  width: 0.5rem;
+}
