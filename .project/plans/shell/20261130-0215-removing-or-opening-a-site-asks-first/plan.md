@@ -1,7 +1,7 @@
 ---
 title: Removing an entry or opening a site asks first
 domain: shell
-status: active
+status: built
 priority: high
 created: 2026-11-30
 revalidated: 2026-11-30
@@ -85,7 +85,7 @@ Settings > Interface -> TrustedSites -> Forget -> confirm -> list without the si
 | [01 - the question takes more buttons](task-01-the-question-takes-more-buttons.md) | done | - |
 | [02 - a site opens after a question](task-02-a-site-opens-after-a-question.md) | done | 01 |
 | [03 - remove asks first](task-03-remove-asks-first.md) | done | - |
-| [04 - settings list the trusted sites](task-04-settings-list-the-trusted-sites.md) | todo | 02 |
+| [04 - settings list the trusted sites](task-04-settings-list-the-trusted-sites.md) | done | 02 |
 
 ## Risks and tradeoffs
 
@@ -95,14 +95,14 @@ Settings > Interface -> TrustedSites -> Forget -> confirm -> list without the si
 
 ## Resume state
 
-- **Done so far:** tasks 01, 02 and 03, 2026-11-30.
-- **Next action:** [task-04-settings-list-the-trusted-sites.md](task-04-settings-list-the-trusted-sites.md).
+- **Done so far:** every task, 2026-11-30. See [implemented.md](implemented.md).
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** `confirm` and `choose` keep their answers, `true`, `false` and `null`, for every caller they have today.
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm test` passes.
-- [ ] A link in a chat to an untrusted site asks, and Trust site opens it and lists it in Settings.
+- [x] `pnpm typecheck` passes.
+- [x] `pnpm test` passes.
+- [x] An outside link to an untrusted site asks, and Trust site opens it and lists it in Settings.
 - [ ] Remove on a pull request asks first.

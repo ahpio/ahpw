@@ -1,6 +1,6 @@
 ---
 title: Settings list the trusted sites
-status: todo
+status: done
 depends: [task-02-a-site-opens-after-a-question.md]
 layer: "resources host"
 refs:
@@ -32,4 +32,6 @@ The Interface tab of Settings lists the trusted sites, each with Forget, which a
 - Trust a site, open Settings > Interface, and check by hand that the list shows it and Forget removes it.
 
 ## Resume
+
+Done 2026-11-30. Checked in the dev server: the list shows a trusted site, and Forget asks and removes it.
 
