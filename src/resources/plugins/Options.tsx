@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { useI18n } from '@softov/scena/react';
+import { useI18n, useStore } from '@softov/scena/react';
 import { Alert, Blocks, Button, type JsonSchemaObject, Note, PageActions, SchemaForm } from '../../ui/index.js';
-import { setPluginOption, type PluginRow } from '../../bridges/plugins.js';
+import { ahpPaths } from '../../bridges/data.js';
+import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
+import { mayCall, useOwnGrants } from '../../bridges/own-grants.js';
+import { PLUGINS, setPluginOption, type PluginRow } from '../../bridges/plugins.js';
 import { hostSaid } from '../../bridges/said.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
 import { SETTINGS_VIEWS } from '../editor/yamlView.js';
@@ -33,6 +36,10 @@ export function Options({ host, id, row }: { host: string; id: string; row: Plug
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [jsonValid, setJsonValid] = useState(true);
+  const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
+  const grants = useOwnGrants(host, offers);
+  // A reader without the grant of `x-ahpd/plugins/options` sees the options locked, with no Save.
+  const writes = mayCall(offers, grants, PLUGINS.options);
 
   // What the host holds now, whenever it changes.
   useEffect(() => setEdited(null), [held]);
@@ -60,13 +67,14 @@ export function Options({ host, id, row }: { host: string; id: string; row: Plug
 
   return (
     <Blocks>
-      <SchemaForm schema={schema} value={values} baseline={held} onChange={(next) => { setEdited(next); setSaved(false); setFailure(null); }} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
+      {writes ? null : <Note>{t('plugins/options/locked')}</Note>}
+      <SchemaForm readOnly={!writes} schema={schema} value={values} baseline={held} onChange={(next) => { setEdited(next); setSaved(false); setFailure(null); }} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
       {failure === null ? null : <Alert tone="danger" title={t('plugins/options/failed')} message={failure} />}
-      <PageActions>
+      {writes ? <PageActions>
         <Button label={t('plugins/options/save')} variant="primary" disabled={changed.length === 0 || busy || !jsonValid} {...(jsonValid ? {} : { title: t('host/settings/fixJson') })} onClick={() => void save()} />
         <Button label={t('plugins/options/reset')} disabled={changed.length === 0 || busy} onClick={() => { setEdited(null); setFailure(null); }} />
         {saved && changed.length === 0 ? <Note inline>{t('plugins/options/saved')}</Note> : null}
-      </PageActions>
+      </PageActions> : null}
     </Blocks>
   );
 }
