@@ -1,6 +1,6 @@
 ---
 title: The question takes more buttons
-status: todo
+status: done
 depends: []
 layer: "shell notify"
 refs:
@@ -39,4 +39,6 @@ It answers the id of the button, or `null` when the question closes.
 - Run `pnpm vitest run src/shell/notify`; every case passes.
 
 ## Resume
+
+Done 2026-11-30. `ask` lives beside `choose`; the dialog draws its buttons and a URL that copies on a click.
 

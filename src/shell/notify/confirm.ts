@@ -32,7 +32,28 @@ export interface ConfirmRequest {
   confirmLabel: string;
   cancelLabel: string;
   tone: 'danger' | 'default';
+  /** The buttons `ask` draws in place of the two, in order; the answer is the id of the one pressed. */
+  buttons?: ConfirmButton[];
+  /** A URL drawn under the title, which copies itself on a click. */
+  link?: string;
 }
+
+/** One button of a question `ask` puts. */
+export interface ConfirmButton {
+  id: string;
+  label: string;
+  tone?: 'default' | 'primary' | 'danger';
+}
+
+export interface AskOptions {
+  title: string;
+  body?: string;
+  link?: string;
+  buttons: ConfirmButton[];
+}
+
+/** What a question answers: yes or no from the two buttons, a button id from `ask`, or null when it was closed. */
+type Answer = boolean | string | null;
 
 export interface ConfirmOptions {
   title: string;
@@ -45,7 +66,7 @@ export interface ConfirmOptions {
 let store: ReactiveStore | undefined;
 let sequence = 0;
 /** The open question's answer: yes, no, or null when it was closed without one. */
-let pending: ((answer: boolean | null) => void) | null = null;
+let pending: ((answer: Answer) => void) | null = null;
 
 export function initConfirm(reactive: ReactiveStore, style: ConfirmStyle): void {
   store = reactive;
@@ -97,12 +118,36 @@ export function choose(options: ConfirmOptions): Promise<boolean | null> {
     tone: options.tone ?? 'default',
   } satisfies ConfirmRequest);
   return new Promise<boolean | null>((resolve) => {
-    pending = resolve;
+    pending = (answer) => resolve(typeof answer === 'string' ? null : answer);
+  });
+}
+
+/**
+ * Ask with any buttons, and answer the id of the one pressed, or null when the
+ * question was closed. Always the page's own dialog, whatever the style: the
+ * browser's has only two buttons.
+ */
+export function ask(options: AskOptions): Promise<string | null> {
+  if (store === undefined) return Promise.resolve(null);
+  settle(null);
+  sequence += 1;
+  store.set(CONFIRM_REQUEST, {
+    id: sequence,
+    title: options.title,
+    ...(options.body === undefined ? {} : { body: options.body }),
+    ...(options.link === undefined ? {} : { link: options.link }),
+    confirmLabel: '',
+    cancelLabel: '',
+    tone: 'default',
+    buttons: options.buttons,
+  } satisfies ConfirmRequest);
+  return new Promise<string | null>((resolve) => {
+    pending = (answer) => resolve(typeof answer === 'string' ? answer : null);
   });
 }
 
 /** Answer the open question; null closes it unanswered. A second answer does nothing. */
-export function settle(answer: boolean | null): void {
+export function settle(answer: Answer): void {
   const resolve = pending;
   pending = null;
   store?.set(CONFIRM_REQUEST, null);
