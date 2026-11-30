@@ -1,6 +1,6 @@
 ---
 title: The settings group by subject
-status: todo
+status: done
 depends: []
 layer: "resources/host"
 refs:
@@ -45,4 +45,7 @@ The Interface tab draws General, Sessions, Files, Bots and Tools, and every key 
 - On a test daemon, compare both tabs with the mockup at 1280 and 760, light and dark.
 
 ## Resume
+
+Done on 2026-11-30. `pnpm typecheck` and the suite pass, 1206 tests. On a test daemon at ahpd 7f6fe14c8, neither tab has an *Other* group.
+Both trees match the mockup at 1280 and 760, light and dark.
 

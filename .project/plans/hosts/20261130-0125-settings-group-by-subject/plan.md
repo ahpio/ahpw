@@ -1,7 +1,7 @@
 ---
 title: The settings group by subject
 domain: hosts
-status: planned
+status: active
 priority: medium
 created: 2026-11-30
 revalidated: 2026-11-30
@@ -91,7 +91,7 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the settings group by subject](task-01-the-settings-group-by-subject.md) | todo | - |
+| [01 - the settings group by subject](task-01-the-settings-group-by-subject.md) | done | - |
 | [02 - plugin options follow the grants](task-02-plugin-options-follow-the-grants.md) | todo | 01, and scena 0.9.3 |
 
 ## Risks and tradeoffs
@@ -102,8 +102,8 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-the-settings-group-by-subject.md](task-01-the-settings-group-by-subject.md). Task 02 waits for scena 0.9.3.
+- **Done so far:** task 01 on 2026-11-30.
+- **Next action:** [task-02-plugin-options-follow-the-grants.md](task-02-plugin-options-follow-the-grants.md), once scena 0.9.3 is out.
 - **Open questions:** none.
 - **Watch out for:** `plugins.<id>` uses the plugin id, the same id `x-ahpd/plugins/options` takes; a `null` grant list means every grant.
 

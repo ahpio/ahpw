@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A long chat opens at its newest 20 turns.** The page names a view on every chat subscribe, with "load older" above them.
 - **The connector, agent and computer settings title their sections as the other pages do**, with a line above and an icon before the title.
 - **The browser, canvas, log and changes bars are scena toolbars**, with the toolbar's background and height.
+- **The settings group by subject.** The Host tab has General, Sessions, Chats, Agents, Approvals, Tools, MCP, Pull requests, Automations, Network, Diagnostics and Plugins, and the keys a VS Code window pushes sit beside the host's own. Every key ahpd sends has a section, where 27 went to Other before. The Interface tab uses the same subjects, with Files and Bots added.
 
 ### Fixed
 
