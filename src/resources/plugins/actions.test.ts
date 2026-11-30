@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BindingPath } from '@softov/scena/types';
 import type { ListedPlugin, PluginRow } from '../../bridges/plugins.js';
-import { installListed, reloadOne, togglePlugin } from './actions.js';
+import { installListed, mayToggle, reloadOne, togglePlugin } from './actions.js';
+import { NO_OFFERS } from '../../bridges/offers.js';
 import { INSTALLING } from './state.js';
 
 const { confirm, failed, enablePlugin, disablePlugin, reloadPlugin, installPlugin, refresh } = vi.hoisted(() => ({
@@ -88,5 +89,20 @@ describe('installListed', () => {
     expect(await installListed(store, 'h', listed, '1.2.0')).toBe('bot');
     expect(installPlugin).toHaveBeenCalledWith('h', '@ahpd/bot@1.2.0', listed.marketplace);
     expect(store.seen).toHaveLength(2);
+  });
+});
+
+describe('mayToggle', () => {
+  const offers = { ...NO_OFFERS, methods: ['x-ahpd/plugins/enable', 'x-ahpd/plugins/disable'], methodGrants: { 'x-ahpd/plugins/enable': 'plugin:enable', 'x-ahpd/plugins/disable': 'plugin:disable' } };
+
+  it('needs the grant of the method that turns the plugin the other way', () => {
+    expect(mayToggle(offers, ['plugin:disable'], row(true))).toBe(true);
+    expect(mayToggle(offers, ['plugin:disable'], row(false))).toBe(false);
+    expect(mayToggle(offers, ['plugin:list'], row(true))).toBe(false);
+  });
+
+  it('lets every grant through when nothing is held back, and needs the method offered', () => {
+    expect(mayToggle(offers, null, row(false))).toBe(true);
+    expect(mayToggle({ ...offers, methods: [] }, null, row(false))).toBe(false);
   });
 });

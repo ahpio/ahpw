@@ -5,7 +5,7 @@ import { toolSettings } from '../agent-tools/registry.js';
 
 const schema = (keys: string[]) => ({ type: 'object' as const, properties: Object.fromEntries(keys.map((key) => [key, { type: 'string' as const }])) });
 
-/** The keys a test daemon at ahpd 7f6fe14c8 sent, besides its plugins. */
+/** The keys a test daemon at ahpd ec8d1b2b0 sent, besides its plugins. */
 const HOST_KEYS = [
   'http.proxy', 'http.proxyKerberosServicePrincipal', 'http.noProxy', 'disableRepoInfoTelemetry', 'telemetryLevel', 'editTelemetryEnabled',
   'sessionSyncEnabled', 'codexAgentEnabled', 'terminalAutoApproveEnabled', 'globalAutoApproveEnabled', 'permissions', 'autoApprovePolicyRestricted',
@@ -21,6 +21,7 @@ const HOST_KEYS = [
   'clientQueueBytes', 'replayBytes', 'paths', 'port', 'host', 'httpApi', 'modelApi', 'routes', 'modelGateway', 'updateCheck', 'advancedTools',
   'sessionTools', 'sessionToolsProviders', 'closedChats', 'unofferedModel', 'workspacelessFolder', 'rootOwner', 'turnSenders', 'steerReadBack',
   'backendBackgroundWork', 'agentOrchestrationLimitsScope', 'archiveDirtyWorktree', 'pullRequestLookup', 'wire', 'mcpServers',
+  'silentClients', 'agentOffSessions',
 ];
 
 const keysOf = (groups: ReturnType<typeof settingsGroups>): string[] => groups.flatMap((group) => group.sections.flatMap((section) => section.keys));
@@ -33,7 +34,7 @@ describe('settingsGroups', () => {
   });
 
   it('puts each key the host sends in exactly one section', () => {
-    expect(HOST_KEYS).toHaveLength(88);
+    expect(HOST_KEYS).toHaveLength(90);
     const named = keysOf(settingsGroups(schema(HOST_KEYS)));
     for (const key of HOST_KEYS) expect(named.filter((one) => one === key), key).toHaveLength(1);
   });

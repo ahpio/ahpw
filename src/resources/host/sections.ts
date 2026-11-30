@@ -29,7 +29,7 @@ const HOST: readonly Grouped[] = [
     ['turns', ['turnSenders', 'steerReadBack', 'unofferedModel', 'backendBackgroundWork']],
   ]],
   ['agents', [
-    ['agents', ['codexAgentEnabled', 'copilotMultiRootEnabled', 'claudeMultiRootEnabled', 'codexMultiRootEnabled', 'overlapProviderPreparation', 'sessionModelOptions']],
+    ['agents', ['codexAgentEnabled', 'copilotMultiRootEnabled', 'claudeMultiRootEnabled', 'codexMultiRootEnabled', 'overlapProviderPreparation', 'sessionModelOptions', 'agentOffSessions']],
     ['orchestration', ['agentOrchestrationLimits', 'agentOrchestrationLimitsScope']],
   ]],
   ['approvals', [
@@ -58,7 +58,7 @@ const HOST: readonly Grouped[] = [
     ['listener', ['port', 'host', 'httpApi', 'http', 'routes']],
     ['modelApi', ['modelApi', 'modelGateway']],
     ['proxy', ['http.proxy', 'http.proxyKerberosServicePrincipal', 'http.noProxy', 'systemProxyEnabled']],
-    ['limits', ['clientQueueBytes', 'replayBytes']],
+    ['limits', ['clientQueueBytes', 'replayBytes', 'silentClients']],
   ]],
   ['diagnostics', [
     ['telemetry', ['telemetryLevel', 'editTelemetryEnabled', 'disableRepoInfoTelemetry']],

@@ -6,6 +6,7 @@ import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
 import { useChannel } from '../../bridges/channel.js';
 import { ahpPaths, ROOT } from '../../bridges/data.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
+import { useOwnGrants } from '../../bridges/own-grants.js';
 import type { PeopleState } from '../../bridges/people.js';
 import { availablePlugins, installedFiles, PLUGINS, pluginsReducer, restartNeeded, specEnabled, type InstalledFiles, type ListedPlugin, type PluginRow, type PluginState } from '../../bridges/plugins.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
@@ -59,6 +60,7 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
   const scena = useScena();
   const { t } = useI18n();
   const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
+  const grants = useOwnGrants(host, offers);
   const plugins = useChannel<PeopleState<PluginRow>>(host, PLUGINS.channel, pluginsReducer);
   // The host marks its root once it holds a change only a restart applies.
   const root = useChannel<RootState>(host, ROOT, rootReducer);
@@ -121,12 +123,12 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
           state={<Badge tone={TONE[row.state]} text={t(`plugins/states/${row.state}`)} />}
         />
         {manifest?.description === undefined ? null : <Note>{manifest.description}</Note>}
-        {mayToggle(offers, row) || mayReload(offers) ? (
+        {mayToggle(offers, grants, row) || mayReload(offers) ? (
           <PageActions>
             {mayReload(offers) ? (
               <Button size="sm" label={t('plugins/actions/reimport')} {...said(saidOf(offers, PLUGINS.reload))} onClick={() => void reloadOne(host, id)} />
             ) : null}
-            {mayToggle(offers, row) ? (
+            {mayToggle(offers, grants, row) ? (
               <Button
                 size="sm"
                 label={t(specEnabled(row.spec) ? 'plugins/actions/disable' : 'plugins/actions/enable')}
