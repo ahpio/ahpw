@@ -8,6 +8,7 @@ import { textOf } from '../../bridges/words.js';
 import { confirm } from '../../shell/notify/index.js';
 import { EMOJIcon } from '../emojis.js';
 import { changeOf, type Change } from './words.js';
+import { openSite } from '../../shell/sites/index.js';
 import { commitMeta, createPrMeta, EMPTY_DRAFT, externalFollowUp, operationForm, pullRequestDraft, type PullRequestDraft } from './followup.js';
 
 /** Whether an operation applies to the whole changeset, or to one file. */
@@ -107,7 +108,7 @@ export function useChangeset(host: string, uri: string | undefined): {
   const follow = (followUp: unknown): void => {
     const external = externalFollowUp(followUp);
     if (external !== null) {
-      window.open(external, '_blank', 'noopener');
+      void openSite(external, 'noopener');
       return;
     }
     const content = (followUp as { content?: { uri?: unknown } } | undefined)?.content?.uri;

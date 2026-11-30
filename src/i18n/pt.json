@@ -134,7 +134,9 @@
         "person": "Você será notificado sobre todas as suas sessões",
         "device": "Você será notificado só sobre as sessões iniciadas neste dispositivo",
         "notSwitched": "O host não conseguiu salvar esta mudança"
-      }
+      },
+      "copyLink": "Clique para copiar",
+      "linkCopied": "Copiado"
     },
     "panel": {
       "log": "Log",
@@ -259,6 +261,25 @@
       "showKeyword": "Mostrar",
       "showAction": "Mostrar uma ação",
       "reset": "Redefinir ações"
+    },
+    "sites": {
+      "ask": {
+        "title": "Abrir {site}?",
+        "body": "Este link abre fora do ahpw, numa nova aba. Confira para onde ele vai antes de abrir.",
+        "no": "Não",
+        "copy": "Copiar",
+        "trust": "Confiar no site",
+        "open": "Abrir"
+      },
+      "trusted": {
+        "title": "Sites confiáveis",
+        "hint": "Links para estes sites abrem sem perguntar. A lista fica guardada neste navegador.",
+        "none": "Nenhum site ainda.",
+        "site": "Site",
+        "forget": "Esquecer",
+        "forgetTitle": "Esquecer {site}?",
+        "forgetBody": "Links para este site voltam a perguntar antes de abrir."
+      }
     }
   },
   "close": {
@@ -2233,7 +2254,10 @@
       "openFile": "Abrir",
       "copyRelativePath": "Copiar caminho relativo",
       "download": "Baixar",
-      "downloadFailed": "Não foi possível baixar {name}"
+      "downloadFailed": "Não foi possível baixar {name}",
+      "removeTitle": "Remover {name} desta sessão?",
+      "removeBody": "Sai da lista da sessão. Um agente pode registrá-lo de novo.",
+      "removeConfirm": "Remover"
     },
     "references": {
       "count": {

@@ -5,6 +5,7 @@ import { readTrust, keepTrust, trustPath, withoutAnswer, type TrustAnswers } fro
 import { sendTrust } from '../../bridges/trust-ask.js';
 import { folderLabel } from '../../bridges/words.js';
 import { confirm, failed } from '../../shell/notify/index.js';
+import { forgetSite, TRUSTED_SITES, trustedSites } from '../../shell/sites/index.js';
 
 /**
  * The folders this browser answered about on the host, and a way to take an
@@ -45,6 +46,43 @@ export function TrustedFolders({ host, heading }: { host: string; /** Drawn in p
             { key: 'folder', label: t('trust/host/folder'), sortable: true, render: ([uri]) => <code>{folderLabel(uri)}</code> },
             { key: 'answer', label: t('trust/host/answer'), render: ([, trusted]) => t(trusted ? 'trust/host/trusted' : 'trust/host/untrusted') },
             { key: 'forget', label: '', align: 'right', render: ([uri, trusted]) => <Button label={t('trust/host/forget')} size="sm" onClick={() => void forget(uri, trusted)} /> },
+          ]}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * The sites this browser trusts, whose links open without a question, and a
+ * way to forget one once the person confirms it. The list is the browser's,
+ * the same on every host.
+ */
+export function TrustedSites({ heading }: { /** Drawn in place of the plain title. */ heading?: ReactNode }): ReactElement {
+  const { t } = useI18n();
+  const sites = useStore<string[]>(TRUSTED_SITES) ?? trustedSites();
+
+  const forget = async (site: string): Promise<void> => {
+    const asked = await confirm({
+      title: t('shell/sites/trusted/forgetTitle', { site }),
+      body: t('shell/sites/trusted/forgetBody'),
+      confirmLabel: t('shell/sites/trusted/forget'),
+      tone: 'danger',
+    });
+    if (asked) forgetSite(site);
+  };
+
+  return (
+    <>
+      {heading ?? <Text variant="h3" text={t('shell/sites/trusted/title')} />}
+      <Note>{t('shell/sites/trusted/hint')}</Note>
+      {sites.length === 0 ? <Note>{t('shell/sites/trusted/none')}</Note> : (
+        <Listable<string>
+          items={sites}
+          getKey={(site) => site}
+          columns={[
+            { key: 'site', label: t('shell/sites/trusted/site'), sortable: true, render: (site) => <code>{site}</code> },
+            { key: 'forget', label: '', align: 'right', render: (site) => <Button label={t('shell/sites/trusted/forget')} size="sm" onClick={() => void forget(site)} /> },
           ]}
         />
       )}

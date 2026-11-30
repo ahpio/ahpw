@@ -6,6 +6,7 @@ import { hostSaid } from '../../bridges/said.js';
 import { CopyButton } from '../../ui/control/CopyButton.js';
 import { ALERT_LEVELS } from '../../shell/view/AlertList.js';
 import { signedInOf } from './form.js';
+import { openSite } from '../../shell/sites/index.js';
 import './signin.css';
 import './sign-in-step.css';
 
@@ -69,7 +70,7 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
         setBusy(false);
         setStarted(next);
         if (next.flow === 'code') {
-          window.open(next.url, '_blank', 'noopener');
+          void openSite(next.url, 'noopener');
           return;
         }
         awaitSignIn(host, next.state, Date.now() + next.expires * 1000).then(

@@ -134,7 +134,9 @@
         "person": "Recibirás notificaciones de todas tus sesiones",
         "device": "Recibirás notificaciones solo de las sesiones iniciadas en este dispositivo",
         "notSwitched": "El host no pudo guardar este cambio"
-      }
+      },
+      "copyLink": "Haz clic para copiar",
+      "linkCopied": "Copiado"
     },
     "panel": {
       "log": "Registro",
@@ -259,6 +261,25 @@
       "showKeyword": "Mostrar",
       "showAction": "Mostrar una acción",
       "reset": "Restablecer acciones"
+    },
+    "sites": {
+      "ask": {
+        "title": "¿Abrir {site}?",
+        "body": "Este enlace se abre fuera de ahpw, en una pestaña nueva. Comprueba adónde va antes de abrirlo.",
+        "no": "No",
+        "copy": "Copiar",
+        "trust": "Confiar en el sitio",
+        "open": "Abrir"
+      },
+      "trusted": {
+        "title": "Sitios de confianza",
+        "hint": "Los enlaces a estos sitios se abren sin preguntar. La lista se guarda en este navegador.",
+        "none": "Aún no hay sitios.",
+        "site": "Sitio",
+        "forget": "Olvidar",
+        "forgetTitle": "¿Olvidar {site}?",
+        "forgetBody": "Los enlaces a este sitio vuelven a preguntar antes de abrirse."
+      }
     }
   },
   "close": {
@@ -2233,7 +2254,10 @@
       "openFile": "Abrir",
       "copyRelativePath": "Copiar ruta relativa",
       "download": "Descargar",
-      "downloadFailed": "No se pudo descargar {name}"
+      "downloadFailed": "No se pudo descargar {name}",
+      "removeTitle": "¿Quitar {name} de esta sesión?",
+      "removeBody": "Sale de la lista de la sesión. Un agente puede registrarlo de nuevo.",
+      "removeConfirm": "Quitar"
     },
     "references": {
       "count": {

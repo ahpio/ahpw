@@ -18,6 +18,7 @@ import { ARTIFACT_ICON, ARTIFACT_TYPES, artifactName, copyOf, openOf, relativeOf
 import { downloadFile } from '../folders/actions.js';
 import { failed } from '../../shell/notify/index.js';
 import { copyText } from '../../ui/control/CopyButton.js';
+import { openSite } from '../../shell/sites/index.js';
 
 /** The slot the composer's `/` commands are offered in. */
 export const COMPOSER_SLOT = 'ahp:input/';
@@ -283,18 +284,18 @@ export function pullRequestRows(pullRequests: readonly PullRequest[], open: (hos
 }
 
 /** The picker entries of one pull request: open it, copy its URL, and remove it when an artifact records it and the host allows. */
-export function pullRequestItems(pullRequest: PullRequest, removes: boolean, remove: (artifactId: string) => void): PickerAction[] {
+export function pullRequestItems(pullRequest: PullRequest, removes: boolean, remove: (artifactId: string, name: string) => void): PickerAction[] {
   const close = (host: HostCtx): void => host.closeMenu();
   const artifactId = pullRequest.artifactId;
   return [
     {
       title: translate('sessions/pullRequests/openOnGitHub'),
       description: pullRequest.repository,
-      onSelect: (host) => { close(host); window.open(pullRequest.url, '_blank', 'noopener,noreferrer'); },
+      onSelect: (host) => { close(host); void openSite(pullRequest.url); },
     },
     { title: translate('sessions/pullRequests/copyUrl'), description: pullRequest.url, onSelect: (host) => { close(host); void copyText(pullRequest.url); } },
     ...(removes && artifactId !== undefined
-      ? [{ title: translate('sessions/pullRequests/remove'), description: translate('sessions/pullRequests/removeHint'), onSelect: (host: HostCtx) => { close(host); remove(artifactId); } }]
+      ? [{ title: translate('sessions/pullRequests/remove'), description: translate('sessions/pullRequests/removeHint'), onSelect: (host: HostCtx) => { close(host); remove(artifactId, pullRequest.title ?? pullRequest.url); } }]
       : []),
   ];
 }
@@ -355,7 +356,7 @@ export function artifactItems(artifact: Artifact, at: { host: string; folder: st
   const relative = relativeOf(artifact, at.folder);
   const kind = artifact.isArtifact ? 'artifacts' : 'references';
   return [
-    ...(target.kind === 'web' ? [{ title: translate('sessions/artifacts/openTab'), description: target.url, onSelect: (host: HostCtx) => { close(host); window.open(target.url, '_blank', 'noopener,noreferrer'); } }] : []),
+    ...(target.kind === 'web' ? [{ title: translate('sessions/artifacts/openTab'), description: target.url, onSelect: (host: HostCtx) => { close(host); void openSite(target.url); } }] : []),
     ...(target.kind === 'file' ? [{ title: translate('sessions/artifacts/openFile'), description: artifactName(artifact), onSelect: (host: HostCtx) => { close(host); at.run('ahp.openFile', { host: at.host, uri: target.uri }); } }] : []),
     ...(copy === undefined ? [] : [{ title: copy.label, description: copy.text, onSelect: (host: HostCtx) => { close(host); void copyText(copy.text); } }]),
     ...(relative === undefined ? [] : [{ title: translate('sessions/artifacts/copyRelativePath'), description: relative, onSelect: (host: HostCtx) => { close(host); void copyText(relative); } }]),
@@ -526,7 +527,7 @@ export function registerComposerCommands(scena: Scena): Disposable {
         const api = apiOf(ctx);
         const pullRequests = api?.pullRequests?.() ?? [];
         const removes = api?.removesArtifacts?.() ?? false;
-        const remove = (artifactId: string): void => api?.removeArtifact?.(artifactId);
+        const remove = (artifactId: string, name: string): void => api?.removeArtifact?.(artifactId, name);
         const listOf = (pullRequest: PullRequest): ListSpec => ({
           title: translate('sessions/pullRequests/title'),
           sentinel: '/session.pr',
