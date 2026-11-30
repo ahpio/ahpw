@@ -58,7 +58,7 @@ describe('connectorRows', () => {
     expect(rows.map((one) => one.dot)).toEqual(['failed', 'failed', 'attention', 'ok']);
   });
 
-  it('turns a row red with its first error alert, and says it on its line', () => {
+  it('turns a row red with an error alert, and says its alerts on its lines, errors first', () => {
     const alerts: ConnectorRow['alerts'] = [
       { level: 'warning', text: 'The last call failed.', ref: 'call' },
       { level: 'error', text: 'The sign-in has expired.', ref: 'check' },
@@ -66,9 +66,9 @@ describe('connectorRows', () => {
     ];
     const [red] = connectorRows([entry({ ...row('ci', 'webhook', 'user:ana', 'ready', 'CI deploys'), alerts })], 'adapter', WORDS);
     expect(red?.dot).toBe('failed');
-    expect(red?.lines).toEqual(['ci \u{00B7} Me', 'The sign-in has expired.']);
+    expect(red?.lines).toEqual(['ci \u{00B7} Me', 'The sign-in has expired.', 'A later error. +1']);
     const [calm] = connectorRows([entry({ ...row('ci', 'webhook', 'user:ana', 'ready', 'CI deploys'), alerts: alerts.slice(0, 1) })], 'adapter', WORDS);
-    expect([calm?.dot, calm?.lines]).toEqual(['ok', ['ci \u{00B7} Me']]);
+    expect([calm?.dot, calm?.lines]).toEqual(['ok', ['ci \u{00B7} Me', 'The last call failed.']]);
   });
 
   it('gives a failed and a disabled connector their dots', () => {
