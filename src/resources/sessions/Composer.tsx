@@ -52,7 +52,7 @@ import { EMOJIcon } from '../emojis.js';
 import { attachmentPath, fromFiles, resourceAttachment, sameAttachment, withRanges, withToken } from './attachments.js';
 import { AddButton, Attached } from './Attached.js';
 import { useComposerDrop } from './composer-drop.js';
-import { failed, warn } from '../../shell/notify/index.js';
+import { confirm, failed, warn } from '../../shell/notify/index.js';
 import { COMPOSER_FOCUS, hostCommands, registerHostCommands, type HostCommand } from './host-commands.js';
 import { useAgentIconSrc } from '../agents/icons.js';
 import { shellsOf } from './shell-list.js';
@@ -174,9 +174,18 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [pullRequests, summary.status, sessionKey, closedMerged],
   );
+  // Asked first: one click on a picker row is easy to make by mistake, and nothing shows afterwards that an entry left.
   const removeArtifact = (artifactId: string, name?: string): void => {
-    hostBridge(host).request('vscode/removeSessionArtifact' as never, { session: summary.resource, artifactId } as never)
-      .catch((error: unknown) => failed(name === undefined ? t('sessions/pullRequests/removeFailed') : t('sessions/artifacts/removeFailed', { name }), error));
+    void confirm({
+      title: t('sessions/artifacts/removeTitle', { name: name ?? artifactId }),
+      body: t('sessions/artifacts/removeBody'),
+      confirmLabel: t('sessions/artifacts/removeConfirm'),
+      tone: 'danger',
+    }).then((yes) => {
+      if (!yes) return;
+      hostBridge(host).request('vscode/removeSessionArtifact' as never, { session: summary.resource, artifactId } as never)
+        .catch((error: unknown) => failed(name === undefined ? t('sessions/pullRequests/removeFailed') : t('sessions/artifacts/removeFailed', { name }), error));
+    });
   };
   // Folded or not, kept per browser; it opens unfolded.
   const [folded, setFolded] = useState(() => readChoice(FOLDED_KEY, ['open', 'folded'], 'open') === 'folded');

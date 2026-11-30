@@ -43,6 +43,7 @@ import { registerFiles } from '../resources/files/index.js';
 import { registerChanges } from '../resources/changes/index.js';
 import { registerBrowser } from './browser/index.js';
 import { registerNotifications } from './notify/index.js';
+import { registerSites } from './sites/index.js';
 import { registerPanel, registerPanelHide } from './panel/index.js';
 import { registerTerminals } from '../resources/terminals/index.js';
 import { registerBuiltinThemes } from '@softov/scena/themes';
@@ -149,6 +150,7 @@ export function registerShell(scena: Scena): Disposable {
     { dispose: subscribeI18n(() => applySidebarShell(scena)) },
     // First, so anything registered after it can say something.
     registerNotifications(scena),
+    registerSites(scena),
     registerThemeController(scena, { idKey: THEME_ID_KEY, modeKey: THEME_MODE_KEY }),
 
     registerShellCommands(scena),

@@ -10,6 +10,7 @@ import { changedKeys } from './config.js';
 import { interfaceGroups, settingsGroups } from './sections.js';
 import { keepSettingsTab, settingsTab, type SettingsPlace } from './place.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
+import { TrustedSites } from './Trusted.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
 import { yamlView } from '../editor/yamlView.js';
 import './settings.css';
@@ -143,6 +144,7 @@ function InterfaceSettings(): ReactElement {
       <PageActions>
         <Note inline>{t('host/settings/ui/atOnce')}</Note>
       </PageActions>
+      <TrustedSites />
     </div>
   );
 }
