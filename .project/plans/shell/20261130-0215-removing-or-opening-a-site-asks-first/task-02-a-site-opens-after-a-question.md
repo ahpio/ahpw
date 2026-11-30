@@ -1,6 +1,6 @@
 ---
 title: A site opens after a question
-status: todo
+status: done
 depends: [task-01-the-question-takes-more-buttons.md]
 layer: "shell sites"
 refs:
@@ -22,7 +22,7 @@ A listener on the document sends every outside `<a>` to `openSite`.
 - `CREATE: src/shell/sites/open.ts` - `openSite`, which asks and opens.
 - `CREATE: src/shell/sites/guard.ts` - `guardLinks`, the document listener.
 - `CREATE: src/shell/sites/index.ts` - `registerSites`, which loads the list and adds the listener.
-- `CREATE: src/shell/sites/sites.test.ts` - cases for the list, `openSite` and the listener.
+- `CREATE: src/shell/sites/sites.dom.test.ts` - cases for the list, `openSite` and the listener, in jsdom.
 - `UPDATE: src/shell/register-shell.tsx` - call `registerSites`.
 - `UPDATE: src/resources/sessions/composer-commands.ts:293` - open with `openSite`.
 - `UPDATE: src/resources/sessions/composer-commands.ts:358` - open with `openSite`.
@@ -44,12 +44,14 @@ A listener on the document sends every outside `<a>` to `openSite`.
 
 ## Validation
 
-- `sites.test.ts`: `siteOf` answers the origin, and `undefined` for `mailto:` and a bad URL.
-- `sites.test.ts`: `trustSite` and `forgetSite` change the store and `localStorage`.
-- `sites.test.ts`: `openSite` opens a trusted site at once, and asks for another.
-- `sites.test.ts`: each answer does what it names, and No opens nothing.
-- `sites.test.ts`: the listener stops an outside link and leaves a link on the page's origin.
+- `sites.dom.test.ts`: `siteOf` answers the origin, and `undefined` for `mailto:` and a bad URL.
+- `sites.dom.test.ts`: `trustSite` and `forgetSite` change the store and `localStorage`.
+- `sites.dom.test.ts`: `openSite` opens a trusted site at once, and asks for another.
+- `sites.dom.test.ts`: each answer does what it names, and No opens nothing.
+- `sites.dom.test.ts`: the listener stops an outside link and leaves a link on the page's origin.
 - Run `pnpm vitest run src/shell/sites`; every case passes.
 
 ## Resume
+
+Done 2026-11-30. The test file is `sites.dom.test.ts`, since the listener needs a document. `opensAtOnce` in `open.ts` is the one test the listener and `openSite` share.
 
