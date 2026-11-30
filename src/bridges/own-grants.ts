@@ -21,6 +21,19 @@ export type OwnGrants = readonly string[] | null;
 /** Whether the reader holds a grant; `null` holds every one. */
 export const mayDo = (grants: OwnGrants, grant: string): boolean => grants === null || holds(grants, grant);
 
+/** Whether the host offers the method and the reader holds the grant it names for it; a method that names none asks only to be offered. */
+export const mayCall = (offers: Offers, grants: OwnGrants, method: string): boolean => {
+  if (!offers.methods.includes(method)) return false;
+  const grant = offers.methodGrants?.[method];
+  return grant === undefined || mayDo(grants, grant);
+};
+
+/** Whether the reader holds the grant the host names for listing the channel `scheme`; a channel that names none is open. */
+export const mayReadChannel = (offers: Offers, grants: OwnGrants, scheme: string): boolean => {
+  const grant = offers.channelGrants?.[scheme];
+  return grant === undefined || mayDo(grants, grant);
+};
+
 /** A kind of record the host keeps and a person edits. */
 export type EditedDomain = PeopleDomain | 'policies';
 

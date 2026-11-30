@@ -77,6 +77,7 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 | ahpw reads each grant from the host: `channelGrants` for the list and a new `methodGrants` for each method | (defaulted: clients draw only what the host sends) | 02 |
 | A host that names no grant for a method gates it only by the offered methods, as today | (defaulted: an older host) | 02 |
 | A save sends each part on its own; when one part fails, the error names that part | (defaulted, in the brief) | 02 |
+| `silentClients` goes in Network > Limits, and `agentOffSessions` in Agents > Agents | (defaulted: two keys ahpd main added after the mockup, each beside the keys of its subject) | 02 |
 | A plugin key the json view removes is not sent; the plugin page's Remove takes a plugin out | (defaulted: a removal from settings would send `null` for the whole plugin) | 02 |
 
 ## Proposed architecture
@@ -92,7 +93,7 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 | Task | Status | Depends on |
 | --- | --- | --- |
 | [01 - the settings group by subject](task-01-the-settings-group-by-subject.md) | done | - |
-| [02 - plugin options follow the grants](task-02-plugin-options-follow-the-grants.md) | todo | 01, and scena 0.9.3 |
+| [02 - plugin options follow the grants](task-02-plugin-options-follow-the-grants.md) | done | 01, and scena 0.9.3 |
 
 ## Risks and tradeoffs
 
@@ -102,17 +103,17 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 
 ## Resume state
 
-- **Done so far:** task 01 on 2026-11-30.
-- **Next action:** [task-02-plugin-options-follow-the-grants.md](task-02-plugin-options-follow-the-grants.md), once scena 0.9.3 is out.
+- **Done so far:** tasks 01 and 02 on 2026-11-30. [implemented.md](implemented.md) says what was built.
+- **Next action:** Softov reviews the settings and the plugin page, and says built.
 - **Open questions:** none.
 - **Watch out for:** `plugins.<id>` uses the plugin id, the same id `x-ahpd/plugins/options` takes; a `null` grant list means every grant.
 
 ## Final verification checklist
 
-- [ ] Every screen matches `.scratch/mockups/settings-groups.html`, at 1280 and 760, light and dark.
-- [ ] Every key a test daemon sends has a section, on both tabs.
-- [ ] A person with `plugin:list` only sees the plugin sections locked, on the settings and on the plugin page.
-- [ ] That person still saves the host keys they may change.
-- [ ] A person without `plugin:list` sees no Plugins group.
-- [ ] A person with `plugin:options` saves an option from the settings, and the host takes it without `config:change`.
-- [ ] `pnpm typecheck` and the ahpw suite pass.
+- [x] Every screen matches `.scratch/mockups/settings-groups.html`, at 1280 and 760, light and dark.
+- [x] Every key a test daemon sends has a section, on both tabs.
+- [x] A person with `plugin:list` only sees the plugin sections locked, on the settings and on the plugin page.
+- [x] That person still saves the host keys they may change.
+- [x] A person without `plugin:list` sees no Plugins group.
+- [x] A person with `plugin:options` saves an option from the settings, and the host takes it without `config:change`.
+- [x] `pnpm typecheck` and the ahpw suite pass.

@@ -6,6 +6,7 @@ import { ahpPaths, ROOT } from '../../bridges/data.js';
 import { rootReducer, type RootState } from '@microsoft/agent-host-protocol';
 import { useChannelOnEach } from '../../bridges/channel.js';
 import { refKey, refOf, useEach, useHostNames, useShownHosts } from '../../bridges/hosts.js';
+import { useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import type { PeopleState } from '../../bridges/people.js';
 import { availablePlugins, PLUGINS, pluginsReducer, restartNeeded, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
@@ -37,6 +38,7 @@ export default function PluginsExplorer(): ReactElement {
   const multi = embedMode() === 'multi';
   const { states, errors } = useChannelOnEach<PeopleState<PluginRow>>(hosts, PLUGINS.channel, pluginsReducer);
   const offers = useEach<Offers>(hosts.map((host) => ahpPaths(host).offers));
+  const grants = useOwnGrantsOnEach(hosts, offers);
   const roots = useChannelOnEach<RootState>(hosts, ROOT, rootReducer);
   const active = useStore<{ host: string; id: string }>(ACTIVE_PLUGIN);
   const activeListed = useStore<{ host: string; id: string; marketplace: string }>(ACTIVE_LISTED);
@@ -70,7 +72,7 @@ export default function PluginsExplorer(): ReactElement {
       const held = offers[hosts.indexOf(host)] ?? NO_OFFERS;
       return [
         { title: t('plugins/actions/open'), onSelect: (picker) => { picker.closeMenu(); open(refKey(host, id)); } },
-        ...(mayToggle(held, row) ? [{
+        ...(mayToggle(held, grants[hosts.indexOf(host)] ?? [], row) ? [{
           title: t(specEnabled(row.spec) ? 'plugins/actions/disable' : 'plugins/actions/enable'),
           group: 'more',
           onSelect: (picker: { closeMenu: () => void }) => { picker.closeMenu(); void togglePlugin(host, id, row); },
@@ -93,7 +95,7 @@ export default function PluginsExplorer(): ReactElement {
       menu,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosts, states, offers, hostName, grouping, t]);
+  }, [hosts, states, offers, grants, hostName, grouping, t]);
 
   const listedEntries: ListedEntry[] = useMemo(
     () => listing.flatMap((host) => (listed[host] ?? []).map((plugin) => ({ host, hostName: hostName(host), plugin }))),

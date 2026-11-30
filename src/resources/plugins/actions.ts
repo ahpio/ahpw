@@ -1,14 +1,15 @@
 import { translate } from '@softov/scena';
 import { hostBridge, ROOT } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
+import { mayCall, type OwnGrants } from '../../bridges/own-grants.js';
 import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
 import { confirm, failed } from '../../shell/notify/index.js';
 import type { BindingPath } from '@softov/scena/types';
 import { INSTALLING, installKey } from './state.js';
 
-/** Whether the host offers the command that turns this plugin the other way. */
-export function mayToggle(offers: Offers, row: PluginRow): boolean {
-  return offers.methods.includes(specEnabled(row.spec) ? PLUGINS.disable : PLUGINS.enable);
+/** Whether the host offers the command that turns this plugin the other way, and the reader holds its grant. */
+export function mayToggle(offers: Offers, grants: OwnGrants, row: PluginRow): boolean {
+  return mayCall(offers, grants, toggleMethod(row));
 }
 
 /** The command that turns this plugin the other way. */

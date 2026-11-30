@@ -2702,7 +2702,9 @@
       "tabs": {
         "host": "Host",
         "ui": "Interfaz"
-      }
+      },
+      "pluginNotSaved": "{plugin} no se guardó",
+      "pluginLocked": "Puedes ver los ajustes de este plugin, pero no cambiarlos."
     }
   },
   "bridges": {
@@ -3283,7 +3285,8 @@
       "reset": "Restablecer",
       "saved": "Guardado. El cambio se aplica la próxima vez que se inicie el host.",
       "failed": "No se pudo guardar la opción",
-      "none": "Este plugin no tiene opciones para configurar aquí. Los plugins desactivados o que no se cargaron no muestran ninguna."
+      "none": "Este plugin no tiene opciones para configurar aquí. Los plugins desactivados o que no se cargaron no muestran ninguna.",
+      "locked": "Puedes ver estas opciones, pero no cambiarlas."
     },
     "restart": "Hay un cambio pendiente. Reinicia el host para aplicarlo.",
     "restartShort": "Reinicia el host para aplicar tu último cambio.",
