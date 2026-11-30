@@ -34,6 +34,8 @@ export interface Offers {
   providers: Record<string, Provider>;
   /** The grant each channel's list asks, by its scheme; absent from a host that names none. */
   channelGrants?: Record<string, string>;
+  /** The grant each method asks, by its name; absent from a host that names none. */
+  methodGrants?: Record<string, string>;
   /** Every subject a grant may name, with its operations and groups; absent from a host that sends none. */
   catalog?: GrantCatalog;
   /** Who this connection is, `user:<id>` or `root:<host>`; absent on a host with no users. */
@@ -95,6 +97,16 @@ function channelWordsOf(value: unknown): Record<string, ChannelWords> {
   return words;
 }
 
+/** Each method's grant, from a list of `{ method, grant }` entries; a map, as an older ahpd sent, has none. */
+function methodGrantsOf(value: unknown): Record<string, string> {
+  const grants: Record<string, string> = {};
+  for (const one of Array.isArray(value) ? value : []) {
+    const entry = bag(one);
+    if (typeof entry?.method === 'string' && typeof entry.grant === 'string' && entry.grant !== '') grants[entry.method] = entry.grant;
+  }
+  return grants;
+}
+
 /** Each channel's grant, from a list of `{ scheme, grant }` entries. */
 function channelGrantsOf(value: unknown): Record<string, string> {
   const grants: Record<string, string> = {};
@@ -114,6 +126,7 @@ export function offersOf(meta: unknown): Offers {
   }
   const principal = ahpdKey(meta, 'principal');
   const channelGrants = channelGrantsOf(ahpdKey(meta, 'channels'));
+  const methodGrants = methodGrantsOf(ahpdKey(meta, 'methods'));
   const catalog = grantCatalog(meta);
   return {
     methods: namesOf(ahpdKey(meta, 'methods'), 'method'),
@@ -122,6 +135,7 @@ export function offersOf(meta: unknown): Offers {
     channelWords: channelWordsOf(ahpdKey(meta, 'channels')),
     providers,
     ...(Object.keys(channelGrants).length === 0 ? {} : { channelGrants }),
+    ...(Object.keys(methodGrants).length === 0 ? {} : { methodGrants }),
     ...(Object.keys(catalog).length === 0 ? {} : { catalog }),
     ...(typeof principal === 'string' && principal !== '' ? { principal } : {}),
     ...(bag(meta)?.['vscode.removeSessionArtifact'] === true ? { removesArtifacts: true as const } : {}),

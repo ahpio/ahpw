@@ -2702,7 +2702,9 @@
       "tabs": {
         "host": "Host",
         "ui": "Interface"
-      }
+      },
+      "pluginNotSaved": "{plugin} was not saved",
+      "pluginLocked": "You can see this plugin's settings but not change them."
     }
   },
   "bridges": {
@@ -3283,7 +3285,8 @@
       "reset": "Reset",
       "saved": "Saved. The change applies the next time the host starts.",
       "failed": "Couldn't save the option",
-      "none": "This plugin has no options to set here. Plugins that are off or didn't load show none."
+      "none": "This plugin has no options to set here. Plugins that are off or didn't load show none.",
+      "locked": "You can see these options but not change them."
     },
     "restart": "There's a change waiting to be applied. Restart the host to apply it.",
     "restartShort": "Restart the host to apply your last change.",

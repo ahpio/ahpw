@@ -1,6 +1,6 @@
 ---
 title: Plugin options follow the grants
-status: todo
+status: done
 depends: [task-01-the-settings-group-by-subject.md]
 layer: "bridges, resources/host, resources/plugins"
 refs:
@@ -70,4 +70,9 @@ The plugin page uses the same checks.
 - On a test daemon with users, check by hand as a person with `plugin:list` only, with `plugin:options`, and without `plugin:list`.
 
 ## Resume
+
+Done on 2026-11-30. `pnpm typecheck` and the suite pass, 1239 tests.
+A test daemon at ahpd ec8d1b2b0 with three users showed each case of *Validation* by hand.
+That daemon sent two keys the mockup did not have, `silentClients` and `agentOffSessions`; the plan's *Answers* places them.
+A locked plugin says so in its description, under its title, because the sections view draws no line of its own there.
 
