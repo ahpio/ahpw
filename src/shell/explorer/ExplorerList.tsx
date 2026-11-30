@@ -28,6 +28,8 @@ export interface Row {
   title: string;
   time?: string;
   lines: ReactNode[];
+  /** What hovering the row says, such as every alert its lines cut short. */
+  tip?: string;
   menu: PickerAction[];
   /** Drawn bold: something a person has not looked at yet. */
   strong?: boolean;
@@ -174,6 +176,7 @@ const ListRow = memo(function ListRow({ row, selected, drags, acts }: { row: Row
       aria-selected={selected}
       tabIndex={0}
       className="web-row"
+      title={row.tip}
       data-selected={selected ? 'true' : 'false'}
       onClick={() => acts.open(row.key)}
       {...(drags ? { draggable: true, onDragStart: (event: DragEvent<HTMLElement>) => acts.dragStart(event, row), onDragEnd: (event: DragEvent<HTMLElement>) => acts.dragEnd(event, row) } : {})}

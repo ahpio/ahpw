@@ -46,7 +46,7 @@ describe('pluginRows', () => {
   it('shows the version, and a failed load over the configured state', () => {
     const alerts = [{ level: 'warning' as const, text: 'no logo' }, { level: 'error' as const, text: 'apply threw' }];
     const [row] = pluginRows([entry('bot', { version: '0.14.0', loaded: false, alerts })], 'state', WORDS);
-    expect(row?.lines).toEqual(['0.14.0', 'apply threw']);
+    expect(row?.lines).toEqual(['0.14.0', 'apply threw', 'no logo']);
     expect(row?.dot).toBe('failed');
     expect(row?.dotLabel).toBe('Did not load');
   });
@@ -57,7 +57,7 @@ describe('pluginRows', () => {
       entry('b', { loaded: true, alerts: [{ level: 'warning', text: 'no logo' }] }),
     ], 'state', WORDS);
     expect([failing?.dot, failing?.dotLabel]).toEqual(['failed', 'Has errors']);
-    expect([warned?.dot, warned?.lines]).toEqual(['ok', []]);
+    expect([warned?.dot, warned?.lines]).toEqual(['ok', ['no logo']]);
   });
 
   it('starts a row with the host name in a window with every host', () => {
