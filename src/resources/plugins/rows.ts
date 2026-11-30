@@ -4,6 +4,7 @@ import { PLUGIN_STATES, type ListedPlugin, type PluginRow, type PluginState } fr
 import type { Dot, Row } from '../../shell/explorer/ExplorerList.js';
 import { EMOJIcon } from '../emojis.js';
 import { arrange } from '../sessions/grouping.js';
+import { alertLines, alertTip } from '../../shell/explorer/alertLines.js';
 
 /** How the list groups its plugins. */
 export type PluginGrouping = 'state' | 'category';
@@ -91,8 +92,9 @@ export function pluginRows(entries: readonly PluginEntry[], by: PluginGrouping, 
           .filter((bit) => bit !== undefined).join(' \u{00B7} '),
         ...(row.problem === undefined ? [] : [row.problem]),
         // ahpd repeats a configured problem as the load's; one line says it.
-        ...(error === undefined || error.text === row.problem ? [] : [error.text]),
+        ...alertLines(row.alerts, [row.problem]),
       ].filter((line) => line !== ''),
+      ...(alertTip(row.alerts) === undefined ? {} : { tip: alertTip(row.alerts) as string }),
       menu: words.menu(entry),
       group: { key: group.key, label: group.label },
     };
