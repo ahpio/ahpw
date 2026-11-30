@@ -134,7 +134,9 @@
         "person": "You'll be notified about all your sessions",
         "device": "You'll be notified only about sessions started on this device",
         "notSwitched": "The host couldn't save this change"
-      }
+      },
+      "copyLink": "Click to copy",
+      "linkCopied": "Copied"
     },
     "panel": {
       "log": "Log",
@@ -259,6 +261,25 @@
       "showKeyword": "Show",
       "showAction": "Show an action",
       "reset": "Reset actions"
+    },
+    "sites": {
+      "ask": {
+        "title": "Open {site}?",
+        "body": "This link opens outside ahpw, in a new tab. Check where it goes before you open it.",
+        "no": "No",
+        "copy": "Copy",
+        "trust": "Trust site",
+        "open": "Open"
+      },
+      "trusted": {
+        "title": "Trusted sites",
+        "hint": "Links to these sites open without asking. The list is kept in this browser.",
+        "none": "No sites yet.",
+        "site": "Site",
+        "forget": "Forget",
+        "forgetTitle": "Forget {site}?",
+        "forgetBody": "Links to this site ask again before they open."
+      }
     }
   },
   "close": {
@@ -2233,7 +2254,10 @@
       "openFile": "Open",
       "copyRelativePath": "Copy Relative Path",
       "download": "Download",
-      "downloadFailed": "Could not download {name}"
+      "downloadFailed": "Could not download {name}",
+      "removeTitle": "Remove {name} from this session?",
+      "removeBody": "It leaves the session's list. An agent can record it again.",
+      "removeConfirm": "Remove"
     },
     "references": {
       "count": {

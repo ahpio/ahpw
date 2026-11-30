@@ -155,6 +155,6 @@ export function registerNotifications(scena: Scena): Disposable {
   );
 }
 
-export { choose, confirm } from './confirm.js';
+export { ask, choose, confirm, type ConfirmButton } from './confirm.js';
 export { done, failed, warn } from './say.js';
 export { getNotifications, tryNotify } from './context.js';
