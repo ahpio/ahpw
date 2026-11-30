@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.0-rc.1] - 2026-11-30
+
+A candidate for ahpd 0.16.0-rc.4, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.15 and 0.16, and the 0.16 release candidates.
+
 ### Added
 
 - **Usage by tag.** On a host that keeps tags, the usage Group menu has By tag: a row for each tag, and None for usage with no tag. A record with two tags counts under both. A record's details show its tags under Where, and a host without tags has one row saying so.
@@ -14,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **An agent can run ahpw's commands.** It lists them and runs the ones set to Ask, Notify or Run, in the Tools panel or the Interface settings. Ask shows Allow, Always allow and Deny on the call in the chat. Every command starts Off.
 - **Agent tools on a page without https.** On plain http away from `localhost`, the Tools panel and the Interface settings show **Without https**, off by default. On, the windows agree among themselves which one runs an agent's calls, and the agent gets ahpw's commands. With two windows open on one session, a call can run in both.
 - **`ahpw serve` and `pnpm dev` serve https.** `tlsCert` and `tlsKey` in `~/.config/ahpw/config.json`, or `--tls-cert` and `--tls-key`, name the certificate and its key. `domain` (`--domain`) is the name the page is reached by, and a page there may open the socket. A page on plain http away from `localhost` has no `navigator.locks`, so an agent got none of ahpw's commands there.
+- **A page outside ahpw opens after a question.** A link or a command that leaves the page asks first and shows the whole URL, which copies on a click. No opens nothing, Copy copies the URL, Trust site opens it and every later page of that site at once, and Open opens it this once. Settings > Interface lists the trusted sites, each with Forget.
 
 ### Changed
 
@@ -24,7 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A field's hint shows above its control**, as in scena, not below it.
 - **A read-only text field shows a lock** at the end of its box.
 - **On the bot form, Model has a hint where Agent has one, and a new bot's Name has one beside Owner**, so the fields in each row line up.
-- **ahpw builds against `@ahpd/sdk` 0.16.0-rc.2**, and its peer range takes 0.15 and 0.16. ahpw knows when a host keeps tags, and an agent's or a connector's put sends them when it has them.
+- **ahpw builds against `@ahpd/sdk` 0.16.0-rc.4**, and its peer range takes 0.15, 0.16 and the 0.16 release candidates. ahpw knows when a host keeps tags, and an agent's or a connector's put sends them when it has them.
 - **ahpw builds on AHP 1.1.0**, one copy of `@microsoft/agent-host-protocol` shared with `@ahpd/sdk`.
 - **A host that speaks AHP 1.1.0 is offered it first.** Every `initialize` offers `1.1.0`, `1.0.0`, `0.10.0` and `0.9.0`, in that order.
 - **A long chat opens at its newest 20 turns.** The page names a view on every chat subscribe, with "load older" above them.
@@ -33,6 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The settings group by subject.** The Host tab has General, Sessions, Chats, Agents, Approvals, Tools, MCP, Pull requests, Automations, Network, Diagnostics and Plugins, and the keys a VS Code window pushes sit beside the host's own. Every key ahpd sends has a section, where 27 went to Other before. The Interface tab uses the same subjects, with Files and Bots added.
 - **A plugin's options follow the plugin grants.** The settings show the Plugins group only to a person who may list plugins. A plugin's options and its Enabled are locked, with a line saying so, unless the person holds the grant of the method that saves them, and Save sends them through the plugin methods. The plugin page locks its options and hides Enable or Disable the same way.
 - **ahpw builds against `@softov/scena` 0.9.3**, whose SchemaForm locks a field whose schema says `readOnly`, as the host's own read-only keys now are.
+- **Removing a session's pull request, artifact or reference asks first.**
+- **An explorer row says its errors, then its warnings**, two lines at most, with how many more. Hovering it lists every alert, as the activity icon's tooltip does. A plugin with warnings alone, such as Bot, said nothing under its name.
 
 ### Fixed
 
@@ -466,7 +473,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...HEAD
+[0.10.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.9.0...v0.10.0-rc.1
 [0.9.0]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.3...v0.9.0
 [0.9.0-rc.3]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.2...v0.9.0-rc.3
 [0.9.0-rc.2]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.1...v0.9.0-rc.2
