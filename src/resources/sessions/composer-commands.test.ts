@@ -78,13 +78,13 @@ describe('pullRequestItems', () => {
     expect(titles(pullRequestItems({ ...pullRequest, artifactId: 'a1' }, true, remove))).toEqual(['Open on GitHub', 'Copy URL', 'Remove']);
   });
 
-  it('removes the recorded artifact by its id', () => {
-    const removed: string[] = [];
-    const items = pullRequestItems({ ...pullRequest, artifactId: 'a1' }, true, (id) => removed.push(id));
+  it('removes the recorded artifact by its id, and names it for the question', () => {
+    const removed: string[][] = [];
+    const items = pullRequestItems({ ...pullRequest, artifactId: 'a1' }, true, (id, name) => removed.push([id, name]));
     const host = { closeMenu: () => undefined } as unknown as Parameters<Extract<PickerAction, { onSelect: unknown }>['onSelect']>[0];
     const last = items[2];
     if (last !== undefined && 'onSelect' in last) void last.onSelect(host);
-    expect(removed).toEqual(['a1']);
+    expect(removed).toEqual([['a1', pullRequest.url]]);
   });
 });
 

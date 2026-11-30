@@ -84,7 +84,7 @@ Settings > Interface -> TrustedSites -> Forget -> confirm -> list without the si
 | --- | --- | --- |
 | [01 - the question takes more buttons](task-01-the-question-takes-more-buttons.md) | done | - |
 | [02 - a site opens after a question](task-02-a-site-opens-after-a-question.md) | done | 01 |
-| [03 - remove asks first](task-03-remove-asks-first.md) | todo | - |
+| [03 - remove asks first](task-03-remove-asks-first.md) | done | - |
 | [04 - settings list the trusted sites](task-04-settings-list-the-trusted-sites.md) | todo | 02 |
 
 ## Risks and tradeoffs
@@ -95,8 +95,8 @@ Settings > Interface -> TrustedSites -> Forget -> confirm -> list without the si
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-11-30.
-- **Next action:** [task-03-remove-asks-first.md](task-03-remove-asks-first.md).
+- **Done so far:** tasks 01, 02 and 03, 2026-11-30.
+- **Next action:** [task-04-settings-list-the-trusted-sites.md](task-04-settings-list-the-trusted-sites.md).
 - **Open questions:** none.
 - **Watch out for:** `confirm` and `choose` keep their answers, `true`, `false` and `null`, for every caller they have today.
 
