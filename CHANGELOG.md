@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-01
+
+The web UI for ahpd 0.16.0. It installs beside `@ahpd/sdk` 0.15 and 0.16. Since 0.9.0 it adds tags on agents, connectors and usage, the host's profile, ahpw's commands as agent tools, https for `ahpw serve`, settings grouped by subject, and a question before a page outside ahpw opens. The release candidate below lists each change.
+
+### Changed
+
+- **ahpw builds against `@ahpd/sdk` 0.16.0.**
+
 ## [0.10.0-rc.1] - 2026-11-30
 
 A candidate for ahpd 0.16.0-rc.4, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.15 and 0.16, and the 0.16 release candidates.
@@ -473,7 +481,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...v0.10.0
 [0.10.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.9.0...v0.10.0-rc.1
 [0.9.0]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.3...v0.9.0
 [0.9.0-rc.3]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.2...v0.9.0-rc.3
