@@ -1,69 +1,48 @@
 ---
-title: Styles live beside their component, and components come from scena
+title: The last raw elements become components
 created: 2026-11-05
 refs:
-  - git://65cc977 - the commit of this repository the facts were checked at
-  - git://1a2fb25 - the commit that moved the connector styles beside their components, the first area of the split
-  - git://d5f53cb - the commit that moved ahpw to scena 0.6.0, whose components bring no CSS
-  - "[code://src/style/app.css](../../src/style/app.css) - the global file the split empties: 5,317 lines, 757 rules"
-  - "[code://src/main.tsx#L4-L13](../../src/main.tsx#L4-L13) - where ahpw imports scena's style bundles and `app.css`, for every page"
-  - "[code://src/resources/connectors/overview.css](../../src/resources/connectors/overview.css) - the pattern to follow: a CSS file beside the component that imports it"
-  - npm://@softov/scena@^0.6.2 - the component library ahpw draws with; since 0.6.0 its styles are bundles the app imports
-  - https://vite.dev/guide/features#css - Vite bundles a CSS file that a module imports, so a style loads with its component
+  - git://ddbb8c0 - the commit of this repository the facts were checked at
+  - git://65cc977 - the last commit that holds this brief as "Styles live beside their component, and components come from scena", before the split was built
+  - git://7085077 - the commit that moved the page CSS beside its components
+  - "[code://src/style/app.css](../../src/style/app.css) - 116 lines: theme tokens, the page frame and four overrides of scena classes"
+  - "[code://src/ui/index.ts](../../src/ui/index.ts) - ahpw's kit of components, copied from scena"
 ---
 
-# Styles live beside their component, and components come from scena
+# The last raw elements become components
 
-Softov wants ahpw's styles out of one global file and its pages built from scena's components.
-Most of the app's styles are still in `src/style/app.css`, and many pages draw a raw element where scena has a component for it.
-He called this the worst thing a web developer can do, on 2026-11-05.
-The goal: each component's styles sit in a small file beside it, and a page uses a scena component wherever one exists.
-A change then touches one small file.
-The connectors area is done, in [`git://1a2fb25`](https://github.com/ahpio/ahpw/commit/1a2fb25); the other areas wait.
-
-## What others do
-
-- **scena 0.6** ships its styles as bundles by area, such as `control.css` and `data.css`, and the app imports them once, as [`code://src/main.tsx`](../../src/main.tsx#L4-L13) does.
-- **Vite** bundles a CSS file that a module imports, so a component's styles load with the component and nothing else names them.
-- **ahpw itself** has 27 CSS files beside their components, such as `connectors/overview.css` and `sessions/usage.css`.
+Softov wants ahpw's pages built from components, with each style beside its component.
+The CSS split is built: `app.css` went from 5,317 lines to 116.
+Ten raw elements are left, where the kit may have a component.
 
 ## What ahpw has today
 
-- [`code://src/style/app.css`](../../src/style/app.css) has 5,317 lines and 757 rules. 32 of its lines name scena's own `.oo-*` classes.
-- The largest groups of rules left, by class prefix:
+- [`app.css`](../../src/style/app.css) keeps the theme tokens, the page frame and four rules that override scena classes.
+- The four rules style the activity bar, the layout mounts, a popup's action list and the layout toggles.
+- Outside `src/ui`, 155 `.tsx` files draw 226 `Button`s and 4 raw `<button>`s. They also draw 3 raw `<details>`, 1 `<table>` and 2 `<input>`s.
+- The raw elements are in these places:
 
-| Prefix | Lines | Rules |
-|---|---|---|
-| `web-bot` | 205 | 39 |
-| `web-spend` | 177 | 39 |
-| `web-ask` | 200 | 37 |
-| `web-log` | 165 | 31 |
-| `web-composer` | 192 | 30 |
-| `web-explorer` | 164 | 30 |
-| `web-row` | 141 | 28 |
-| `web-custom` | 155 | 26 |
-| `web-raw` | 140 | 26 |
-| `web-tool` | 135 | 25 |
-
-- Across 141 `.tsx` files there are 121 raw `<button>` elements and 125 scena `Button`s. There are 64 raw `<details>`, `<table>`, `<input>`, `<select>` and `<textarea>` elements.
-- scena has a component for each of those elements: `Button`, `Tree` for rows that open, `DataTable`, `TextField` with `multiline`, `ChoicePicker`, `CheckBox`, `DetailList`, `List` and `Card`.
+| File | Line |
+|---|---|
+| [`clients/Page.tsx`](../../src/resources/clients/Page.tsx#L130) | 130 |
+| [`computers/Page.tsx`](../../src/resources/computers/Page.tsx#L156) | 156 |
+| [`connectors/Overview.tsx`](../../src/resources/connectors/Overview.tsx#L56) | 56 |
+| [`files/DiffPage.tsx`](../../src/resources/files/DiffPage.tsx#L88) | 88 |
+| [`sessions/Composer.tsx`](../../src/resources/sessions/Composer.tsx#L546) | 546 |
+| [`sessions/New.tsx`](../../src/resources/sessions/New.tsx#L605) | 605 |
+| [`dock/DockLayer.tsx`](../../src/shell/dock/DockLayer.tsx#L457) | 457, 493, 540 |
+| [`notify/ConfirmDialog.tsx`](../../src/shell/notify/ConfirmDialog.tsx#L51) | 51 |
 
 ## Who writes
 
-- No open branch of ahpw changes `app.css`.
-- Plan [plugins/20261112-0221-a-record-draws-the-operations-it-offers](../plans/plugins/20261112-0221-a-record-draws-the-operations-it-offers/plan.md) may add styles for the agent and connector buttons. It puts them beside its components.
-- Any feature branch cut while the split runs may add to `app.css`. Each part of the split is a small PR, so a branch rebases over one area at a time.
+- No open branch of ahpw changes these files.
 
 ## The change
 
-- Each component's styles move from `app.css` to a CSS file beside the component, which the component imports.
-- A raw element that a scena component covers becomes that component, and the rules that styled the raw element go.
-- A rule that overrides a scena `.oo-*` class moves beside the component that needs it, or goes when the scena component already does it.
-- `app.css` keeps only what is global: the page frame, the theme tokens ahpw adds and shared helpers such as `web-note`.
-- The split goes one area at a time, in the order of the table in *What ahpw has today*, each area in its own PR.
-- New code adds no rule to `app.css`.
+- A raw element that a kit component covers becomes that component, and the rules that styled it go.
+- A raw element that stays is listed, with the reason.
+- An override of a scena class that is not part of the page frame moves beside the component that needs it.
 
 ## Open points
 
-- Some raw elements may be on purpose, such as the composer's round Send button. The plan lists each one that stays, with the reason.
-- What scena lacks for ahpw's pages is not listed yet. Adding to scena is a separate decision.
+- Some raw elements may be on purpose, such as the composer's round Send button. The plan lists each one that stays.
