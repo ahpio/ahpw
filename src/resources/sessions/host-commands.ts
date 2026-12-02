@@ -1,5 +1,6 @@
 import type { BindingPath, Disposable, Scena } from '@softov/scena/types';
 import { combineDisposables } from '@softov/scena';
+import type { MessageAttachment } from '@microsoft/agent-host-protocol';
 import { COMPOSER_SLOT } from './composer-commands.js';
 import type { SlashCommand } from '../agents/words.js';
 
@@ -14,6 +15,8 @@ export interface HostCommand {
   detail: string | undefined;
   /** The host's argument hint: `<file>`, `[message]`. */
   hint: string | undefined;
+  /** The skill's file, attached when the skill is picked; none for a command. */
+  attachment?: MessageAttachment;
 }
 
 type Bag = Record<string, unknown>;
@@ -26,8 +29,12 @@ export function hostCommands(value: unknown): HostCommand[] {
   return (Array.isArray(items) ? items : [])
     .map((raw): HostCommand => {
       const item = bagOf(raw);
-      const meta = bagOf(bagOf(item.attachment)._meta);
+      const attachment = bagOf(item.attachment);
+      const meta = bagOf(attachment._meta);
       const insert = textOf(item.insertText) ?? '';
+      if (attachment.type === 'resource' && attachment.displayKind === 'skill') {
+        return { insert, label: textOf(attachment.label) ?? insert.trimEnd(), detail: textOf(meta.description), hint: textOf(meta.argumentHint), attachment: item.attachment as MessageAttachment };
+      }
       return { insert, label: textOf(meta.command) ?? insert, detail: textOf(meta.description), hint: textOf(meta.argumentHint) };
     })
     .filter((one) => one.insert !== '');
@@ -38,7 +45,7 @@ export const agentCommands = (found: readonly SlashCommand[]): HostCommand[] =>
   found.map((one) => ({ insert: `/${one.name}`, label: `/${one.name}`, detail: one.description === '' ? undefined : one.description, hint: undefined }));
 
 /** A chat's host commands in a `/` list (the composer's by default), offered while that composer has the focus. */
-export function registerHostCommands(scena: Scena, focus: string, commands: readonly HostCommand[], slot = COMPOSER_SLOT): Disposable {
+export function registerHostCommands(scena: Scena, focus: string, commands: readonly HostCommand[], slot = COMPOSER_SLOT, attach?: (attachment: MessageAttachment) => void): Disposable {
   return combineDisposables(...commands.map((command) => scena.commands.register({
     id: `ahp.composer.host.${focus}.${command.insert}`,
     title: command.hint === undefined ? command.label : `${command.label} ${command.hint}`,
@@ -47,6 +54,9 @@ export function registerHostCommands(scena: Scena, focus: string, commands: read
     shortcut: command.label.startsWith('/') ? command.label : `/${command.label}`,
     slots: [slot],
     when: `${COMPOSER_FOCUS} == "${focus}"`,
-    run: (ctx) => ctx.host?.replaceActiveToken(`${command.insert} `),
+    run: (ctx) => {
+      ctx.host?.replaceActiveToken(`${command.insert.trimEnd()} `);
+      if (command.attachment !== undefined) attach?.(command.attachment);
+    },
   })));
 }
