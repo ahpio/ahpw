@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **A skill in the `/` list attaches its file.** On a host that answers a skill as a link to its file, as ahpd 0.17 does, picking the skill writes its name in the box and attaches the file, as VS Code's window does, so the message carries it. A skill keeps its description and hint, and a command attaches nothing.
+
 ## [0.10.0] - 2026-12-01
 
 The web UI for ahpd 0.16.0. It installs beside `@ahpd/sdk` 0.15 and 0.16. Since 0.9.0 it adds tags on agents, connectors and usage, the host's profile, ahpw's commands as agent tools, https for `ahpw serve`, settings grouped by subject, and a question before a page outside ahpw opens. The release candidate below lists each change.
