@@ -1,11 +1,38 @@
+/* The card heads a header-list picker, whose header never shrinks inside a list held to --oo-action-list-max-height with overflow hidden. Bounded here so the back row and the rows under it (open, stop) keep their room however long the command or output is: the output gives up height first, and the card scrolls if that is not enough. */
 .web-shells__details {
   display: flex;
   flex-direction: column;
   gap: var(--oo-spacing-xs);
+  max-height: min(14rem, 40vh);
+  overflow-y: auto;
   padding: var(--oo-spacing-xs) var(--oo-spacing-sm);
   font-size: var(--oo-font-size-xs);
 }
 
+.web-shells__details > .oo-detail-list {
+  flex: 0 0 auto;
+}
+
+/* A long command scrolls in a few lines of its own instead of growing the card. */
+.web-shells__command {
+  display: block;
+  line-height: 1.25;
+  max-height: 5em;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.web-shells__output,
+.web-shells__output > .web-tool__block {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
 .web-shells__details .web-tool__pre {
+  flex: 0 1 auto;
+  min-height: 3rem;
   max-height: 9rem;
 }

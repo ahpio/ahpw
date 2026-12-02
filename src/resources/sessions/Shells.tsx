@@ -38,6 +38,7 @@ function ShellOutput({ title, text }: { title: string; text: string }): ReactEle
   return (
     <div
       ref={box}
+      className="web-shells__output"
       onScrollCapture={(event) => {
         const pre = event.target as HTMLElement;
         following.current = pre.scrollHeight - pre.scrollTop - pre.clientHeight < FOLLOW_SLACK;
@@ -58,7 +59,7 @@ export function ShellCard({ host, shell }: { host: string; shell: Shell }): Reac
     <div className="web-shells__details">
       <DetailList inline>
         <dt>{t('sessions/shells/command')}</dt>
-        <dd><code>{shell.command}</code></dd>
+        <dd><code className="web-shells__command">{shell.command}</code></dd>
         {status === undefined ? null : (
           <>
             <dt>{t('sessions/shells/status')}</dt>
