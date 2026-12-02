@@ -277,9 +277,9 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     return () => { alive = false; };
   }, [chatUri]);
   useEffect(() => {
-    const registration = registerHostCommands(scena, focus, commands);
+    const registration = registerHostCommands(scena, focus, commands, COMPOSER_SLOT, attach);
     return () => registration.dispose();
-  }, [scena, focus, commands]);
+  }, [scena, focus, commands, attach]);
 
   // While the + menu is open, the @ or / list under the box waits, so the two never overlap.
   const [adding, setAdding] = useState(false);

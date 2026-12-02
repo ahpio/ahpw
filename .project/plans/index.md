@@ -15,6 +15,7 @@ What exists today: [00-composer.md](composer/00-composer.md).
 | Plan | Status | Next |
 | --- | --- | --- |
 | [01 - The composer's controls: Add context at the +, tips, the options tray](composer/01-the-composers-controls/plan.md) | built | what waits is in its [deferred.md](composer/01-the-composers-controls/deferred.md) |
+| [20261202-0142 - A skill completion is a link to its file](composer/20261202-0142-a-skill-completion-is-a-link-to-its-file/plan.md) | active | tasks 01 and 02 implemented 2026-12-02; waits for ahpd's PR #599 |
 
 ## hosts
 
