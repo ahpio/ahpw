@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **A skill in the `/` list attaches its file.** On a host that answers a skill as a link to its file, as ahpd 0.17 does, picking the skill writes its name in the box and attaches the file, as VS Code's window does, so the message carries it. A skill keeps its description and hint, and a command attaches nothing.
 
+### Fixed
+
+- **A background shell with a long command can be stopped from `/session.shells` again.** A shell with no label is named by its command, and the picker's back row showed that name in full; the back row is now one line, cut with an ellipsis, in every picker. The shell's card is bounded too: the command scrolls in a few lines of its own and the output gives up height first, so the back row and the open and stop rows stay in the picker. ([#171](https://github.com/ahpio/ahpw/issues/171))
+
 ## [0.10.0] - 2026-12-01
 
 The web UI for ahpd 0.16.0. It installs beside `@ahpd/sdk` 0.15 and 0.16. Since 0.9.0 it adds tags on agents, connectors and usage, the host's profile, ahpw's commands as agent tools, https for `ahpw serve`, settings grouped by subject, and a question before a page outside ahpw opens. The release candidate below lists each change.

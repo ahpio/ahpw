@@ -57,6 +57,15 @@
   max-width: min(28rem, calc(100vw - 2rem));
 }
 
+/* A picker's back row is one line: the title of the list it opened, such as a shell named by its whole command, is cut instead of pushing the rows out of the list. Block, not scena's flex, because an ellipsis does not reach the text of a flex box. */
+.oo-action-list__back {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @keyframes web-toast-slide-up {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
