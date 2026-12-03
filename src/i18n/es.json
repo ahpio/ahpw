@@ -3255,7 +3255,11 @@
       "failing": "Tiene errores",
       "settings": "Configuración",
       "installation": "Instalación",
-      "noReadme": "Su paquete no tiene README."
+      "noReadme": "Su paquete no tiene README.",
+      "permissions": "Permisos",
+      "granted": "Concedidos a él",
+      "grantedNothing": "Su entrada no le concede nada.",
+      "callerGrants": "Un rol que lo usa debe tener"
     },
     "facts": {
       "version": "Versión",
