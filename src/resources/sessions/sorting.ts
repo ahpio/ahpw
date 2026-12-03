@@ -1,5 +1,5 @@
 import type { SessionSummary } from '@microsoft/agent-host-protocol';
-import { activityOf, isArchived } from './status.js';
+import { activityOf, isPutAway } from './status.js';
 
 /** What the session list is sorted by. */
 export type SortBy = 'changed' | 'created' | 'name';
@@ -44,9 +44,9 @@ export function writeSorting(sorting: Sorting): void {
 export const isDefaultSorting = (sorting: Sorting): boolean =>
   sorting.by === DEFAULT_SORTING.by && sorting.newest === DEFAULT_SORTING.newest && sorting.urgent === DEFAULT_SORTING.urgent;
 
-/** How much a session waits on the person: asking first, then failed, then the rest; an archived one waits on nobody. */
+/** How much a session waits on the person: asking first, then failed, then the rest; an archived one not at work waits on nobody. */
 function urgencyOf(session: SessionSummary): number {
-  if (isArchived(session.status)) return 2;
+  if (isPutAway(session.status)) return 2;
   const activity = activityOf(session.status);
   return activity === 'input' ? 0 : activity === 'error' ? 1 : 2;
 }

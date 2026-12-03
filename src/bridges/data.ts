@@ -37,7 +37,7 @@ export interface AhpPaths {
   automationCaps: BindingPath;
   /** How many sessions are idle and not read, archived ones left out. */
   sessionsUnread: BindingPath;
-  /** How many open sessions have a turn running. */
+  /** How many sessions have a turn running, archived ones too. */
   sessionsWorking: BindingPath;
   /** What the connection to the host says about it, as `HostFacts`. */
   host: BindingPath;

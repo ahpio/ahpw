@@ -37,6 +37,17 @@ export function isArchived(status: number): boolean {
   return (status & IS_ARCHIVED) !== 0;
 }
 
+/**
+ * Whether the list keeps a session out of sight as archived. An archived
+ * session at work, running or waiting on the person, still shows by what it
+ * is doing; it goes back to archived once its turn ends.
+ */
+export function isPutAway(status: number): boolean {
+  if (!isArchived(status)) return false;
+  const activity = activityOf(status);
+  return activity !== 'running' && activity !== 'input';
+}
+
 /** Which sessions the list shows, as the Sessions icon counts them: idle and not read, idle and read, or at work. */
 export type SessionShow = 'all' | 'unread' | 'read' | 'running';
 
@@ -76,12 +87,12 @@ export const ACTIVITY_TONE: Record<Activity, 'warning' | 'info' | 'danger' | 'de
   idle: 'default',
 };
 
-/** The counts the Sessions icon carries: sessions idle and not read, and those with a turn running. Archived ones count for neither. */
+/** The counts the Sessions icon carries: sessions idle and not read, and those with a turn running. Archived ones count only while at work. */
 export function countsOf(statuses: readonly number[]): { unread: number; working: number } {
   let unread = 0;
   let working = 0;
   for (const status of statuses) {
-    if (isArchived(status)) continue;
+    if (isPutAway(status)) continue;
     const activity = activityOf(status);
     if (activity === 'idle' && !isRead(status)) unread += 1;
     if (activity === 'running' || activity === 'input') working += 1;

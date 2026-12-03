@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityOf, countsOf, isArchived, ringOf, shows } from './status.js';
+import { activityOf, countsOf, isArchived, isPutAway, ringOf, shows } from './status.js';
 
 describe('activityOf', () => {
   it('reads input needed before running, since it carries the running bit', () => {
@@ -20,6 +20,18 @@ describe('activityOf', () => {
   });
 });
 
+describe('isPutAway', () => {
+  it('puts away an archived session unless it is at work', () => {
+    expect(isPutAway(64)).toBe(true);
+    expect(isPutAway(64 | 32)).toBe(true);
+    expect(isPutAway(64 | 2)).toBe(true);
+    expect(isPutAway(64 | 8)).toBe(false);
+    expect(isPutAway(64 | 24)).toBe(false);
+    expect(isPutAway(8)).toBe(false);
+    expect(isPutAway(0)).toBe(false);
+  });
+});
+
 describe('ringOf', () => {
   it('rings a running turn and a turn that waits, and nothing else', () => {
     expect(ringOf(8)).toBe('running');
@@ -33,7 +45,7 @@ describe('ringOf', () => {
 describe('countsOf', () => {
   it('counts sessions idle and not read, and those working', () => {
     // idle, idle and read, running, needs input, archived and running, archived and idle.
-    expect(countsOf([0, 32, 8, 24, 64 | 8, 64])).toEqual({ unread: 1, working: 2 });
+    expect(countsOf([0, 32, 8, 24, 64 | 8, 64])).toEqual({ unread: 1, working: 3 });
   });
 });
 
