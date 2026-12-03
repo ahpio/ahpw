@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RootState } from '@microsoft/agent-host-protocol';
 import { NO_OFFERS } from './offers.js';
-import { availablePlugins, disablePlugin, enablePlugin, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
+import { availablePlugins, disablePlugin, enablePlugin, grantPlugin, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, reloadPlugin, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
 
 const request = vi.hoisted(() => vi.fn());
 
@@ -47,13 +47,30 @@ describe('enable and disable', () => {
 describe('install, write and remove', () => {
   it('install sends the source and reads the id and the restart', async () => {
     request.mockResolvedValue({ id: 'weather', restart: true });
-    await expect(installPlugin('h', 'github:example/weather')).resolves.toEqual({ id: 'weather', restart: true });
+    await expect(installPlugin('h', 'github:example/weather')).resolves.toEqual({ id: 'weather', restart: true, ungranted: [] });
     expect(request).toHaveBeenLastCalledWith(PLUGINS.install, { source: 'github:example/weather' });
+  });
+
+  it('install and reload read the grants the plugin asks for and its entry lacks', async () => {
+    request.mockResolvedValue({ id: 'webhook', restart: false, ungranted: ['session:create', 7, 'chat:send'] });
+    await expect(installPlugin('h', '@ahpd/webhook')).resolves.toEqual({ id: 'webhook', restart: false, ungranted: ['session:create', 'chat:send'] });
+    request.mockResolvedValue({ id: 'webhook', restart: false, ungranted: ['chat:send'] });
+    await expect(reloadPlugin('h', 'webhook')).resolves.toEqual({ ungranted: ['chat:send'] });
+    request.mockResolvedValue({ id: 'webhook', restart: false });
+    await expect(reloadPlugin('h', 'webhook')).resolves.toEqual({ ungranted: [] });
+  });
+
+  it('grant sends the id and reads what it wrote', async () => {
+    request.mockResolvedValue({ id: 'webhook', granted: ['chat:send'], restart: false });
+    await expect(grantPlugin('h', 'webhook')).resolves.toEqual({ id: 'webhook', granted: ['chat:send'], restart: false });
+    expect(request).toHaveBeenLastCalledWith(PLUGINS.grant, { id: 'webhook' });
+    request.mockResolvedValue(null);
+    await expect(grantPlugin('h', 'webhook')).rejects.toThrow(/answered no plugin/);
   });
 
   it('write sends the id and both files as given', async () => {
     request.mockResolvedValue({ id: 'weather' });
-    await expect(writePlugin('h', 'weather', 'export function apply() {}', '{"name":"weather"}')).resolves.toEqual({ id: 'weather', restart: false });
+    await expect(writePlugin('h', 'weather', 'export function apply() {}', '{"name":"weather"}')).resolves.toEqual({ id: 'weather', restart: false, ungranted: [] });
     expect(request).toHaveBeenLastCalledWith(PLUGINS.write, { id: 'weather', source: 'export function apply() {}', packageJson: '{"name":"weather"}' });
   });
 

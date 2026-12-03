@@ -2,7 +2,7 @@ import { translate } from '@softov/scena';
 import { hostBridge, ROOT } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
 import { mayCall, type OwnGrants } from '../../bridges/own-grants.js';
-import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
+import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
 import { confirm, failed } from '../../shell/notify/index.js';
 import type { BindingPath } from '@softov/scena/types';
 import { INSTALLING, installKey } from './state.js';
@@ -23,6 +23,9 @@ export const mayRemove = (offers: Offers): boolean => offers.methods.includes(PL
 
 /** Whether a host answers the plugins its lists hold. */
 export const mayList = (offers: Offers): boolean => offers.methods.includes(PLUGINS.available) && offers.methods.includes(PLUGINS.details);
+
+/** Whether the host offers to grant a plugin what it asks for, and the reader holds that command's grant. */
+export const mayGrant = (offers: Offers, grants: OwnGrants): boolean => mayCall(offers, grants, PLUGINS.grant);
 
 /** Whether a host installs a plugin for this reader. */
 export const mayInstall = (offers: Offers): boolean => offers.methods.includes(PLUGINS.install);
@@ -56,6 +59,8 @@ export async function installListed(marks: InstallMarks, host: string, plugin: L
   try {
     const answer = await installPlugin(host, version === undefined ? plugin.source : `${plugin.source}@${version}`, plugin.marketplace);
     await rereadAfterChange(host);
+    // An install writes no grants: what the plugin asks for is asked of the person now.
+    if (answer.ungranted.length > 0) await grantOne(host, answer.id, title, answer.ungranted);
     return answer.id;
   } catch (error) {
     failed(translate('plugins/listed/installFailed', { title }), error);
@@ -119,11 +124,37 @@ export async function reloadOne(host: string, id: string): Promise<void> {
     body: translate('plugins/actions/reimportBody'),
     confirmLabel: translate('plugins/actions/reimport'),
   }))) return;
+  let ungranted: string[];
   try {
-    await reloadPlugin(host, id);
+    ({ ungranted } = await reloadPlugin(host, id));
     await rereadAfterChange(host);
   } catch (error) {
     failed(translate('plugins/actions/reimportFailed', { id }), error);
+    return;
+  }
+  // New code may ask for more than the entry holds.
+  if (ungranted.length > 0) await grantOne(host, id, id, ungranted);
+}
+
+/**
+ * Grants a plugin what its manifest asks for and its entry lacks, once the
+ * person has read the list and said yes, then reads the list and the root
+ * again. The host gives only grants the caller holds, and refuses the rest in
+ * its own words. Answers whether it granted.
+ */
+export async function grantOne(host: string, id: string, title: string, ungranted: readonly string[]): Promise<boolean> {
+  if (!(await confirm({
+    title: translate('plugins/grant/confirmTitle', { title }),
+    body: translate('plugins/grant/confirmBody', { grants: ungranted.join(', ') }),
+    confirmLabel: translate('plugins/grant/allow'),
+  }))) return false;
+  try {
+    await grantPlugin(host, id);
+    await rereadAfterChange(host);
+    return true;
+  } catch (error) {
+    failed(translate('plugins/grant/failed', { title }), error);
+    return false;
   }
 }
 
