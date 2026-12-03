@@ -3231,6 +3231,12 @@
       "addFailed": "The plugin was not added",
       "writeFailed": "The plugin was not created"
     },
+    "grant": {
+      "confirmTitle": "Allow {title} to act on this host?",
+      "confirmBody": "It asks for these permissions, which its entry does not give yet: {grants}. The host writes them into its entry and applies it. You can give only permissions you hold.",
+      "allow": "Allow",
+      "failed": "Couldn't grant {title} its permissions"
+    },
     "remove": {
       "button": "Remove",
       "note": "Removing takes it out of the configuration.",
@@ -3255,7 +3261,13 @@
       "failing": "It has errors",
       "settings": "Settings",
       "installation": "Installation",
-      "noReadme": "Its package has no README."
+      "noReadme": "Its package has no README.",
+      "asksFor": "Asks for",
+      "notGranted": "Not granted yet",
+      "permissions": "Permissions",
+      "granted": "Granted to it",
+      "grantedNothing": "Its entry grants it nothing.",
+      "callerGrants": "A role that uses it must hold"
     },
     "facts": {
       "version": "Version",
