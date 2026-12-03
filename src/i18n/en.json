@@ -3255,7 +3255,11 @@
       "failing": "It has errors",
       "settings": "Settings",
       "installation": "Installation",
-      "noReadme": "Its package has no README."
+      "noReadme": "Its package has no README.",
+      "permissions": "Permissions",
+      "granted": "Granted to it",
+      "grantedNothing": "Its entry grants it nothing.",
+      "callerGrants": "A role that uses it must hold"
     },
     "facts": {
       "version": "Version",

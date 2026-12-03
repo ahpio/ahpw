@@ -63,6 +63,8 @@ export interface PluginManifest {
   categories?: string[];
   links?: PluginLink[];
   contracts?: PluginContracts;
+  /** The grants its channels, methods and tunnel kinds ask of a caller, as `<subject>:<operation>`: what a role that uses it must hold. */
+  callerGrants?: string[];
   /** What is drawn beside its name; the host sends a file it read as a `data:` URI. */
   icons?: Icon[];
 }
