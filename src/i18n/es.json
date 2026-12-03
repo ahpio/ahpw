@@ -3231,6 +3231,12 @@
       "addFailed": "No se añadió el plugin",
       "writeFailed": "No se creó el plugin"
     },
+    "grant": {
+      "confirmTitle": "¿Permitir que {title} actúe en este host?",
+      "confirmBody": "Pide estos permisos, que su entrada aún no le da: {grants}. El host los escribe en su entrada y lo aplica. Solo puedes dar permisos que tienes.",
+      "allow": "Permitir",
+      "failed": "No se pudieron conceder los permisos de {title}"
+    },
     "remove": {
       "button": "Quitar",
       "note": "Quitarlo lo saca de la configuración.",
@@ -3256,6 +3262,8 @@
       "settings": "Configuración",
       "installation": "Instalación",
       "noReadme": "Su paquete no tiene README.",
+      "asksFor": "Pide",
+      "notGranted": "Aún no concedido",
       "permissions": "Permisos",
       "granted": "Concedidos a él",
       "grantedNothing": "Su entrada no le concede nada.",

@@ -46,7 +46,7 @@ export function Overview({ host, id, row, readme }: { host: string; id: string; 
 }
 
 /** An installed plugin's *Features*: what its loaded manifest says it provides, each entry opening where ahpw shows it. */
-export function Features({ host, row }: { host: string; row: PluginRow }): ReactElement {
+export function Features({ host, id, row }: { host: string; id: string; row: PluginRow }): ReactElement {
   const { t } = useI18n();
   const manifest = row.manifest;
   const groups = providedGroups(manifest?.contracts, host);
@@ -56,7 +56,7 @@ export function Features({ host, row }: { host: string; row: PluginRow }): React
       {row.undeclared === true ? <Note>{t('plugins/page/undeclared')}</Note>
         : groups.length === 0 ? <Note>{t(manifest === undefined ? 'plugins/page/notLoaded' : 'plugins/page/providesNothing')}</Note>
           : <ProvidesList host={host} contracts={manifest?.contracts} />}
-      <PermissionsList host={host} row={row} />
+      <PermissionsList host={host} id={id} row={row} />
     </>
   );
 }

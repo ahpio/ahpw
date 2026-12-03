@@ -3231,6 +3231,12 @@
       "addFailed": "O plugin não foi adicionado",
       "writeFailed": "O plugin não foi criado"
     },
+    "grant": {
+      "confirmTitle": "Permitir que {title} aja neste host?",
+      "confirmBody": "Ele pede estas permissões, que a entrada dele ainda não dá: {grants}. O host as escreve na entrada dele e o aplica. Você só pode dar permissões que tem.",
+      "allow": "Permitir",
+      "failed": "Não foi possível conceder as permissões de {title}"
+    },
     "remove": {
       "button": "Remover",
       "note": "Remover o tira da configuração.",
@@ -3256,6 +3262,8 @@
       "settings": "Configurações",
       "installation": "Instalação",
       "noReadme": "O pacote dele não tem README.",
+      "asksFor": "Pede",
+      "notGranted": "Ainda não concedida",
       "permissions": "Permissões",
       "granted": "Concedidas a ele",
       "grantedNothing": "A entrada dele não lhe concede nada.",

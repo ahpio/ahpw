@@ -1,0 +1,6 @@
+/* A grant a plugin asks for that its entry does not hold yet: the warning colour, and underlined so it reads without colour too. */
+.web-grant--missing {
+  color: var(--oo-color-warning);
+  text-decoration: underline wavy var(--oo-color-warning);
+  text-underline-offset: 3px;
+}
