@@ -1,10 +1,10 @@
 /**
  * The host's plugins, through ahpd's `x-ahpd-plugins://` records channel and
  * its `x-ahpd/plugins/enable`, `/disable`, `/options`, `/reload`, `/apply`,
- * `/install`, `/write` and `/remove` commands. Reading takes `plugin:list`, and
- * each command its own grant: `plugin:enable`, `plugin:disable`,
- * `plugin:options`, `plugin:reload`, `plugin:apply`, and `plugin:install` for
- * the last three. A host refuses the rest in its own words. It applies a
+ * `/install`, `/write`, `/remove` and `/grant` commands. Reading takes
+ * `plugin:list`, and each command its own grant: `plugin:enable`,
+ * `plugin:disable`, `plugin:options`, `plugin:reload`, `plugin:apply`, and
+ * `plugin:install` for the last four. A host refuses the rest in its own words. It applies a
  * change at once, and sets `ahpd.restartNeeded` in its root config only when a
  * plugin that holds a port or a URI scheme is in the way.
  *
@@ -33,6 +33,7 @@ export const PLUGINS = {
   install: 'x-ahpd/plugins/install',
   write: 'x-ahpd/plugins/write',
   remove: 'x-ahpd/plugins/remove',
+  grant: 'x-ahpd/plugins/grant',
   available: 'x-ahpd/plugins/available',
   details: 'x-ahpd/plugins/details',
 } as const;
@@ -65,6 +66,8 @@ export interface PluginManifest {
   contracts?: PluginContracts;
   /** The grants its channels, methods and tunnel kinds ask of a caller, as `<subject>:<operation>`: what a role that uses it must hold. */
   callerGrants?: string[];
+  /** The grants its own connection asks for, as `<subject>:<operation>`; a person writes them into its entry, the manifest never does. */
+  grants?: string[];
   /** What is drawn beside its name; the host sends a file it read as a `data:` URI. */
   icons?: Icon[];
 }
@@ -107,6 +110,8 @@ export interface PluginRow {
   alerts?: PluginAlert[];
   /** The JSON Schema of its options; absent for a plugin switched off, which is never imported. */
   optionsSchema?: Record<string, unknown>;
+  /** The grants its manifest asks for that its entry does not hold yet; absent when it holds them all. */
+  ungranted?: string[];
   /** What a loaded plugin draws, by surface; `main` is its page. Its literal words come in the reader's locale. */
   views?: Record<string, PluginView>;
 }
@@ -147,9 +152,34 @@ export async function setPluginOption(host: string, id: string, key: string, val
   await hostBridge(host).request(PLUGINS.options as never, { id, key, ...(value === undefined ? {} : { value }) } as never);
 }
 
-/** Imports a plugin's code again; its closers run first. */
-export async function reloadPlugin(host: string, id: string): Promise<void> {
-  await hostBridge(host).request(PLUGINS.reload as never, { id } as never);
+/** The grants an answer says the plugin's entry lacks, or none. */
+const ungrantedIn = (answer: unknown): string[] => {
+  const held = typeof answer === 'object' && answer !== null ? (answer as { ungranted?: unknown }).ungranted : undefined;
+  return Array.isArray(held) ? held.filter((one): one is string => typeof one === 'string') : [];
+};
+
+/** Imports a plugin's code again; its closers run first. Answers the grants its new code asks for and its entry lacks. */
+export async function reloadPlugin(host: string, id: string): Promise<{ ungranted: string[] }> {
+  const answer = await hostBridge(host).request(PLUGINS.reload as never, { id } as never) as unknown;
+  return { ungranted: ungrantedIn(answer) };
+}
+
+/** What a grant answers: the plugin, the grants written into its entry, and whether only a restart applies them. */
+export interface PluginGranted {
+  id: string;
+  granted: string[];
+  restart: boolean;
+}
+
+/**
+ * Writes into a plugin's entry every grant its manifest asks for and the entry
+ * lacks, and applies it. The host gives only grants the caller holds, and
+ * refuses the rest in its own words.
+ */
+export async function grantPlugin(host: string, id: string): Promise<PluginGranted> {
+  const answer = await hostBridge(host).request(PLUGINS.grant as never, { id } as never) as Partial<PluginGranted> | null;
+  if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${PLUGINS.grant} answered no plugin`);
+  return { id: answer.id, granted: ungrantedIn({ ungranted: answer.granted }), restart: answer.restart === true };
 }
 
 /** Calls a method a plugin registered, as a Button of its view names it. */
@@ -166,12 +196,14 @@ export async function applyPlugins(host: string): Promise<void> {
 export interface PluginChanged {
   id: string;
   restart: boolean;
+  /** The grants the plugin asks for and its entry lacks, which an install never writes; empty when it lacks none. */
+  ungranted: string[];
 }
 
 async function change(host: string, method: string, params: Record<string, unknown>): Promise<PluginChanged> {
   const answer = await hostBridge(host).request(method as never, params as never) as Partial<PluginChanged> | null;
   if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${method} answered no plugin`);
-  return { id: answer.id, restart: answer.restart === true };
+  return { id: answer.id, restart: answer.restart === true, ungranted: ungrantedIn(answer) };
 }
 
 /**

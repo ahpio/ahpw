@@ -148,7 +148,7 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
       <KeptTabs
         tabs={[
           { key: 'overview', title: t('plugins/page/overview'), child: <TabBody>{facts}<Overview host={host} id={id} row={row} readme={files?.readme} /></TabBody> },
-          { key: 'features', title: t('plugins/listed/features'), child: <TabBody><Features host={host} row={row} /></TabBody> },
+          { key: 'features', title: t('plugins/listed/features'), child: <TabBody><Features host={host} id={id} row={row} /></TabBody> },
           ...(files?.changelog === undefined ? [] : [{
             key: 'changelog',
             title: t('plugins/listed/changelog'),
