@@ -36,7 +36,7 @@ The surface decides what the item becomes.
 An item kind is registered once, with a default place, as an activity item is.
 A dock is a surface like the others, so a move to a dock is the same move as to `main`.
 The menus from the scena plan show and hide the items, in each place that holds them.
-The activity items do not change.
+The activity items and their containers move too, as [*Views and their containers move between the sidebars and the panel*](views-move-between-the-sidebars-and-the-panel.md) says.
 
 ## What others do
 
@@ -144,7 +144,7 @@ The activity items do not change.
 ### The word
 
 - "Item" names the thing a person places and moves. Softov chose this on 2026-11-19.
-- The activity items stay apart from the item kinds for now. Softov chose this on 2026-11-19.
+- An activity item, a view and a container are things a person moves, with the move this brief names. Softov chose this on 2026-12-03, in place of keeping the activity items apart from 2026-11-19.
 
 ### Show, hide and move from a menu
 
