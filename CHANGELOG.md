@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - **A background shell with a long command can be stopped from `/session.shells` again.** A shell with no label is named by its command, and the picker's back row showed that name in full; the back row is now one line, cut with an ellipsis, in every picker. The shell's card is bounded too: the command scrolls in a few lines of its own and the output gives up height first, so the back row and the open and stop rows stay in the picker. ([#171](https://github.com/ahpio/ahpw/issues/171))
+- **An archived session at work shows in the list.** An archived session that is running or waiting on you shows under its activity, counts on the Sessions icon and sorts as one that waits on you, as ahpapp shows it. Once its turn ends it is put away with the archived ones again. ([#175](https://github.com/ahpio/ahpw/pull/175))
 
 ## [0.10.0] - 2026-12-01
 

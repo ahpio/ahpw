@@ -14,7 +14,7 @@ import { ACTIVE_SESSION, SESSIONS_AGENT, SESSIONS_ARCHIVED, SESSIONS_GROUPING, S
 import { DEFAULT_SORTING, sortSessions, type Sorting } from './sorting.js';
 import { SESSIONS_PINS, togglePin } from './pins.js';
 import { plural, dateFormat } from '../../i18n/locales.js';
-import { activityLabel, activityOf, isArchived, isRead, shows, type Activity, type SessionShow } from './status.js';
+import { activityLabel, activityOf, isPutAway, isRead, shows, type Activity, type SessionShow } from './status.js';
 import { arrangeTwo, groupOf, type Group, type Grouping } from './grouping.js';
 import { sessionActs } from './acts.js';
 import { sessionKey } from './focus.js';
@@ -93,7 +93,7 @@ export default function SessionExplorer(): ReactElement {
       const cache = built.current.rows;
       const agentName = (host: string, provider: string): string => agentLists[hosts.indexOf(host)]?.find((candidate) => candidate.provider === provider)?.displayName ?? provider;
       const entries = hosts.flatMap((host, at) => (lists[at] ?? []).map((session): Entry => ({ host, session })));
-      const kept = sortSessions(entries.filter((one) => (archived || !isArchived(one.session.status)) && shows(one.session.status, show) && (agent === null || one.session.provider === agent)), (one) => one.session, sorting);
+      const kept = sortSessions(entries.filter((one) => (archived || !isPutAway(one.session.status)) && shows(one.session.status, show) && (agent === null || one.session.provider === agent)), (one) => one.session, sorting);
       const pinned = new Set(pins ?? []);
       const isPinned = ({ host, session }: Entry): boolean => pinned.has(refKey(host, session.resource));
       const now = new Date();
@@ -132,8 +132,8 @@ export default function SessionExplorer(): ReactElement {
           : undefined;
         const row: Row = {
           key: refKey(host, one.resource),
-          dot: isArchived(one.status) ? 'off' : unread ? 'fresh' : DOT[activity],
-          dotLabel: isArchived(one.status) ? t('sessions/status/archived') : unread ? t('sessions/status/unread') : activityLabel(activity),
+          dot: isPutAway(one.status) ? 'off' : unread ? 'fresh' : DOT[activity],
+          dotLabel: isPutAway(one.status) ? t('sessions/status/archived') : unread ? t('sessions/status/unread') : activityLabel(activity),
           title: one.title === '' ? t('sessions/untitled') : one.title,
           time: changedAt(one.modifiedAt),
           lines: [second, counts, doing].filter((line) => line !== undefined),

@@ -12,7 +12,12 @@ describe('groupOf', () => {
     expect(groupOf(session('a', 24), 'status', name, alpha)?.label).toBe('Needs you');
     expect(groupOf(session('b', 0), 'status', name, alpha)?.label).toBe('Unread');
     expect(groupOf(session('c', 32), 'status', name, alpha)?.label).toBe('Idle');
-    expect(groupOf(session('d', 64 | 8), 'status', name, alpha)?.label).toBe('Archived');
+    expect(groupOf(session('d', 64 | 32), 'status', name, alpha)?.label).toBe('Archived');
+  });
+
+  it('puts an archived session at work in its activity group', () => {
+    expect(groupOf(session('a', 64 | 8), 'status', name, alpha)).toEqual(groupOf(session('b', 8), 'status', name, alpha));
+    expect(groupOf(session('c', 64 | 24), 'status', name, alpha)?.label).toBe('Needs you');
   });
 
   it('groups by folder and by agent', () => {
