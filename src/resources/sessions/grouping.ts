@@ -2,7 +2,7 @@ import type { SessionSummary } from '@microsoft/agent-host-protocol';
 import { translate } from '@softov/scena';
 import { folderLabel } from '../../bridges/words.js';
 import { dayGroup, weekGroup } from './days.js';
-import { activityOf, isArchived, isRead } from './status.js';
+import { activityOf, isPutAway, isRead } from './status.js';
 
 /** What the session list is grouped by; `host` only in a window with every host. */
 export type Grouping = 'none' | 'folder' | 'status' | 'agent' | 'host' | 'day' | 'week';
@@ -51,7 +51,7 @@ const STATUS = ['input', 'running', 'error', 'unread', 'idle', 'archived'] as co
 const statusGroup = (key: (typeof STATUS)[number]): Group => ({ key, label: translate(`sessions/status/${key}`), rank: STATUS.indexOf(key) });
 
 function statusOf(session: SessionSummary): Group {
-  if (isArchived(session.status)) return statusGroup('archived');
+  if (isPutAway(session.status)) return statusGroup('archived');
   const activity = activityOf(session.status);
   if (activity === 'idle' && !isRead(session.status)) return statusGroup('unread');
   return statusGroup(activity);
