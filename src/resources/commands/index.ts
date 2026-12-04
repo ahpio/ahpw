@@ -209,10 +209,11 @@ function registerSections(scena: Scena): Disposable {
         resource: { component: 'ActivityBarItem', icon: section.icon, label: section.title, section: sectionId(section.name) },
       }),
       scena.surfaces.mount({
-        surface: 'sidebar:left',
+        surface: sectionId(section.name),
         key: `section:${section.name}:explorer`,
-        when: `$/layout/surfaces/sidebar:left/section == "${sectionId(section.name)}"`,
         resource: { component: 'CommandExplorer', group: section.name },
+        // A view hides from its menu; it never closes, as in VS Code.
+        policy: { closable: false },
         // scena draws the section's header from these; the title is the manifest's.
         props: { title: section.title, actions: header.actions },
       }),

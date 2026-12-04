@@ -118,10 +118,11 @@ export function registerTunnels(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: TUNNELS_SECTION,
       key: 'tunnels:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${TUNNELS_SECTION}"`,
       resource: { component: 'TunnelExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

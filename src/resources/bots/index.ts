@@ -177,10 +177,11 @@ export function registerBots(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: BOTS_SECTION,
       key: 'bots:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${BOTS_SECTION}"`,
       resource: { component: 'BotExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

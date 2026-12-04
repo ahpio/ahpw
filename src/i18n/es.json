@@ -37,6 +37,8 @@
       "palette": "Paleta de comandos",
       "showCommands": "Mostrar todos los comandos",
       "toggleActivityBar": "Mostrar u ocultar la barra de actividad",
+      "hideLeft": "Ocultar la barra lateral izquierda",
+      "hideActivityBar": "Ocultar la barra de actividad",
       "toggleStatusBar": "Mostrar u ocultar la barra de estado",
       "toggleTitleBar": "Mostrar u ocultar la barra de título",
       "selectLocale": "Cambiar idioma…",
@@ -2774,6 +2776,7 @@
   },
   "layout": {
     "togglePanes": "Mostrar u ocultar paneles",
+    "hidePane": "Ocultar '{title}'",
     "groupActions": "Acciones del grupo"
   },
   "theme": {

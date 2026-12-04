@@ -101,10 +101,11 @@ export function registerAgents(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: AGENTS_SECTION,
       key: 'agents:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${AGENTS_SECTION}"`,
       resource: { component: 'AgentExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

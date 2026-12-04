@@ -138,10 +138,11 @@ export function registerUsers(scena: Scena): Disposable {
     scena.commands.register({ id: 'ahp.deleteUser', title: () => translate('users/actions/delete'), run: deleter('users') }),
     scena.commands.register({ id: 'ahp.deleteRole', title: () => translate('users/actions/delete'), run: deleter('roles') }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: USERS_SECTION,
       key: 'users:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${USERS_SECTION}"`,
       resource: { component: 'UsersExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

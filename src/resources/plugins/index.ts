@@ -147,10 +147,11 @@ export function registerPlugins(scena: Scena): Disposable {
     scena.commands.register({ id: 'ahp.openPlugin', title: () => translate('plugins/commands/open'), run: open }),
     scena.commands.register({ id: 'ahp.openListedPlugin', title: () => translate('plugins/commands/openListed'), run: openListed }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: PLUGINS_SECTION,
       key: 'plugins:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${PLUGINS_SECTION}"`,
       resource: { component: 'PluginsExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

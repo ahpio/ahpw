@@ -37,6 +37,8 @@
       "palette": "Command palette",
       "showCommands": "Show all commands",
       "toggleActivityBar": "Toggle activity bar",
+      "hideLeft": "Hide left sidebar",
+      "hideActivityBar": "Hide activity bar",
       "toggleStatusBar": "Toggle status bar",
       "toggleTitleBar": "Toggle title bar",
       "selectLocale": "Change language…",
@@ -2774,6 +2776,7 @@
   },
   "layout": {
     "togglePanes": "Toggle panes",
+    "hidePane": "Hide '{title}'",
     "groupActions": "Group actions"
   },
   "theme": {

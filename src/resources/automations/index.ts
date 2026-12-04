@@ -128,10 +128,11 @@ export function registerAutomations(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: AUTOMATIONS_SECTION,
       key: 'automations:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${AUTOMATIONS_SECTION}"`,
       resource: { component: 'AutomationExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

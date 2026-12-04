@@ -83,10 +83,11 @@ export function registerClients(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: CLIENTS_SECTION,
       key: 'clients:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${CLIENTS_SECTION}"`,
       resource: { component: 'ClientExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

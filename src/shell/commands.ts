@@ -1,13 +1,24 @@
 import { combineDisposables, getLocale, listLocaleInfo, setLocale, translate } from '@softov/scena';
-import type { Disposable, HostCtx, ListSpec, PickerAction, Scena, SurfaceName } from '@softov/scena/types';
+import type { BindingPath, Disposable, HostCtx, ListSpec, PickerAction, Scena, SurfaceName } from '@softov/scena/types';
 import { THEME_ID_PATH, listThemes } from '@softov/scena/styles';
 import { english } from '../i18n/locales.js';
 import { PALETTE_SLOT, openPalette } from './CommandPalette.js';
+import { holderOf } from './containers.js';
 
 function toggle(scena: Scena, surface: SurfaceName): void {
   const current = scena.layout.get().surfaces[surface];
   scena.layout.setSurface(surface, { ...current, visible: !(current?.visible ?? true) });
 }
+
+function hide(scena: Scena, surface: SurfaceName): void {
+  scena.layout.setSurface(surface, { ...scena.layout.get().surfaces[surface], visible: false });
+}
+
+/** The menus of a sidebar pane, of its stack, and of the activity bar: each names its surface in `$/surface/name`. */
+const MENU_SLOTS = ['pane:context', 'surface:context', 'rail:context'];
+
+/** Where the open menu was opened. A function `when` reads the store: a slot query passes it no context. */
+const menuSurface = (scena: Scena): unknown => scena.store.get('$/surface/name' as BindingPath);
 
 
 /** Opens `list` as a sub-list when run from the palette, else opens the palette on it. */
@@ -59,8 +70,10 @@ export function registerShellCommands(scena: Scena): Disposable {
       title: () => translate('shell/commands/activateSection'),
       keywords: [english('shell/commands/activateSection')],
       run: (ctx, args) => {
-        const section = (args as { section?: string } | undefined)?.section;
-        if (!section) return;
+        const asked = (args as { section?: string } | undefined)?.section;
+        if (!asked) return;
+        // A section whose views a person moved shows where they are now.
+        const section = holderOf(ctx.scena, asked);
         const current = ctx.scena.layout.get().surfaces['sidebar:left'];
         // An activity item passes `toggle`: its section, already showing, closes the sidebar, as in VS Code;
         // on a narrow window it is the way back to the page. Anything else asking to show a section shows it.
@@ -109,6 +122,37 @@ export function registerShellCommands(scena: Scena): Disposable {
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => toggle(ctx.scena, 'activitybar'),
+    }),
+    // A menu opened on a shown surface only hides it, as VS Code's "Hide Primary Side Bar" does.
+    scena.commands.register({
+      id: 'sidebar.hideLeft',
+      title: () => translate('shell/commands/hideLeft'),
+      keywords: [english('shell/commands/hideLeft')],
+      category: 'View',
+      slots: MENU_SLOTS,
+      when: () => {
+        const left = scena.layout.get().surfaces['sidebar:left'];
+        // A pane's or a strip's menu names the container it is in; the left sidebar shows one at a time.
+        const named = menuSurface(scena);
+        const onLeft = typeof named === 'string' && (named === 'sidebar:left' || named === 'activitybar' || named === left?.section);
+        return onLeft && left?.visible !== false;
+      },
+      run: (ctx) => {
+        hide(ctx.scena, 'sidebar:left');
+        ctx.host?.closeMenu();
+      },
+    }),
+    scena.commands.register({
+      id: 'view.hideActivityBar',
+      title: () => translate('shell/commands/hideActivityBar'),
+      keywords: [english('shell/commands/hideActivityBar')],
+      category: 'View',
+      slots: ['rail:context'],
+      when: () => menuSurface(scena) === 'activitybar',
+      run: (ctx) => {
+        hide(ctx.scena, 'activitybar');
+        ctx.host?.closeMenu();
+      },
     }),
     scena.commands.register({
       id: 'view.toggleStatusBar',

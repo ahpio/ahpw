@@ -123,10 +123,11 @@ export function registerComputers(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: COMPUTERS_SECTION,
       key: 'computers:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${COMPUTERS_SECTION}"`,
       resource: { component: 'ComputerExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

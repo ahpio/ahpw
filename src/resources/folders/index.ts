@@ -94,17 +94,15 @@ export function registerFolders(scena: Scena): Disposable {
       props: { title: { t: 'folders/openEditors/title' } },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: FOLDERS_SECTION,
       key: 'folders:open-editors',
-      when: `$/layout/surfaces/sidebar:left/section == "${FOLDERS_SECTION}"`,
       resource: { component: 'OpenEditors' },
       // Its rows, up to half the sidebar, until a divider gives it a size.
       policy: { closable: false, fitContent: true },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: FOLDERS_SECTION,
       key: 'folders:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${FOLDERS_SECTION}"`,
       resource: { component: 'FolderExplorer' },
       policy: { closable: false },
       // Under the strip that says Explorer, the pane is the folders.
