@@ -1,6 +1,6 @@
 ---
 title: The menus hold the hide rows
-status: todo
+status: doing
 depends: []
 layer: "shell"
 refs:
@@ -17,6 +17,7 @@ The Manage gear has no tick and never hides.
 
 - `UPDATE: package.json` - `@softov/scena` moves to the release with `pane:context`, `rail:context` and `rail.hidden`.
 - `UPDATE: src/shell/commands.ts:87-112` - `sidebar.hideLeft` and `view.hideActivityBar`, in the context slots.
+- `UPDATE: src/i18n/en.json:2776` - `layout/hidePane`, the pane menu's hide row, in English; `es.json` and `pt.json` hold it too.
 - `UPDATE: src/shell/register-shell.tsx:320` - `manage:nav` gets `hideable: false`.
 - `UPDATE: src/i18n/en.json:33-42` - `hideLeft` and `hideActivityBar` strings.
 - `UPDATE: src/i18n/es.json` - the same strings in Spanish.
@@ -26,7 +27,7 @@ The Manage gear has no tick and never hides.
 ## Steps
 
 1. Update `@softov/scena` in `package.json` to the release of the scena plan.
-2. Register `sidebar.hideLeft` in `surface:context` and `rail:context`, which sets `sidebar:left` to hidden.
+2. Register `sidebar.hideLeft` in `pane:context`, `surface:context` and `rail:context`, which sets `sidebar:left` to hidden.
 3. Gate `sidebar.hideLeft` with `$/layout/surfaces/sidebar:left/visible == true`.
 4. Gate it in `surface:context` with `$/surface/name == "sidebar:left"` too.
 5. Register `view.hideActivityBar` in `rail:context`, which sets `activitybar` to hidden.
@@ -43,3 +44,4 @@ The Manage gear has no tick and never hides.
 
 ## Resume
 
+Steps 2 to 8 are done. Step 1 waits for the scena release.

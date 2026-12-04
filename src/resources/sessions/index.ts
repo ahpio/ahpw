@@ -317,10 +317,11 @@ export function registerSessions(scena: Scena): Disposable {
     // mountRight takes the title as text, so the tab is named in the language the page opened in.
     mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' }, placed: SESSION_VIEWS }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: SESSIONS_SECTION,
       key: 'sessions:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${SESSIONS_SECTION}"`,
       resource: { component: 'SessionExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

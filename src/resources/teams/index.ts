@@ -137,10 +137,11 @@ export function registerTeams(scena: Scena): Disposable {
     scena.commands.register({ id: 'ahp.deleteTeam', title: () => translate('teams/actions/delete'), run: deleter('teams') }),
     scena.commands.register({ id: 'ahp.deleteProject', title: () => translate('teams/actions/delete'), run: deleter('projects') }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: TEAMS_SECTION,
       key: 'teams:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${TEAMS_SECTION}"`,
       resource: { component: 'TeamsExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

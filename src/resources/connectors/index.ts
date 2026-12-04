@@ -105,10 +105,11 @@ export function registerConnectors(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: CONNECTORS_SECTION,
       key: 'connectors:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${CONNECTORS_SECTION}"`,
       resource: { component: 'ConnectorsExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

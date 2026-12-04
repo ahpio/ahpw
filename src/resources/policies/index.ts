@@ -111,10 +111,11 @@ export function registerPolicies(scena: Scena): Disposable {
     scena.commands.register({ id: 'ahp.openPolicy', title: () => translate('policies/commands/open'), run: open }),
     scena.commands.register({ id: 'ahp.deletePolicy', title: () => translate('policies/actions/delete'), run: remove }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: POLICIES_SECTION,
       key: 'policies:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${POLICIES_SECTION}"`,
       resource: { component: 'PoliciesExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }

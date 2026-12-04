@@ -79,10 +79,11 @@ export function registerUsage(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: USAGE_SECTION,
       key: 'usage:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${USAGE_SECTION}"`,
       resource: { component: 'UsageExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false },
     }),
   );
 }
