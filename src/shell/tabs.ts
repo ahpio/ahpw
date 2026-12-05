@@ -16,17 +16,21 @@ function keptSurface(surface: SurfaceName): boolean {
 
 /**
  * Whether a mount is kept: a tab on a kept surface, but not a view the shell
- * mounts in the sidebar itself, nor a container's tab, which scena opens again
- * from the layout's `hosted`.
+ * declares itself, wherever a person put it, nor a container's tab, which
+ * scena opens again from where the container is hosted.
  */
 function kept(mount: { key: string; surface: SurfaceName }): boolean {
-  if (mount.key.startsWith('container:')) return false;
-  return keptSurface(mount.surface) && !(mount.surface === RIGHT_SIDEBAR && isView(mount.key));
+  if (mount.key.startsWith('container:') || isView(mount.key)) return false;
+  return keptSurface(mount.surface);
 }
 
 function keeper(): SessionStorage {
   return {
-    load: () => stored.load(),
+    // A visit before views were containers may have kept a view as a tab of `main`.
+    load: async () => {
+      const snapshot = await stored.load();
+      return snapshot === null ? null : { ...snapshot, mounts: snapshot.mounts.filter(kept) };
+    },
     clear: () => stored.clear(),
     // Only the title: the icon and the colour are the component's, so a reopened tab shows the current ones.
     save: (snapshot: SessionSnapshot) => stored.save({

@@ -16,7 +16,6 @@ import { initialLocale, LOCALES } from '../../i18n/locales.js';
 import { CONFIRM_STYLE, confirmStyle, DEFAULT_CONFIRM_STYLE, setConfirmStyle } from '../notify/confirm.js';
 import { MAIN_LAYOUTS } from '../view/layouts.js';
 import { keepSettingsPlace, PLACES, placeName, SETTINGS_PLACE, settingsPlace } from '../../resources/host/place.js';
-import { SESSION_VIEWS, VIEWS_PLACES, type Placing } from '../right-sidebar.js';
 import { barLabels, setBarLabels, setBarPosition } from '../bars.js';
 import { BOT_CHAT_OPENS } from '../../resources/bots/sidebar.js';
 import { CANVAS_AUTO_OPEN, CANVAS_OPENS } from '../../resources/canvases/settings.js';
@@ -75,17 +74,6 @@ const barLabelsSetting = (key: UiKey, surface: 'activitybar' | 'sidebar:right', 
   read: (scena) => (barLabels(scena, surface) ? 'shown' : 'hidden'),
   apply: (scena, value) => setBarLabels(scena, surface, value === 'shown'),
   watch: (scena, changed) => scena.layout.subscribe(changed),
-});
-
-/** A setting that places views: Right sidebar or As a panel. */
-const placeSetting = (key: UiKey, place: Placing): UiSetting => ({
-  key,
-  values: () => VIEWS_PLACES,
-  usual: () => 'sidebar',
-  label: (value) => translate(`host/settings/ui/${key.slice('ui.'.length)}/${value}`),
-  read: (scena) => place.read(scena),
-  apply: (scena, value) => place.set(scena, value === 'tab' ? 'tab' : 'sidebar'),
-  watch: onPath(place.path),
 });
 
 /** A setting for how the chat draws, labelled `host/settings/ui/<name>/<value>`. */
@@ -164,7 +152,6 @@ export const UI_SETTINGS: readonly UiSetting[] = [
     apply: (_scena, value) => setConfirmStyle(value === 'native' ? 'native' : 'modal'),
     watch: onPath(CONFIRM_STYLE),
   },
-  placeSetting('ui.sessionViewsPlace', SESSION_VIEWS),
   chatSetting('ui.toolsExpanded', TOOLS_EXPANDED),
   chatSetting('ui.sessionMarkdown', SESSION_MARKDOWN),
   chatSetting('ui.sessionOpens', SESSION_OPENS),

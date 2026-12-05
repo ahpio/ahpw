@@ -2567,12 +2567,6 @@
           "title": "As configurações abrem em",
           "description": "Onde as configurações abrem. Escolher Abrir em também atualiza isto."
         },
-        "sessionViewsPlace": {
-          "title": "Informações da sessão e Alterações",
-          "description": "Onde as informações da sessão e as alterações abrem.",
-          "sidebar": "Barra lateral direita",
-          "tab": "Como painel"
-        },
         "toolsExpanded": {
           "title": "Chamadas de ferramentas",
           "description": "Se as chamadas de ferramenta começam expandidas no chat.",

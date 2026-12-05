@@ -76,7 +76,7 @@ const UI: readonly Grouped[] = [
     ['actions', DOCK_KEYS],
   ]],
   ['sessions', [
-    ['sessions', ['ui.sessionOpens', 'ui.sessionViewsPlace', 'ui.toolsExpanded', 'ui.sessionMarkdown', 'ui.archivedSessionOpen']],
+    ['sessions', ['ui.sessionOpens', 'ui.toolsExpanded', 'ui.sessionMarkdown', 'ui.archivedSessionOpen']],
     ['canvas', ['ui.canvasOpens', 'ui.canvasAutoOpen']],
   ]],
   ['files', [

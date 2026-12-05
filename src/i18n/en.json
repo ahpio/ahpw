@@ -2567,12 +2567,6 @@
           "title": "Settings open in",
           "description": "Where settings open. Choosing Open in also updates this."
         },
-        "sessionViewsPlace": {
-          "title": "Session Info and Changes",
-          "description": "Where Session Info and Changes open.",
-          "sidebar": "Right sidebar",
-          "tab": "As a panel"
-        },
         "toolsExpanded": {
           "title": "Tool calls",
           "description": "Whether tool calls start expanded in the chat.",

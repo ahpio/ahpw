@@ -61,6 +61,15 @@ describe('modes', () => {
 });
 
 describe('runTool', () => {
+  it('reads the layout and what each surface has open', async () => {
+    const scena = createScena();
+    scena.surfaces.mount({ surface: 'view:a', key: 'a', resource: { component: 'X' }, props: { title: 'A', icon: 'i' }, policy: { closable: false } });
+    scena.layout.setSurface('sidebar:right', { visible: true });
+    const read = JSON.parse(text(await runTool(scena, 'h', 'getLayout', {})));
+    expect(read.layout.surfaces['sidebar:right']).toMatchObject({ visible: true });
+    expect(read.mounts['view:a']).toEqual([{ key: 'a', component: 'X', title: 'A', icon: 'i', home: 'view:a', policy: { closable: false } }]);
+  });
+
   it('lists only what is on', async () => {
     expect(JSON.parse(text(await runTool(scena, 'a', 'listCommands', {})))).toEqual([]);
     setMode(scena, 'test.open', 'notify');
@@ -97,7 +106,7 @@ describe('announcement', () => {
   const session = (ids: string[]) => ({ activeClients: ids.map((clientId) => ({ clientId, tools: [] })) }) as never;
 
   it('gives the two tools while one command is on', () => {
-    expect(announcement('me', true, session([]))).toMatchObject({ type: 'session/activeClientSet', activeClient: { clientId: 'me', tools: [{ name: 'listCommands' }, { name: 'runCommand' }] } });
+    expect(announcement('me', true, session([]))).toMatchObject({ type: 'session/activeClientSet', activeClient: { clientId: 'me', tools: [{ name: 'listCommands' }, { name: 'getLayout' }, { name: 'runCommand' }] } });
   });
 
   it('says nothing while every command is off, and leaves a session that still lists it', () => {
