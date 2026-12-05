@@ -20,7 +20,8 @@ function keptSurface(surface: SurfaceName): boolean {
  * scena opens again from where the container is hosted.
  */
 function kept(mount: { key: string; surface: SurfaceName }): boolean {
-  if (mount.key.startsWith('container:') || isView(mount.key)) return false;
+  // A shortcut in the right sidebar's bar is the dock's to draw again.
+  if (mount.key.startsWith('container:') || mount.key.startsWith('shortcut:') || isView(mount.key)) return false;
   return keptSurface(mount.surface);
 }
 

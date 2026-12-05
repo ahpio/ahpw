@@ -5,6 +5,7 @@ import { PALETTE_SLOT } from '../CommandPalette.js';
 import { DOCK_ACTIONS, DOCKS_PATH } from './actions.js';
 import { readDocks } from './docks.js';
 import { resetActions } from './moves.js';
+import { registerBarShortcuts } from './bar.js';
 
 /**
  * The dock layer over every page, with the bots of the shown hosts and the
@@ -16,6 +17,7 @@ export function registerDock(scena: Scena): Disposable {
   return combineDisposables(
     scena.components.register({ component: 'DockLayer', category: 'chrome', renderer: { kind: 'react', load: () => import('./DockLayer.js') } }),
     scena.surfaces.mount({ surface: 'overlay', key: 'dock:layer', resource: { component: 'DockLayer' } }),
+    registerBarShortcuts(scena),
     scena.commands.register({
       id: 'dock.showAction',
       title: () => translate('shell/dock/showAction'),
