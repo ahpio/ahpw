@@ -14,6 +14,7 @@ import { readLastHost, startHost } from '../sessions/last-host.js';
 import { EMOJIcon } from '../emojis.js';
 import { bound, english } from '../../i18n/locales.js';
 import { ACTIVE_POLICY, GROUP_KEY, MAY_ADD_POLICY, policyTab, POLICIES_GROUP, POLICIES_SERVED } from './state.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -111,10 +112,11 @@ export function registerPolicies(scena: Scena): Disposable {
     scena.commands.register({ id: 'ahp.openPolicy', title: () => translate('policies/commands/open'), run: open }),
     scena.commands.register({ id: 'ahp.deletePolicy', title: () => translate('policies/actions/delete'), run: remove }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: POLICIES_SECTION,
       key: 'policies:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${POLICIES_SECTION}"`,
       resource: { component: 'PoliciesExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

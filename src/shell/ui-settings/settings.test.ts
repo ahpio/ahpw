@@ -39,8 +39,8 @@ describe('UI settings', () => {
     const fields = uiFields(scena);
     expect(fields['ui.confirmStyle']).toMatchObject({ enum: ['modal', 'native'], default: 'modal', title: 'Confirmations' });
     expect(fields['ui.layout']?.enum).toContain('split');
-    expect(readUi(scena)['ui.sessionViewsPlace']).toBe('sidebar');
-    expect(fields['ui.sessionViewsPlace']).toMatchObject({ enum: ['sidebar', 'tab'], default: 'sidebar', title: 'Session Info and Changes' });
+    // Drag and "Move to" place a session's views now.
+    expect(fields['ui.sessionViewsPlace']).toBeUndefined();
   });
 
   it('writes through the owner, which keeps it; a value it does not take goes back to the usual one', async () => {
@@ -59,11 +59,6 @@ describe('UI settings', () => {
     expect(scena.store.get(THEME_MODE_PATH)).toBe('system');
     writeUi(scena, 'ui.confirmStyle', undefined);
     expect(readUi(scena)['ui.confirmStyle']).toBe('modal');
-    writeUi(scena, 'ui.sessionViewsPlace', 'tab');
-    expect(held.get('ahpw.sessionViewsPlace')).toBe('tab');
-    expect(readUi(scena)['ui.sessionViewsPlace']).toBe('tab');
-    writeUi(scena, 'ui.sessionViewsPlace', 'floor');
-    expect(readUi(scena)['ui.sessionViewsPlace']).toBe('sidebar');
   });
 
   it('starts tool calls collapsed and the text as Markdown, and keeps a change in the browser', () => {

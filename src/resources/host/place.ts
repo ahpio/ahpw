@@ -6,6 +6,7 @@ import { embedMode } from '../../shell/embed/index.js';
 import { hostNameOf } from '../../bridges/hosts.js';
 import { bound } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
+import { SETTINGS_PLACES } from '../../shell/places.js';
 
 /** Where the settings open: a floating window, or a tab in the main area, the right sidebar or the bottom panel. */
 export type SettingsPlace = 'overlay' | 'main' | typeof RIGHT_SIDEBAR | typeof PANEL;
@@ -95,7 +96,7 @@ export function openSettingsAt(scena: Scena, host: string, place: SettingsPlace)
     return;
   }
   const title = embedMode() === 'multi' ? translate('hosts/settingsTab', { host: hostNameOf(scena.store, host) }) : bound('host/settings/tab');
-  const tab = { key, resource: { component: 'HostSettingsPage', host, place }, props: { title, icon: EMOJIcon.settings } };
+  const tab = { key, resource: { component: 'HostSettingsPage', host, place }, props: { title, icon: EMOJIcon.settings }, policy: { places: SETTINGS_PLACES } };
   if (place === PANEL) {
     openInPanel(scena, tab);
     return;

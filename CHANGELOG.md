@@ -7,7 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **The sidebars' sections are containers, and views move between the sidebars and the panel.** Activity items drag to reorder and merge, and a drag that rests on one opens its container. A view's header drags into another container, and a container or a view moves to the right sidebar or the panel, by a drag or "Move to", and stays there after a reload. The activity bar and the panes have menus to hide a view or an item, reset a view's location and move a container. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **The right sidebar's views are containers.** Session Info, Changes, Files, Tools, MCP servers, Plugins and the Browser stack, merge and move as the left sidebar's containers, and a closable one shows a close. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **Each sidebar's bar has a position.** Vertical, at the top or at the bottom, with labels on or off, in Settings, Layout, and in the bar's own menu. Both bars are drawn the same way. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **`+` and the command palette rest in the sidebars' bars.** They move from their dock to the activity bar or the right sidebar's bar as shortcuts, and back to a dock where they are dropped. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **A sent picture opens a gallery.** It is a thumbnail under its message, and a click opens every picture of the chat over the page, with zoom, arrows, keys and a strip. Every attachment has a menu: Open in a tab, Open as, Download, Copy image and Copy path. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **An agent reads ahpw's layout** with the client tool `getLayout`, read-only as `listCommands`. ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **A skill in the `/` list attaches its file.** On a host that answers a skill as a link to its file, as ahpd 0.17 does, picking the skill writes its name in the box and attaches the file, as VS Code's window does, so the message carries it. A skill keeps its description and hint, and a command attaches nothing.
+
+### Changed
+
+- **ahpw builds against `@softov/scena` 0.10.1.** ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **A sent message's attachments sit under its bubble**, and a tool button's text is extra small. ([#176](https://github.com/ahpio/ahpw/pull/176))
+
+### Removed
+
+- **The "Session Info and Changes" setting.** A drag or "Move to" places a view now, and the place is kept. ([#176](https://github.com/ahpio/ahpw/pull/176))
 
 ### Fixed
 

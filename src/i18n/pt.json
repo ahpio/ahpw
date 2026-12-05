@@ -37,10 +37,28 @@
       "palette": "Paleta de comandos",
       "showCommands": "Mostrar todos os comandos",
       "toggleActivityBar": "Mostrar ou ocultar a barra de atividades",
+      "hideLeft": "Ocultar a barra lateral esquerda",
+      "hideActivityBar": "Ocultar a barra de atividades",
+      "hideRight": "Ocultar a barra lateral direita",
+      "hidePanel": "Ocultar o painel",
       "toggleStatusBar": "Mostrar ou ocultar a barra de status",
       "toggleTitleBar": "Mostrar ou ocultar a barra de título",
       "selectLocale": "Mudar idioma…",
-      "selectTheme": "Mudar tema…"
+      "selectTheme": "Mudar tema…",
+      "bar": {
+        "left": {
+          "vertical": "Barra de atividades: vertical",
+          "top": "Barra de atividades: no topo",
+          "bottom": "Barra de atividades: embaixo"
+        },
+        "right": {
+          "top": "Abas: no topo",
+          "bottom": "Abas: embaixo",
+          "vertical": "Abas: vertical"
+        },
+        "showLabels": "Mostrar rótulos",
+        "hideLabels": "Ocultar rótulos"
+      }
     },
     "nav": {
       "sessions": "Sessões",
@@ -250,6 +268,9 @@
       "join": "Juntar",
       "with": "Com {names}",
       "takeOut": "Tirar do grupo",
+      "toBar": "Mover para a barra de atividades",
+      "toRightBar": "Mover para a barra da barra lateral direita",
+      "toDock": "Acoplar {name} fora da barra",
       "lock": "Travar posição",
       "unlock": "Destravar posição",
       "hide": "Ocultar",
@@ -1689,6 +1710,26 @@
       "remove": "Remover {name}",
       "unnamed": "Anexo"
     },
+    "pictures": {
+      "see": "Ver {name}",
+      "gallery": "Imagens do chat",
+      "count": "{at} / {count}",
+      "menu": "Ações da imagem",
+      "close": "Fechar",
+      "previous": "Imagem anterior",
+      "next": "Próxima imagem",
+      "cannotShow": "Este navegador não consegue mostrar {name}",
+      "download": "Baixar",
+      "open": "Abrir em uma aba",
+      "copyImage": "Copiar imagem",
+      "copyPath": "Copiar caminho",
+      "imageCopied": "Imagem copiada",
+      "pathCopied": "Caminho copiado",
+      "downloadFailed": "Não foi possível baixar a imagem",
+      "openFailed": "Não foi possível abrir a imagem",
+      "copyImageFailed": "Não foi possível copiar a imagem",
+      "copyPathFailed": "Não foi possível copiar o caminho"
+    },
     "clipboard": {
       "insecure": "Requer HTTPS ou localhost",
       "refused": "O navegador bloqueou o acesso à área de transferência",
@@ -2549,12 +2590,6 @@
           "title": "As configurações abrem em",
           "description": "Onde as configurações abrem. Escolher Abrir em também atualiza isto."
         },
-        "sessionViewsPlace": {
-          "title": "Informações da sessão e Alterações",
-          "description": "Onde as informações da sessão e as alterações abrem.",
-          "sidebar": "Barra lateral direita",
-          "tab": "Como painel"
-        },
         "toolsExpanded": {
           "title": "Chamadas de ferramentas",
           "description": "Se as chamadas de ferramenta começam expandidas no chat.",
@@ -2697,6 +2732,31 @@
           "description": "Se um editor de código quebra as linhas longas ao abrir. Você pode mudar em cada arquivo com ↵ ou Alt+Z.",
           "off": "Manter numa linha",
           "on": "Quebrar"
+        },
+        "leftBar": {
+          "title": "Barra da barra lateral esquerda",
+          "description": "Onde fica a barra de atividades: ao lado da barra lateral esquerda, ou como faixa no topo ou embaixo."
+        },
+        "leftBarLabels": {
+          "title": "Rótulos da barra lateral esquerda",
+          "description": "Se a barra de atividades mostra o nome de cada item ao lado do ícone."
+        },
+        "rightBar": {
+          "title": "Barra da barra lateral direita",
+          "description": "Onde ficam as abas da barra lateral direita: no topo, embaixo, ou numa coluna na borda."
+        },
+        "rightBarLabels": {
+          "title": "Rótulos da barra lateral direita",
+          "description": "Se as abas da barra lateral direita mostram os títulos ou só os ícones."
+        },
+        "barPosition": {
+          "vertical": "Vertical",
+          "top": "No topo",
+          "bottom": "Embaixo"
+        },
+        "barLabels": {
+          "shown": "Visíveis",
+          "hidden": "Só ícones"
         }
       },
       "tabs": {
@@ -2774,6 +2834,11 @@
   },
   "layout": {
     "togglePanes": "Mostrar ou ocultar painéis",
+    "hidePane": "Ocultar '{title}'",
+    "resetLocation": "Redefinir local",
+    "moveToLeft": "Mover para a barra lateral esquerda",
+    "moveToRight": "Mover para a barra lateral direita",
+    "moveToPanel": "Mover para o painel",
     "groupActions": "Ações do grupo"
   },
   "theme": {

@@ -38,6 +38,19 @@ function scenaSource(checkout: string): Alias[] {
 }
 const scena = process.env['AHPW_SCENA'];
 
+/**
+ * Vite watches its root, and the checkout is outside it: without this, a file
+ * of the checkout changed after the server started is served as it was.
+ */
+function watchScena(checkout: string): Plugin {
+  return {
+    name: 'ahpw-watch-scena',
+    configureServer(server) {
+      server.watcher.add(resolve(checkout, 'packages/scena/src'));
+    },
+  };
+}
+
 /** ahpw's version, which the page sends a host as its `clientInfo`. */
 const version = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
@@ -77,7 +90,7 @@ function devServing(): Pick<ServerOptions, 'https' | 'allowedHosts'> {
 }
 
 export default defineConfig({
-  plugins: [react(), serverFacts],
+  plugins: [react(), serverFacts, ...(scena === undefined || scena === '' ? [] : [watchScena(scena)])],
   define: { __AHPW_VERSION__: JSON.stringify(version) },
   resolve: {
     // One React, whether scena is installed or comes from a checkout with its own.

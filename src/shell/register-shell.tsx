@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { Disposable, Scena } from '@softov/scena/types';
-import { combineDisposables, subscribeI18n, translate, type ModusClass } from '@softov/scena';
+import { combineDisposables, type ModusClass } from '@softov/scena';
+import { registerContainers } from './containers.js';
 import { bound } from '../i18n/locales.js';
 import { registerThemeController } from '@softov/scena/styles';
 // ahpd's admin, drawn from /api/cli-manifest; off while ahpw is AHP only.
@@ -49,6 +50,7 @@ import { registerTerminals } from '../resources/terminals/index.js';
 import { registerBuiltinThemes } from '@softov/scena/themes';
 import { attachKeys } from './view/keys.js';
 import { registerShellCommands } from './commands.js';
+import { registerBarCommands } from './bars.js';
 import { registerLayoutMenu } from './layout-menu.js';
 import { MANAGE_SLOT, registerManage } from './manage.js';
 import type { BindingPath } from '@softov/scena/types';
@@ -83,18 +85,6 @@ const alertBadges = (area: string) => ({
   secondBadgeLabel: { path: summaryPaths(area).warningsLabel },
 });
 
-/** The left sidebar's active section, as the layout mirrors it into the store. */
-const SECTION = '$/layout/surfaces/sidebar:left/section' as BindingPath;
-
-/**
- * A section that stacks its panes, and the title strip over them; every other
- * section shows one page under its own header. Ported from web-next's
- * register-shell (SECTION_SHELL): the explorer is Open Editors over the folders.
- */
-const SECTION_SHELL: Record<string, { layout: 'stack'; container: { title: string; icon: string } }> = {
-  [FOLDERS_SECTION]: { layout: 'stack', container: { title: 'folders/explorer/title', icon: EMOJIcon.folder } },
-};
-
 /** The display size class the modus backend publishes, and whether each sidebar shows, as the layout mirrors it. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
 const LEFT_SHOWN = '$/layout/surfaces/sidebar:left/visible' as BindingPath;
@@ -119,18 +109,6 @@ function oneOverlaidSidebar(scena: Scena): Disposable {
   );
 }
 
-/** Lays the left sidebar out for its section, with the strip's title in the chosen language. */
-function applySidebarShell(scena: Scena): void {
-  const section = scena.store.get<string>(SECTION) ?? '';
-  const shell = SECTION_SHELL[section];
-  const current = scena.layout.get().surfaces['sidebar:left'];
-  scena.layout.setSurface('sidebar:left', {
-    ...current,
-    layout: shell?.layout ?? 'single',
-    ...(shell === undefined ? {} : { stack: { ...current?.stack, container: { ...shell.container, title: translate(shell.container.title) } } }),
-  });
-}
-
 /** Everything that exists while somebody is signed in. */
 export function registerShell(scena: Scena): Disposable {
   // Before the controller, so a saved theme is one it knows.
@@ -141,19 +119,19 @@ export function registerShell(scena: Scena): Disposable {
   // The right sidebar shows its panes as tabs; a layout saved before it did kept them stacked.
   const right = scena.layout.get().surfaces['sidebar:right'];
   if (right?.layout === 'stack') scena.layout.setSurface('sidebar:right', { ...right, layout: 'tab' });
-  applySidebarShell(scena);
   const embedded = embedder;
   const controls = embedder?.window;
   return combineDisposables(
-    scena.store.subscribe(SECTION, () => applySidebarShell(scena)),
+    // After the first section is set: each section is a container the left sidebar draws.
+    registerContainers(scena),
     oneOverlaidSidebar(scena),
-    { dispose: subscribeI18n(() => applySidebarShell(scena)) },
     // First, so anything registered after it can say something.
     registerNotifications(scena),
     registerSites(scena),
     registerThemeController(scena, { idKey: THEME_ID_KEY, modeKey: THEME_MODE_KEY }),
 
     registerShellCommands(scena),
+    registerBarCommands(scena),
     registerLayoutMenu(scena),
     registerManage(scena, embedded !== undefined),
     attachKeys(scena),
@@ -323,8 +301,8 @@ export function registerShell(scena: Scena): Disposable {
     scena.surfaces.mount({
       surface: 'activitybar',
       key: 'manage:nav',
-      // A menu, not a page: language, layout, theme, settings and sign out (see manage.ts).
-      resource: { component: 'ActivityBarItem', icon: EMOJIcon.settings, label: bound('shell/manage/title'), pos: 'bottom', menu: MANAGE_SLOT },
+      // A menu, not a page: language, layout, theme, settings and sign out (see manage.ts). Never hidden: it holds the way back to a hidden zone.
+      resource: { component: 'ActivityBarItem', icon: EMOJIcon.settings, label: bound('shell/manage/title'), pos: 'bottom', menu: MANAGE_SLOT, hideable: false },
     }),
 
     registerConnection(scena),

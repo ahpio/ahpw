@@ -9,6 +9,7 @@ import { registerChoice, registerTicks } from '../../shell/explorer/choice.js';
 import { EMOJIcon } from '../emojis.js';
 import { english } from '../../i18n/locales.js';
 import { ACTIVE_POOL, CHOICE_KEYS, poolTab, USAGE_ASKED, USAGE_GROUP, USAGE_GROUPS, USAGE_PERIOD, USAGE_PERIODS, USAGE_SERVED, USAGE_TAGGED } from './state.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -79,10 +80,11 @@ export function registerUsage(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: USAGE_SECTION,
       key: 'usage:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${USAGE_SECTION}"`,
       resource: { component: 'UsageExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

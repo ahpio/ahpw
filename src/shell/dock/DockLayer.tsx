@@ -15,7 +15,8 @@ import { BOTS, BOTS_SCHEME, botsIn, botsReducer, mayChangeBots, type BotRecord, 
 import { BotPopover } from '../../resources/bots/layer/BotPopover.js';
 import { botsInShownChats, shownMountKeys } from '../../resources/bots/layer/shown.js';
 import { done } from '../notify/say.js';
-import { ACTION_GROUPS, ACTION_HOME, actionOf, DOCK_ACTIONS, DOCKS_PATH, docksOf, isAction, setDocks, type DockAction } from './actions.js';
+import { ACTION_GROUPS, ACTION_HOME, actionOf, DOCK_ACTIONS, DOCKS_PATH, dockedActions, docksOf, IN_BAR_PATH, isAction, setDocks, type DockAction } from './actions.js';
+import { barSpot, markBarSpot, SNAP_PREVIEW_PATH, toBar } from './bar.js';
 import { BOT_HOME, fillDocks, isFloating, isRow, joinDock, moveDock, snapDock, splitCluster, takeOut, type Dock, type DockPlace, type Edge } from './docks.js';
 import { isMovable, isShownItem, leaveGroup, moveGroupOf, joinGroup, newDockId } from './moves.js';
 import './dock.css';
@@ -154,6 +155,9 @@ export default function DockLayer(): ReactElement | null {
   // Read for their changes; each value is read through its choice below.
   useStore(DOCKS_PATH);
   useStore(ACTION_GROUPS.path);
+  const inBarNow = useStore<unknown>(IN_BAR_PATH);
+  // A shortcut dragged out of a bar: where its drop would rest, as a dock drag shows it.
+  const snapPreview = useStore<DockPlace | null>(SNAP_PREVIEW_PATH);
   for (const one of DOCK_ACTIONS) {
     // DOCK_ACTIONS does not change, so the hooks keep their order.
     // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -219,8 +223,9 @@ export default function DockLayer(): ReactElement | null {
   }, [hosts, states]);
   const stored = docksOf(scena.store);
   const laid = useMemo(
-    () => fillDocks([...bots.keys(), ...DOCK_ACTIONS.map((one) => one.key)], (key) => (isAction(key) ? ACTION_HOME : BOT_HOME), stored),
-    [bots, stored],
+    // An action in the activity bar is out of the docks.
+    () => fillDocks([...bots.keys(), ...dockedActions(scena.store).map((one) => one.key)], (key) => (isAction(key) ? ACTION_HOME : BOT_HOME), stored),
+    [bots, stored, inBarNow, scena.store],
   );
   const pill = ACTION_GROUPS.read(scena.store) === 'pill';
   const shownOf = (dock: Dock): string[] => dock.items.filter((item) => isShownItem(scena.store, item));
@@ -276,9 +281,12 @@ export default function DockLayer(): ReactElement | null {
       held.items = held.whole ? held.dock.items : movable;
       setOpened(null);
     }
-    const target = dockAt(event.clientX, event.clientY, held.items);
+    // Over the activity bar, actions land there as shortcuts; a bot never does.
+    const spot = held.items.every(isAction) ? barSpot(document, event.clientX, event.clientY) : null;
+    markBarSpot(document, spot);
+    const target = spot === null ? dockAt(event.clientX, event.clientY, held.items) : null;
     const mayFloat = !held.items.some(isBot);
-    setDrag({ items: held.items, x: event.clientX, y: event.clientY, target, place: target === null ? snapDock(event.clientX, event.clientY, window.innerWidth, window.innerHeight, mayFloat) : null });
+    setDrag({ items: held.items, x: event.clientX, y: event.clientY, target, place: target === null && spot === null ? snapDock(event.clientX, event.clientY, window.innerWidth, window.innerHeight, mayFloat) : null });
   };
   const up = (event: PointerEvent<HTMLElement>): void => {
     const held = press.current;
@@ -296,6 +304,16 @@ export default function DockLayer(): ReactElement | null {
       run(held.key, event.currentTarget.getBoundingClientRect(), held.dock.place);
       return;
     }
+    markBarSpot(document, null);
+    const spot = held.items.every(isAction) ? barSpot(document, event.clientX, event.clientY) : null;
+    if (spot !== null) {
+      setDrag(null);
+      for (const key of held.items) {
+        const one = actionOf(key);
+        if (one !== undefined) toBar(scena, one.id, spot);
+      }
+      return;
+    }
     const target = dockAt(event.clientX, event.clientY, held.items);
     const mayFloat = !held.items.some(isBot);
     const place = snapDock(event.clientX, event.clientY, window.innerWidth, window.innerHeight, mayFloat);
@@ -306,6 +324,7 @@ export default function DockLayer(): ReactElement | null {
     keep(next, held.items);
   };
   const cancel = (): void => {
+    markBarSpot(document, null);
     if (press.current !== null) window.clearTimeout(press.current.timer);
     press.current = null;
     setArmed(null);
@@ -323,7 +342,8 @@ export default function DockLayer(): ReactElement | null {
   };
 
   const drawn = laid.map((dock) => ({ dock, shown: shownOf(dock) })).filter((one) => one.shown.length > 0);
-  if (drawn.length === 0) return null;
+  // With no dock drawn, the layer still shows where a shortcut dragged out of a bar would rest.
+  if (drawn.length === 0 && snapPreview == null) return null;
   const openedBot = opened === null ? undefined : bots.get(opened.key);
   const menuBot = menu === null ? undefined : bots.get(menu.key);
   const menuAction = menu === null ? undefined : actionOf(menu.key);
@@ -403,6 +423,8 @@ export default function DockLayer(): ReactElement | null {
       ...own,
       { title: t('shell/dock/move'), icon: '✥', group: place, onSelect: (host) => host.pushList({ title: t('shell/dock/back'), items: moveList(one.key, at.x, at.y) }) },
       ...(grouped ? [{ title: t('shell/dock/takeOut'), icon: '⇱', group: place, onSelect: (host: HostCtx) => { host.closeMenu(); leaveGroup(scena.store, one.key); } }] : []),
+      { title: t('shell/dock/toBar'), icon: '▮', group: place, onSelect: (host) => { host.closeMenu(); toBar(scena, one.id); } },
+      { title: t('shell/dock/toRightBar'), icon: '▮', group: place, onSelect: (host) => { host.closeMenu(); toBar(scena, one.id, { side: 'right', before: null, bottom: true }); } },
       { title: t(locked ? 'shell/dock/unlock' : 'shell/dock/lock'), icon: locked ? '🔓︎' : '🔒︎', group: place, onSelect: (host) => { host.closeMenu(); one.position.set(scena.store, locked ? 'movable' : 'locked'); } },
       {
         title: t('shell/dock/hide'), icon: '⊘', group: place,
@@ -551,6 +573,9 @@ export default function DockLayer(): ReactElement | null {
         );
       })}
       {caret === null ? null : <div className="web-dock__caret" style={caret} aria-hidden="true" />}
+      {snapPreview == null || drag !== null || isFloating(snapPreview) ? null : (
+        <div className="web-dock__snap" data-edge={snapPreview.edge} style={{ '--at': snapPreview.at } as CSSProperties} aria-hidden="true" />
+      )}
       {drag?.place == null || isFloating(drag.place) ? null : (
         <div className="web-dock__snap" data-edge={drag.place.edge} style={{ '--at': drag.place.at } as CSSProperties} aria-hidden="true" />
       )}

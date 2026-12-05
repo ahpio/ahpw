@@ -14,6 +14,7 @@ import { EMOJIcon } from '../emojis.js';
 import { bound, english } from '../../i18n/locales.js';
 import { CONNECTOR_GROUPINGS } from './rows.js';
 import { ACTIVE_CONNECTOR, connectorTab, CONNECTORS_GROUP, CONNECTORS_SERVED, GROUP_KEY, newConnectorTab } from './state.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -105,10 +106,11 @@ export function registerConnectors(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: CONNECTORS_SECTION,
       key: 'connectors:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${CONNECTORS_SECTION}"`,
       resource: { component: 'ConnectorsExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

@@ -7,6 +7,13 @@ import { markOf, marksOn, modeOf } from './registry.js';
 export const TOOLS: ToolDefinition[] = [
   { name: 'listCommands', title: 'List commands', description: 'List the ahpw UI commands you can run.', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } },
   {
+    name: 'getLayout',
+    title: 'Get layout',
+    description: 'Read the ahpw UI layout now: each surface\'s state (visible, layout, active tab, strip), where views were moved (placed), where containers are hosted, and the mounts open on each surface with their title, icon and policy.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: 'runCommand',
     title: 'Run command',
     description: 'Run an ahpw UI command from listCommands.',
@@ -30,7 +37,26 @@ export const commandOf = (name: string, input: unknown): string | undefined => {
 };
 
 /** Runs one of `TOOLS` for a session on `host`, and says how it went. It never throws. */
+/** The layout as `getLayout` reads it: scena's layout state, and what each surface has open. */
+export function layoutNow(scena: Scena): object {
+  const mounts = Object.fromEntries(scena.surfaces.listSurfaces().map((surface) => [
+    surface,
+    scena.surfaces.listAt(surface).map((m) => ({
+      key: m.key,
+      component: m.component.component,
+      ...(m.props?.title === undefined ? {} : { title: m.props.title }),
+      ...(m.props?.icon === undefined ? {} : { icon: m.props.icon }),
+      ...(m.props?.group === undefined ? {} : { group: m.props.group }),
+      ...(m.component.section === undefined ? {} : { section: m.component.section }),
+      home: scena.surfaces.homeOf(m.key),
+      policy: m.policy,
+    })),
+  ]));
+  return { layout: scena.layout.get(), mounts };
+}
+
 export async function runTool(scena: Scena, host: string, name: string, input: unknown): Promise<ToolCallResult> {
+  if (name === 'getLayout') return said(true, 'Read the layout', JSON.stringify(layoutNow(scena)));
   if (name === 'listCommands') {
     return said(true, 'Listed commands', JSON.stringify(marksOn(scena).map((mark) => ({ id: mark.id, description: mark.text, args: mark.input() }))));
   }

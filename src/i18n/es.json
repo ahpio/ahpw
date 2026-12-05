@@ -37,10 +37,28 @@
       "palette": "Paleta de comandos",
       "showCommands": "Mostrar todos los comandos",
       "toggleActivityBar": "Mostrar u ocultar la barra de actividad",
+      "hideLeft": "Ocultar la barra lateral izquierda",
+      "hideActivityBar": "Ocultar la barra de actividad",
+      "hideRight": "Ocultar la barra lateral derecha",
+      "hidePanel": "Ocultar el panel",
       "toggleStatusBar": "Mostrar u ocultar la barra de estado",
       "toggleTitleBar": "Mostrar u ocultar la barra de título",
       "selectLocale": "Cambiar idioma…",
-      "selectTheme": "Cambiar tema…"
+      "selectTheme": "Cambiar tema…",
+      "bar": {
+        "left": {
+          "vertical": "Barra de actividad: vertical",
+          "top": "Barra de actividad: arriba",
+          "bottom": "Barra de actividad: abajo"
+        },
+        "right": {
+          "top": "Pestañas: arriba",
+          "bottom": "Pestañas: abajo",
+          "vertical": "Pestañas: vertical"
+        },
+        "showLabels": "Mostrar etiquetas",
+        "hideLabels": "Ocultar etiquetas"
+      }
     },
     "nav": {
       "sessions": "Sesiones",
@@ -250,6 +268,9 @@
       "join": "Unir",
       "with": "Con {names}",
       "takeOut": "Sacar del grupo",
+      "toBar": "Mover a la barra de actividad",
+      "toRightBar": "Mover a la barra de la barra lateral derecha",
+      "toDock": "Acoplar {name} fuera de la barra",
       "lock": "Bloquear posición",
       "unlock": "Desbloquear posición",
       "hide": "Ocultar",
@@ -1689,6 +1710,26 @@
       "remove": "Quitar {name}",
       "unnamed": "Adjunto"
     },
+    "pictures": {
+      "see": "Ver {name}",
+      "gallery": "Imágenes del chat",
+      "count": "{at} / {count}",
+      "menu": "Acciones de la imagen",
+      "close": "Cerrar",
+      "previous": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "cannotShow": "Este navegador no puede mostrar {name}",
+      "download": "Descargar",
+      "open": "Abrir en una pestaña",
+      "copyImage": "Copiar imagen",
+      "copyPath": "Copiar ruta",
+      "imageCopied": "Imagen copiada",
+      "pathCopied": "Ruta copiada",
+      "downloadFailed": "No se pudo descargar la imagen",
+      "openFailed": "No se pudo abrir la imagen",
+      "copyImageFailed": "No se pudo copiar la imagen",
+      "copyPathFailed": "No se pudo copiar la ruta"
+    },
     "clipboard": {
       "insecure": "Requiere HTTPS o localhost",
       "refused": "El navegador bloqueó el acceso al portapapeles",
@@ -2549,12 +2590,6 @@
           "title": "La configuración se abre en",
           "description": "Dónde se abre la configuración. Elegir Abrir en también actualiza esto."
         },
-        "sessionViewsPlace": {
-          "title": "Información de la sesión y Cambios",
-          "description": "Dónde se abren la información de la sesión y los cambios.",
-          "sidebar": "Barra lateral derecha",
-          "tab": "Como panel"
-        },
         "toolsExpanded": {
           "title": "Llamadas a herramientas",
           "description": "Si las llamadas a herramientas empiezan expandidas en el chat.",
@@ -2697,6 +2732,31 @@
           "description": "Si un editor de código ajusta las líneas largas al abrir. Puedes cambiarlo en cada archivo con ↵ o Alt+Z.",
           "off": "Mantener en una línea",
           "on": "Ajustar"
+        },
+        "leftBar": {
+          "title": "Barra de la barra lateral izquierda",
+          "description": "Dónde está la barra de actividad: junto a la barra lateral izquierda, o como franja arriba o abajo."
+        },
+        "leftBarLabels": {
+          "title": "Etiquetas de la barra lateral izquierda",
+          "description": "Si la barra de actividad muestra el nombre de cada elemento junto a su icono."
+        },
+        "rightBar": {
+          "title": "Barra de la barra lateral derecha",
+          "description": "Dónde están las pestañas de la barra lateral derecha: arriba, abajo, o en una columna en su borde."
+        },
+        "rightBarLabels": {
+          "title": "Etiquetas de la barra lateral derecha",
+          "description": "Si las pestañas de la barra lateral derecha muestran sus títulos o solo sus iconos."
+        },
+        "barPosition": {
+          "vertical": "Vertical",
+          "top": "Arriba",
+          "bottom": "Abajo"
+        },
+        "barLabels": {
+          "shown": "Visibles",
+          "hidden": "Solo iconos"
         }
       },
       "tabs": {
@@ -2774,6 +2834,11 @@
   },
   "layout": {
     "togglePanes": "Mostrar u ocultar paneles",
+    "hidePane": "Ocultar '{title}'",
+    "resetLocation": "Restablecer ubicación",
+    "moveToLeft": "Mover a la barra lateral izquierda",
+    "moveToRight": "Mover a la barra lateral derecha",
+    "moveToPanel": "Mover al panel",
     "groupActions": "Acciones del grupo"
   },
   "theme": {

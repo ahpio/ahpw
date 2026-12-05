@@ -17,11 +17,13 @@ import { readPins, SESSIONS_PINS } from './pins.js';
 import { GROUPINGS, groupingLabel, readGrouping, readThenBy, writeGrouping, writeThenBy, type Grouping } from './grouping.js';
 import { PALETTE_SLOT, openPalette } from '../../shell/CommandPalette.js';
 import { EMOJIcon } from '../emojis.js';
-import { mountRight, RIGHT_SIDEBAR, SESSION_VIEWS } from '../../shell/right-sidebar.js';
+import { mountRight, RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { followFocus, sessionKey } from './focus.js';
 import { SESSION_OPENS } from './view-settings.js';
 import { surfaceOf } from './beside.js';
 import { serveAsTool } from '../agent-tools/registry.js';
+import { LIST_PLACES } from '../../shell/places.js';
+import { PAGE_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -270,13 +272,13 @@ export function registerSessions(scena: Scena): Disposable {
         const resource = { component: 'NewSessionPage', ...(provider === undefined ? {} : { provider }), ...(host === undefined ? {} : { host }) };
         const props = { title: bound('sessions/commands/newSession') };
         if (place === 'right') {
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key: 'session:new', resource, props });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key: 'session:new', resource, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: 'session:new' });
           hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
           return;
         }
-        ctx.surfaces.open({ surface: 'main', key: 'session:new', resource, props });
+        ctx.surfaces.open({ surface: 'main', key: 'session:new', resource, props, policy: { places: PAGE_PLACES } });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
       },
     }),
@@ -301,26 +303,27 @@ export function registerSessions(scena: Scena): Disposable {
         const props = { title: { path: titlePath(host, resource) } };
         if (place === 'right') {
           // Drawn beside the focused session, it does not become the focused session.
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: key });
           hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
           return;
         }
         ctx.store.set(ACTIVE_SESSION, { host, resource } satisfies ActiveSession);
-        ctx.surfaces.open({ surface: 'main', key, resource: { component: 'SessionPage', host, resource }, props });
+        ctx.surfaces.open({ surface: 'main', key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large', 'sidebar:right');
       },
     }),
 
     // mountRight takes the title as text, so the tab is named in the language the page opened in.
-    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' }, placed: SESSION_VIEWS }),
+    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' } }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: SESSIONS_SECTION,
       key: 'sessions:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${SESSIONS_SECTION}"`,
       resource: { component: 'SessionExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }
@@ -343,8 +346,8 @@ export function registerSessionTooling(scena: Scena): Disposable {
     scena.components.register({ component: 'SessionTools', category: 'page', renderer: { kind: 'react', load: () => import('./ToolsView.js') } }),
     scena.components.register({ component: 'SessionMcpServers', category: 'page', renderer: { kind: 'react', load: () => import('./McpView.js') } }),
     scena.components.register({ component: 'SessionPlugins', category: 'page', renderer: { kind: 'react', load: () => import('./PluginsView.js') } }),
-    mountRight(scena, { key: 'session:tools', resource: { component: 'SessionTools' }, props: { title: { t: 'sessions/tooling/tools' } } }, EMOJIcon.tools, { placed: SESSION_VIEWS }),
-    mountRight(scena, { key: 'session:mcp', resource: { component: 'SessionMcpServers' }, props: { title: { t: 'sessions/tooling/servers' } } }, EMOJIcon.mcpServer, { placed: SESSION_VIEWS }),
-    mountRight(scena, { key: 'session:plugins', resource: { component: 'SessionPlugins' }, props: { title: { t: 'sessions/tooling/plugins' } } }, EMOJIcon.plugin, { placed: SESSION_VIEWS }),
+    mountRight(scena, { key: 'session:tools', resource: { component: 'SessionTools' }, props: { title: { t: 'sessions/tooling/tools' } } }, EMOJIcon.tools),
+    mountRight(scena, { key: 'session:mcp', resource: { component: 'SessionMcpServers' }, props: { title: { t: 'sessions/tooling/servers' } } }, EMOJIcon.mcpServer),
+    mountRight(scena, { key: 'session:plugins', resource: { component: 'SessionPlugins' }, props: { title: { t: 'sessions/tooling/plugins' } } }, EMOJIcon.plugin),
   );
 }
