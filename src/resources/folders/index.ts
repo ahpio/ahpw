@@ -11,6 +11,7 @@ import { initAsk, resetAsk } from './ask.js';
 import { FolderPicker } from './FolderPicker.js';
 import { NameDialog } from './NameDialog.js';
 import { initPick, resetPick } from './pick.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The sidebar section the folder tree shows in. */
 export const FOLDERS_SECTION = 'ahp:folders';
@@ -94,19 +95,17 @@ export function registerFolders(scena: Scena): Disposable {
       props: { title: { t: 'folders/openEditors/title' } },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: FOLDERS_SECTION,
       key: 'folders:open-editors',
-      when: `$/layout/surfaces/sidebar:left/section == "${FOLDERS_SECTION}"`,
       resource: { component: 'OpenEditors' },
       // Its rows, up to half the sidebar, until a divider gives it a size.
-      policy: { closable: false, fitContent: true },
+      policy: { closable: false, fitContent: true, places: LIST_PLACES },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: FOLDERS_SECTION,
       key: 'folders:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${FOLDERS_SECTION}"`,
       resource: { component: 'FolderExplorer' },
-      policy: { closable: false },
+      policy: { closable: false, places: LIST_PLACES },
       // Under the strip that says Explorer, the pane is the folders.
       props: { title: { t: 'folders/explorer/folders' } },
     }),

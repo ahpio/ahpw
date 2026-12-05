@@ -37,10 +37,28 @@
       "palette": "Command palette",
       "showCommands": "Show all commands",
       "toggleActivityBar": "Toggle activity bar",
+      "hideLeft": "Hide left sidebar",
+      "hideActivityBar": "Hide activity bar",
+      "hideRight": "Hide right sidebar",
+      "hidePanel": "Hide panel",
       "toggleStatusBar": "Toggle status bar",
       "toggleTitleBar": "Toggle title bar",
       "selectLocale": "Change language…",
-      "selectTheme": "Change theme…"
+      "selectTheme": "Change theme…",
+      "bar": {
+        "left": {
+          "vertical": "Activity bar: Vertical",
+          "top": "Activity bar: Top",
+          "bottom": "Activity bar: Bottom"
+        },
+        "right": {
+          "top": "Tabs: Top",
+          "bottom": "Tabs: Bottom",
+          "vertical": "Tabs: Vertical"
+        },
+        "showLabels": "Show labels",
+        "hideLabels": "Hide labels"
+      }
     },
     "nav": {
       "sessions": "Sessions",
@@ -250,6 +268,9 @@
       "join": "Join",
       "with": "With {names}",
       "takeOut": "Take out of the group",
+      "toBar": "Move to the activity bar",
+      "toRightBar": "Move to the right sidebar's bar",
+      "toDock": "Move {name} to a dock",
       "lock": "Lock position",
       "unlock": "Unlock position",
       "hide": "Hide",
@@ -1689,6 +1710,26 @@
       "remove": "Remove {name}",
       "unnamed": "Attachment"
     },
+    "pictures": {
+      "see": "See {name}",
+      "gallery": "Pictures of the chat",
+      "count": "{at} / {count}",
+      "menu": "Picture actions",
+      "close": "Close",
+      "previous": "Previous picture",
+      "next": "Next picture",
+      "cannotShow": "This browser cannot show {name}",
+      "download": "Download",
+      "open": "Open in a tab",
+      "copyImage": "Copy image",
+      "copyPath": "Copy path",
+      "imageCopied": "Image copied",
+      "pathCopied": "Path copied",
+      "downloadFailed": "Could not download the picture",
+      "openFailed": "Could not open the picture",
+      "copyImageFailed": "Could not copy the image",
+      "copyPathFailed": "Could not copy the path"
+    },
     "clipboard": {
       "insecure": "Needs HTTPS or localhost",
       "refused": "The browser blocked clipboard access",
@@ -2549,12 +2590,6 @@
           "title": "Settings open in",
           "description": "Where settings open. Choosing Open in also updates this."
         },
-        "sessionViewsPlace": {
-          "title": "Session Info and Changes",
-          "description": "Where Session Info and Changes open.",
-          "sidebar": "Right sidebar",
-          "tab": "As a panel"
-        },
         "toolsExpanded": {
           "title": "Tool calls",
           "description": "Whether tool calls start expanded in the chat.",
@@ -2697,6 +2732,31 @@
           "description": "Whether a code editor wraps long lines when it opens. You can change it on each file with ↵ or Alt+Z.",
           "off": "Keep on one line",
           "on": "Wrap"
+        },
+        "leftBar": {
+          "title": "Left sidebar bar",
+          "description": "Where the activity bar sits: beside the left sidebar, or as a strip at its top or bottom."
+        },
+        "leftBarLabels": {
+          "title": "Left sidebar labels",
+          "description": "Whether the activity bar shows each item's name beside its icon."
+        },
+        "rightBar": {
+          "title": "Right sidebar bar",
+          "description": "Where the right sidebar's tabs sit: at its top, at its bottom, or in a column on its edge."
+        },
+        "rightBarLabels": {
+          "title": "Right sidebar labels",
+          "description": "Whether the right sidebar's tabs show their titles or only their icons."
+        },
+        "barPosition": {
+          "vertical": "Vertical",
+          "top": "Top",
+          "bottom": "Bottom"
+        },
+        "barLabels": {
+          "shown": "Shown",
+          "hidden": "Icons only"
         }
       },
       "tabs": {
@@ -2774,6 +2834,11 @@
   },
   "layout": {
     "togglePanes": "Toggle panes",
+    "hidePane": "Hide '{title}'",
+    "resetLocation": "Reset location",
+    "moveToLeft": "Move to left sidebar",
+    "moveToRight": "Move to right sidebar",
+    "moveToPanel": "Move to panel",
     "groupActions": "Group actions"
   },
   "theme": {

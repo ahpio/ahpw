@@ -13,6 +13,7 @@ import { ACTIVE_AGENT, AGENT_SECTION, agentTab, ENGINES_SERVED, keepAgentTabKey,
 import { EMOJIcon } from '../emojis.js';
 import { bound, english } from '../../i18n/locales.js';
 import { HOST_FILTER_ACTION, shownHosts } from '../../bridges/hosts.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -101,10 +102,11 @@ export function registerAgents(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: AGENTS_SECTION,
       key: 'agents:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${AGENTS_SECTION}"`,
       resource: { component: 'AgentExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

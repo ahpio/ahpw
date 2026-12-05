@@ -16,6 +16,7 @@ import { CHOICE_KEYS, COMPUTER_FILTERS, COMPUTER_GROUPS } from './arrange.js';
 import { may } from './actions.js';
 import { COMPUTERS, COMPUTERS_SCHEME } from './machines.js';
 import { ACTIVE_COMPUTER, COMPUTERS_FILTER, COMPUTERS_GROUP, COMPUTERS_SERVED, MAY_ADD_COMPUTER } from './state.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -123,10 +124,11 @@ export function registerComputers(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: COMPUTERS_SECTION,
       key: 'computers:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${COMPUTERS_SECTION}"`,
       resource: { component: 'ComputerExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

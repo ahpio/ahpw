@@ -38,7 +38,8 @@ describe('keepTabs', () => {
     first.components.register({ component: 'Page', category: 'page', renderer: { kind: 'react', load: async () => ({ default: () => null }) } });
     const view = mountRight(first, { key: 'details', resource: { component: 'Page' }, props: { title: 'Details' } }, 'i');
     await keepTabs(first, () => true);
-    for (const [surface, key] of [['main', 'a'], ['sidebar:right', 'b'], ['window:1', 'c'], ['panel:bottom', 'd']] as const) {
+    // A container's tab is scena's to keep, through the layout's `hosted`.
+    for (const [surface, key] of [['main', 'a'], ['sidebar:right', 'b'], ['window:1', 'c'], ['panel:bottom', 'd'], ['sidebar:right', 'container:ahp:sessions']] as const) {
       first.surfaces.open({ surface, key, resource: { component: 'Page' }, props: { title: `Tab ${key}`, icon: 'x' } } as never);
     }
     await first.session.save();

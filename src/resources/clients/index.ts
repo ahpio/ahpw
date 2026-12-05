@@ -10,6 +10,7 @@ import { EMOJIcon } from '../emojis.js';
 import { english } from '../../i18n/locales.js';
 import { ACTIVE_CLIENT, CLIENTS_SERVED } from './state.js';
 import { CLIENTS, CLIENTS_SCHEME } from './rows.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -83,10 +84,11 @@ export function registerClients(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: CLIENTS_SECTION,
       key: 'clients:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${CLIENTS_SECTION}"`,
       resource: { component: 'ClientExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

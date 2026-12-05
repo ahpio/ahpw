@@ -14,14 +14,24 @@ function keptSurface(surface: SurfaceName): boolean {
   return surface === 'main' || surface === RIGHT_SIDEBAR || isWindowSurface(surface);
 }
 
-/** Whether a mount is kept: a tab on a kept surface, but not a view the shell mounts in the sidebar itself. */
+/**
+ * Whether a mount is kept: a tab on a kept surface, but not a view the shell
+ * declares itself, wherever a person put it, nor a container's tab, which
+ * scena opens again from where the container is hosted.
+ */
 function kept(mount: { key: string; surface: SurfaceName }): boolean {
-  return keptSurface(mount.surface) && !(mount.surface === RIGHT_SIDEBAR && isView(mount.key));
+  // A shortcut in the right sidebar's bar is the dock's to draw again.
+  if (mount.key.startsWith('container:') || mount.key.startsWith('shortcut:') || isView(mount.key)) return false;
+  return keptSurface(mount.surface);
 }
 
 function keeper(): SessionStorage {
   return {
-    load: () => stored.load(),
+    // A visit before views were containers may have kept a view as a tab of `main`.
+    load: async () => {
+      const snapshot = await stored.load();
+      return snapshot === null ? null : { ...snapshot, mounts: snapshot.mounts.filter(kept) };
+    },
     clear: () => stored.clear(),
     // Only the title: the icon and the colour are the component's, so a reopened tab shows the current ones.
     save: (snapshot: SessionSnapshot) => stored.save({

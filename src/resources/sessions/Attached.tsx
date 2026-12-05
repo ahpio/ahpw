@@ -6,6 +6,8 @@ import type { MessageAttachment, SessionSummary } from '@microsoft/agent-host-pr
 import { ahpPaths } from '../../bridges/data.js';
 import { attachmentIcon, attachmentLabel, attachmentPath, clipboardImage, hasPreview, previewOf, type AttachmentPreviewOf } from './attachments.js';
 import { composerAt, contextItems } from './composer-commands.js';
+import { Gallery } from './Gallery.js';
+import { pictureOf, type Picture } from './pictures.js';
 import './composer.css';
 import './attached.css';
 
@@ -17,6 +19,8 @@ export function Attached({ attachments, folder, onRemove }: {
 }): ReactElement | null {
   const { t } = useI18n();
   const [preview, setPreview] = useState<AttachmentPreviewOf | null>(null);
+  // A picture opens the chat's gallery with that one picture, as ahpapp does.
+  const [picture, setPicture] = useState<Picture | null>(null);
   if (attachments.length === 0) return null;
   return (
     <div className="web-composer__attached">
@@ -27,13 +31,20 @@ export function Attached({ attachments, folder, onRemove }: {
             label={attachmentLabel(one)}
             lead={<span aria-hidden="true">{attachmentIcon(one)}</span>}
             title={attachmentPath(one, folder) ?? attachmentLabel(one)}
-            {...(hasPreview(one) ? { onClick: () => setPreview(previewOf(one)) } : {})}
+            {...(hasPreview(one) ? {
+              onClick: () => {
+                const shown = pictureOf(one, `composer:${index}`);
+                if (shown === undefined) setPreview(previewOf(one));
+                else setPicture(shown);
+              },
+            } : {})}
             removeLabel={t('sessions/attachments/remove', { name: attachmentLabel(one) })}
             onRemove={() => onRemove(index)}
           />
         );
       })}
       {preview === null ? null : <AttachmentPreview preview={preview} onClose={() => setPreview(null)} />}
+      {picture === null ? null : <Gallery pictures={[picture]} at={0} onClose={() => setPicture(null)} />}
     </div>
   );
 }

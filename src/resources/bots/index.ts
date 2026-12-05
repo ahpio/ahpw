@@ -15,6 +15,7 @@ import { bound, english } from '../../i18n/locales.js';
 import { BOTS, BOTS_SCHEME, botsIn, deleteBot, mayChangeBots, openBotChat, sendsTalks, servesBotChats, type BotsState } from './catalogue.js';
 import { ACTIVE_BOT, BOT_CHAT_OPENING, BOT_EDIT_ASKED, BOTS_SERVED, MAY_ADD_BOT } from './state.js';
 import { BOT_CHAT_OPENS, type ChatPlace } from './sidebar.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -177,10 +178,11 @@ export function registerBots(scena: Scena): Disposable {
       },
     }),
     scena.surfaces.mount({
-      surface: 'sidebar:left',
+      surface: BOTS_SECTION,
       key: 'bots:explorer',
-      when: `$/layout/surfaces/sidebar:left/section == "${BOTS_SECTION}"`,
       resource: { component: 'BotExplorer' },
+      // A view hides from its menu; it never closes, as in VS Code.
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }
