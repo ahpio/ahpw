@@ -2,7 +2,7 @@
   /* The content keeps a readable width; the scroll and the composer span the page. */
   --oo-chat-gutter: max(var(--oo-spacing-lg), calc((100% - 72rem) / 2));
   /* The composer sits narrower than the turns above it. */
-  --oo-chat-composer-gutter: max(calc(var(--oo-spacing-lg) * 2), calc((100% - 56rem) / 2));
+  --oo-chat-composer-gutter: max(calc(var(--oo-spacing-md) * 2), calc((100% - 56rem) / 2));
   display: flex;
   flex-direction: column;
   height: 100%;
