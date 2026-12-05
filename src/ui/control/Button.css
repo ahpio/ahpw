@@ -54,7 +54,7 @@ button.oo-btn[data-variant='tool'] {
   gap: 4px;
   padding: 2px 8px;
   border-radius: var(--oo-radius-sm);
-  font-size: var(--oo-font-size-sm);
+  font-size: var(--oo-font-size-xs);
   line-height: inherit;
   font-variant-numeric: tabular-nums;
 }
