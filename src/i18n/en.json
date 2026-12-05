@@ -1710,6 +1710,26 @@
       "remove": "Remove {name}",
       "unnamed": "Attachment"
     },
+    "pictures": {
+      "see": "See {name}",
+      "gallery": "Pictures of the chat",
+      "count": "{at} / {count}",
+      "menu": "Picture actions",
+      "close": "Close",
+      "previous": "Previous picture",
+      "next": "Next picture",
+      "cannotShow": "This browser cannot show {name}",
+      "download": "Download",
+      "open": "Open in a tab",
+      "copyImage": "Copy image",
+      "copyPath": "Copy path",
+      "imageCopied": "Image copied",
+      "pathCopied": "Path copied",
+      "downloadFailed": "Could not download the picture",
+      "openFailed": "Could not open the picture",
+      "copyImageFailed": "Could not copy the image",
+      "copyPathFailed": "Could not copy the path"
+    },
     "clipboard": {
       "insecure": "Needs HTTPS or localhost",
       "refused": "The browser blocked clipboard access",

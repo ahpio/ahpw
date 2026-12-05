@@ -1710,6 +1710,26 @@
       "remove": "Quitar {name}",
       "unnamed": "Adjunto"
     },
+    "pictures": {
+      "see": "Ver {name}",
+      "gallery": "Imágenes del chat",
+      "count": "{at} / {count}",
+      "menu": "Acciones de la imagen",
+      "close": "Cerrar",
+      "previous": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "cannotShow": "Este navegador no puede mostrar {name}",
+      "download": "Descargar",
+      "open": "Abrir en una pestaña",
+      "copyImage": "Copiar imagen",
+      "copyPath": "Copiar ruta",
+      "imageCopied": "Imagen copiada",
+      "pathCopied": "Ruta copiada",
+      "downloadFailed": "No se pudo descargar la imagen",
+      "openFailed": "No se pudo abrir la imagen",
+      "copyImageFailed": "No se pudo copiar la imagen",
+      "copyPathFailed": "No se pudo copiar la ruta"
+    },
     "clipboard": {
       "insecure": "Requiere HTTPS o localhost",
       "refused": "El navegador bloqueó el acceso al portapapeles",

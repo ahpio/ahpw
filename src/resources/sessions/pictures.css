@@ -1,0 +1,141 @@
+/* A sent picture over its message: a thumbnail, 88 px, as ahpapp draws it. */
+.web-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--oo-color-border);
+  border-radius: var(--oo-radius-md);
+  background: var(--oo-color-surface);
+  color: var(--oo-color-muted);
+  cursor: zoom-in;
+}
+.web-thumb:hover,
+.web-thumb:focus-visible {
+  border-color: var(--oo-color-accent);
+}
+.web-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.web-thumb[data-state='failed'] {
+  color: var(--oo-color-warning);
+}
+
+/* The gallery: over the whole page, under a menu it opens. */
+.web-gallery {
+  position: fixed;
+  inset: 0;
+  z-index: var(--oo-z-overlay, 1000);
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--oo-color-canvas) 92%, black);
+  color: var(--oo-color-text);
+}
+.web-gallery__head {
+  display: flex;
+  align-items: center;
+  gap: var(--oo-spacing-sm);
+  padding: var(--oo-spacing-xs) var(--oo-spacing-sm);
+  border-bottom: 1px solid var(--oo-color-border);
+}
+.web-gallery__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--oo-color-muted);
+}
+.web-gallery__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.web-gallery__button,
+.web-gallery__arrow {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.web-gallery__button {
+  padding: 2px 8px;
+  border-radius: var(--oo-radius-sm);
+}
+.web-gallery__button:hover,
+.web-gallery__arrow:hover {
+  background: var(--oo-color-surface-hover, var(--oo-color-surface));
+}
+.web-gallery__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.web-gallery__body > .web-image__view {
+  flex: 1;
+}
+.web-gallery__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 40px;
+  height: 64px;
+  margin-top: -32px;
+  border-radius: var(--oo-radius-md);
+  font-size: 28px;
+  line-height: 1;
+}
+.web-gallery__arrow[data-side='previous'] {
+  left: var(--oo-spacing-sm);
+}
+.web-gallery__arrow[data-side='next'] {
+  right: var(--oo-spacing-sm);
+}
+.web-gallery__warning {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--oo-color-warning);
+}
+.web-gallery__strip {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--oo-spacing-xs);
+  overflow-x: auto;
+  border-top: 1px solid var(--oo-color-border);
+}
+.web-gallery__thumb {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--oo-radius-sm);
+  background: var(--oo-color-surface);
+  color: var(--oo-color-muted);
+  cursor: pointer;
+  opacity: 0.7;
+}
+.web-gallery__thumb[data-current='true'] {
+  border-color: var(--oo-color-accent);
+  opacity: 1;
+}
+.web-gallery__thumb[data-state='failed'] {
+  color: var(--oo-color-warning);
+}
+.web-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

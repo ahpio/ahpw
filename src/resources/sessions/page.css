@@ -96,6 +96,17 @@
   margin-top: var(--oo-spacing-xs);
   white-space: normal;
 }
+/* A sent message's attachments sit under its bubble, aligned with it; the turn's gap spaces them.
+   A chip keeps its own height beside a thumbnail, at the row's foot. */
+.web-turn > .web-turn__attached {
+  align-self: flex-end;
+  align-items: flex-end;
+  max-width: 80%;
+  margin-top: 0;
+}
+.web-turn__chip {
+  display: inline-flex;
+}
 
 .web-turn__ended {
   color: var(--oo-color-warning);

@@ -1710,6 +1710,26 @@
       "remove": "Remover {name}",
       "unnamed": "Anexo"
     },
+    "pictures": {
+      "see": "Ver {name}",
+      "gallery": "Imagens do chat",
+      "count": "{at} / {count}",
+      "menu": "Ações da imagem",
+      "close": "Fechar",
+      "previous": "Imagem anterior",
+      "next": "Próxima imagem",
+      "cannotShow": "Este navegador não consegue mostrar {name}",
+      "download": "Baixar",
+      "open": "Abrir em uma aba",
+      "copyImage": "Copiar imagem",
+      "copyPath": "Copiar caminho",
+      "imageCopied": "Imagem copiada",
+      "pathCopied": "Caminho copiado",
+      "downloadFailed": "Não foi possível baixar a imagem",
+      "openFailed": "Não foi possível abrir a imagem",
+      "copyImageFailed": "Não foi possível copiar a imagem",
+      "copyPathFailed": "Não foi possível copiar o caminho"
+    },
     "clipboard": {
       "insecure": "Requer HTTPS ou localhost",
       "refused": "O navegador bloqueou o acesso à área de transferência",
