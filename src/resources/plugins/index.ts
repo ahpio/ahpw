@@ -14,6 +14,7 @@ import { bound, english } from '../../i18n/locales.js';
 import { PLUGIN_GROUPINGS } from './rows.js';
 import { applyAll } from './actions.js';
 import { ACTIVE_LISTED, ACTIVE_PLUGIN, GROUP_KEY, LISTED_AS, listedTab, newPluginTab, pluginTab, PLUGINS_ADD, PLUGINS_APPLY, PLUGINS_GROUP, PLUGINS_SERVED } from './state.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -151,7 +152,7 @@ export function registerPlugins(scena: Scena): Disposable {
       key: 'plugins:explorer',
       resource: { component: 'PluginsExplorer' },
       // A view hides from its menu; it never closes, as in VS Code.
-      policy: { closable: false },
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

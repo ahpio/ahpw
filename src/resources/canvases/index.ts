@@ -6,6 +6,7 @@ import { choose } from '../../shell/notify/index.js';
 import { RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { canvasKey, canvasName } from './canvases.js';
 import { CANVAS_OPENS, type CanvasPlace } from './settings.js';
+import { PAGE_PLACES } from '../../shell/places.js';
 
 /** Arguments of `ahp.openCanvas`. */
 export interface OpenCanvasArgs {
@@ -61,12 +62,12 @@ export function registerCanvases(scena: Scena): Disposable {
         const other = place === 'main' ? RIGHT_SIDEBAR : 'main';
         if (ctx.surfaces.listAt(other).some((mount) => mount.key === key)) ctx.surfaces.close(key);
         if (place === 'right') {
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: node, props });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: node, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: key });
           return;
         }
-        ctx.surfaces.open({ surface: 'main', key, resource: node, props });
+        ctx.surfaces.open({ surface: 'main', key, resource: node, props, policy: { places: PAGE_PLACES } });
       },
     }),
   );

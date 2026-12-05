@@ -66,3 +66,19 @@ describe('the hide rows of the menus', () => {
     expect(scena.layout.get().surfaces.activitybar?.visible).toBe(false);
   });
 });
+
+describe('the strip menus of the right sidebar and the panel', () => {
+  it('offer to hide their own place, and only there', () => {
+    const scena = createScena();
+    registerShellCommands(scena);
+    const ids = (surface: string) => {
+      scena.store.set('$/surface/name' as never, surface);
+      return scena.commands.list({ slot: 'tab-group:context', enabled: true }).map((command) => command.id);
+    };
+    expect(ids('sidebar:right')).toContain('sidebar.hideRight');
+    expect(ids('sidebar:right')).not.toContain('panel.hideFromMenu');
+    expect(ids('panel:bottom')).toContain('panel.hideFromMenu');
+    expect(ids('main')).not.toContain('sidebar.hideRight');
+  });
+});
+

@@ -12,6 +12,7 @@ import { clientClaim, newTerminalUri } from './terminal.js';
 import { EMOJIcon } from '../emojis.js';
 import { folderName } from '../../bridges/words.js';
 import { serveAsTool } from '../agent-tools/registry.js';
+import { PANEL_PLACES } from '../../shell/places.js';
 
 /** Arguments of the terminal commands; without one, the panel's active tab. */
 export interface TerminalArgs {
@@ -63,6 +64,7 @@ export function registerTerminals(scena: Scena): Disposable {
       key: keyOf(host, uri),
       resource: { component: 'TerminalPage', host, uri },
       props: { title: { path: titlePath(host, uri) }, icon: TERMINAL_ICON },
+      policy: { places: PANEL_PLACES },
     }, { background });
   };
   const closeTab = ({ host, uri }: TerminalTab): void => {

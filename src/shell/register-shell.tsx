@@ -50,6 +50,7 @@ import { registerTerminals } from '../resources/terminals/index.js';
 import { registerBuiltinThemes } from '@softov/scena/themes';
 import { attachKeys } from './view/keys.js';
 import { registerShellCommands } from './commands.js';
+import { registerBarCommands } from './bars.js';
 import { registerLayoutMenu } from './layout-menu.js';
 import { MANAGE_SLOT, registerManage } from './manage.js';
 import type { BindingPath } from '@softov/scena/types';
@@ -130,6 +131,7 @@ export function registerShell(scena: Scena): Disposable {
     registerThemeController(scena, { idKey: THEME_ID_KEY, modeKey: THEME_MODE_KEY }),
 
     registerShellCommands(scena),
+    registerBarCommands(scena),
     registerLayoutMenu(scena),
     registerManage(scena, embedded !== undefined),
     attachKeys(scena),

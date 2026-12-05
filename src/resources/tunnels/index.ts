@@ -14,6 +14,7 @@ import { english } from '../../i18n/locales.js';
 import { listChoices, runOperation } from '../operations/run.js';
 import { ACTIVE_TUNNEL, MAY_ADD_TUNNEL, TUNNELS_SERVED } from './state.js';
 import { TUNNELS, TUNNELS_SCHEME, type TunnelsState } from './tunnels.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -122,7 +123,7 @@ export function registerTunnels(scena: Scena): Disposable {
       key: 'tunnels:explorer',
       resource: { component: 'TunnelExplorer' },
       // A view hides from its menu; it never closes, as in VS Code.
-      policy: { closable: false },
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

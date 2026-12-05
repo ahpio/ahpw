@@ -1,9 +1,10 @@
-import type { ContextSnapshot, Disposable, MountDisplay, Scena } from '@softov/scena/types';
+import type { ContextSnapshot, Disposable, MountDisplay, MountPolicy, Scena } from '@softov/scena/types';
 import { combineDisposables, translate } from '@softov/scena';
 import { bound, english } from '../../i18n/locales.js';
 import { clearLog } from '../../resources/log/log.js';
 import { PALETTE_SLOT } from '../CommandPalette.js';
 import { EMOJIcon } from '../../resources/emojis.js';
+import { PANEL_PLACES } from '../places.js';
 
 /** The surface under the page: the log first, then the terminals. */
 export const PANEL = 'panel:bottom';
@@ -35,7 +36,7 @@ export function redrawPanel(scena: Scena): void {
 /** Open the log tab when it is not open, pinned so it stays the first tab. */
 function ensureLog(scena: Scena): void {
   if (scena.surfaces.listAt(PANEL).some((mount) => mount.key === LOG_KEY)) return;
-  scena.surfaces.open({ surface: PANEL, key: LOG_KEY, resource: { component: 'LogPage' }, props: { title: bound('shell/panel/log'), icon: EMOJIcon.log } });
+  scena.surfaces.open({ surface: PANEL, key: LOG_KEY, resource: { component: 'LogPage' }, props: { title: bound('shell/panel/log'), icon: EMOJIcon.log }, policy: { places: PANEL_PLACES } });
   const current = scena.layout.get().surfaces[PANEL];
   const pinned = current?.split?.pinned ?? [];
   if (!pinned.includes(LOG_KEY)) scena.layout.setSurface(PANEL, { ...current, split: { ...(current?.split ?? {}), pinned: [LOG_KEY, ...pinned] } });
@@ -47,7 +48,7 @@ function ensureLog(scena: Scena): void {
  */
 export function openInPanel(
   scena: Scena,
-  spec: { key: string; resource: { component: string; [prop: string]: unknown }; props?: MountDisplay },
+  spec: { key: string; resource: { component: string; [prop: string]: unknown }; props?: MountDisplay; policy?: MountPolicy },
   opts: { background?: boolean } = {},
 ): void {
   ensureLog(scena);
