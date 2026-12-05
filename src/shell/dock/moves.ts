@@ -4,7 +4,7 @@
  */
 
 import type { ReactiveStore } from '@softov/scena/types';
-import { actionOf, DOCK_ACTIONS, laidOut, setDocks } from './actions.js';
+import { actionOf, DOCK_ACTIONS, laidOut, setBarPlaces, setDocks } from './actions.js';
 import { isFloating, joinDock, moveDock, takeOut, type DockPlace } from './docks.js';
 
 /** Whether an item shows: every bot does, and an action that is not hidden. */
@@ -52,6 +52,8 @@ export function resetActions(store: ReactiveStore): void {
     one.shown.set(store, 'shown');
     one.position.set(store, 'movable');
   }
+  // A shortcut in the activity bar goes back to the docks too.
+  setBarPlaces(store, {});
   const keys: readonly string[] = DOCK_ACTIONS.map((one) => one.key);
   setDocks(store, laidOut(store).map((dock) => ({ ...dock, items: dock.items.filter((item) => !keys.includes(item)) })).filter((dock) => dock.items.length > 0));
 }
