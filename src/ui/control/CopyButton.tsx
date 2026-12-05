@@ -30,6 +30,16 @@ export async function copyText(text: string): Promise<boolean> {
   return navigator.clipboard.writeText(text).then(() => true, () => copyBySelection(text));
 }
 
+/**
+ * Copy a PNG to the clipboard. An image has no fallback as text has: on a page
+ * served over plain http from another machine the browser has no clipboard,
+ * and it fails with the reason.
+ */
+export async function copyImage(png: Blob): Promise<void> {
+  if (navigator.clipboard === undefined || typeof ClipboardItem === 'undefined') throw new Error('The browser gives this page no clipboard; it needs HTTPS or localhost');
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+}
+
 /** An icon that copies `text` to the clipboard, and shows a check mark for a moment once it has. `icon` tells it apart when two copy buttons sit side by side. */
 export function CopyButton({ text, label, icon = EMOJIcon.copy }: { text: string; label?: string; icon?: string }): ReactElement {
   const { t } = useI18n();
