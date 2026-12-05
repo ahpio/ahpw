@@ -100,3 +100,18 @@ describe('the views place', () => {
     mounted.forEach((one) => one.dispose());
   });
 });
+
+describe('a view a person moved', () => {
+  it('carries its icon, and shows in the container it was moved to', async () => {
+    const scena = createScena();
+    const asked: unknown[] = [];
+    scena.commands.register({ id: 'sidebar.activate', title: 'Activate', run: (_ctx, args) => { asked.push(args); } });
+    mountRight(scena, { key: 'session:mcp', resource: { component: 'X' }, props: { title: 'MCP servers' } }, 'M');
+    expect(scena.surfaces.listAt(RIGHT_SIDEBAR).find((m) => m.key === 'session:mcp')?.props?.icon).toBe('M');
+    scena.surfaces.place('session:mcp', 'view:session:mcp');
+    showView(scena, 'session:mcp');
+    await Promise.resolve();
+    expect(asked).toEqual([{ section: 'view:session:mcp' }]);
+  });
+});
+

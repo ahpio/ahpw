@@ -115,8 +115,13 @@ VS Code, from its [custom layout](https://code.visualstudio.com/docs/configure/c
 - The right sidebar's tab strip becomes its activity items, drawn as a strip. Softov confirmed this on 2026-12-04.
 - A container moved to the right sidebar joins that one strip.
 - The panel follows the same model: the log and the terminals become containers, and its tab strip becomes its activity items.
+- A session opened on the right sidebar is a container of its own, with an icon in the strip and a close button. Softov chose this on 2026-12-04.
+- Each terminal is a container of its own, with an icon in the panel's strip and a close button. Softov chose this on 2026-12-04.
 
 ### Moves
+
+- While a drag is over an activity item, its container opens, so the drop can land on that container's body. Softov asked for this on 2026-12-04, as VS Code does.
+- A drop on a container's body lands between its views, where the pointer is.
 
 - An activity item drags along the activity bar to reorder. The order is kept.
 - An activity item dropped on another activity item, or on another container's body, merges its views into that container. Its own activity item leaves the bar.
@@ -162,6 +167,4 @@ A right-click on the left sidebar opens a menu with:
 
 ## Open points
 
-- A session opened on the right sidebar is a page, not a container. Where does its tab go, once the strip holds containers?
-- A terminal is opened by a person, and several can be open. Is each terminal a container, or are the terminals one container?
 - On an xsmall viewport the activity bar draws as a bar. Softov proposed one button that opens the activity items as a menu, on 2026-12-04. The small screen needs its own study first.

@@ -4,6 +4,7 @@ import { english } from '../i18n/locales.js';
 import { sessionKey } from '../resources/sessions/focus.js';
 import { ACTIVE_SESSION, type ActiveSession } from '../resources/sessions/state.js';
 import { PALETTE_SLOT } from './CommandPalette.js';
+import { ANYWHERE } from './places.js';
 
 /** The sidebar beside the page: the open session's details and its changes, as tabs. */
 export const RIGHT_SIDEBAR = 'sidebar:right';
@@ -109,7 +110,7 @@ export function besideSession(tree: TabPanelNode, session: string, key: string, 
 
 /** Opens the view on `main`, in a group beside the focused session when `main` has groups. */
 function openBeside(scena: Scena, key: string, view: View): void {
-  scena.surfaces.open({ surface: 'main', key, resource: view.open.resource, props: view.open.props } as never);
+  scena.surfaces.open({ surface: 'main', key, resource: view.open.resource, props: view.open.props, policy: { places: ANYWHERE } } as never);
   const main = scena.layout.get().surfaces.main;
   const active = scena.store.get<ActiveSession>(ACTIVE_SESSION);
   const tree = main?.tabPanel?.tree;
@@ -148,6 +149,12 @@ export function viewEntries(scena: Scena): ViewEntry[] {
 export function showView(scena: Scena, key: string): void {
   const view = views.get(key);
   if (view === undefined) return;
+  // A view a person moved into a container shows there, in its sidebar or place.
+  const container = scena.layout.get().placed?.[key];
+  if (container !== undefined && isOpenAt(scena, container, key)) {
+    void scena.commands.execute('sidebar.activate', { section: container });
+    return;
+  }
   if (placeOf(scena, view) === 'sidebar') {
     showInSidebar(scena, key, view);
     return;
@@ -184,7 +191,10 @@ export function mountRight(
   icon: string,
   command: { title?: Label; keys?: string; placed?: Placing } = {},
 ): Disposable {
-  const declaration = { ...tab, surface: RIGHT_SIDEBAR } as const;
+  // A session's view goes anywhere, as Softov's table of 2026-12-05 sets. It
+  // carries its icon, which its tab shows and an activity item takes from it.
+  const shown = { ...tab, props: { icon, ...tab.props } };
+  const declaration = { ...shown, surface: RIGHT_SIDEBAR, policy: { places: ANYWHERE } } as const;
   let mounted: Disposable | null = null;
   const view: View = {
     placed: command.placed,
@@ -196,7 +206,7 @@ export function mountRight(
       mounted?.dispose();
       mounted = null;
     },
-    open: { resource: tab.resource, props: tab.props },
+    open: { resource: shown.resource, props: shown.props },
     icon,
   };
   views.set(tab.key, view);

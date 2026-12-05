@@ -13,6 +13,7 @@ import { embedMode } from '../../shell/embed/index.js';
 import type { AutomationState } from '@microsoft/agent-host-protocol';
 import { EMOJIcon } from '../emojis.js';
 import { bound, english } from '../../i18n/locales.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -132,7 +133,7 @@ export function registerAutomations(scena: Scena): Disposable {
       key: 'automations:explorer',
       resource: { component: 'AutomationExplorer' },
       // A view hides from its menu; it never closes, as in VS Code.
-      policy: { closable: false },
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }

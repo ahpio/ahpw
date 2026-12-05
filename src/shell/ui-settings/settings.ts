@@ -17,6 +17,7 @@ import { CONFIRM_STYLE, confirmStyle, DEFAULT_CONFIRM_STYLE, setConfirmStyle } f
 import { MAIN_LAYOUTS } from '../view/layouts.js';
 import { keepSettingsPlace, PLACES, placeName, SETTINGS_PLACE, settingsPlace } from '../../resources/host/place.js';
 import { SESSION_VIEWS, VIEWS_PLACES, type Placing } from '../right-sidebar.js';
+import { barLabels, setBarLabels, setBarPosition } from '../bars.js';
 import { BOT_CHAT_OPENS } from '../../resources/bots/sidebar.js';
 import { CANVAS_AUTO_OPEN, CANVAS_OPENS } from '../../resources/canvases/settings.js';
 import { CUSTOM_FILE_OPENS } from '../../resources/agents/custom-files.js';
@@ -48,6 +49,33 @@ export interface UiSetting {
 }
 
 const onPath = (path: BindingPath) => (scena: Scena, changed: () => void): Disposable => scena.store.subscribe(path, changed);
+
+type BarPosition = 'vertical' | 'top' | 'bottom';
+
+/** Where a sidebar's bar sits: `strip.position` in its layout state. */
+const barPositionSetting = (key: UiKey, surface: 'sidebar:left' | 'sidebar:right', values: readonly BarPosition[], usual: BarPosition): UiSetting => ({
+  key,
+  values: () => values,
+  usual: () => usual,
+  label: (value) => translate(`host/settings/ui/barPosition/${value}`),
+  read: (scena) => scena.layout.get().surfaces[surface]?.strip?.position ?? usual,
+  apply: (scena, value) => setBarPosition(scena, surface, value as BarPosition),
+  watch: (scena, changed) => scena.layout.subscribe(changed),
+});
+
+/**
+ * Whether a bar shows its labels: the activity bar's `rail.labels`, or the
+ * right sidebar's `strip.labels`.
+ */
+const barLabelsSetting = (key: UiKey, surface: 'activitybar' | 'sidebar:right', usual: 'shown' | 'hidden'): UiSetting => ({
+  key,
+  values: () => ['shown', 'hidden'],
+  usual: () => usual,
+  label: (value) => translate(`host/settings/ui/barLabels/${value}`),
+  read: (scena) => (barLabels(scena, surface) ? 'shown' : 'hidden'),
+  apply: (scena, value) => setBarLabels(scena, surface, value === 'shown'),
+  watch: (scena, changed) => scena.layout.subscribe(changed),
+});
 
 /** A setting that places views: Right sidebar or As a panel. */
 const placeSetting = (key: UiKey, place: Placing): UiSetting => ({
@@ -103,6 +131,12 @@ export const UI_SETTINGS: readonly UiSetting[] = [
     apply: (_scena, value) => setLocale(value),
     watch: (_scena, changed) => ({ dispose: subscribeI18n(changed) }),
   },
+  // Each sidebar's bar, as VS Code's Activity Bar Position and "show labels":
+  // the left one's activity bar, the right one's tab strip.
+  barPositionSetting('ui.leftBar', 'sidebar:left', ['vertical', 'top', 'bottom'], 'vertical'),
+  barLabelsSetting('ui.leftBarLabels', 'activitybar', 'hidden'),
+  barPositionSetting('ui.rightBar', 'sidebar:right', ['top', 'bottom', 'vertical'], 'top'),
+  barLabelsSetting('ui.rightBarLabels', 'sidebar:right', 'shown'),
   {
     key: 'ui.layout',
     values: () => MAIN_LAYOUTS.map((one) => one.id),

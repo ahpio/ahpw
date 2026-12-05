@@ -11,6 +11,7 @@ import type { Section } from '../manifest/sections.js';
 import { openPalette } from '../../shell/CommandPalette.js';
 import { EMOJIcon } from '../emojis.js';
 import { SESSIONS_SECTION } from '../sessions/index.js';
+import { LIST_PLACES } from '../../shell/places.js';
 
 
 /** The display size class the modus backend publishes. */
@@ -213,7 +214,7 @@ function registerSections(scena: Scena): Disposable {
         key: `section:${section.name}:explorer`,
         resource: { component: 'CommandExplorer', group: section.name },
         // A view hides from its menu; it never closes, as in VS Code.
-        policy: { closable: false },
+        policy: { closable: false, places: LIST_PLACES },
         // scena draws the section's header from these; the title is the manifest's.
         props: { title: section.title, actions: header.actions },
       }),

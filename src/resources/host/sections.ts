@@ -71,7 +71,7 @@ const UI: readonly Grouped[] = [
   ['general', [
     ['appearance', ['ui.theme', 'ui.themeMode']],
     ['language', ['ui.language']],
-    ['layout', ['ui.layout', 'ui.settingsPlace']],
+    ['layout', ['ui.layout', 'ui.leftBar', 'ui.leftBarLabels', 'ui.rightBar', 'ui.rightBarLabels', 'ui.settingsPlace']],
     ['dialogs', ['ui.confirmStyle']],
     ['actions', DOCK_KEYS],
   ]],

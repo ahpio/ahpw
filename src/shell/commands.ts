@@ -74,6 +74,13 @@ export function registerShellCommands(scena: Scena): Disposable {
         if (!asked) return;
         // A section whose views a person moved shows where they are now.
         const section = holderOf(ctx.scena, asked);
+        // A container moved to the right sidebar or the panel shows there, as its tab.
+        const host = ctx.scena.layout.get().hosted?.[section];
+        if (host !== undefined) {
+          ctx.scena.layout.setSurface(host, { ...ctx.scena.layout.get().surfaces[host], visible: true });
+          ctx.scena.surfaces.focus(`container:${section}`);
+          return;
+        }
         const current = ctx.scena.layout.get().surfaces['sidebar:left'];
         // An activity item passes `toggle`: its section, already showing, closes the sidebar, as in VS Code;
         // on a narrow window it is the way back to the page. Anything else asking to show a section shows it.
@@ -139,6 +146,31 @@ export function registerShellCommands(scena: Scena): Disposable {
       },
       run: (ctx) => {
         hide(ctx.scena, 'sidebar:left');
+        ctx.host?.closeMenu();
+      },
+    }),
+    // The strips of the right sidebar and the panel hide their own place.
+    scena.commands.register({
+      id: 'sidebar.hideRight',
+      title: () => translate('shell/commands/hideRight'),
+      keywords: [english('shell/commands/hideRight')],
+      category: 'View',
+      slots: ['tab-group:context'],
+      when: () => menuSurface(scena) === 'sidebar:right',
+      run: (ctx) => {
+        hide(ctx.scena, 'sidebar:right');
+        ctx.host?.closeMenu();
+      },
+    }),
+    scena.commands.register({
+      id: 'panel.hideFromMenu',
+      title: () => translate('shell/commands/hidePanel'),
+      keywords: [english('shell/commands/hidePanel')],
+      category: 'View',
+      slots: ['tab-group:context'],
+      when: () => menuSurface(scena) === 'panel:bottom',
+      run: (ctx) => {
+        hide(ctx.scena, 'panel:bottom');
         ctx.host?.closeMenu();
       },
     }),

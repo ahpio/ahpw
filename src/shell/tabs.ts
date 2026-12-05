@@ -14,8 +14,13 @@ function keptSurface(surface: SurfaceName): boolean {
   return surface === 'main' || surface === RIGHT_SIDEBAR || isWindowSurface(surface);
 }
 
-/** Whether a mount is kept: a tab on a kept surface, but not a view the shell mounts in the sidebar itself. */
+/**
+ * Whether a mount is kept: a tab on a kept surface, but not a view the shell
+ * mounts in the sidebar itself, nor a container's tab, which scena opens again
+ * from the layout's `hosted`.
+ */
 function kept(mount: { key: string; surface: SurfaceName }): boolean {
+  if (mount.key.startsWith('container:')) return false;
   return keptSurface(mount.surface) && !(mount.surface === RIGHT_SIDEBAR && isView(mount.key));
 }
 

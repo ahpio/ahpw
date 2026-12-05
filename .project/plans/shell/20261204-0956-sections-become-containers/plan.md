@@ -65,7 +65,7 @@ activity item (section: ahp:sessions) -> sidebar.activate -> sidebar:left sectio
 | Each view mounts with `policy: { closable: false }`: it hides from its menu and never closes | Softov, 2026-12-04: "I closed session inside session and it now cannot be reoppend" | 01 |
 | The saved stack state of the left sidebar, its hidden panes, sizes and order, moves once to the Explorer's container | (defaulted: only the Explorer stacked before, so the state is its) | 02 |
 | `layout/resetLocation` is in English, Spanish and Portuguese | (defaulted: ahpw translates scena's `layout` strings) | 03 |
-| `manage:nav` mounts with `policy.movable: false`, so it does not drag and stays last | (defaulted: the scena plan keeps an unmovable item in place) | 03 |
+| `manage:nav` drags like every other activity item | Softov, 2026-12-04: "manage does not drag but I wanted it to drag also" | 03 |
 
 ## Proposed architecture
 
@@ -81,7 +81,7 @@ activity item (section: ahp:sessions) -> sidebar.activate -> sidebar:left sectio
 | --- | --- | --- |
 | [01 - Each section is a container](task-01-each-section-is-a-container.md) | done | - |
 | [02 - The saved sidebar state moves](task-02-the-saved-sidebar-state-moves.md) | done | 01 |
-| [03 - The moves fit ahpw](task-03-the-moves-fit-ahpw.md) | todo | - |
+| [03 - The moves fit ahpw](task-03-the-moves-fit-ahpw.md) | done | - |
 
 ## Risks and tradeoffs
 
@@ -92,7 +92,7 @@ activity item (section: ahp:sessions) -> sidebar.activate -> sidebar:left sectio
 ## Resume state
 
 - **Done so far:** tasks 01 and 02, 2026-12-04, against the local scena with `AHPW_SCENA`. `AHPW_SCENA=/github/scena pnpm test` passes. Plain `pnpm typecheck` and two tests fail on the installed scena 0.9.3, which has no `place` or `homeOf`.
-- **Next action:** Softov checks the containers in ahpw. Task 03 waits for the scena plan that moves views.
+- **Next action:** Softov checks the drags in ahpw. Task 03 is done too, 2026-12-04.
 - **Open questions:** none.
 - **Watch out for:** the Explorer's `when` on `FOLDERS_SECTION` is in two mounts; both move to the `ahp:folders` surface.
 

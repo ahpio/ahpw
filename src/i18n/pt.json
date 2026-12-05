@@ -39,10 +39,26 @@
       "toggleActivityBar": "Mostrar ou ocultar a barra de atividades",
       "hideLeft": "Ocultar a barra lateral esquerda",
       "hideActivityBar": "Ocultar a barra de atividades",
+      "hideRight": "Ocultar a barra lateral direita",
+      "hidePanel": "Ocultar o painel",
       "toggleStatusBar": "Mostrar ou ocultar a barra de status",
       "toggleTitleBar": "Mostrar ou ocultar a barra de título",
       "selectLocale": "Mudar idioma…",
-      "selectTheme": "Mudar tema…"
+      "selectTheme": "Mudar tema…",
+      "bar": {
+        "left": {
+          "vertical": "Barra de atividades: vertical",
+          "top": "Barra de atividades: no topo",
+          "bottom": "Barra de atividades: embaixo"
+        },
+        "right": {
+          "top": "Abas: no topo",
+          "bottom": "Abas: embaixo",
+          "vertical": "Abas: vertical"
+        },
+        "showLabels": "Mostrar rótulos",
+        "hideLabels": "Ocultar rótulos"
+      }
     },
     "nav": {
       "sessions": "Sessões",
@@ -2699,6 +2715,31 @@
           "description": "Se um editor de código quebra as linhas longas ao abrir. Você pode mudar em cada arquivo com ↵ ou Alt+Z.",
           "off": "Manter numa linha",
           "on": "Quebrar"
+        },
+        "leftBar": {
+          "title": "Barra da barra lateral esquerda",
+          "description": "Onde fica a barra de atividades: ao lado da barra lateral esquerda, ou como faixa no topo ou embaixo."
+        },
+        "leftBarLabels": {
+          "title": "Rótulos da barra lateral esquerda",
+          "description": "Se a barra de atividades mostra o nome de cada item ao lado do ícone."
+        },
+        "rightBar": {
+          "title": "Barra da barra lateral direita",
+          "description": "Onde ficam as abas da barra lateral direita: no topo, embaixo, ou numa coluna na borda."
+        },
+        "rightBarLabels": {
+          "title": "Rótulos da barra lateral direita",
+          "description": "Se as abas da barra lateral direita mostram os títulos ou só os ícones."
+        },
+        "barPosition": {
+          "vertical": "Vertical",
+          "top": "No topo",
+          "bottom": "Embaixo"
+        },
+        "barLabels": {
+          "shown": "Visíveis",
+          "hidden": "Só ícones"
         }
       },
       "tabs": {
@@ -2777,6 +2818,10 @@
   "layout": {
     "togglePanes": "Mostrar ou ocultar painéis",
     "hidePane": "Ocultar '{title}'",
+    "resetLocation": "Redefinir local",
+    "moveToLeft": "Mover para a barra lateral esquerda",
+    "moveToRight": "Mover para a barra lateral direita",
+    "moveToPanel": "Mover para o painel",
     "groupActions": "Ações do grupo"
   },
   "theme": {

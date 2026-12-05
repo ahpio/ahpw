@@ -84,4 +84,16 @@ describe('containers', () => {
     expect(scena.layout.get().surfaces['ahp:folders']?.stack?.hidden).toEqual(['mine']);
     expect(scena.layout.get().surfaces['sidebar:left']?.stack).toBeUndefined();
   });
+
+  it('sidebar.activate shows a container moved to the right sidebar there, and leaves the left sidebar', async () => {
+    const scena = createScena();
+    registerShellCommands(scena);
+    scena.surfaces.mount(view('sessions:explorer', 'ahp:sessions'));
+    scena.layout.setSurface('sidebar:left', { visible: true, section: 'ahp:folders' });
+    scena.layout.set({ ...scena.layout.get(), hosted: { 'ahp:sessions': 'sidebar:right' } });
+    scena.layout.setSurface('sidebar:right', { visible: false });
+    await scena.commands.execute('sidebar.activate', { section: 'ahp:sessions' });
+    expect(scena.layout.get().surfaces['sidebar:right']?.visible).toBe(true);
+    expect(scena.layout.get().surfaces['sidebar:left']?.section).toBe('ahp:folders');
+  });
 });

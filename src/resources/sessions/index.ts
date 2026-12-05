@@ -22,6 +22,8 @@ import { followFocus, sessionKey } from './focus.js';
 import { SESSION_OPENS } from './view-settings.js';
 import { surfaceOf } from './beside.js';
 import { serveAsTool } from '../agent-tools/registry.js';
+import { LIST_PLACES } from '../../shell/places.js';
+import { PAGE_PLACES } from '../../shell/places.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -270,13 +272,13 @@ export function registerSessions(scena: Scena): Disposable {
         const resource = { component: 'NewSessionPage', ...(provider === undefined ? {} : { provider }), ...(host === undefined ? {} : { host }) };
         const props = { title: bound('sessions/commands/newSession') };
         if (place === 'right') {
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key: 'session:new', resource, props });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key: 'session:new', resource, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: 'session:new' });
           hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
           return;
         }
-        ctx.surfaces.open({ surface: 'main', key: 'session:new', resource, props });
+        ctx.surfaces.open({ surface: 'main', key: 'session:new', resource, props, policy: { places: PAGE_PLACES } });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
       },
     }),
@@ -301,14 +303,14 @@ export function registerSessions(scena: Scena): Disposable {
         const props = { title: { path: titlePath(host, resource) } };
         if (place === 'right') {
           // Drawn beside the focused session, it does not become the focused session.
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: key });
           hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
           return;
         }
         ctx.store.set(ACTIVE_SESSION, { host, resource } satisfies ActiveSession);
-        ctx.surfaces.open({ surface: 'main', key, resource: { component: 'SessionPage', host, resource }, props });
+        ctx.surfaces.open({ surface: 'main', key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large', 'sidebar:right');
       },
@@ -321,7 +323,7 @@ export function registerSessions(scena: Scena): Disposable {
       key: 'sessions:explorer',
       resource: { component: 'SessionExplorer' },
       // A view hides from its menu; it never closes, as in VS Code.
-      policy: { closable: false },
+      policy: { closable: false, places: LIST_PLACES },
     }),
   );
 }
