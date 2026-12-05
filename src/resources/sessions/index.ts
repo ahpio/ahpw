@@ -17,7 +17,7 @@ import { readPins, SESSIONS_PINS } from './pins.js';
 import { GROUPINGS, groupingLabel, readGrouping, readThenBy, writeGrouping, writeThenBy, type Grouping } from './grouping.js';
 import { PALETTE_SLOT, openPalette } from '../../shell/CommandPalette.js';
 import { EMOJIcon } from '../emojis.js';
-import { mountRight, RIGHT_SIDEBAR, SESSION_VIEWS } from '../../shell/right-sidebar.js';
+import { mountRight, RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { followFocus, sessionKey } from './focus.js';
 import { SESSION_OPENS } from './view-settings.js';
 import { surfaceOf } from './beside.js';
@@ -317,7 +317,7 @@ export function registerSessions(scena: Scena): Disposable {
     }),
 
     // mountRight takes the title as text, so the tab is named in the language the page opened in.
-    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' }, placed: SESSION_VIEWS }),
+    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' } }),
     scena.surfaces.mount({
       surface: SESSIONS_SECTION,
       key: 'sessions:explorer',
@@ -346,8 +346,8 @@ export function registerSessionTooling(scena: Scena): Disposable {
     scena.components.register({ component: 'SessionTools', category: 'page', renderer: { kind: 'react', load: () => import('./ToolsView.js') } }),
     scena.components.register({ component: 'SessionMcpServers', category: 'page', renderer: { kind: 'react', load: () => import('./McpView.js') } }),
     scena.components.register({ component: 'SessionPlugins', category: 'page', renderer: { kind: 'react', load: () => import('./PluginsView.js') } }),
-    mountRight(scena, { key: 'session:tools', resource: { component: 'SessionTools' }, props: { title: { t: 'sessions/tooling/tools' } } }, EMOJIcon.tools, { placed: SESSION_VIEWS }),
-    mountRight(scena, { key: 'session:mcp', resource: { component: 'SessionMcpServers' }, props: { title: { t: 'sessions/tooling/servers' } } }, EMOJIcon.mcpServer, { placed: SESSION_VIEWS }),
-    mountRight(scena, { key: 'session:plugins', resource: { component: 'SessionPlugins' }, props: { title: { t: 'sessions/tooling/plugins' } } }, EMOJIcon.plugin, { placed: SESSION_VIEWS }),
+    mountRight(scena, { key: 'session:tools', resource: { component: 'SessionTools' }, props: { title: { t: 'sessions/tooling/tools' } } }, EMOJIcon.tools),
+    mountRight(scena, { key: 'session:mcp', resource: { component: 'SessionMcpServers' }, props: { title: { t: 'sessions/tooling/servers' } } }, EMOJIcon.mcpServer),
+    mountRight(scena, { key: 'session:plugins', resource: { component: 'SessionPlugins' }, props: { title: { t: 'sessions/tooling/plugins' } } }, EMOJIcon.plugin),
   );
 }

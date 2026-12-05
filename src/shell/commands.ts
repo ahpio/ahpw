@@ -4,6 +4,7 @@ import { THEME_ID_PATH, listThemes } from '@softov/scena/styles';
 import { english } from '../i18n/locales.js';
 import { PALETTE_SLOT, openPalette } from './CommandPalette.js';
 import { holderOf } from './containers.js';
+import { containerKey, hostOf } from '@softov/scena/ui';
 
 function toggle(scena: Scena, surface: SurfaceName): void {
   const current = scena.layout.get().surfaces[surface];
@@ -75,10 +76,11 @@ export function registerShellCommands(scena: Scena): Disposable {
         // A section whose views a person moved shows where they are now.
         const section = holderOf(ctx.scena, asked);
         // A container moved to the right sidebar or the panel shows there, as its tab.
-        const host = ctx.scena.layout.get().hosted?.[section];
+        // A view of the right sidebar is there by its default place, with no move kept.
+        const host = hostOf(ctx.scena, section);
         if (host !== undefined) {
-          ctx.scena.layout.setSurface(host, { ...ctx.scena.layout.get().surfaces[host], visible: true });
-          ctx.scena.surfaces.focus(`container:${section}`);
+          ctx.scena.layout.setSurface(host, { ...ctx.scena.layout.get().surfaces[host], visible: true, activeContainerKey: containerKey(section) });
+          ctx.scena.surfaces.focus(containerKey(section));
           return;
         }
         const current = ctx.scena.layout.get().surfaces['sidebar:left'];
