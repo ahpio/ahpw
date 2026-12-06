@@ -131,6 +131,46 @@ describe('a kept secret where the schema offers a reference', () => {
   });
 });
 
+describe('a secret in a list entry', () => {
+  const REFERENCE = (keyword: string): Record<string, unknown> => ({ type: 'object', properties: { [keyword]: { type: 'string' } }, required: [keyword], additionalProperties: false });
+  // As a Claude record's modelSources: each entry's key is a secret, as text or a reference.
+  const SOURCES: EngineRow = {
+    ...ENGINE,
+    schema: {
+      type: 'object',
+      properties: {
+        modelSources: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { fetch: { type: 'string' }, key: { secret: true, oneOf: [{ type: 'string' }, REFERENCE('fromEnv'), REFERENCE('$secret')] } },
+            required: ['fetch'],
+          },
+        },
+      },
+    },
+  };
+  const OWN = { $secret: 'host:agent/claude/modelSources.0.key' };
+  const held = { modelSources: [{ fetch: 'https://a', key: OWN }, { fetch: 'https://b' }] };
+
+  it('draws the key\'s text as a password, and says the form has a secret', () => {
+    const drawn = engineSchema(SOURCES, held, 'host', 'Kept') as { properties: { modelSources: { items: { properties: { key: { oneOf: Record<string, unknown>[] } } } } } };
+    expect(drawn.properties.modelSources.items.properties.key.oneOf[0]).toEqual({ type: 'string', format: 'password' });
+    expect(hasSecrets(SOURCES)).toBe(true);
+  });
+
+  it('sends a kept key left as it is as "", so the host keeps it', () => {
+    const form = agentConfigForForm(held, SOURCES.schema);
+    expect(form).toEqual(held);
+    expect(agentConfigForPut(SOURCES, form, held, 'host')).toEqual({ modelSources: [{ fetch: 'https://a', key: '' }, { fetch: 'https://b' }] });
+  });
+
+  it('sends a typed key, and an entry added after, as they are', () => {
+    const form = { modelSources: [{ fetch: 'https://a', key: 'sk-new' }, { fetch: 'https://b' }, { fetch: 'https://c', key: 'sk-c' }] };
+    expect(agentConfigForPut(SOURCES, form, held, 'host')).toEqual(form);
+  });
+});
+
 describe('agentWanted', () => {
   it('trims the top and keeps the icon', () => {
     const icon = { src: 'data:image/svg+xml;base64,eA==' };
