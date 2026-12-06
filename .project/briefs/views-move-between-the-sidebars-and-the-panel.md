@@ -131,10 +131,12 @@ VS Code, from its [custom layout](https://code.visualstudio.com/docs/configure/c
 - A move is the move of the items brief: the view or container stays one thing.
 - A drag and a "Move to" row in the menu make the same move.
 
-### Main refuses a view
+### Main takes a view as a tab
 
-- A view or a container dropped on `main` is refused.
-- Each view says which places take it, and today none takes `main`. A later view may take `main` as a page, with no change of shape.
+- A view whose places name `main` goes there as a tab, from its header, its container's tab or its activity item. Softov asked for it on 2026-12-05, for the Browser.
+- A container whose views all may go to `main` goes as one tab per view. A container goes there only through its views.
+- A view's tab dropped from `main` on the right sidebar or the panel is a container of its own there again.
+- Built in scena PR #38, `TabPanelLayout` and `viewsArriving` in `host-drops.ts`.
 
 ### The activity bar position
 
@@ -150,6 +152,8 @@ VS Code, from its [custom layout](https://code.visualstudio.com/docs/configure/c
 - `+` and the palette action can rest in the activity bar as shortcuts. Softov chose this on 2026-12-04: "more like a shortcut".
 - A click on a shortcut runs its command. `+` starts a new session, and the palette opens over the page.
 - A shortcut holds no views, so it merges with nothing, and no place takes it as a container. It moves only between the activity bar and the docks.
+- Built: the shortcuts in ahpw PR #176, and the activity items in the docks in ahpw PR #177, through scena's `rail.away` (scena PR #38).
+- An activity item leaves the bar while it is in a dock. Softov chose this on 2026-12-05, against a copy that stays in the bar.
 
 ### The left sidebar's menu
 
@@ -166,5 +170,11 @@ A right-click on the left sidebar opens a menu with:
 - They are kept in the one shape the items brief names, which ahpd can save later as a person's workspace.
 
 ## Open points
+
+Follow-ups of ahpw PR #177, the activity items in the docks:
+
+- A docked activity item goes back only to the activity bar. Over the right sidebar's bar it lands in a dock, while `+` and the palette land in that bar. Whether it should go there, as its container, as a shortcut, or not at all, is open.
+- Only an item that opens a section rests in a dock. Manage, which opens a menu, stays in the bar. A dock button that opens the item's menu would let it go too.
+- A docked item shows its counts on the button's corners. Their size and place on a dock edge were not checked on a phone.
 
 - On an xsmall viewport the activity bar draws as a bar. Softov proposed one button that opens the activity items as a menu, on 2026-12-04. The small screen needs its own study first.
