@@ -1,7 +1,7 @@
 ---
 title: A skill completion is a link to its file
 domain: composer
-status: active
+status: built
 priority: medium
 created: 2026-12-02
 revalidated: 2026-12-02
@@ -77,8 +77,8 @@ completions '/' -> hostCommands -> HostCommand[] -> registerHostCommands -> a sc
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02 are implemented 2026-12-02, in the worktree and not committed.
-- **Next action:** none. The plan waits for Softov's review and ahpd's PR #599.
+- **Done so far:** tasks 01 and 02, shipped in ahpw PR #172; Softov closed the plan on 2026-12-06. [implemented.md](implemented.md) says what was built.
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** the resource `insertText` already ends in a space, so the pick must not add a second one.
 
