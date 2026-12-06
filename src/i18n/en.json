@@ -2566,7 +2566,8 @@
           "canvas": "Canvas",
           "files": "Files",
           "bots": "Bots",
-          "agentTools": "Agent tools"
+          "agentTools": "Agent tools",
+          "notifications": "Notifications"
         },
         "theme": {
           "title": "Theme",
@@ -2758,6 +2759,24 @@
         "barLabels": {
           "shown": "Shown",
           "hidden": "Icons only"
+        },
+        "notifyHide": {
+          "title": "Hide waiting notifications",
+          "description": "How long a notification that waits for you, such as a question or a lost connection, stays before it hides. It stays in the history.",
+          "0": "Never",
+          "10": "After 10 seconds",
+          "30": "After 30 seconds",
+          "60": "After 1 minute",
+          "120": "After 2 minutes",
+          "300": "After 5 minutes"
+        },
+        "toastCorner": {
+          "title": "Notification corner",
+          "description": "The corner of the window where notifications show.",
+          "bottom-right": "Bottom right",
+          "top-right": "Top right",
+          "bottom-left": "Bottom left",
+          "top-left": "Top left"
         }
       },
       "tabs": {

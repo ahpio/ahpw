@@ -3,6 +3,7 @@ import { createScena } from '@softov/scena/core';
 import { NOTIFICATIONS, NOTIFICATION_HISTORY, createNotifications } from './registry.js';
 import { CONFIRM_REQUEST, ask, choose, confirm, initConfirm, resetConfirm, settle } from './confirm.js';
 import type { Notification } from './types.js';
+import { STICKY_HIDE } from './settings.js';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -42,6 +43,21 @@ describe('notifications', () => {
     notifications.release(id);
     vi.advanceTimersByTime(2_000);
     expect(notifications.list()).toHaveLength(0);
+  });
+
+  it("hides one that waits for somebody after the person's time, 30 seconds at first, and keeps it with 0", () => {
+    vi.useFakeTimers();
+    const { store } = createScena();
+    const notifications = createNotifications(store);
+    notifications.publish({ type: 'default', tone: 'danger', title: 'down', dismissAuto: false });
+    vi.advanceTimersByTime(29_000);
+    expect(notifications.list()).toHaveLength(1);
+    vi.advanceTimersByTime(1_000);
+    expect(notifications.list()).toHaveLength(0);
+    STICKY_HIDE.set(store, '0');
+    notifications.publish({ type: 'default', tone: 'danger', title: 'still down', dismissAuto: false });
+    vi.advanceTimersByTime(600_000);
+    expect(notifications.list()).toHaveLength(1);
   });
 
   it('shows a channel only what it handles', () => {

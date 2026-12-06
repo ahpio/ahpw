@@ -2566,7 +2566,8 @@
           "canvas": "Canvas",
           "files": "Arquivos",
           "bots": "Bots",
-          "agentTools": "Ferramentas do agente"
+          "agentTools": "Ferramentas do agente",
+          "notifications": "Notificações"
         },
         "theme": {
           "title": "Tema",
@@ -2758,6 +2759,24 @@
         "barLabels": {
           "shown": "Visíveis",
           "hidden": "Só ícones"
+        },
+        "notifyHide": {
+          "title": "Ocultar notificações em espera",
+          "description": "Quanto tempo uma notificação que espera por você, como uma pergunta ou uma conexão perdida, fica antes de se ocultar. Ela continua no histórico.",
+          "0": "Nunca",
+          "10": "Após 10 segundos",
+          "30": "Após 30 segundos",
+          "60": "Após 1 minuto",
+          "120": "Após 2 minutos",
+          "300": "Após 5 minutos"
+        },
+        "toastCorner": {
+          "title": "Canto das notificações",
+          "description": "O canto da janela onde as notificações aparecem.",
+          "bottom-right": "Inferior direito",
+          "top-right": "Superior direito",
+          "bottom-left": "Inferior esquerdo",
+          "top-left": "Superior esquerdo"
         }
       },
       "tabs": {

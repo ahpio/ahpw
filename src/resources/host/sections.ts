@@ -73,6 +73,7 @@ const UI: readonly Grouped[] = [
     ['language', ['ui.language']],
     ['layout', ['ui.layout', 'ui.leftBar', 'ui.leftBarLabels', 'ui.rightBar', 'ui.rightBarLabels', 'ui.settingsPlace']],
     ['dialogs', ['ui.confirmStyle']],
+    ['notifications', ['ui.notifyHide', 'ui.toastCorner']],
     ['actions', DOCK_KEYS],
   ]],
   ['sessions', [
