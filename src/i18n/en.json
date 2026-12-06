@@ -271,6 +271,7 @@
       "toBar": "Move to the activity bar",
       "toRightBar": "Move to the right sidebar's bar",
       "toDock": "Move {name} to a dock",
+      "openSection": "Open {name}",
       "lock": "Lock position",
       "unlock": "Unlock position",
       "hide": "Hide",

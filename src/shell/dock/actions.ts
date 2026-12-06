@@ -39,6 +39,8 @@ export const DOCK_ACTIONS: readonly DockAction[] = [
 
 export const actionOf = (key: string): DockAction | undefined => DOCK_ACTIONS.find((one) => one.key === key);
 export const isAction = (key: string): boolean => key.startsWith('action:');
+/** Whether an item is one of the chrome's, not a bot: an action, or an activity item (`nav:<key>`). */
+export const isTool = (key: string): boolean => isAction(key) || key.startsWith('nav:');
 
 /** Where the actions rest at first: together, in the middle of the top edge. */
 export const ACTION_HOME: Loose['home'] = { id: 'actions', place: { edge: 'top', at: 0.5 } };
