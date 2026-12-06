@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **ahpw builds against `@softov/scena` 0.10.1.** ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **ahpw builds against `@softov/scena` 0.10.2.** ([#177](https://github.com/ahpio/ahpw/pull/177))
+- **ahpw builds against `@softov/scena` 0.10.3**, whose stack headers have no background of their own and show a grab cursor. ([#178](https://github.com/ahpio/ahpw/pull/178))
 - **A click on a toast hides it**, but not a click on its buttons or one that ends a selection, so its text still copies. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A page's tab row scrolls sideways with the wheel**, as an agent's page's. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A session on screen raises no toast** when it starts waiting for you, in any group of main or the right sidebar, not only the focused one. ([#177](https://github.com/ahpio/ahpw/pull/177))
