@@ -1,7 +1,7 @@
 ---
 title: Containers move to the right sidebar and the panel
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-12-05
 revalidated: 2026-12-05
@@ -60,7 +60,7 @@ sidebar.activate(section) -> holderOf -> hostOf(container) -> focus container:<c
 ## Resume state
 
 - **Done so far:** task 01, 2026-12-05, against the local scena. `AHPW_SCENA=/github/scena pnpm test` passes.
-- **Next action:** Softov checks the moves in ahpw.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** `holderOf` finds the container of a section's views; `hostOf` finds where that container shows.
 
