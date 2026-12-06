@@ -1,7 +1,7 @@
 ---
 title: The actions rest in the activity bar
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-12-05
 revalidated: 2026-12-05
@@ -52,7 +52,7 @@ It builds *Activity items and shortcuts share the bar and the docks*, in the bri
 ## Resume state
 
 - **Done so far:** the three tasks, 2026-12-05. `AHPW_SCENA=/github/scena pnpm test` passes. A dock drag over the bar marks where it lands, as the bar's own drops do.
-- **Next action:** Softov checks the shortcuts in ahpw.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** the dock drags with pointer events, and the activity bar with the browser's drag and drop. Each reads the other by the pointer's place. A drag out of the bar cancelled with Escape also makes a dock where it ends. Its end looks like a drop that nothing took.
 

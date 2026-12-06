@@ -1,7 +1,7 @@
 ---
 title: A sent picture opens a gallery
 domain: sessions
-status: active
+status: built
 priority: medium
 created: 2026-12-05
 revalidated: 2026-12-05
@@ -61,7 +61,7 @@ This follows ahpapp's gallery and VS Code's chat image carousel.
 ## Resume state
 
 - **Done so far:** the three tasks, 2026-12-05. `AHPW_SCENA=/github/scena pnpm test` passes. Copy image goes through `copyImage` in `CopyButton.tsx`, the one file that may reach the clipboard.
-- **Next action:** Softov checks the thumbnails and the gallery in ahpw.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** `TurnView` is memoised; the page's pictures reach a thumbnail through a context, not its props.
 

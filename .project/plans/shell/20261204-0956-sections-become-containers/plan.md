@@ -1,7 +1,7 @@
 ---
 title: The sections become containers
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-12-04
 revalidated: 2026-12-04
@@ -92,7 +92,7 @@ activity item (section: ahp:sessions) -> sidebar.activate -> sidebar:left sectio
 ## Resume state
 
 - **Done so far:** tasks 01 and 02, 2026-12-04, against the local scena with `AHPW_SCENA`. `AHPW_SCENA=/github/scena pnpm test` passes. Plain `pnpm typecheck` and two tests fail on the installed scena 0.9.3, which has no `place` or `homeOf`.
-- **Next action:** Softov checks the drags in ahpw. Task 03 is done too, 2026-12-04.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** the Explorer's `when` on `FOLDERS_SECTION` is in two mounts; both move to the `ahp:folders` surface.
 
