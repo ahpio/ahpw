@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **ahpw builds against `@softov/scena` 0.10.1.** ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **ahpw builds against `@softov/scena` 0.10.2.** ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **ahpw builds against `@softov/scena` 0.10.3**, whose stack headers have no background of their own and show a grab cursor. ([#178](https://github.com/ahpio/ahpw/pull/178))
+- **ahpw builds against `@softov/scena` 0.10.4**, whose forms draw a field that is only a `oneOf` or `anyOf` as a union with its picker, even with an object first, where it said "No parameters defined." ([#180](https://github.com/ahpio/ahpw/pull/180))
 - **A click on a toast hides it**, but not a click on its buttons or one that ends a selection, so its text still copies. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A page's tab row scrolls sideways with the wheel**, as an agent's page's. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A session on screen raises no toast** when it starts waiting for you, in any group of main or the right sidebar, not only the focused one. ([#177](https://github.com/ahpio/ahpw/pull/177))
@@ -33,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **An agent's secret inside a list entry is kept**, such as a Claude record's `modelSources` key. Its text is drawn as a password, and saving the agent with the key left as it is keeps it, where the form sent its reference back and the host refused it or dropped the key from the vault. ([#180](https://github.com/ahpio/ahpw/pull/180))
 - **A background shell with a long command can be stopped from `/session.shells` again.** A shell with no label is named by its command, and the picker's back row showed that name in full; the back row is now one line, cut with an ellipsis, in every picker. The shell's card is bounded too: the command scrolls in a few lines of its own and the output gives up height first, so the back row and the open and stop rows stay in the picker. ([#171](https://github.com/ahpio/ahpw/issues/171))
 - **An archived session at work shows in the list.** An archived session that is running or waiting on you shows under its activity, counts on the Sessions icon and sorts as one that waits on you, as ahpapp shows it. Once its turn ends it is put away with the archived ones again. ([#175](https://github.com/ahpio/ahpw/pull/175))
 
