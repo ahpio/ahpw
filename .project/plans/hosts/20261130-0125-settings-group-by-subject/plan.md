@@ -1,7 +1,7 @@
 ---
 title: The settings group by subject
 domain: hosts
-status: active
+status: built
 priority: medium
 created: 2026-11-30
 revalidated: 2026-11-30
@@ -103,8 +103,8 @@ offers + x-ahpd/me -> plugin grants -> the plugin section locked or hidden -> Sa
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02 on 2026-11-30. [implemented.md](implemented.md) says what was built.
-- **Next action:** Softov reviews the settings and the plugin page, and says built.
+- **Done so far:** tasks 01 and 02 on 2026-11-30, shipped in ahpw PR #164; Softov closed the plan on 2026-12-06. [implemented.md](implemented.md) says what was built.
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** `plugins.<id>` uses the plugin id, the same id `x-ahpd/plugins/options` takes; a `null` grant list means every grant.
 

@@ -1,7 +1,7 @@
 ---
 title: The sidebar and activity bar menus hold the layout rows
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-11-18
 revalidated: 2026-11-18
@@ -61,7 +61,7 @@ right-click -> scena menu with ticks -> slot query -> ahpw hide command (when) -
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - The menus hold the hide rows](task-01-the-menus-hold-the-hide-rows.md) | doing | - |
+| [01 - The menus hold the hide rows](task-01-the-menus-hold-the-hide-rows.md) | done | - |
 
 ## Risks and tradeoffs
 
@@ -70,8 +70,8 @@ right-click -> scena menu with ticks -> slot query -> ahpw hide command (when) -
 
 ## Resume state
 
-- **Done so far:** steps 2 to 8 of task 01, built against the local scena with `AHPW_SCENA`. `pnpm typecheck` and `pnpm test` pass.
-- **Next action:** Softov checked the menus in ahpw on 2026-12-04. Step 1, the `@softov/scena` version, waits for the scena release, which waits for more of the views brief.
+- **Done so far:** task 01, every step. Softov checked the menus on 2026-12-04, and ahpw runs on a scena release with them. [implemented.md](implemented.md) says what was built.
+- **Next action:** none.
 - **Open questions:** none.
 - **Watch out for:** a hidden activity item stays hidden after a reload, by design; a test of the rail must clear `rail.hidden` first.
 
