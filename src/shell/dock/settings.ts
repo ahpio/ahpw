@@ -8,7 +8,7 @@
 import type { ReactiveStore, Scena } from '@softov/scena/types';
 import { translate } from '@softov/scena';
 import type { UiKey, UiSetting } from '../ui-settings/settings.js';
-import { ACTION_GROUPS, DOCK_ACTIONS, DOCKS_PATH, isAction, laidOut, setDocks, type DockAction } from './actions.js';
+import { ACTION_GROUPS, DOCK_ACTIONS, DOCKS_PATH, isAction, isTool, laidOut, setDocks, type DockAction } from './actions.js';
 import { isFloating, joinDock, moveDock, takeOut, type Dock, type DockPlace } from './docks.js';
 import { isShownItem, newDockId, nextTo } from './moves.js';
 
@@ -33,7 +33,7 @@ const shownIn = (store: ReactiveStore, dock: Dock): string[] => dock.items.filte
 function groupValues(scena: Scena, one: DockAction): string[] {
   const docks = laidOut(scena.store);
   const others = DOCK_ACTIONS.filter((other) => other !== one && isShownItem(scena.store, other.key)).map((other) => other.key);
-  const bots = docks.some((dock) => dock.items.some((item) => !isAction(item)));
+  const bots = docks.some((dock) => dock.items.some((item) => !isTool(item)));
   return ['alone', ...others, ...(bots ? ['bots'] : [])];
 }
 
@@ -41,7 +41,7 @@ function groupNow(store: ReactiveStore, one: DockAction): string {
   const dock = dockHolding(laidOut(store), one.key);
   if (dock === undefined) return 'alone';
   const rest = shownIn(store, dock).filter((item) => item !== one.key);
-  return rest.find(isAction) ?? (rest.length > 0 ? 'bots' : 'alone');
+  return rest.find(isAction) ?? (rest.some((item) => !isTool(item)) ? 'bots' : 'alone');
 }
 
 function actionSettings(one: DockAction): UiSetting[] {
@@ -87,7 +87,7 @@ function actionSettings(one: DockAction): UiSetting[] {
           return;
         }
         const target = value === 'bots'
-          ? docks.find((other) => other.items.some((item) => !isAction(item)))
+          ? docks.find((other) => other.items.some((item) => !isTool(item)))
           : dockHolding(docks, value);
         if (target !== undefined && target.id !== dock.id) setDocks(scena.store, joinDock(docks, [one.key], target.id));
       },

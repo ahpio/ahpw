@@ -1,7 +1,7 @@
 ---
 title: Each view has its places
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-12-05
 revalidated: 2026-12-05
@@ -46,7 +46,7 @@ The strip menus of the right sidebar and the panel hide their place.
 ## Resume state
 
 - **Done so far:** both tasks, 2026-12-05, against the local scena. `AHPW_SCENA=/github/scena pnpm test` passes.
-- **Next action:** Softov checks the places and the menus in ahpw.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** a tab window counts as `main` in scena.
 

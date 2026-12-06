@@ -12,6 +12,18 @@
   overflow-y: auto;
 }
 
+/* The corner a person chose; bottom right is the default above. */
+.web-toasts[data-corner='top-right'],
+.web-toasts[data-corner='top-left'] {
+  top: 48px;
+  bottom: auto;
+}
+.web-toasts[data-corner='bottom-left'],
+.web-toasts[data-corner='top-left'] {
+  right: auto;
+  left: 16px;
+}
+
 .web-toast {
   display: flex;
   flex-direction: column;
@@ -24,6 +36,8 @@
   border-radius: var(--oo-radius-md);
   box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
   animation: web-toast-slide-up 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* A click hides it; its text still selects to copy. */
+  cursor: default;
 }
 
 .web-toast[data-tone='success'] { --web-toast-tone: var(--oo-color-success); }

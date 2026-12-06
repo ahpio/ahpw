@@ -13,11 +13,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`+` and the command palette rest in the sidebars' bars.** They move from their dock to the activity bar or the right sidebar's bar as shortcuts, and back to a dock where they are dropped. ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **A sent picture opens a gallery.** It is a thumbnail under its message, and a click opens every picture of the chat over the page, with zoom, arrows, keys and a strip. Every attachment has a menu: Open in a tab, Open as, Download, Copy image and Copy path. ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **An agent reads ahpw's layout** with the client tool `getLayout`, read-only as `listCommands`. ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **An activity item rests in a dock.** An item that opens a section, dragged out of the activity bar, is a dock button there that opens its section, with its icon and counts. It leaves the bar while it is docked, and goes back by a drag over the bar or its menu. ([#177](https://github.com/ahpio/ahpw/pull/177))
+- **Notifications have settings.** A notification that waits for you, as a question or a lost connection, hides after 30 seconds, or never, and stays in the history. The corner where they show is a setting too, bottom right by default. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A skill in the `/` list attaches its file.** On a host that answers a skill as a link to its file, as ahpd 0.17 does, picking the skill writes its name in the box and attaches the file, as VS Code's window does, so the message carries it. A skill keeps its description and hint, and a command attaches nothing.
 
 ### Changed
 
 - **ahpw builds against `@softov/scena` 0.10.1.** ([#176](https://github.com/ahpio/ahpw/pull/176))
+- **ahpw builds against `@softov/scena` 0.10.2.** ([#177](https://github.com/ahpio/ahpw/pull/177))
+- **A click on a toast hides it**, but not a click on its buttons or one that ends a selection, so its text still copies. ([#177](https://github.com/ahpio/ahpw/pull/177))
+- **A page's tab row scrolls sideways with the wheel**, as an agent's page's. ([#177](https://github.com/ahpio/ahpw/pull/177))
+- **A session on screen raises no toast** when it starts waiting for you, in any group of main or the right sidebar, not only the focused one. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A sent message's attachments sit under its bubble**, and a tool button's text is extra small. ([#176](https://github.com/ahpio/ahpw/pull/176))
 
 ### Removed
