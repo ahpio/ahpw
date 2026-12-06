@@ -13,6 +13,7 @@ import { EMOJIcon } from '../../resources/emojis.js';
 import { barPlaces, DOCK_ACTIONS, IN_BAR_PATH, laidOut, setBarPlaces, setDocks, type BarSide, type DockAction, type DockActionId } from './actions.js';
 import { snapDock, takeOut, type DockPlace } from './docks.js';
 import { newDockId } from './moves.js';
+import { navItem, navToDock } from './nav.js';
 
 const RAIL = 'activitybar';
 const RIGHT = 'sidebar:right';
@@ -154,6 +155,13 @@ function shortcutFrom(event: Event): DockAction | undefined {
   return entry === null ? undefined : shortcutAction(keyOf(entry) ?? '');
 }
 
+/** The activity item an event starts from, when it opens a section and so may rest in a dock. */
+function navFrom(scena: Scena, event: Event): string | undefined {
+  const entry = event.target instanceof Element ? event.target.closest<HTMLElement>('.oo-layout--rail .oo-bar__entry') : null;
+  const key = entry?.dataset['railKey'];
+  return key === undefined || shortcutAction(key) !== undefined || navItem(scena, key) === undefined ? undefined : key;
+}
+
 /**
  * Mounts a shortcut for each shown action in a bar, the menu rows that send
  * one to a dock, and the drag of a shortcut out of its bar.
@@ -203,10 +211,24 @@ export function registerBarShortcuts(scena: Scena): Disposable {
   // reorders it there.
   const doc = typeof document === 'undefined' ? undefined : document;
   let dragging: DockAction | undefined;
+  // An activity item dragged out of the bar rests in a dock where nothing else
+  // takes it: the right sidebar, the panel and the bar itself take it first.
+  let draggingNav: string | undefined;
   const onDragStart = (event: DragEvent): void => {
     dragging = shortcutFrom(event);
+    draggingNav = dragging === undefined ? navFrom(scena, event) : undefined;
   };
   const onDragOver = (event: DragEvent): void => {
+    if (draggingNav !== undefined && doc !== undefined) {
+      const { clientX: x, clientY: y } = event;
+      // Whether a place takes it is known once the event has gone through them.
+      window.setTimeout(() => {
+        if (draggingNav === undefined) return;
+        const free = !event.defaultPrevented && barSpot(doc, x, y) === null;
+        scena.store.set(SNAP_PREVIEW_PATH, free ? snapDock(x, y, window.innerWidth, window.innerHeight, true) : null);
+      }, 0);
+      return;
+    }
     if (dragging === undefined || doc === undefined) return;
     const spot = barSpot(doc, event.clientX, event.clientY);
     const own = barPlaces(scena.store)[dragging.id]?.side;
@@ -216,12 +238,19 @@ export function registerBarShortcuts(scena: Scena): Disposable {
   };
   const onDragEnd = (event: DragEvent): void => {
     const one = dragging ?? shortcutFrom(event);
+    const nav = draggingNav;
     dragging = undefined;
+    draggingNav = undefined;
     if (doc !== undefined) markBarSpot(doc, null);
     scena.store.set(SNAP_PREVIEW_PATH, null);
-    if (one === undefined || doc === undefined || event.dataTransfer?.dropEffect !== 'none') return;
+    if (doc === undefined || event.dataTransfer?.dropEffect !== 'none') return;
     const { clientX: x, clientY: y } = event;
     if (x === 0 && y === 0) return;
+    if (nav !== undefined) {
+      if (barSpot(doc, x, y) === null) navToDock(scena, nav, snapDock(x, y, window.innerWidth, window.innerHeight, true));
+      return;
+    }
+    if (one === undefined) return;
     const spot = barSpot(doc, x, y);
     if (spot !== null) toBar(scena, one.id, spot);
     else toDock(scena, one.id, snapDock(x, y, window.innerWidth, window.innerHeight, true));

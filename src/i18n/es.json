@@ -271,6 +271,7 @@
       "toBar": "Mover a la barra de actividad",
       "toRightBar": "Mover a la barra de la barra lateral derecha",
       "toDock": "Acoplar {name} fuera de la barra",
+      "openSection": "Abrir {name}",
       "lock": "Bloquear posición",
       "unlock": "Desbloquear posición",
       "hide": "Ocultar",

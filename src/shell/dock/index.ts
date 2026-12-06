@@ -6,6 +6,7 @@ import { DOCK_ACTIONS, DOCKS_PATH } from './actions.js';
 import { readDocks } from './docks.js';
 import { resetActions } from './moves.js';
 import { registerBarShortcuts } from './bar.js';
+import { navAllToBar } from './nav.js';
 
 /**
  * The dock layer over every page, with the bots of the shown hosts and the
@@ -40,7 +41,11 @@ export function registerDock(scena: Scena): Disposable {
       keywords: [english('shell/dock/reset')],
       category: 'View',
       slots: [PALETTE_SLOT],
-      run: (ctx) => resetActions(ctx.store),
+      // The activity items in the docks go back to the activity bar too.
+      run: (ctx) => {
+        resetActions(ctx.store);
+        navAllToBar(ctx.scena);
+      },
     }),
   );
 }
