@@ -1,4 +1,5 @@
 import type { BindingPath, ReactiveStore } from '@softov/scena/types';
+import { STICKY_HIDE } from './settings.js';
 import { DISMISS_AFTER_MS, type Notification, type NotificationChannel, type NotificationInput, type Notifications } from './types.js';
 
 /** The notifications on screen, newest first. */
@@ -61,11 +62,14 @@ export function createNotifications(store: ReactiveStore): Notifications {
 
   function startTimer(notification: Notification): void {
     stopTimer(notification.id);
-    if (notification.dismissAuto === false || holds.has(notification.id)) return;
+    if (holds.has(notification.id)) return;
+    // One that waits for somebody hides after the person's time, or stays with 0.
+    const after = notification.dismissAuto === false ? Number(STICKY_HIDE.read(store)) * 1000 : notification.dismissTime ?? DISMISS_AFTER_MS;
+    if (!(after > 0)) return;
     timers.set(notification.id, setTimeout(() => {
       timers.delete(notification.id);
       dismiss(notification.id);
-    }, notification.dismissTime ?? DISMISS_AFTER_MS));
+    }, after));
   }
 
   function dismiss(id: string): void {

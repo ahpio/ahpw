@@ -32,7 +32,7 @@ export interface Notification {
   actions?: NotificationAction[];
   /** What may be shown outside the page, by the browser. Without it, nothing is. */
   alert?: { title: string; body?: string };
-  /** Whether it takes itself away. Default true. */
+  /** Whether it takes itself away. Default true. False: it stays for the person's `STICKY_HIDE` time, or until closed. */
   dismissAuto?: boolean;
   /** How long it stays when it takes itself away. Default `DISMISS_AFTER_MS`. */
   dismissTime?: number;

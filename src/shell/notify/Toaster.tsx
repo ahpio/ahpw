@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Button, Row } from '../../ui/index.js';
 import { NOTIFICATIONS } from './registry.js';
 import { getNotifications } from './context.js';
+import { TOAST_CORNER } from './settings.js';
 import type { Notification, NotificationAnimation, NotificationTone } from './types.js';
 import { EMOJIcon } from '../../resources/emojis.js';
 import { plural } from '../../i18n/locales.js';
@@ -24,20 +25,27 @@ export interface ToasterProps {
   animation?: NotificationAnimation;
 }
 
-/** The notifications on screen, stacked in the bottom right corner, newest nearest it. */
+/** The notifications on screen, stacked in the person's corner, bottom right by default, newest nearest it. */
 export function Toaster({ animation = 'slide-up' }: ToasterProps): ReactElement | null {
+  const scena = useScena();
   const { t } = useI18n();
   const list = useStore<Notification[]>(NOTIFICATIONS) ?? [];
   const [expanded, setExpanded] = useState(false);
+  useStore(TOAST_CORNER.path);
+  const corner = TOAST_CORNER.read(scena.store);
   if (list.length === 0) return null;
   const shown = expanded ? list : list.slice(0, VISIBLE);
   const hidden = list.length - shown.length;
+  // The newest nearest the corner: at the bottom of a bottom corner's stack, at the top of a top one's.
+  const top = corner.startsWith('top');
+  const more = hidden > 0 ? <Button variant="quiet" onClick={() => setExpanded(true)}>{t('shell/notify/more', { count: hidden })}</Button> : null;
   return (
-    <div className="web-toasts" role="region" aria-label={t('shell/notify/region')}>
-      {hidden > 0 ? <Button variant="quiet" onClick={() => setExpanded(true)}>{t('shell/notify/more', { count: hidden })}</Button> : null}
-      {[...shown].reverse().map((notification) => (
+    <div className="web-toasts" data-corner={corner} role="region" aria-label={t('shell/notify/region')}>
+      {top ? null : more}
+      {(top ? shown : [...shown].reverse()).map((notification) => (
         <Toast key={notification.id} notification={notification} animation={notification.animation ?? animation} />
       ))}
+      {top ? more : null}
     </div>
   );
 }
@@ -62,6 +70,14 @@ function Toast({ notification, animation }: { notification: Notification; animat
     if (!showDetail) getNotifications().release(id);
   };
 
+  // A click on the toast hides it, but not one on its buttons or details, nor
+  // one that ends a selection: its text stays easy to copy.
+  const clicked = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target instanceof Element && event.target.closest('button, a, pre, input, textarea') !== null) return;
+    if ((window.getSelection()?.toString() ?? '') !== '') return;
+    close();
+  };
+
   const run = (action: NonNullable<Notification['actions']>[number]): void => {
     void scena.commands.execute(action.command, action.args);
     if (action.dismisses !== false) close();
@@ -77,6 +93,7 @@ function Toast({ notification, animation }: { notification: Notification; animat
       onMouseLeave={leave}
       onFocus={enter}
       onBlur={leave}
+      onClick={clicked}
     >
       <Row align="center" gap="var(--oo-spacing-sm)">
         <span className="web-toast__icon" aria-hidden="true">{notification.icon ?? TONE_ICON[notification.tone]}</span>
