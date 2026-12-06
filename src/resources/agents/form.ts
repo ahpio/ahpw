@@ -92,17 +92,21 @@ function asPassword(schema: Bag): Bag {
 }
 
 /**
- * A schema with each secret field, as `isSecret` says, at any depth and as a map's values,
- * drawn as a password. Where `held` keeps a secret at that field, its
- * description says it is kept. A map whose values hold text draws the entries
- * `SECRET_NAME` matches as a password too.
+ * A schema with each secret field, as `isSecret` says, at any depth, as a map's
+ * values and as a list's items, drawn as a password, a union's text branches
+ * included. Where `held` keeps a secret at that field, its description says it
+ * is kept. A map whose values hold text draws the entries `SECRET_NAME`
+ * matches as a password too.
  */
 function passwords(schema: Bag, held: unknown, keptWord: string): Bag {
   const out: Bag = { ...schema };
   if (isSecret(schema)) {
+    Object.assign(out, asPassword(schema));
     out.format = 'password';
     if (isSecretRef(held)) out.description = keptWord;
   }
+  const items = schema.items;
+  if (typeof items === 'object' && items !== null && !Array.isArray(items)) out.items = passwords(items as Bag, undefined, keptWord);
   const properties = bagOf(schema.properties);
   if (Object.keys(properties).length > 0) {
     out.properties = Object.fromEntries(Object.entries(properties).map(([name, field]) => [name, passwords(bagOf(field), bagOf(held)[name], keptWord)]));
@@ -153,17 +157,18 @@ function fieldSchema(schema: Bag, name: string): Bag {
 export function agentConfigForForm(config: Bag, schema: Bag): Bag {
   const shown = (value: unknown, at: Bag): unknown => {
     if (isSecretRef(value)) return offersSecretRef(at) ? value : '';
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+    if (Array.isArray(value)) return value.map((one) => shown(one, bagOf(at.items)));
+    if (typeof value !== 'object' || value === null) return value;
     return Object.fromEntries(Object.entries(value as Bag).map(([name, one]) => [name, shown(one, fieldSchema(at, name))]));
   };
   return shown(config, schema) as Bag;
 }
 
 /**
- * Each secret `held` keeps, at any depth, sent as `""` where the form leaves it
- * empty or holds its own reference, so the host keeps it. A put that names the
- * record's own secret takes it out of the vault, so the reference is never sent
- * back as it is.
+ * Each secret `held` keeps, at any depth and in a list's entries, sent as `""`
+ * where the form leaves it empty or holds its own reference, so the host keeps
+ * it. A put that names the record's own secret takes it out of the vault, so
+ * the reference is never sent back as it is.
  *
  * A field the schema declares stays in the form when it is left empty, so one
  * missing from the form is kept. An entry of an open map, such as `env`, is one
@@ -181,12 +186,31 @@ function keepSecrets(form: Bag, held: Bag, schema: Bag): Bag {
       } else if (isSecretRef(sent) && sent.$secret === value.$secret) {
         out[name] = '';
       }
-    } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    } else if (Array.isArray(value)) {
+      const inner = name in declared ? bagOf(declared[name]) : bagOf(schema.additionalProperties);
+      if (Array.isArray(sent)) out[name] = keepInList(sent, value, bagOf(inner.items));
+    } else if (typeof value === 'object' && value !== null) {
       const inner = name in declared ? bagOf(declared[name]) : bagOf(schema.additionalProperties);
       if (sent === undefined || (typeof sent === 'object' && sent !== null && !Array.isArray(sent))) out[name] = keepSecrets(bagOf(sent), value as Bag, inner);
     }
   }
   return out;
+}
+
+/**
+ * A list's entries as `keepSecrets` sends them, by position: an entry still
+ * holding the record's own reference goes as `""`, and an object entry keeps
+ * its own secrets. The host keeps a secret only where its entry is otherwise
+ * unchanged, so a changed entry needs its value again.
+ */
+function keepInList(sent: unknown[], held: unknown[], items: Bag): unknown[] {
+  return sent.map((one, at) => {
+    const was = held[at];
+    if (isSecretRef(was)) return isSecretRef(one) && one.$secret === was.$secret ? '' : one;
+    if (Array.isArray(was)) return Array.isArray(one) ? keepInList(one, was, bagOf(items.items)) : one;
+    if (typeof was === 'object' && was !== null && typeof one === 'object' && one !== null && !Array.isArray(one)) return keepSecrets(one as Bag, was as Bag, items);
+    return one;
+  });
 }
 
 /**
@@ -206,6 +230,7 @@ export function hasSecrets(engine: EngineRow): boolean {
   const any = (schema: Bag): boolean =>
     isSecret(schema)
     || Object.values(bagOf(schema.properties)).some((field) => any(bagOf(field)))
+    || (typeof schema.items === 'object' && schema.items !== null && !Array.isArray(schema.items) && any(schema.items as Bag))
     || (typeof schema.additionalProperties === 'object' && schema.additionalProperties !== null && any(schema.additionalProperties as Bag));
   return any(engine.schema);
 }
