@@ -8,6 +8,8 @@ import { DISMISS_SLOW_MS, type NotificationInput } from '../../shell/notify/type
 import { EMOJIcon } from '../emojis.js';
 import { ACTIVE_SESSION, type ActiveSession } from './state.js';
 import { activityOf, type Activity } from './status.js';
+import { sessionKey } from './focus.js';
+import { shownMountKeys } from '../bots/layer/shown.js';
 
 /** A change in a session worth telling somebody about. */
 export type SessionEvent = 'needs-you' | 'finished' | 'failed';
@@ -39,12 +41,17 @@ export function noticeOf(host: string, session: SessionSummary, event: SessionEv
   return { ...common, type: 'action.finished', tone: 'success', icon: EMOJIcon.check, title: translate('sessions/alerts/finished', { name }), dismissTime: DISMISS_SLOW_MS, alert: { title: name, body: translate('sessions/alerts/finishedBody') } };
 }
 
-/** Whether somebody is looking at this session right now. */
-function watched(scena: Scena, host: string, resource: string): boolean {
+/**
+ * Whether somebody is looking at this session right now: the page is in front,
+ * and the session is the active one or on screen anywhere, as a group's tab in
+ * main or the right sidebar's page. A toast would cover the question it shows.
+ */
+export function watched(scena: Scena, host: string, resource: string): boolean {
+  if (document.visibilityState !== 'visible' || !document.hasFocus()) return false;
   const active = scena.store.get<ActiveSession>(ACTIVE_SESSION);
-  return active?.host === host && active.resource === resource
-    && document.visibilityState === 'visible'
-    && document.hasFocus();
+  if (active?.host === host && active.resource === resource) return true;
+  const shown = shownMountKeys(scena.layout.get(), (surface) => scena.surfaces.listAt(surface).map((mount) => mount.key));
+  return shown.includes(sessionKey(host, resource));
 }
 
 /**

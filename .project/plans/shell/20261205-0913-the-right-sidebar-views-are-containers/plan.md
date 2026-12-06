@@ -1,7 +1,7 @@
 ---
 title: The right sidebar's views are containers
 domain: shell
-status: active
+status: built
 priority: medium
 created: 2026-12-05
 revalidated: 2026-12-05
@@ -45,7 +45,7 @@ This is the ahpw part of step 2 in the brief [*Views and their containers move b
 ## Resume state
 
 - **Done so far:** both tasks, 2026-12-05, against the local scena. `AHPW_SCENA=/github/scena pnpm test` passes. `sidebar.activate` reads scena's `hostOf`, so a view hosted by its default place shows there. Kept tabs drop a view on load as well as on save.
-- **Next action:** Softov checks the right sidebar in ahpw.
+- **Next action:** none. Built and shipped in ahpw's PR 176, merged on 2026-12-05; [implemented.md](implemented.md) says what exists.
 - **Open questions:** none.
 - **Watch out for:** test against the local scena, with `AHPW_SCENA=/github/scena pnpm test`. The dev server watches the scena checkout only since `vite.config.ts` adds it; before, a scena file changed after the start was served as it was.
 

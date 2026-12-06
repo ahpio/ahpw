@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useSidewaysWheel } from '@softov/scena/react';
 
 /**
  * scena's `Tabs`, with the same props and markup, except that a panel stays
@@ -53,9 +54,13 @@ export function KeptTabs({ tabs = [], value, defaultValue, onChange, weight, sty
     onChange?.(key);
   };
 
+  // A strip wider than its place scrolls sideways with the wheel, as scena's does.
+  const strip = useRef<HTMLDivElement>(null);
+  useSidewaysWheel(strip);
+
   return (
     <div className="oo-tabs" style={{ ...weightStyle(weight), ...style }}>
-      <div className="oo-tabs__strip" role="tablist">
+      <div className="oo-tabs__strip" role="tablist" ref={strip}>
         {tabs.map((tab, index) => (
           <button
             key={keys[index]}
