@@ -1,6 +1,6 @@
 ---
 title: The menus hold the hide rows
-status: doing
+status: done
 depends: []
 layer: "shell"
 refs:
@@ -44,4 +44,6 @@ The Manage gear has no tick and never hides.
 
 ## Resume
 
-Steps 2 to 8 are done. Step 1 waits for the scena release.
+Done 2026-12-06.
+Steps 2 to 8 shipped in ahpw commit 23fa72a, and Softov checked the menus on 2026-12-04.
+Step 1 is met: the menus are in `@softov/scena` 0.10.0, and ahpw is on `^0.10.3` since ahpw PR #178.
