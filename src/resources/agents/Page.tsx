@@ -15,7 +15,10 @@ import { agentModes, checkOne, isAgentOff, deleteAgent, setMode } from './action
 import { useOwnGrants } from '../../bridges/own-grants.js';
 import { rowOperations, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
-import { DangerOperations, OperationButtons } from '../operations/Buttons.js';
+import { DangerOperations, MainOperations, OperationButtons } from '../operations/Buttons.js';
+import { agentActions, runAgentOperation } from './main-actions.js';
+import { SignInPanel } from './SignIn.js';
+import './main-actions.css';
 import { AgentForm } from './AgentForm.js';
 import { agentTitle, mergeAgents, type MergedAgent } from './merge.js';
 import { agentIcons } from './icons.js';
@@ -82,6 +85,12 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
   // A host that lists the agents' operations draws a record's buttons from them; an older host gets ahpw's own.
   const operations = record === undefined || records?.operations === undefined ? undefined : runnableBy(rowOperations(records, record), grants);
   const place = record === undefined ? undefined : { host, channel: AGENTS.channel, target: record.id, held: record as unknown as Record<string, unknown> };
+  const actions = operations === undefined ? undefined : agentActions(operations);
+  // Install and Log in show once: on the standby notice when the page shows one, else in the head.
+  const standby = agent.status === 'standby' && record !== undefined && record.state !== 'failed';
+  const main = actions === undefined || place === undefined
+    ? null
+    : <MainOperations place={place} operations={actions.main} run={(operation) => runAgentOperation(scena, place, operation)} />;
   const newSession = isAgentOff(record)
     ? <Button label={t('agents/newSession')} variant="primary" disabled />
     : info === undefined ? null : <Button label={t('agents/newSession')} variant="primary" onClick={() => void scena.commands.execute('ahp.newSession', { host, provider })} />;
@@ -98,7 +107,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
         <Blocks>
           {operations !== undefined || isAgentOff(record) ? null : <Check host={host} record={record} />}
           <AgentForm host={host} record={record} />
-          {operations !== undefined && place !== undefined ? <DangerOperations place={place} operations={operations} /> : (
+          {actions !== undefined && place !== undefined ? <DangerOperations place={place} operations={actions.danger} /> : (
             <DangerZone
               label={t('agents/actions/remove')}
               onConfirm={() => void deleteAgent(host, record).then((gone) => { if (gone) scena.surfaces.close(agentTab(host, provider)); })}
@@ -127,7 +136,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
             </>
           )}
         />
-        {operations !== undefined && place !== undefined ? <OperationButtons place={place} operations={operations}>{newSession}</OperationButtons> : (
+        {actions !== undefined && place !== undefined ? <OperationButtons place={place} operations={actions.plain}>{standby ? null : main}{newSession}</OperationButtons> : (
           <PageActions>
             {record === undefined ? null : agentModes(offers, record, grants).map((mode) => (
               <Button key={mode} label={t(`agents/actions/${mode}`)} {...said(offers.described[AGENTS[mode]])} onClick={() => void setMode(host, record, mode)} />
@@ -136,9 +145,14 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
           </PageActions>
         )}
       </PageHead>
-      {agent.status !== 'standby' || record === undefined || record.state === 'failed' ? null : (
-        <Alert tone={record.state === 'disabled' ? 'info' : record.state === 'unavailable' ? 'danger' : 'warning'} message={t(`agents/page/standby/${record.state}`, { engine: record.engine })} />
+      {!standby || record === undefined ? null : (
+        <Alert tone={record.state === 'disabled' ? 'info' : record.state === 'unavailable' ? 'danger' : 'warning'}>
+          {/* An agent that offers Install is unavailable because its program is missing, not its engine. */}
+          <span>{record.state === 'unavailable' && actions?.main.some((one) => one.id === 'install') === true ? t('agents/page/standby/missing') : t(`agents/page/standby/${record.state}`, { engine: record.engine })}</span>
+          {main === null || actions?.main.length === 0 ? null : <span className="web-agent-actions">{main}</span>}
+        </Alert>
       )}
+      {record === undefined || actions === undefined ? null : <SignInPanel host={host} record={record} {...(actions.code === undefined ? {} : { code: actions.code })} />}
       {tabs.length === 1 ? overview : (
         <KeptTabs
           key={ask?.host === host && ask.provider === provider ? ask.at : 0}

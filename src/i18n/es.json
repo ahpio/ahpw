@@ -154,7 +154,11 @@
         "notSwitched": "El host no pudo guardar este cambio"
       },
       "copyLink": "Haz clic para copiar",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "progress": {
+        "openTerminal": "Abrir terminal",
+        "working": "Trabajando"
+      }
     },
     "panel": {
       "log": "Registro",
@@ -1515,7 +1519,8 @@
         "unavailable": "El motor {engine} no está cargado, así que este agente no está disponible.",
         "invalid": "Estos ajustes no coinciden con el motor {engine}, así que este agente no está disponible.",
         "paused": "En pausa. Sus sesiones conservan su historial, y no acepta sesiones ni mensajes nuevos hasta que se active.",
-        "disabled": "Desactivado. Sus sesiones conservan su historial, y el host no lo abre ni lo sirve hasta que se active."
+        "disabled": "Desactivado. Sus sesiones conservan su historial, y el host no lo abre ni lo sirve hasta que se active.",
+        "missing": "El programa de este agente no está instalado en este host, así que este agente no está disponible."
       },
       "noModelMatch": "Ningún modelo coincide.",
       "modelsTab": "Modelos {count}",
@@ -1576,6 +1581,19 @@
       "offByDefault": "Desactivado por defecto; una sesión puede activarlo.",
       "copyId": "Copiar ID",
       "claudeCli": "La CLI de Claude; ningún archivo de aquí lo declara"
+    },
+    "signIn": {
+      "title": "Iniciar sesión en {name}",
+      "step": "Abre la página de inicio de sesión e inicia sesión. Luego pega el código que muestra, o la dirección de la página a la que llegas, y envíalo.",
+      "waiting": "El inicio de sesión está empezando. Su terminal muestra lo que dice el programa.",
+      "elsewhere": "Hay un inicio de sesión de {name} en curso.",
+      "openPage": "Abrir página de inicio de sesión",
+      "openTerminal": "Abrir terminal",
+      "code": "Código o dirección",
+      "send": "Enviar código",
+      "sent": "Código enviado. El inicio de sesión termina cuando el programa lo acepta.",
+      "refused": "No se envió el código",
+      "failed": "El inicio de sesión en {name} falló"
     }
   },
   "commands": {

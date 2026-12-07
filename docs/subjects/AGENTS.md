@@ -28,7 +28,7 @@ Right-click a row for **Open** and **New session**. **New session** shows only f
 
 ## The page
 
-The head shows the status, **Needs sign-in** when the agent asks for it, and a **New session** button. A standby agent shows why it is not served.
+The head shows the status, **Needs sign-in** when the agent asks for it, and a **New session** button. A standby agent shows why it is not served. **Install** and **Log in** show in the head, or on that notice when the page shows one, as [Install and sign in](#install-and-sign-in) says.
 
 An agent with a record has two tabs, **Overview** and **Settings**. An agent with no record shows only the overview.
 
@@ -49,6 +49,27 @@ The facts name the provider, engine, owner and plugin, the state (**Ready**, **I
 The top line says when the agent was last checked, or "Not checked yet". **Check** asks the host to check it now.
 
 Below is the agent's form, drawn from what its engine takes. **Save** sends it, **Reset** goes back to what the host holds. **Remove** deletes the record after you confirm: the host stops serving the agent and forgets its secrets, and you cannot undo it.
+
+## Install and sign in
+
+On ahpd 0.17 or later, an agent can install its program and sign in from its page, on a computer or a phone. Both need `config:change` on the host, and show only to a person who holds it.
+
+| Button | When it shows | What it does |
+|---|---|---|
+| **Install** | The agent's program is not installed on the host, and the agent ships an install line. The notice says "This agent's program isn't installed on this host". | Runs the vendor's install line on the host, then checks the agent again. |
+| **Log in** | The agent's program is found, and its row names a sign-in, such as Antigravity. | Runs the program's sign-in on the host, as the daemon's user, so every session of the agent that uses no login connector is signed in. |
+
+Each button asks the host's question first, and is off while it runs. They are the first rows of the agent's menu in the list too. **Remove** stays in **Settings**.
+
+While an install or a sign-in runs, a notification says what it is doing, with the last line the program wrote. **Open terminal** opens the terminal it runs in, which only you can see. When it ends, the notification says how, and goes by itself a moment later. A failed install folds what it wrote under **Show details**.
+
+While the agent signs in, its page shows a box under the head:
+
+1. **Open sign-in page** opens the provider's page in a new tab of your browser. ahpw asks first the first time it opens that site, as for any link.
+2. Sign in on that page. It shows a code, or lands on a page whose address holds it.
+3. Paste the code, or the whole address, in **Code or address**, and press **Send code**.
+
+The field is a password field. ahpw sends the code to the host once and empties the field, and never keeps or logs it. If the host refuses the code, the box says why. If the sign-in fails, the box keeps **Open terminal**, so you can read what the program wrote.
 
 ## Add an agent
 

@@ -14,6 +14,8 @@ import { EMOJIcon } from '../emojis.js';
 import { bound, english } from '../../i18n/locales.js';
 import { HOST_FILTER_ACTION, shownHosts } from '../../bridges/hosts.js';
 import { LIST_PLACES } from '../../shell/places.js';
+import { onProgress } from '../../bridges/progress.js';
+import { noteSignInFrame } from './sign-in.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -31,6 +33,8 @@ export function registerAgents(scena: Scena): Disposable {
 
   return combineDisposables(
     trackServed(scena, servesEngines, ENGINES_SERVED),
+    // A sign-in's frames name its link and terminal, which its page draws.
+    { dispose: onProgress((host, frame) => noteSignInFrame(scena.store, host, frame)) },
     scena.components.register({
       component: 'AgentExplorer',
       category: 'page',
