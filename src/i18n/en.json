@@ -1519,7 +1519,8 @@
         "unavailable": "The {engine} engine isn't loaded, so this agent isn't available.",
         "invalid": "These settings don't match the {engine} engine, so this agent isn't available.",
         "paused": "Paused. Its sessions keep their history, and it takes no new session or message until it is enabled.",
-        "disabled": "Disabled. Its sessions keep their history, and the host doesn't open or serve it until it is enabled."
+        "disabled": "Disabled. Its sessions keep their history, and the host doesn't open or serve it until it is enabled.",
+        "missing": "This agent's program isn't installed on this host, so this agent isn't available."
       },
       "noModelMatch": "No model matches.",
       "modelsTab": "Models {count}",

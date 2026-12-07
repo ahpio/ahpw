@@ -54,6 +54,15 @@ describe('a channel with operations', () => {
     expect(rowOperations(state, { id: 'a', kind: 'devtunnel' })).toHaveLength(4);
   });
 
+  it('makes the operation a row says is running running, and only it', () => {
+    const state: OperationsState = { records: [], operations: [op('install', 'host', ['agent']), op('login', 'host', ['agent']), op('remove', 'host', ['agent'])] };
+    const row = { id: 'a', operations: ['install', 'remove'], operation: { id: 'install', status: 'running' } };
+    expect(rowOperations(state, row).map((one) => [one.id, one.status])).toEqual([['install', 'running'], ['remove', 'idle']]);
+    expect(rowOperations(state, { ...row, operation: { id: 'install', status: 'idle' } }).every((one) => one.status === 'idle')).toBe(true);
+    expect(rowOperations(state, { ...row, operation: 'install' }).every((one) => one.status === 'idle')).toBe(true);
+    expect(state.operations?.[0]?.status).toBe('idle');
+  });
+
   it('gives a reader the operations their grants run', () => {
     const ops = [{ ...op('enable', 'host', ['agent']), grant: 'agent:put' }, { ...op('remove', 'host', ['agent']), grant: 'agent:remove' }];
     expect(runnableBy(ops, null).map((one) => one.id)).toEqual(['enable', 'remove']);

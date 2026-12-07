@@ -47,33 +47,53 @@ export function nameOf(place: OperationPlace): string | undefined {
   return place.target;
 }
 
-/** Run one operation: open its form when it takes input, else ask and invoke. */
-export async function runOperation(scena: Scena, place: OperationPlace, operation: Operation): Promise<void> {
+/**
+ * Run one operation: open its form when it takes input, else ask and invoke.
+ * Answers what the host answered, or undefined when nothing ran here: a form
+ * opened, a person said no, or the host refused, which is said in its words.
+ */
+export async function runOperation(scena: Scena, place: OperationPlace, operation: Operation): Promise<unknown> {
   if (operation.input !== undefined) {
     scena.store.set(OPERATION_DIALOG, { ...place, operation } satisfies OpenDialog);
-    return;
+    return undefined;
   }
-  if (!(await askBefore(operation, nameOf(place)))) return;
+  if (!(await askBefore(operation, nameOf(place)))) return undefined;
   try {
-    openMade(scena, place, await invokeOperation(place.host, place.channel, operation, place.target));
+    const answer = await invokeOperation(place.host, place.channel, operation, place.target);
+    openMade(scena, place, answer);
+    return answer;
   } catch (error) {
     sayRefused(operation, error);
+    return undefined;
   }
 }
 
 /** Whether an operation is running now, which disables it. */
 export const running = (operation: Operation): boolean => operation.status === 'running';
 
-/** The menu items of a row's operations; one that asks a question first goes in the last group, in red. */
-export function operationItems(scena: Scena, place: OperationPlace, operations: readonly Operation[]): PickerAction[] {
-  return operations.map((operation) => ({
+/**
+ * The menu items of a row's operations; one that asks a question first goes
+ * in the last group, in red. The ids in `leading` come first, out of that
+ * group, since they are the row's main acts even when they ask first.
+ * `run` runs an item; `runOperation` by default.
+ */
+export function operationItems(
+  scena: Scena,
+  place: OperationPlace,
+  operations: readonly Operation[],
+  leading: readonly string[] = [],
+  run: (operation: Operation) => unknown = (operation) => runOperation(scena, place, operation),
+): PickerAction[] {
+  const first = operations.filter((one) => leading.includes(one.id));
+  const rest = operations.filter((one) => !leading.includes(one.id));
+  return [...first, ...rest].map((operation) => ({
     title: labelOf(operation),
     ...(operation.description === undefined ? {} : { tooltip: operation.description }),
-    ...(operation.confirmation === undefined ? {} : { group: 'more', color: 'red' as const }),
+    ...(operation.confirmation === undefined || leading.includes(operation.id) ? {} : { group: 'more', color: 'red' as const }),
     ...(running(operation) ? { disabled: true } : {}),
     onSelect: (menu) => {
       menu.closeMenu();
-      void runOperation(scena, place, operation);
+      void run(operation);
     },
   }));
 }

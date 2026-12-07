@@ -15,7 +15,8 @@ import { agentModes, checkOne, deleteAgent, isAgentOff, mayCheck, mayRemove, set
 import { useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { rowOperations, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
-import { operationItems } from '../operations/run.js';
+import { operationItems, type OperationPlace } from '../operations/run.js';
+import { MAIN_ACTIONS, menuOperations, runAgentOperation } from './main-actions.js';
 import { useAgentIcons } from './icons.js';
 import { ACTIVE_AGENT, agentTab } from './state.js';
 import { agentTitle, mergeAgents, type MergedAgent } from './merge.js';
@@ -61,6 +62,12 @@ export default function AgentExplorer(): ReactElement {
     void scena.commands.execute('ahp.openAgent', { host, provider: id });
   };
   const start = (host: string, provider: string): void => void scena.commands.execute('ahp.newSession', { host, provider });
+  const agentItems = (place: OperationPlace, operations: Parameters<typeof menuOperations>[0]) => {
+    const shown = menuOperations(operations);
+    const leading = shown.filter((one) => MAIN_ACTIONS.includes(one.id)).length;
+    return operationItems(scena, place, shown, MAIN_ACTIONS, (operation) => runAgentOperation(scena, place, operation))
+      .map((item, at) => (at < leading ? item : { ...item, group: 'more' }));
+  };
 
   const rows = useMemo<Row[]>(
     () => hosts.flatMap((host, at) => {
@@ -109,8 +116,8 @@ export default function AgentExplorer(): ReactElement {
             { title: t('agents/explorer/open'), onSelect: (menu) => { menu.closeMenu(); open(refKey(host, agent.id)); } },
             ...(info === undefined ? [] : [{ title: t('agents/newSession'), onSelect: (menu: { closeMenu: () => void }) => { menu.closeMenu(); start(host, agent.id); } }]),
             // A host that lists the agents' operations names the row's acts; an older host gets ahpw's own.
-            ...(record === undefined || listed === undefined ? [] : operationItems(scena, { host, channel: AGENTS.channel, target: record.id, held: record as unknown as Record<string, unknown> }, runnableBy(rowOperations(listed, record), mine))
-              .map((item) => ({ ...item, group: 'more' }))),
+            // Install and Log in lead, beside Open; the rest wait in the last group.
+            ...(record === undefined || listed === undefined ? [] : agentItems({ host, channel: AGENTS.channel, target: record.id, held: record as unknown as Record<string, unknown> }, runnableBy(rowOperations(listed, record), mine))),
             ...(record === undefined || listed !== undefined || !mayCheck(held, record, mine) ? [] : [{
               title: t('agents/actions/checkNow'),
               group: 'more',
