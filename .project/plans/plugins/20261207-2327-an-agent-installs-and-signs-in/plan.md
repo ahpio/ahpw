@@ -102,7 +102,7 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - a-progress-frame-is-a-notification](task-01-a-progress-frame-is-a-notification.md) | todo | - |
+| [01 - a-progress-frame-is-a-notification](task-01-a-progress-frame-is-a-notification.md) | done | - |
 | [02 - install-and-log-in-are-main-actions](task-02-install-and-log-in-are-main-actions.md) | todo | 01 |
 | [03 - the-page-signs-in-with-a-link-and-code](task-03-the-page-signs-in-with-a-link-and-code.md) | todo | 01, 02 |
 | [04 - the-docs-say-it](task-04-the-docs-say-it.md) | todo | 01, 02, 03 |
@@ -115,8 +115,8 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-a-progress-frame-is-a-notification.md](task-01-a-progress-frame-is-a-notification.md).
+- **Done so far:** task 01, 2026-12-07.
+- **Next action:** [task-02-install-and-log-in-are-main-actions.md](task-02-install-and-log-in-are-main-actions.md).
 - **Open questions:** none.
 - **Watch out for:** the code never goes in React state, the store, a log or an error. `runOperation` asks the `confirmation` of `install` and `login`.
 

@@ -15,6 +15,7 @@ import { openPushedSessions } from './open-from-address.js';
 import { done, failed } from './say.js';
 import { createEmbedChannel } from './embed-channel.js';
 import { embedder } from '../embed/index.js';
+import { registerProgress } from './progress.js';
 
 /**
  * The notification registry, its toaster and alert channel, the confirm dialog,
@@ -74,6 +75,7 @@ export function registerNotifications(scena: Scena): Disposable {
         });
       },
     }),
+    registerProgress(),
     keepPushing(scena),
     openPushedSessions(scena),
     scena.commands.register({

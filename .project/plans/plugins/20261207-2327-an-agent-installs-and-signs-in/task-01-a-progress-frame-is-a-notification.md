@@ -1,6 +1,6 @@
 ---
 title: A progress frame is a notification
-status: todo
+status: done
 depends: []
 layer: "bridges, shell notify"
 refs:
@@ -48,4 +48,6 @@ Every `root/progress` frame a host sends reaches `onProgress` listeners. One not
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-07. The reader sits inside `readingServerInfo` in the chain. The drawer also exports `progressId` and `openTerminalAction` for task 03, and a fallback title, `shell/notify/progress/working`, for a frame with no title and no message.
 
