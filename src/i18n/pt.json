@@ -154,7 +154,11 @@
         "notSwitched": "O host não conseguiu salvar esta mudança"
       },
       "copyLink": "Clique para copiar",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "progress": {
+        "openTerminal": "Abrir terminal",
+        "working": "Trabalhando"
+      }
     },
     "panel": {
       "log": "Log",
