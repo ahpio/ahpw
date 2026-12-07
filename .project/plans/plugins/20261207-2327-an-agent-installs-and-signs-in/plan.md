@@ -80,7 +80,7 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 | A row's `operation: { id, status: 'running' }` makes that operation `running` wherever ahpw draws it, so its button and menu row are off | (defaulted: ahpd's deferred row; the same shape a list's row carries) | 02 |
 | "Closed on the last frame" ends the notification's wait: it shows the last message, keeps its terminal button, and goes by itself after the slow time, as a failure does | (defaulted: a sign-in's end reaches the person only through its last frame) | 01 |
 | A failed install's answer marks its notification as failed, with the answer's `output` folded under it; a done one marks it done | (defaulted: ahpd's deferred row "shows the answer's output for a failed install") | 01, 02 |
-| The link is opened with `window.open` on the button's click, without ahpw's question for an untrusted site | (defaulted: the host already checked the host name, and Softov named the way it opens) | 03 |
+| The link opens through `openSite` with `noopener,noreferrer`, which asks about a site the browser does not trust yet, as every page outside ahpw opens | [code://src/shell/sites/one-opener.test.ts](../../../../src/shell/sites/one-opener.test.ts): no file but `open.ts` calls `window.open` | 03 |
 | The code field is an uncontrolled input that only the send reads, with no value attribute, autocomplete or spell check | (defaulted: React writes a controlled input's value into the DOM attribute) | 03 |
 | The wire log replaces the `input` of an `x-ahpd/invokeOperation` of `loginCode`, and `code` in `x-ahpd/agents/loginCode`, with the mask it uses for a token | (defaulted: ahpd's `--wire` capture does the same) | 03 |
 | The sign-in panel shows under the page's head while the agent signs in, and after a failed sign-in while the host lists its terminal | (defaulted: the standby notice's place, seen first on a phone) | 03 |
@@ -104,7 +104,7 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 | --- | --- | --- |
 | [01 - a-progress-frame-is-a-notification](task-01-a-progress-frame-is-a-notification.md) | done | - |
 | [02 - install-and-log-in-are-main-actions](task-02-install-and-log-in-are-main-actions.md) | done | 01 |
-| [03 - the-page-signs-in-with-a-link-and-code](task-03-the-page-signs-in-with-a-link-and-code.md) | todo | 01, 02 |
+| [03 - the-page-signs-in-with-a-link-and-code](task-03-the-page-signs-in-with-a-link-and-code.md) | done | 01, 02 |
 | [04 - the-docs-say-it](task-04-the-docs-say-it.md) | todo | 01, 02, 03 |
 
 ## Risks and tradeoffs
@@ -115,8 +115,8 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-12-07.
-- **Next action:** [task-03-the-page-signs-in-with-a-link-and-code.md](task-03-the-page-signs-in-with-a-link-and-code.md).
+- **Done so far:** tasks 01 to 03, 2026-12-07.
+- **Next action:** [task-04-the-docs-say-it.md](task-04-the-docs-say-it.md).
 - **Open questions:** none.
 - **Watch out for:** the code never goes in React state, the store, a log or an error. `runOperation` asks the `confirmation` of `install` and `login`.
 

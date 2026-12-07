@@ -159,6 +159,12 @@ function actionLine(host: string, envelope: Bag): void {
   }
 }
 
+/** The command, and the operation, that send an agent's sign-in code. */
+const AGENT_LOGIN_CODE = 'x-ahpd/agents/loginCode';
+const LOGIN_CODE = 'loginCode';
+/** The command every operation runs through; written here so the log loads no host connection. */
+const INVOKE_OPERATION = 'x-ahpd/invokeOperation';
+
 /** What the log shows in place of a credential. */
 const HIDDEN = '••••••';
 
@@ -172,12 +178,15 @@ function hiddenConfig(config: Bag): Bag {
  * none, since the log is readable by anyone at the screen. `authenticate`
  * sends a resource's token in `params.token`, a connector `put` and `signin`
  * send a typed key in `params.config`, and `signin-finish` sends the code the
- * provider showed in `params.code`.
+ * provider showed in `params.code`. An agent's sign-in sends its code in
+ * `params.code` of `x-ahpd/agents/loginCode`, or as the whole `input` of an
+ * `x-ahpd/invokeOperation` of `loginCode`.
  */
 function masked(frame: Bag): Bag {
   const params = bag(frame.params);
   if (frame.method === 'authenticate' && typeof params.token === 'string') return { ...frame, params: { ...params, token: HIDDEN } };
-  if (frame.method === CONNECTORS.signinFinish && typeof params.code === 'string') return { ...frame, params: { ...params, code: HIDDEN } };
+  if ((frame.method === CONNECTORS.signinFinish || frame.method === AGENT_LOGIN_CODE) && params.code !== undefined) return { ...frame, params: { ...params, code: HIDDEN } };
+  if (frame.method === INVOKE_OPERATION && params.operationId === LOGIN_CODE && params.input !== undefined) return { ...frame, params: { ...params, input: HIDDEN } };
   if ((frame.method === CONNECTORS.put || frame.method === CONNECTORS.signin) && typeof params.config === 'object' && params.config !== null) {
     return { ...frame, params: { ...params, config: hiddenConfig(bag(params.config)) } };
   }

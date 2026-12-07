@@ -1581,6 +1581,19 @@
       "offByDefault": "Desativado por padrão; uma sessão pode ativá-lo.",
       "copyId": "Copiar ID",
       "claudeCli": "A CLI do Claude; nenhum arquivo daqui o declara"
+    },
+    "signIn": {
+      "title": "Entrar em {name}",
+      "step": "Abra a página de login e entre. Depois cole o código que ela mostra, ou o endereço da página em que você chegar, e envie.",
+      "waiting": "O login está começando. O terminal dele mostra o que o programa diz.",
+      "elsewhere": "Há um login de {name} em andamento.",
+      "openPage": "Abrir página de login",
+      "openTerminal": "Abrir terminal",
+      "code": "Código ou endereço",
+      "send": "Enviar código",
+      "sent": "Código enviado. O login termina quando o programa o aceitar.",
+      "refused": "O código não foi enviado",
+      "failed": "O login em {name} falhou"
     }
   },
   "commands": {

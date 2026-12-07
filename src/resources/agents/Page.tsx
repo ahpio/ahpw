@@ -17,6 +17,7 @@ import { rowOperations, type OperationsState } from '../../bridges/operations.js
 import { runnableBy } from '../../bridges/own-grants.js';
 import { DangerOperations, MainOperations, OperationButtons } from '../operations/Buttons.js';
 import { agentActions, runAgentOperation } from './main-actions.js';
+import { SignInPanel } from './SignIn.js';
 import './main-actions.css';
 import { AgentForm } from './AgentForm.js';
 import { agentTitle, mergeAgents, type MergedAgent } from './merge.js';
@@ -151,6 +152,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
           {main === null || actions?.main.length === 0 ? null : <span className="web-agent-actions">{main}</span>}
         </Alert>
       )}
+      {record === undefined || actions === undefined ? null : <SignInPanel host={host} record={record} {...(actions.code === undefined ? {} : { code: actions.code })} />}
       {tabs.length === 1 ? overview : (
         <KeptTabs
           key={ask?.host === host && ask.provider === provider ? ask.at : 0}

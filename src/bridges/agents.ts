@@ -83,6 +83,8 @@ export interface AgentRow {
   views?: Record<string, PluginView>;
   /** The ids of the operations it offers now, from a host that lists them. */
   operations?: string[];
+  /** The call running on it, such as `{ id: 'install', status: 'running' }`, from a host that says so. */
+  operation?: { id: string; status: string };
 }
 
 /** What a new record starts from, as an engine offers it. */

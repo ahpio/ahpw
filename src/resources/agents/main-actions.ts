@@ -10,6 +10,7 @@ import type { Scena } from '@softov/scena/types';
 import type { Operation } from '../../bridges/operations.js';
 import { settleProgress } from '../../shell/notify/progress.js';
 import { runOperation, type OperationPlace } from '../operations/run.js';
+import { noteSignInAnswer } from './sign-in.js';
 
 /** The operations drawn first, in this order. */
 export const MAIN_ACTIONS: readonly string[] = ['install', 'login'];
@@ -62,9 +63,11 @@ export function settleAnswer(host: string, answer: unknown): void {
   settleProgress(host, token, held.ok, typeof held.output === 'string' ? held.output : undefined);
 }
 
-/** Run one of an agent's operations through `runOperation`, and act on its answer. */
+/** Run one of an agent's operations through `runOperation`, and act on its answer: a sign-in's link and terminal are kept for its page. */
 export async function runAgentOperation(scena: Scena, place: OperationPlace, operation: Operation): Promise<unknown> {
   const answer = await runOperation(scena, place, operation);
-  if (answer !== undefined) settleAnswer(place.host, answer);
+  if (answer === undefined) return undefined;
+  if (operation.id === 'login' && place.target !== undefined) noteSignInAnswer(scena.store, place.host, place.target, answer);
+  settleAnswer(place.host, answer);
   return answer;
 }

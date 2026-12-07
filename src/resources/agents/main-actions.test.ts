@@ -3,7 +3,9 @@ import type { Scena } from '@softov/scena/types';
 import type { Operation } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { operationItems } from '../operations/run.js';
+import { createScena } from '@softov/scena/core';
 import { agentActions, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
+import { SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 
 const { confirm, failed, request, settleProgress } = vi.hoisted(() => ({ confirm: vi.fn(), failed: vi.fn(), request: vi.fn(), settleProgress: vi.fn() }));
 
@@ -82,6 +84,16 @@ describe('runAgentOperation', () => {
     request.mockResolvedValue({ ok: false, exitCode: 6, output: 'curl: (6) Could not resolve host', progressToken: 'x-ahpd-agents/install/mine/1', terminal: 'ahp-terminal://t' });
     await runAgentOperation(scena, place, OPERATIONS[2]!);
     expect(settleProgress).toHaveBeenCalledWith('h', 'x-ahpd-agents/install/mine/1', false, 'curl: (6) Could not resolve host');
+  });
+
+  it("keeps a sign-in's link and terminal from the login answer, for its page", async () => {
+    confirm.mockResolvedValue(true);
+    const link = 'https://accounts.google.com/o/oauth2/auth?client_id=fake';
+    request.mockResolvedValue({ terminal: 'ahp-terminal://login', progressToken: 'x-ahpd-agents/login/mine/1', link, code: true, running: true, row: {} });
+    const { store } = createScena();
+    await runAgentOperation({ ...scena, store } as unknown as Scena, place, OPERATIONS[3]!);
+    expect(store.get<SignIns>(SIGN_INS)?.[signInKey('h', 'mine')]).toEqual({ token: 'x-ahpd-agents/login/mine/1', terminal: 'ahp-terminal://login', link });
+    expect(settleProgress).not.toHaveBeenCalled();
   });
 
   it("says the host's refusal in its words, and settles nothing", async () => {

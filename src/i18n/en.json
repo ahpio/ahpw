@@ -1581,6 +1581,19 @@
       "offByDefault": "Off by default; a session can turn it on.",
       "copyId": "Copy ID",
       "claudeCli": "The Claude CLI; no file here declares it"
+    },
+    "signIn": {
+      "title": "Sign in to {name}",
+      "step": "Open the sign-in page and sign in. Then paste the code it shows, or the address of the page you land on, and send it.",
+      "waiting": "The sign-in is starting. Its terminal shows what the program says.",
+      "elsewhere": "A sign-in of {name} is running.",
+      "openPage": "Open sign-in page",
+      "openTerminal": "Open terminal",
+      "code": "Code or address",
+      "send": "Send code",
+      "sent": "Code sent. The sign-in ends once the program takes it.",
+      "refused": "The code wasn't sent",
+      "failed": "The sign-in to {name} failed"
     }
   },
   "commands": {

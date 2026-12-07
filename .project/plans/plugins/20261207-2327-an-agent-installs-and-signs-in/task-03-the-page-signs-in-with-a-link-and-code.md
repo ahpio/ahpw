@@ -1,6 +1,6 @@
 ---
 title: The page signs in with a link and a code
-status: todo
+status: done
 depends: [task-01-a-progress-frame-is-a-notification.md, task-02-install-and-log-in-are-main-actions.md]
 layer: "resources agents, resources log"
 refs:
@@ -18,7 +18,10 @@ While an agent signs in, its page shows "Open sign-in page", a password field fo
 
 - `CREATE: src/resources/agents/sign-in.ts` - the sign-in state in memory, `signInLink`, `openSignInPage` and `sendCode`.
 - `CREATE: src/resources/agents/sign-in.test.ts` - the link check, the state from frames and answers, the code send.
-- `CREATE: src/resources/agents/SignIn.tsx` - the panel and its uncontrolled code input.
+- `CREATE: src/resources/agents/SignIn.tsx` - the panel.
+- `CREATE: src/resources/agents/CodeInput.tsx` - the uncontrolled code input, with no hooks, so its markup is tested in node.
+- `UPDATE: src/resources/agents/main-actions.ts` - `runAgentOperation` keeps a `login` answer's link and terminal.
+- `UPDATE: src/bridges/agents.ts` - `AgentRow` names its running `operation`.
 - `CREATE: src/resources/agents/sign-in.css` - the panel's layout, which wraps on a phone.
 - `CREATE: src/resources/agents/sign-in-markup.test.ts` - the field's markup.
 - `UPDATE: src/resources/agents/Page.tsx` - draws the panel under the head; records a `login` answer.
@@ -34,7 +37,7 @@ While an agent signs in, its page shows "Open sign-in page", a password field fo
 1. Keep each agent's sign-in in memory: link, terminal and token. A store path counts changes to redraw the page.
 2. Fill it from a frame whose token starts with `x-ahpd-agents/login/`, and from a `login` answer.
 3. Write `signInLink` to keep a link only when `new URL(link).protocol` is `https:`.
-4. Write `openSignInPage` to call `window.open(link, '_blank', 'noopener,noreferrer')` only for a kept link.
+4. Write `openSignInPage` to call `openSite(link, 'noopener,noreferrer')` only for a kept link.
 5. Write `sendCode` to send the field's value with `loginCode` and clear the field in `finally`.
 6. Make `sendCode` answer the host's words on a refusal.
 7. Write the code input uncontrolled, `type="password"`, with `autoComplete="off"`, `autoCapitalize="none"` and `spellCheck={false}`.
@@ -46,7 +49,7 @@ While an agent signs in, its page shows "Open sign-in page", a password field fo
 ## Validation
 
 - `src/resources/agents/sign-in.test.ts`: `openSignInPage` never opens an `http:`, `javascript:` or `data:` link.
-- `src/resources/agents/sign-in.test.ts`: an `https:` link opens with `noopener,noreferrer`.
+- `src/resources/agents/sign-in.test.ts`: an `https:` link opens through `openSite` with `noopener,noreferrer`.
 - `src/resources/agents/sign-in.test.ts`: `sendCode` sends the code once, and empties the field after an answer or a refusal.
 - `src/resources/agents/sign-in.test.ts`: a refusal answers the host's words without the code, and the store never holds it.
 - `src/resources/agents/sign-in-markup.test.ts`: the field is `type="password"` with no `value` attribute.
@@ -54,4 +57,6 @@ While an agent signs in, its page shows "Open sign-in page", a password field fo
 - `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 
 ## Resume
+
+Done 2026-12-07. The plan defaulted to `window.open` with no question, but `src/shell/sites/one-opener.test.ts` lets only `openSite` call it. The link now opens through `openSite`, which asks once about a site the browser does not trust, and the answer row says so. A sign-in this page did not start sends it no frames. The panel then only says that one runs, since the host refuses another person's code. A refusal that quotes the code has it replaced.
 
