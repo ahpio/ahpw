@@ -1,6 +1,6 @@
 ---
 title: Install and Log in are main actions
-status: todo
+status: done
 depends: [task-01-a-progress-frame-is-a-notification.md]
 layer: "bridges, resources operations, resources agents"
 refs:
@@ -21,7 +21,8 @@ An agent that offers Install or Log in shows it as a primary button. The button 
 - `UPDATE: src/bridges/operations.test.ts` - the running case.
 - `UPDATE: src/resources/operations/run.ts` - `runOperation` answers the host's answer; `operationItems` takes the ids that lead.
 - `UPDATE: src/resources/operations/Buttons.tsx` - `OperationButtons` and `DangerOperations` leave out the ids drawn elsewhere; `MainOperations` draws the leading ones as primary buttons.
-- `CREATE: src/resources/agents/main-actions.ts` - `MAIN_ACTIONS`, `agentActions` and `settleInstall`.
+- `CREATE: src/resources/agents/main-actions.ts` - `MAIN_ACTIONS`, `agentActions`, `menuOperations`, `settleAnswer` and `runAgentOperation`.
+- `CREATE: src/resources/agents/main-actions.css` - the notice's buttons, which wrap on a phone.
 - `CREATE: src/resources/agents/main-actions.test.ts` - the split, the grants, the running state, the install answer.
 - `UPDATE: src/resources/agents/Page.tsx` - the notice or the head carries the main actions; the danger zone keeps Remove.
 - `UPDATE: src/resources/agents/Explorer.tsx` - Install and Log in lead the menu.
@@ -35,7 +36,7 @@ An agent that offers Install or Log in shows it as a primary button. The button 
 2. Make `runOperation` answer the host's answer, and `undefined` when nothing ran.
 3. Give `operationItems` an optional list of leading ids, drawn first and out of the red group.
 4. Write `agentActions` to split runnable operations into main (`install`, `login`), code (`loginCode`), plain and danger.
-5. Write `settleInstall` to pass an install answer's `ok` and `output` to `settleProgress`.
+5. Write `settleAnswer` to pass an ended run's `ok` and `output` to `settleProgress`.
 6. Write `MainOperations` in `Buttons.tsx`, primary buttons that run through `runOperation` and are off while running.
 7. On the agent page, draw the main actions in the standby notice when it shows, else in the head.
 8. Leave `loginCode` out of the head and the danger zone; task 03 draws it.
@@ -52,4 +53,6 @@ An agent that offers Install or Log in shows it as a primary button. The button 
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-07. `settleInstall` became `settleAnswer`, since a sign-in that ends before its link answers `ok` too. `operationItems` also takes how an item runs, so the agents menu runs through `runAgentOperation`. The menu leaves `loginCode` out, which only the page takes.
 

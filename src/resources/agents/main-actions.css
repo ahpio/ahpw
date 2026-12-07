@@ -1,0 +1,7 @@
+/* An agent's main actions under the words of its standby notice; they wrap on a phone. */
+.web-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--oo-spacing-sm);
+  margin-top: var(--oo-spacing-sm);
+}

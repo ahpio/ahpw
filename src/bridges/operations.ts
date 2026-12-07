@@ -10,7 +10,9 @@
  * kind's operations, and a record with none takes them all. A record that
  * lists `operations`, the ids it offers now, takes only those, so an enabled
  * record offers Disable and not Enable; a record from an older host lists none
- * and takes every operation of its kind.
+ * and takes every operation of its kind. A record whose `operation` names the
+ * call running on it, as `{ id: 'install', status: 'running' }`, makes that
+ * operation `running` on it, which turns its button off.
  */
 
 import { translate } from '@softov/scena';
@@ -35,19 +37,31 @@ export function listOperations(state: OperationsState<unknown> | undefined): Ope
   return (state?.operations ?? []).filter((one) => one.scopes.includes('list'));
 }
 
+/** The id of the operation a record says is running on it, from its `operation`, or undefined. */
+function runningOn(held: Bag): string | undefined {
+  const call = held.operation;
+  if (typeof call !== 'object' || call === null) return undefined;
+  const { id, status } = call as Bag;
+  return typeof id === 'string' && status === 'running' ? id : undefined;
+}
+
 /**
  * The operations that run on one record now: those of its `kind`, or every
  * record operation when it has no `kind`, and only the ids its `operations`
- * names when it names them.
+ * names when it names them. The one its `operation` says is running is
+ * `running`.
  */
 export function rowOperations(state: OperationsState<unknown> | undefined, record: unknown): Operation[] {
   const held = typeof record === 'object' && record !== null ? record as Bag : {};
   const kind = held.kind;
   const offered = Array.isArray(held.operations) ? held.operations.filter((one): one is string => typeof one === 'string') : undefined;
-  return (state?.operations ?? []).filter((one) =>
-    one.scopes.some((scope) => scope !== 'list')
-    && (typeof kind !== 'string' || one.kind === kind)
-    && (offered === undefined || offered.includes(one.id)));
+  const busy = runningOn(held);
+  return (state?.operations ?? [])
+    .filter((one) =>
+      one.scopes.some((scope) => scope !== 'list')
+      && (typeof kind !== 'string' || one.kind === kind)
+      && (offered === undefined || offered.includes(one.id)))
+    .map((one) => (one.id === busy ? { ...one, status: 'running' } : one));
 }
 
 

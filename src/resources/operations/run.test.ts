@@ -28,10 +28,19 @@ describe('runOperation', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it('runs it on a yes', async () => {
+  it('runs it on a yes, and answers what the host answered', async () => {
     confirm.mockResolvedValue(true);
-    await runOperation(scena, place, disable);
+    request.mockResolvedValue({ progressToken: 't', ok: true });
+    expect(await runOperation(scena, place, disable)).toEqual({ progressToken: 't', ok: true });
     expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('answers nothing on a no, or when the host refuses, which it says', async () => {
+    confirm.mockResolvedValue(false);
+    expect(await runOperation(scena, place, disable)).toBeUndefined();
+    confirm.mockResolvedValue(true);
+    request.mockRejectedValue(new Error('refused'));
+    expect(await runOperation(scena, place, disable)).toBeUndefined();
   });
 
   it("asks the host's own question in the danger tone", async () => {

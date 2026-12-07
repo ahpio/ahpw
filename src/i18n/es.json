@@ -1519,7 +1519,8 @@
         "unavailable": "El motor {engine} no está cargado, así que este agente no está disponible.",
         "invalid": "Estos ajustes no coinciden con el motor {engine}, así que este agente no está disponible.",
         "paused": "En pausa. Sus sesiones conservan su historial, y no acepta sesiones ni mensajes nuevos hasta que se active.",
-        "disabled": "Desactivado. Sus sesiones conservan su historial, y el host no lo abre ni lo sirve hasta que se active."
+        "disabled": "Desactivado. Sus sesiones conservan su historial, y el host no lo abre ni lo sirve hasta que se active.",
+        "missing": "El programa de este agente no está instalado en este host, así que este agente no está disponible."
       },
       "noModelMatch": "Ningún modelo coincide.",
       "modelsTab": "Modelos {count}",
