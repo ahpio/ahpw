@@ -1,0 +1,19 @@
+/* An agent's sign-in under its page's head: the words, the buttons, then the code field and Send. Each row wraps on a phone. */
+.web-agent-signin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-sm);
+}
+
+.web-agent-signin__actions,
+.web-agent-signin__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--oo-spacing-sm);
+}
+
+.web-agent-signin__code .oo-field {
+  flex: 1 1 16rem;
+  min-width: 0;
+}

@@ -58,6 +58,19 @@ describe('log', () => {
     expect(JSON.stringify(logLines())).not.toContain('pasted-code');
   });
 
+  it("masks an agent sign-in's code, sent as an operation or as its command, in the detail and in a refusal", () => {
+    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'x-ahpd/invokeOperation', params: { channel: 'x-ahpd-agents://', operationId: 'loginCode', target: { id: 'mine' }, input: { code: '4/0Ab-pasted' } } }));
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', id: 4, error: { code: -32009, message: 'Only who started the sign-in of mine may send its code.' } }));
+    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'x-ahpd/agents/loginCode', params: { id: 'mine', code: '4/0Ab-pasted' } }));
+    expect(JSON.stringify(logLines())).not.toContain('4/0Ab-pasted');
+    expect(JSON.parse(String(logLines()[0]?.detail)).params).toMatchObject({ operationId: 'loginCode', target: { id: 'mine' }, input: '••••••' });
+  });
+
+  it("keeps another operation's input, which names no code", () => {
+    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'x-ahpd/invokeOperation', params: { channel: 'x-ahpd-tunnels://', operationId: 'devtunnel/new', input: { name: 'web' } } }));
+    expect(JSON.parse(String(logLines()[0]?.detail)).params.input).toEqual({ name: 'web' });
+  });
+
   it('masks each config string of a put and a signin, and keeps the id, adapter and owner', () => {
     for (const method of ['x-ahpd/connectors/put', 'x-ahpd/connectors/signin']) {
       clearLog();
