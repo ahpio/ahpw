@@ -105,7 +105,7 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 | [01 - a-progress-frame-is-a-notification](task-01-a-progress-frame-is-a-notification.md) | done | - |
 | [02 - install-and-log-in-are-main-actions](task-02-install-and-log-in-are-main-actions.md) | done | 01 |
 | [03 - the-page-signs-in-with-a-link-and-code](task-03-the-page-signs-in-with-a-link-and-code.md) | done | 01, 02 |
-| [04 - the-docs-say-it](task-04-the-docs-say-it.md) | todo | 01, 02, 03 |
+| [04 - the-docs-say-it](task-04-the-docs-say-it.md) | done | 01, 02, 03 |
 
 ## Risks and tradeoffs
 
@@ -115,15 +115,16 @@ Install or Log in (button, the host's confirmation) -> runOperation -> x-ahpd/in
 
 ## Resume state
 
-- **Done so far:** tasks 01 to 03, 2026-12-07.
-- **Next action:** [task-04-the-docs-say-it.md](task-04-the-docs-say-it.md).
+- **Done so far:** tasks 01 to 04, 2026-12-07.
+- **Next action:** Softov's review of the branch on a host with ahpd 0.17; then `implemented.md` and `status: built` by whoever closes the plan.
 - **Open questions:** none.
 - **Watch out for:** the code never goes in React state, the store, a log or an error. `runOperation` asks the `confirmation` of `install` and `login`.
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm test` passes.
-- [ ] `pnpm build` passes.
-- [ ] Each security case has a test.
-- [ ] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
+- [x] `pnpm typecheck` passes.
+- [x] `pnpm test` passes.
+- [x] `pnpm build` passes.
+- [x] Each security case has a test.
+- [x] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
+- [ ] Install and Log in checked by hand on ahpd 0.17, on a computer and a phone.

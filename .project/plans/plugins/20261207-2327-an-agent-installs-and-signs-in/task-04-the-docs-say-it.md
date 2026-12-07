@@ -1,6 +1,6 @@
 ---
 title: The docs say it
-status: todo
+status: done
 depends: [task-01-a-progress-frame-is-a-notification.md, task-02-install-and-log-in-are-main-actions.md, task-03-the-page-signs-in-with-a-link-and-code.md]
 layer: "docs"
 refs:
@@ -28,4 +28,6 @@ The agents doc says where Install and Log in are, what the notification shows, a
 - `pnpm docs:build` passes.
 
 ## Resume
+
+Done 2026-12-07. `pnpm docs:build` passes.
 
