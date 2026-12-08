@@ -1,6 +1,6 @@
 ---
 title: A Sign out in the menu
-status: todo
+status: done
 depends: []
 layer: "resources agents, i18n"
 refs:
@@ -46,4 +46,4 @@ The agents list row's menu offers **Sign out** when the row offers `logout` and 
 
 ## Resume
 
-Empty until started.
+Done 2026-12-08. `agentActions` drops `logout`, `agentMenu` returns it as `signOut`, and `agentMenuItems` titles it "Sign out" in the last group. The tests pin the offer, the grant, the confirmation, the invoke, the refusal and the page placement. `pnpm typecheck` and `pnpm test` pass.

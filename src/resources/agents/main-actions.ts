@@ -9,7 +9,8 @@
  * The row's `signIn` chooses the sign-in action: Log in while it is
  * `required`, Open verification page while it is `verify`, and none once it
  * is `ready`. Signed in, Log in moves to the row's menu as Sign in again. A
- * row from a host that says no `signIn` draws Install and Log in, as before.
+ * row that offers `logout` puts Sign out beside it. A row from a host that
+ * says no `signIn` draws Install and Log in, as before.
  */
 
 import { translate } from '@softov/scena';
@@ -26,6 +27,9 @@ export const MAIN_ACTIONS: readonly string[] = ['install', 'login'];
 
 /** The operation that signs an agent in. */
 export const LOGIN_ACTION = 'login';
+
+/** The operation that signs an agent out, offered in the row's menu only. */
+export const LOGOUT_ACTION = 'logout';
 
 /** The operation that answers the page an account is verified on. */
 export const VERIFY_ACTION = 'verify';
@@ -60,6 +64,7 @@ const mainIds = (signIn: SignInState | undefined): readonly string[] => {
  * already filtered by their grants, by the record's sign-in state. With a
  * state, Log in and Open verification page show only as the main action
  * the state calls for, and Log in is `again` once the agent is signed in.
+ * Sign out is never drawn here; the row's menu holds it.
  */
 export function agentActions(operations: readonly Operation[], signIn?: SignInState): AgentActions {
   const leading = mainIds(signIn);
@@ -69,7 +74,7 @@ export function agentActions(operations: readonly Operation[], signIn?: SignInSt
   const again = signIn === 'verify' || signIn === 'ready' ? login : undefined;
   // With a state, the sign-in operations are drawn only where the state puts them.
   const placed = signIn === undefined ? [] : [LOGIN_ACTION, VERIFY_ACTION];
-  const rest = operations.filter((one) => !leading.includes(one.id) && one.id !== CODE_ACTION && !placed.includes(one.id));
+  const rest = operations.filter((one) => !leading.includes(one.id) && one.id !== CODE_ACTION && one.id !== LOGOUT_ACTION && !placed.includes(one.id));
   return {
     main,
     ...(code === undefined ? {} : { code }),
@@ -82,34 +87,46 @@ export function agentActions(operations: readonly Operation[], signIn?: SignInSt
 /** The operations an agent's menu offers: every one but the code, which only its page takes. */
 export const menuOperations = (operations: readonly Operation[]): Operation[] => operations.filter((one) => one.id !== CODE_ACTION);
 
-/** An agent's menu, in order: the main actions, then Sign in again, then the rest. */
+/** An agent's menu, in order: the main actions, then Sign in again, then Sign out, then the rest. */
 export interface AgentMenu {
   main: Operation[];
   again?: Operation;
+  /** Sign out, for the menu only, when the row offers it and the person may run it. */
+  signOut?: Operation;
   rest: Operation[];
 }
 
 /** The menu of a row in the agents list, from the operations a person may run and the row's sign-in state. */
 export function agentMenu(operations: readonly Operation[], signIn?: SignInState): AgentMenu {
   const split = agentActions(operations, signIn);
+  const signOut = operations.find((one) => one.id === LOGOUT_ACTION);
   // A row with no state keeps today's menu: every operation but the code after the main ones.
   const rest = signIn === undefined
-    ? menuOperations(operations).filter((one) => !split.main.includes(one))
+    ? menuOperations(operations).filter((one) => !split.main.includes(one) && one.id !== LOGOUT_ACTION)
     : [...split.plain, ...split.danger];
-  return { main: split.main, ...(split.again === undefined ? {} : { again: split.again }), rest };
+  return {
+    main: split.main,
+    ...(split.again === undefined ? {} : { again: split.again }),
+    ...(signOut === undefined ? {} : { signOut }),
+    rest,
+  };
 }
 
 /**
  * The menu items of a row in the agents list. Install and the sign-in action
- * lead; Sign in again opens the last group, out of red, before the rest.
+ * lead; Sign in again opens the last group, out of red, with Sign out beside
+ * it, before the rest.
  */
 export function agentMenuItems(scena: Scena, place: OperationPlace, operations: readonly Operation[], signIn?: SignInState): PickerAction[] {
-  const { main, again, rest } = agentMenu(operations, signIn);
-  const first = [...main, ...(again === undefined ? [] : [again])];
-  return operationItems(scena, place, [...first, ...rest], first.map((one) => one.id), (operation) => runAgentOperation(scena, place, operation))
+  const { main, again, signOut, rest } = agentMenu(operations, signIn);
+  const first = [...main, ...(again === undefined ? [] : [again]), ...(signOut === undefined ? [] : [signOut])];
+  const all = [...first, ...rest];
+  return operationItems(scena, place, all, first.map((one) => one.id), (operation) => runAgentOperation(scena, place, operation))
     .map((item, at) => {
+      const operation = all[at];
+      if (operation === again) return { ...item, title: translate('agents/signIn/again'), group: 'more' };
+      if (operation === signOut) return { ...item, title: translate('agents/signIn/signOut'), group: 'more' };
       if (at < main.length) return item;
-      if (at === main.length && again !== undefined) return { ...item, title: translate('agents/signIn/again'), group: 'more' };
       return { ...item, group: 'more' };
     });
 }

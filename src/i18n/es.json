@@ -1594,7 +1594,8 @@
       "sent": "Código enviado. El inicio de sesión termina cuando el programa lo acepta.",
       "refused": "No se envió el código",
       "failed": "El inicio de sesión en {name} falló",
-      "again": "Iniciar sesión de nuevo"
+      "again": "Iniciar sesión de nuevo",
+      "signOut": "Cerrar sesión"
     },
     "verify": {
       "verified": "La cuenta está verificada",
