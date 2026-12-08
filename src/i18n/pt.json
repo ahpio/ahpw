@@ -3287,7 +3287,8 @@
       "incompatible": "Incompatível",
       "unconfigured": "Sem configuração",
       "ready": "Pronto",
-      "disabled": "Desativado"
+      "disabled": "Desativado",
+      "waiting": "Aguardando uma permissão"
     },
     "categories": {
       "agent": "Agente",
@@ -3338,7 +3339,43 @@
       "confirmTitle": "Permitir que {title} aja neste host?",
       "confirmBody": "Ele pede estas permissões, que a entrada dele ainda não dá: {grants}. O host as escreve na entrada dele e o aplica. Você só pode dar permissões que tem.",
       "allow": "Permitir",
-      "failed": "Não foi possível conceder as permissões de {title}"
+      "failed": "Não foi possível conceder as permissões de {title}",
+      "asks": "{title} pede: {grants}",
+      "asksShort": "Pede: {grants}"
+    },
+    "revoke": {
+      "button": "Remover",
+      "label": "Remover {grant}",
+      "confirmTitle": "Remover {grant} de {title}?",
+      "confirmBody": "O host tira {grant} da entrada dele e o aplica.",
+      "confirmAsked": "{title} pede {grant}, então o que ele faz com ela para. O host a tira da entrada dele e o aplica, e {title} volta a pedi-la.",
+      "done": "{grant} removida de {title}",
+      "restart": "{title} mantém {grant} até o host reiniciar, porque ele usa uma porta.",
+      "failed": "Não foi possível remover {grant} de {title}"
+    },
+    "versions": {
+      "update": "Atualizar",
+      "updateTitle": "Atualizar {title}?",
+      "updateBody": "O host instala a versão mais nova que serve para ele e o carrega de novo. As opções e permissões dele ficam.",
+      "current": "{title} já está na versão mais nova que serve para este host",
+      "updateFailed": "Não foi possível atualizar {title}",
+      "change": "Mudar versão",
+      "changeTo": "Instalar {version}",
+      "changeTitle": "Mudar {title} para {version}?",
+      "changeBody": "O host instala {version} no lugar de {from} e o carrega de novo. As opções e permissões dele ficam.",
+      "changeBodyNew": "O host instala {version} e o carrega de novo. As opções e permissões dele ficam.",
+      "changeFailed": "Não foi possível mudar {title} para {version}",
+      "moved": "{title} passou de {from} para {to}",
+      "movedTo": "{title} passou para {to}",
+      "restart": "Ele roda a nova versão quando o host reiniciar, porque usa uma porta ou um esquema de URI.",
+      "listTitle": "Versões de {title}",
+      "running": "Em execução",
+      "fits": "Serve para este host",
+      "notFits": "Não serve para este host",
+      "notFitsRange": "Não serve para este host: precisa de @ahpd/sdk {sdk}",
+      "deprecated": "Obsoleta: {why}",
+      "newer": "{version} disponível",
+      "byPath": "A entrada dele o nomeia por um caminho, então o npm não o instalou e o host não tem versão para onde movê-lo. Mude os arquivos dele lá."
     },
     "remove": {
       "button": "Remover",

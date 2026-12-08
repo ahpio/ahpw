@@ -23,15 +23,33 @@ The buttons on the section header:
 | **Group** | **By state** or **By category**. |
 | **Hosts** | Picks which hosts to show, when there are several. |
 
-A plugin is **Error**, **Missing**, **Incompatible**, **Unconfigured**, **Ready** or **Disabled**. Its categories are **Agent**, **Channel**, **Connector**, **Storage**, **Tool** and **Other**; grouped by category, a plugin shows under each category it names.
+A plugin is **Error**, **Missing**, **Incompatible**, **Unconfigured**, **Ready** or **Disabled**. A Ready plugin that asks for a grant its entry does not give is **Waiting for a grant**. It is listed just before Ready, with a line that names what it asks for. Its categories are **Agent**, **Channel**, **Connector**, **Storage**, **Tool** and **Other**; grouped by category, a plugin shows under each category it names.
 
-Right-click a row for **Open**, **Enable** or **Disable**, and **Reimport**. Each shows when the host offers it.
+A row whose plugin list holds a newer version that loads on the host says so after its version, as "0.10.2 available".
+
+Right-click a row for **Open**, **Enable** or **Disable**, **Reimport**, **Update** and **Change version**. Each shows when the host offers it and you hold its grant.
 
 When the host holds a change it applies only at its next start, the list says "Restart the host to apply your last change."
 
 ## The page
 
-The head shows the state, with **Reimport** and **Enable** or **Disable**. A change that waits for a restart is shown at the top. The page has two tabs, **Overview** and **Options**.
+The head shows the state, with **Update**, **Change version**, **Reimport** and **Enable** or **Disable**. A change that waits for a restart is shown at the top.
+
+A plugin that asks for grants its entry does not give shows a notice under the head, with **Allow**. It reads such as "Webhook asks for: Sessions: create". Allow asks first, then writes those grants into its entry, and the notice goes.
+
+### Versions
+
+**Update** moves the plugin to the newest version that loads on the host, and **Change version** lists the versions its plugin list holds, newest first. Each version says whether it is running, fits the host and is deprecated. A version that does not fit names the `@ahpd/sdk` range it needs. Pick one to install it, up or down; the running one and one that does not fit cannot be picked. An **Incompatible** plugin, built for another sdk, has Update as its main button.
+
+Both ask first, keep the plugin's options and grants, and say the versions it moved from and to. A plugin that holds a port or a URI scheme runs the new version once the host restarts, and the notice offers **Restart**.
+
+A plugin its entry names by a path offers neither. The head says why: npm did not install it, so you change its files there. A plugin from a `github:` source, or one no plugin list holds, offers Update only.
+
+### Permissions
+
+The Features tab lists the grants the plugin asks for, marking the ones its entry does not give yet, and the grants its entry gives. Each given grant has a remove button beside it. It asks first, then takes the grant out of the entry. When the plugin asks for that grant, the question says it stops what it does with it. A grant the plugin asks for brings the notice back. A plugin that holds a port keeps it until the host restarts, and the notice offers **Restart**.
+
+Allow, Remove, Update and Change version show only to a person who holds `plugin:install` on ahpd. The page has two tabs, **Overview** and **Options**.
 
 <Shot id="plugins-page" alt="A plugin page on its Overview tab" />
 

@@ -3287,7 +3287,8 @@
       "incompatible": "Incompatible",
       "unconfigured": "Unconfigured",
       "ready": "Ready",
-      "disabled": "Disabled"
+      "disabled": "Disabled",
+      "waiting": "Waiting for a grant"
     },
     "categories": {
       "agent": "Agent",
@@ -3338,7 +3339,43 @@
       "confirmTitle": "Allow {title} to act on this host?",
       "confirmBody": "It asks for these permissions, which its entry does not give yet: {grants}. The host writes them into its entry and applies it. You can give only permissions you hold.",
       "allow": "Allow",
-      "failed": "Couldn't grant {title} its permissions"
+      "failed": "Couldn't grant {title} its permissions",
+      "asks": "{title} asks for: {grants}",
+      "asksShort": "Asks for: {grants}"
+    },
+    "revoke": {
+      "button": "Remove",
+      "label": "Remove {grant}",
+      "confirmTitle": "Remove {grant} from {title}?",
+      "confirmBody": "The host takes {grant} out of its entry and applies it.",
+      "confirmAsked": "{title} asks for {grant}, so what it does with it stops. The host takes it out of its entry and applies it, and {title} asks for it again.",
+      "done": "{grant} removed from {title}",
+      "restart": "{title} keeps {grant} until the host restarts, because it holds a port.",
+      "failed": "Couldn't remove {grant} from {title}"
+    },
+    "versions": {
+      "update": "Update",
+      "updateTitle": "Update {title}?",
+      "updateBody": "The host installs the newest version that fits it and loads it again. Its options and grants stay.",
+      "current": "{title} is already at the newest version that fits this host",
+      "updateFailed": "Couldn't update {title}",
+      "change": "Change version",
+      "changeTo": "Install {version}",
+      "changeTitle": "Change {title} to {version}?",
+      "changeBody": "The host installs {version} in place of {from} and loads it again. Its options and grants stay.",
+      "changeBodyNew": "The host installs {version} and loads it again. Its options and grants stay.",
+      "changeFailed": "Couldn't change {title} to {version}",
+      "moved": "{title} moved from {from} to {to}",
+      "movedTo": "{title} moved to {to}",
+      "restart": "It runs the new version once the host restarts, because it holds a port or a URI scheme.",
+      "listTitle": "Versions of {title}",
+      "running": "Running",
+      "fits": "Fits this host",
+      "notFits": "Doesn't fit this host",
+      "notFitsRange": "Doesn't fit this host: needs @ahpd/sdk {sdk}",
+      "deprecated": "Deprecated: {why}",
+      "newer": "{version} available",
+      "byPath": "Its entry names it by a path, so npm did not install it and the host has no version to move it to. Change its files there."
     },
     "remove": {
       "button": "Remove",

@@ -4,3 +4,18 @@
   text-decoration: underline wavy var(--oo-color-warning);
   text-underline-offset: 3px;
 }
+
+/* The actions under the words of a plugin's grant notice; they wrap on a phone. */
+.web-grant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--oo-spacing-sm);
+  margin-top: var(--oo-spacing-sm);
+}
+
+/* A granted operation with its Remove beside it, kept on one line. */
+.web-grant {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}

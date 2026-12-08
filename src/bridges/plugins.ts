@@ -1,10 +1,10 @@
 /**
  * The host's plugins, through ahpd's `x-ahpd-plugins://` records channel and
  * its `x-ahpd/plugins/enable`, `/disable`, `/options`, `/reload`, `/apply`,
- * `/install`, `/write`, `/remove` and `/grant` commands. Reading takes
- * `plugin:list`, and each command its own grant: `plugin:enable`,
- * `plugin:disable`, `plugin:options`, `plugin:reload`, `plugin:apply`, and
- * `plugin:install` for the last four. A host refuses the rest in its own words. It applies a
+ * `/install`, `/write`, `/remove`, `/grant`, `/revoke` and `/update`
+ * commands. Reading takes `plugin:list`, and each command its own grant:
+ * `plugin:enable`, `plugin:disable`, `plugin:options`, `plugin:reload`,
+ * `plugin:apply`, and `plugin:install` for the last six. A host refuses the rest in its own words. It applies a
  * change at once, and sets `ahpd.restartNeeded` in its root config only when a
  * plugin that holds a port or a URI scheme is in the way.
  *
@@ -34,6 +34,8 @@ export const PLUGINS = {
   write: 'x-ahpd/plugins/write',
   remove: 'x-ahpd/plugins/remove',
   grant: 'x-ahpd/plugins/grant',
+  revoke: 'x-ahpd/plugins/revoke',
+  update: 'x-ahpd/plugins/update',
   available: 'x-ahpd/plugins/available',
   details: 'x-ahpd/plugins/details',
 } as const;
@@ -72,8 +74,17 @@ export interface PluginManifest {
   icons?: Icon[];
 }
 
-/** How the configuration names a plugin: the module alone, or with its options and whether it is on. */
-export type PluginSpec = string | { name: string; options?: Record<string, unknown>; enabled?: boolean; grants?: string[] };
+/**
+ * How the configuration names a plugin: the module alone, or with its options
+ * and whether it is on. ahpd writes the module as `source`; an older entry
+ * names it `name`.
+ */
+export type PluginSpec = string | { source?: string; name?: string; options?: Record<string, unknown>; enabled?: boolean; grants?: string[] };
+
+/** The module an entry names: a package, a path, a URL or a git spec, as written. */
+export function sourceOfSpec(spec: PluginSpec): string {
+  return typeof spec === 'string' ? spec : spec.source ?? spec.name ?? '';
+}
 
 /** One thing a plugin's, an agent's or a connector's row says about it; a later alert with the same `ref` replaced the one before. */
 export interface HostAlert {
@@ -182,6 +193,51 @@ export async function grantPlugin(host: string, id: string): Promise<PluginGrant
   return { id: answer.id, granted: ungrantedIn({ ungranted: answer.granted }), restart: answer.restart === true };
 }
 
+/** What a revoke answers: the plugin, the grants taken out of its entry, whether only a restart applies it, and what its manifest still asks for. */
+export interface PluginRevoked {
+  id: string;
+  revoked: string[];
+  restart: boolean;
+  /** The grants the manifest asks for and the entry no longer gives; empty when it lacks none. */
+  ungranted: string[];
+}
+
+/**
+ * Takes `grants` out of a plugin's entry, each as the entry writes it, and
+ * applies the plugin, which closes the connections it opened with them. The
+ * host refuses a grant the entry does not hold word for word, and removes
+ * none then. A plugin that holds a port keeps them until the host restarts.
+ */
+export async function revokePlugin(host: string, id: string, grants: readonly string[]): Promise<PluginRevoked> {
+  const answer = await hostBridge(host).request(PLUGINS.revoke as never, { id, grants: [...grants] } as never) as Partial<PluginRevoked> | null;
+  if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${PLUGINS.revoke} answered no plugin`);
+  return { id: answer.id, revoked: ungrantedIn({ ungranted: answer.revoked }), restart: answer.restart === true, ungranted: ungrantedIn(answer) };
+}
+
+/** What an update answers: the plugin, the versions it moved from and to when it moved, and whether only a restart loads it. */
+export interface PluginUpdated {
+  id: string;
+  from?: string;
+  to?: string;
+  restart: boolean;
+}
+
+/**
+ * Moves a plugin to the newest version whose `@ahpd/sdk` range admits the
+ * host, and loads it again. The host answers no `from` or `to` when nothing
+ * moved, and refuses a plugin it did not install with npm.
+ */
+export async function updatePlugin(host: string, id: string): Promise<PluginUpdated> {
+  const answer = await hostBridge(host).request(PLUGINS.update as never, { id } as never) as Partial<PluginUpdated> | null;
+  if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${PLUGINS.update} answered no plugin`);
+  return {
+    id: answer.id,
+    ...(typeof answer.from === 'string' ? { from: answer.from } : {}),
+    ...(typeof answer.to === 'string' ? { to: answer.to } : {}),
+    restart: answer.restart === true,
+  };
+}
+
 /** Calls a method a plugin registered, as a Button of its view names it. */
 export async function callPluginMethod(host: string, method: string, params: Record<string, unknown>): Promise<void> {
   await hostBridge(host).request(method as never, params as never);
@@ -222,8 +278,10 @@ export interface ListedVersion {
   /** The `@ahpd/sdk` range it declares; absent loads on every host. */
   sdk?: string;
   published?: string;
-  /** Why the list's publisher says not to use it; the host never installs it. */
+  /** Why the list's publisher says not to use it; the host never picks it, and still installs it when it is named. */
   deprecated?: string;
+  /** Whether it loads on this host, as `x-ahpd/plugins/available` says; absent when the host does not know its own sdk. */
+  fits?: boolean;
 }
 
 /** The installed plugin a listed entry is: its row's id, its version, and the list it came from. */

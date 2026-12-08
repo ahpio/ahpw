@@ -7,6 +7,7 @@ import { HostTag } from '../../shell/explorer/HostLines.js';
 import { AlertList } from '../../shell/view/AlertList.js';
 import { ReadText } from './ListTabs.js';
 import { PermissionsList } from './PermissionsList.js';
+import { withoutGrantLine } from './permissions.js';
 import { PluginViewPanel } from './PluginViewPanel.js';
 import { providedGroups } from './provides.js';
 import { ProvidesList } from './ProvidesList.js';
@@ -34,7 +35,8 @@ export function Overview({ host, id, row, readme }: { host: string; id: string; 
   const { t } = useI18n();
   const tone = PROBLEM_TONE[row.state];
   // ahpd repeats a configured problem as the load's error; the problem above says it.
-  const alerts = (row.alerts ?? []).filter((alert) => alert.text !== row.problem);
+  // The notice under the head says the grants the entry lacks, so their load line goes.
+  const alerts = withoutGrantLine(row.alerts, row).filter((alert) => alert.text !== row.problem);
   return (
     <>
       {row.problem === undefined ? null : <Alert tone={tone ?? 'warning'} message={row.problem} />}
