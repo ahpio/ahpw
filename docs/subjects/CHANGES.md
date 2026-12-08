@@ -4,7 +4,7 @@ Changes lists the files the open session changed, with the lines added and remov
 
 ## Where it is
 
-Changes is a tab in the right sidebar. The changes button in a session's header opens it. It shows the changes of the session open in the main area; with no session open it says "Open a session to see what it changed."
+Changes is a tab in the right sidebar. The changes button in a session's header opens it. It shows the changes of the session last focused in the main area or the right sidebar. With no session open it says "Open a session to see what it changed."
 
 <Shot id="changes-list" alt="The Changes tab in the right sidebar, listing changed files" />
 
