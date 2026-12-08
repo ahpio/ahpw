@@ -73,7 +73,7 @@ context ring or header's Usage item -> SessionView's openUsage -> usageOpen
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - Usage opens for its session](task-01-usage-opens-for-its-session.md) | todo | - |
+| [01 - Usage opens for its session](task-01-usage-opens-for-its-session.md) | done | - |
 | [02 - The docs and the changelog](task-02-the-docs-and-changelog.md) | todo | 01 |
 
 ## Risks and tradeoffs
@@ -84,8 +84,8 @@ context ring or header's Usage item -> SessionView's openUsage -> usageOpen
 
 ## Resume state
 
-- **Done so far:** the plan and its two tasks are written, 2026-12-08.
-- **Next action:** [task-01-usage-opens-for-its-session.md](task-01-usage-opens-for-its-session.md).
+- **Done so far:** task 01 on 2026-12-08. The dialog is portaled to the body, titled with the session's name, and each page keeps its own open flag.
+- **Next action:** [task-02-the-docs-and-changelog.md](task-02-the-docs-and-changelog.md).
 - **Open questions:** none.
 - **Watch out for:** the open state is already per session, so do not add a new shared store for it. Fix the containing element and make the title name the session.
 

@@ -1,6 +1,6 @@
 ---
 title: Usage opens for its session
-status: todo
+status: done
 depends: []
 layer: "sessions"
 refs:
@@ -50,4 +50,4 @@ The modal is titled with the session's name.
 
 ## Resume
 
-Empty until started.
+Done 2026-12-08. `UsageDialog` takes `name`, portals to `document.body` and titles the modal `sessions/usage/titled`. `useUsageDialog` holds one card's open flag and its dialog. `Page.tsx` gives it the page's own usage and `sessionName`. `Usage.dom.test.ts` passes with two cards: B opens while A is focused, and the overlay is fixed and outside both cards.

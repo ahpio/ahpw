@@ -61,7 +61,7 @@ import { botMarkOf } from '../bots/chat/mark.js';
 import { askOf, opens, type Origins, type Source } from './origin.js';
 import { useNow } from './clock.js';
 import { sessionUsage } from '../../bridges/usage-meta.js';
-import { hasUsage, UsageDialog } from './Usage.js';
+import { useUsageDialog } from './Usage.js';
 import './page.css';
 import './composer.css';
 
@@ -316,8 +316,6 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   // The Raw view; the page opens on the chat.
   const [raw, setRaw] = useState(false);
   const [callsHidden, setCallsHidden] = useState(false);
-  // The Usage view, opened from the composer's readout or the header's menu.
-  const [usageOpen, setUsageOpen] = useState(false);
   const chat = useChannel<ChatState>(host, chatUri, chatReducer);
   // The chat's pictures, each read once while the page is open, and the gallery they open.
   const turnsNow = chat.state?.turns;
@@ -434,9 +432,12 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   const sessionMeta = session.state?._meta;
   const turnMeta = chat.state?.turns.at(-1)?.usage?._meta;
   const usage = useMemo(() => sessionUsage(sessionMeta, turnMeta), [sessionMeta, turnMeta]);
+  const sessionName = summary === undefined || summary.title === '' ? t('sessions/untitled') : summary.title;
+  // The Usage view, opened from the composer's readout or the header's menu, for this session only.
+  const usageView = useUsageDialog(usage, sessionName);
 
   const turns = chat.state?.turns.length ?? 0;
-  useAgentTools(host, resource, session.state, summary === undefined || summary.title === '' ? t('sessions/untitled') : summary.title, {
+  useAgentTools(host, resource, session.state, sessionName, {
     chat: chatUri,
     drawn: () => scroller.current?.checkVisibility({ visibilityProperty: true }) === true,
     show: setPicked,
@@ -514,7 +515,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   // A session with a bot's mark is a talk with that bot, whatever its provider: its Front shows only what is said, and its Back every step.
   const front = chosen === undefined || chosen === session.state?.defaultChat;
   const mark = front ? botMarkOf(summary._meta) ?? botMarkOf(session.state?._meta) : botMarkOf(chat.state?._meta);
-  const openUsage = hasUsage(usage) ? () => setUsageOpen(true) : undefined;
+  const openUsage = usageView.openUsage;
   // The header's buttons and the Raw view, the same on a session and on a chat with a bot, whose bubbles draw no calls to hide.
   const tools = (
     <SessionHeaderTools
@@ -588,7 +589,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
         <>
           <Row justify="spaceBetween" align="center" wrap gap="var(--oo-spacing-sm)">
             <Row align="center" wrap gap="var(--oo-spacing-sm)">
-              <Text variant="h2" text={summary.title === '' ? t('sessions/untitled') : summary.title} />
+              <Text variant="h2" text={sessionName} />
               <Badge tone={ACTIVITY_TONE[activity]} text={activityLabel(activity)} />
             </Row>
             {tools}
@@ -616,7 +617,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
               >{EMOJIcon.toEnd}</Button>
             </div>
           ) : null}
-          {usageOpen ? <UsageDialog usage={usage} onClose={() => setUsageOpen(false)} /> : null}
+          {usageView.dialog}
         </>
       )}
       composer={chat.state === undefined || chatUri === undefined ? null : (
