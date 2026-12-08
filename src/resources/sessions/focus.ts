@@ -1,7 +1,7 @@
-import type { Disposable, Scena, ScenaLayout } from '@softov/scena/types';
+import type { Disposable, Scena } from '@softov/scena/types';
 import { ACTIVE_SESSION, type ActiveSession } from './state.js';
 
-/** The mount key of a session's tab in `main`: `session:<host>:<resource>`. */
+/** The mount key of a session's tab: `session:<host>:<resource>`. */
 export const sessionKey = (host: string, resource: string): string => `session:${host}:${resource}`;
 
 /**
@@ -18,18 +18,21 @@ export function sessionOfKey(key: string | undefined): ActiveSession | null {
 }
 
 /**
- * Keeps `ACTIVE_SESSION` on the session whose tab has the focus in `main`. A
- * focused tab that is not a session leaves the last session in place, as
- * VS Code's session view does.
+ * Keeps `ACTIVE_SESSION` on the session whose tab took the focus last, in any
+ * surface, the right sidebar included. A focused tab that is not a session
+ * leaves the last session in place, as VS Code's session view does.
  */
 export function followFocus(scena: Scena): Disposable {
-  const follow = (layout: ScenaLayout): void => {
-    const focused = sessionOfKey(layout.surfaces.main?.activeContainerKey);
+  const follow = (key: string | undefined): void => {
+    const focused = sessionOfKey(key);
     if (focused === null) return;
     const now = scena.store.get<ActiveSession>(ACTIVE_SESSION);
     if (now?.host === focused.host && now.resource === focused.resource) return;
     scena.store.set(ACTIVE_SESSION, focused);
   };
-  follow(scena.layout.get());
-  return scena.layout.subscribe(follow);
+  // Before a tab takes the focus, the session in main is the active one, as a reload finds it.
+  follow(scena.layout.get().surfaces.main?.activeContainerKey);
+  return scena.events.on('scena:mount:focused', ({ key }) => {
+    follow(key);
+  });
 }
