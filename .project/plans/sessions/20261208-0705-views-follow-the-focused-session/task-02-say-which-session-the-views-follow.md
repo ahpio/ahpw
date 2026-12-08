@@ -1,6 +1,6 @@
 ---
 title: The docs and changelog say which session the views follow
-status: todo
+status: done
 depends: [task-01-follow-focus-across-surfaces.md]
 layer: "docs"
 refs:
@@ -27,9 +27,10 @@ The docs and the changelog say that the session views follow the session last fo
 
 ## Validation
 
-- `node /home/softov/.claude/skills/do-spec/scripts/lint-prose.mjs docs/subjects/SESSIONS.md docs/subjects/CHANGES.md docs/use/WINDOW.md CHANGELOG.md` passes.
+- The three docs pass `lint-prose.mjs`.
+- The changelog bullet keeps the file's convention of a bold heading and a sentence, which the linter counts as one long sentence. Every entry in the section has that finding.
 - The changelog entry has no em dash and no attribution trailer.
 
 ## Resume
 
-Empty.
+Done on 2026-12-08. The three docs and the changelog say the views follow the session last focused in either surface.

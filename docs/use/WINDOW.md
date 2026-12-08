@@ -62,7 +62,7 @@ Lists in the sidebar share these controls:
 
 ## Right sidebar
 
-The right sidebar shows its panes as tabs: **Session**, the details of the open session, and **Changes**, the files it changed. See [Sessions](../subjects/SESSIONS.md) and [Changes](../subjects/CHANGES.md).
+The right sidebar shows its panes as tabs: **Session** and **Changes**. They show the session last focused in the main area or the right sidebar, and the files it changed. See [Sessions](../subjects/SESSIONS.md) and [Changes](../subjects/CHANGES.md).
 
 Close a tab with its ×. The sidebar's "..." menu offers it again as **Show** followed by its name.
 

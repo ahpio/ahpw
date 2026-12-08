@@ -131,7 +131,7 @@ The box keeps your draft on the host. Under it, the model pill, the setting pill
 
 ## Details
 
-The **Session** tab in the right sidebar shows the open session: its agent, model, folder, terminals, project, when it started and changed, turns, tokens, tool calls, changes, and the automation run it came from. Click the folder to show it in the explorer. **New terminal** there starts a terminal in the session's folder.
+The **Session** tab in the right sidebar shows the session last focused in the main area or the right sidebar. It shows the agent, model, folder, terminals, project, and when it started and changed. It also shows turns, tokens, tool calls, changes, and the automation run it came from. Click the folder to show it in the explorer. **New terminal** there starts a terminal in the session's folder.
 
 ## Notifications
 
