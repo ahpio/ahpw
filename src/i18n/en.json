@@ -1593,7 +1593,8 @@
       "send": "Send code",
       "sent": "Code sent. The sign-in ends once the program takes it.",
       "refused": "The code wasn't sent",
-      "failed": "The sign-in to {name} failed"
+      "failed": "The sign-in to {name} failed",
+      "again": "Sign in again"
     }
   },
   "commands": {

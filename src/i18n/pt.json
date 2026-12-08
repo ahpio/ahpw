@@ -1593,7 +1593,8 @@
       "send": "Enviar código",
       "sent": "Código enviado. O login termina quando o programa o aceitar.",
       "refused": "O código não foi enviado",
-      "failed": "O login em {name} falhou"
+      "failed": "O login em {name} falhou",
+      "again": "Entrar de novo"
     }
   },
   "commands": {
