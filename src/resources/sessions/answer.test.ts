@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatInputQuestion } from '@microsoft/agent-host-protocol';
-import { EMPTY, allowsOther, answerWords, draftOf, encode } from './answer.js';
+import { EMPTY, allowsOther, answerWords, draftOf, encode, headingOf } from './answer.js';
 
 const single = { id: 'q1', kind: 'single-select', message: 'Color?', options: [{ id: 'blue', label: 'Blue' }, { id: 'red', label: 'Red' }], allowFreeformInput: true } as unknown as ChatInputQuestion;
 const multi = { id: 'q2', kind: 'multi-select', message: 'Which?', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] } as unknown as ChatInputQuestion;
@@ -45,5 +45,20 @@ describe('allowsOther', () => {
     expect(allowsOther(ask({ kind: 'single-select', allowFreeformInput: false }))).toBe(false);
     expect(allowsOther(ask({ kind: 'boolean' }))).toBe(false);
     expect(allowsOther(ask({ kind: 'text' }))).toBe(false);
+  });
+});
+
+describe('headingOf', () => {
+  const ask = (fields: Record<string, unknown>): ChatInputQuestion => ({ id: 'q', kind: 'text', message: 'Which?', ...fields }) as unknown as ChatInputQuestion;
+
+  it('omits the title when absent, blank, or identical to the question text', () => {
+    expect(headingOf(ask({}))).toBeUndefined();
+    expect(headingOf(ask({ title: '   ' }))).toBeUndefined();
+    expect(headingOf(ask({ title: 'Which?' }))).toBeUndefined();
+    expect(headingOf(ask({ title: ' Which? ' }))).toBeUndefined();
+  });
+
+  it('returns the trimmed title when it differs from the question text', () => {
+    expect(headingOf(ask({ title: ' Scope ' }))).toBe('Scope');
   });
 });

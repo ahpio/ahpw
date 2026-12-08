@@ -5,7 +5,7 @@ import { Button, ChoiceCards, DetailList, Link, Note, Row, RowButton, StepDots, 
 import { Markdown } from '../../shell/markdown/Markdown.js';
 import { plural } from '../../i18n/locales.js';
 import type { ChatInputAnswer, ChatInputQuestion, ChatInputRequest, StateAction } from '@microsoft/agent-host-protocol';
-import { EMPTY, allowsOther, answerWords, draftOf, encode, isChoice, optionsOf, type Draft } from './answer.js';
+import { EMPTY, allowsOther, answerWords, draftOf, encode, headingOf, isChoice, optionsOf, type Draft } from './answer.js';
 import type { Send } from './Parts.js';
 import { useSessionHost } from './workspace.js';
 import './question.css';
@@ -148,7 +148,7 @@ export function InputRequest({ request, send, live, response }: {
           {waiting ? <Note inline>{t('sessions/question/sending')}</Note> : null}
         </Row>
         {outcome === 'accept' ? (
-          <DetailList inline items={questions.map((one) => ({ label: one.title ?? one.message, value: answerWords(one, held[one.id]) }))} />
+          <DetailList columns={1} items={questions.map((one) => ({ label: one.title?.trim() || one.message, value: answerWords(one, held[one.id]) }))} />
         ) : null}
       </div>
     );
@@ -170,6 +170,7 @@ export function InputRequest({ request, send, live, response }: {
   }
 
   const question = questions[page];
+  const heading = question === undefined ? undefined : headingOf(question);
   const last = page >= questions.length - 1;
   const here = question === undefined ? undefined : answers[question.id];
   const stuck = question !== undefined && question.required === true && here === undefined;
@@ -198,7 +199,7 @@ export function InputRequest({ request, send, live, response }: {
           <span className="web-ask__steps">
             <StepDots
               label={t('sessions/question/step', { page: page + 1, total: questions.length })}
-              titles={questions.map((one) => one.title ?? one.message)}
+              titles={questions.map((one) => one.title?.trim() || one.message)}
               at={page}
               done={questions.map((one) => answers[one.id] !== undefined)}
               onPick={setPage}
@@ -211,7 +212,7 @@ export function InputRequest({ request, send, live, response }: {
       {request.url === undefined ? null : <Link href={request.url} external>{request.url}</Link>}
       {question === undefined ? null : (
         <section className="web-ask__question" key={question.id}>
-          {question.title === undefined ? null : <span className="web-ask__chip">{question.title}</span>}
+          {heading === undefined ? null : <span className="web-ask__chip">{heading}</span>}
           <div className="web-ask__text-line">{question.message}</div>
           <div className="web-ask__hint">{hintOf(question)}</div>
           <QuestionForm question={question} draft={drafts[question.id] ?? EMPTY} set={(draft) => setDrafts({ ...drafts, [question.id]: draft })} next={next} />
