@@ -302,7 +302,7 @@ export function registerSessions(scena: Scena): Disposable {
         const place = target.place ?? (SESSION_OPENS.read(ctx.store) === 'right' ? 'right' : 'main');
         const props = { title: { path: titlePath(host, resource) } };
         if (place === 'right') {
-          // Drawn beside the focused session, it does not become the focused session.
+          // Drawn beside the session in main; its tab takes the focus, so the session panels follow it.
           ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: key });

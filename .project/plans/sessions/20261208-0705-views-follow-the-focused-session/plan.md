@@ -69,7 +69,7 @@ pointer in a session page -> surfaces.focus(key) -> the same path
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - follow focus across surfaces](task-01-follow-focus-across-surfaces.md) | todo | - |
+| [01 - follow focus across surfaces](task-01-follow-focus-across-surfaces.md) | done | - |
 | [02 - say which session the views follow](task-02-say-which-session-the-views-follow.md) | todo | 01 |
 
 ## Risks and tradeoffs
@@ -80,8 +80,8 @@ pointer in a session page -> surfaces.focus(key) -> the same path
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-follow-focus-across-surfaces.md](task-01-follow-focus-across-surfaces.md).
+- **Done so far:** task 01, on 2026-12-08.
+- **Next action:** [task-02-say-which-session-the-views-follow.md](task-02-say-which-session-the-views-follow.md).
 - **Open questions:** none.
 - **Watch out for:** `sessionOfKey` must answer null for a view key such as `session:mcp`.
 
