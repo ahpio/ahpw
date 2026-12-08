@@ -2,11 +2,12 @@ import { translate } from '@softov/scena';
 import { hostBridge, ROOT } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
 import { mayCall, mayDo, type OwnGrants } from '../../bridges/own-grants.js';
-import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, revokePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
+import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, revokePlugin, specEnabled, updatePlugin, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
 import { confirm, done, failed, warn } from '../../shell/notify/index.js';
 import { RESTART_HOST, type RestartArgs } from '../host/restart.js';
 import type { BindingPath } from '@softov/scena/types';
 import { INSTALLING, installKey } from './state.js';
+import { byPath, versionsInstall } from './versions.js';
 
 /** Whether the host offers the command that turns this plugin the other way, and the reader holds its grant. */
 export function mayToggle(offers: Offers, grants: OwnGrants, row: PluginRow): boolean {
@@ -44,8 +45,27 @@ export const mayRevoke = (offers: Offers, grants: OwnGrants): boolean => mayMana
 /** Whether a host installs a plugin for this reader. */
 export const mayInstall = (offers: Offers): boolean => offers.methods.includes(PLUGINS.install);
 
-/** Whether a listed plugin is installed at a version a person names: an npm source takes `<name>@<version>`, and a `github:` one does not. */
-export const versionsInstall = (plugin: ListedPlugin): boolean => !plugin.source.startsWith('github:');
+/**
+ * Whether the host offers to move this plugin to the newest version that fits
+ * it, for a reader holding `plugin:install`. A plugin its entry names by a
+ * path has no version npm installed, and offers none.
+ */
+export const mayUpdate = (offers: Offers, grants: OwnGrants, row: PluginRow): boolean => !byPath(row.spec) && mayManage(offers, grants, PLUGINS.update);
+
+/**
+ * Whether the host offers to install this plugin at a version its list holds,
+ * for a reader holding `plugin:install`. It needs the list entry, from
+ * `available`: a plugin no list holds, one named by a path, and one from a
+ * `github:` source offer none, since only an npm name takes `@<version>`.
+ */
+export function mayChangeVersion(offers: Offers, grants: OwnGrants, row: PluginRow, entry: ListedPlugin | undefined): boolean {
+  return entry !== undefined && versionsInstall(entry) && !byPath(row.spec)
+    && mayManage(offers, grants, PLUGINS.install) && mayCall(offers, grants, PLUGINS.available);
+}
+
+/** Whether a reader who could move a plugin's version sees why this one has none: its entry names it by a path. */
+export const versionsByPath = (offers: Offers, grants: OwnGrants, row: PluginRow): boolean =>
+  byPath(row.spec) && (mayManage(offers, grants, PLUGINS.update) || mayManage(offers, grants, PLUGINS.install));
 
 /** Where the installs that run now are kept: the scena store, read with `INSTALLING`. */
 export interface InstallMarks {
@@ -210,6 +230,64 @@ export async function revokeOne(host: string, id: string, title: string, grant: 
     failed(translate('plugins/revoke/failed', { grant, title }), error);
     return false;
   }
+}
+
+/**
+ * Moves a plugin to the newest version that fits the host, once the person
+ * has said yes, then reads the list and the root again. Says the versions it
+ * moved from and to, that nothing moved, or that the new version waits for
+ * the host's restart; a refusal is the host's, in its words.
+ */
+export async function updateOne(host: string, id: string, title: string, restartable = false): Promise<boolean> {
+  if (!(await confirm({
+    title: translate('plugins/versions/updateTitle', { title }),
+    body: translate('plugins/versions/updateBody'),
+    confirmLabel: translate('plugins/versions/update'),
+  }))) return false;
+  try {
+    const answer = await updatePlugin(host, id);
+    await rereadAfterChange(host);
+    if (answer.from === undefined && answer.to === undefined) done(translate('plugins/versions/current', { title }));
+    else sayMoved(host, title, answer.from, answer.to, answer.restart, restartable);
+    return true;
+  } catch (error) {
+    failed(translate('plugins/versions/updateFailed', { title }), error);
+    return false;
+  }
+}
+
+/**
+ * Installs a plugin at `version` from its list entry, up or down, once the
+ * person has said yes, then reads the list and the root again. The host keeps
+ * its entry, options and grants, and loads the new version. A version that
+ * asks for a grant the entry lacks is asked of the person at once, as an
+ * install does; a refusal is the host's, in its words.
+ */
+export async function changeVersion(host: string, id: string, title: string, entry: ListedPlugin, version: string, running: string | undefined, restartable = false): Promise<boolean> {
+  if (!(await confirm({
+    title: translate('plugins/versions/changeTitle', { title, version }),
+    body: running === undefined ? translate('plugins/versions/changeBodyNew', { version }) : translate('plugins/versions/changeBody', { from: running, version }),
+    confirmLabel: translate('plugins/versions/changeTo', { version }),
+  }))) return false;
+  try {
+    const answer = await installPlugin(host, `${entry.source}@${version}`, entry.marketplace);
+    await rereadAfterChange(host);
+    sayMoved(host, title, running, version, answer.restart, restartable);
+    if (answer.ungranted.length > 0) await grantOne(host, id, title, answer.ungranted);
+    return true;
+  } catch (error) {
+    failed(translate('plugins/versions/changeFailed', { title, version }), error);
+    return false;
+  }
+}
+
+/** Says a plugin moved from one version to another, or that the new one waits for the host's restart. */
+function sayMoved(host: string, title: string, from: string | undefined, to: string | undefined, restart: boolean, restartable: boolean): void {
+  const moved = from === undefined
+    ? translate('plugins/versions/movedTo', { title, to: to ?? '' })
+    : translate('plugins/versions/moved', { title, from, to: to ?? '' });
+  if (restart) sayRestart(host, moved, translate('plugins/versions/restart', { title }), restartable);
+  else done(moved);
 }
 
 /** Calls the method a Button of a plugin's view names; the host sends the row again when the view changes. */

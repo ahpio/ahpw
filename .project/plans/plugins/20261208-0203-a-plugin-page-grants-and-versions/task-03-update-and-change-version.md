@@ -1,6 +1,6 @@
 ---
 title: Update and Change version
-status: todo
+status: done
 depends: [task-01-a-waiting-grant-shows-on-page-and-list.md]
 layer: "bridges, resources plugins, i18n"
 refs:
@@ -21,7 +21,9 @@ An installed plugin's head and row menu offer Update and Change version to a rea
 - `UPDATE: src/bridges/plugins.test.ts` - the wire of `updatePlugin`.
 - `CREATE: src/resources/plugins/versions.ts` - `byPath`, `versionsEntry`, `newerFitting` and `versionItems`.
 - `CREATE: src/resources/plugins/versions.test.ts` - their cases.
-- `UPDATE: src/resources/plugins/actions.ts` - `mayUpdate`, `mayChangeVersion`, `updateOne`, `changeVersion` and `openVersions`.
+- `UPDATE: src/resources/plugins/actions.ts` - `mayUpdate`, `mayChangeVersion`, `versionsByPath`, `updateOne` and `changeVersion`.
+- `CREATE: src/resources/plugins/open-versions.ts` - `openVersions`, the version list in the palette.
+- `UPDATE: src/resources/plugins/ListedPluginPage.tsx` - `versionsInstall` moved to `versions.ts`.
 - `UPDATE: src/resources/plugins/actions.test.ts` - ask, send, from and to, restart, refusal and gate.
 - `UPDATE: src/resources/plugins/PluginPage.tsx` - Update and Change version in the head, or the line on a path plugin.
 - `UPDATE: src/resources/plugins/rows.ts` - the newer mark on the first line.
@@ -61,3 +63,9 @@ An installed plugin's head and row menu offer Update and Change version to a rea
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+- **Done 2026-12-08:** `updatePlugin` sends `{ id }`, and `ListedVersion` carries `fits`. `updateOne` and `changeVersion` ask, send, read again, and say the move, the restart or the host's refusal. `changeVersion` asks for a grant the new version lacks, as an install does.
+- **Done 2026-12-08:** the head offers Update, primary for an Incompatible plugin, and Change version. The row menu offers both in a `versions` group. A row whose list holds a newer fitting version says "<version> available" on its first line.
+- **Departure:** `openVersions` is in `open-versions.ts`, not `actions.ts`, so the actions' tests do not load the palette.
+- **Departure:** `PluginSpec` takes `source`, which ahpd writes, beside `name`; `sourceOfSpec` reads either.
+- **Found:** the page's Update keeps the plain label: the host may pick another version than the list's newest, through the registry.
