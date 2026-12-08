@@ -6,7 +6,7 @@
 
 import { combineDisposables, translate } from '@softov/scena';
 import type { BindingPath, Disposable, PickerAction, Scena } from '@softov/scena/types';
-import { askBefore, invokeOperation, labelOf, madeId, sayRefused, type Operation } from '../../bridges/operations.js';
+import { askBefore, askFirst, invokeOperation, labelOf, madeId, readsOnly, sayRefused, type Operation } from '../../bridges/operations.js';
 
 type Bag = Record<string, unknown>;
 
@@ -48,7 +48,8 @@ export function nameOf(place: OperationPlace): string | undefined {
 }
 
 /**
- * Run one operation: open its form when it takes input, else ask and invoke.
+ * Run one operation: open its form when it takes input, else ask and invoke;
+ * one that only reads, as `readsOnly` says, asks only the host's question.
  * Answers what the host answered, or undefined when nothing ran here: a form
  * opened, a person said no, or the host refused, which is said in its words.
  */
@@ -57,7 +58,9 @@ export async function runOperation(scena: Scena, place: OperationPlace, operatio
     scena.store.set(OPERATION_DIALOG, { ...place, operation } satisfies OpenDialog);
     return undefined;
   }
-  if (!(await askBefore(operation, nameOf(place)))) return undefined;
+  // One that only reads asks only the host's own question, if it has one.
+  const asked = readsOnly(place.channel, operation) ? await askFirst(operation) : await askBefore(operation, nameOf(place));
+  if (!asked) return undefined;
   try {
     const answer = await invokeOperation(place.host, place.channel, operation, place.target);
     openMade(scena, place, answer);

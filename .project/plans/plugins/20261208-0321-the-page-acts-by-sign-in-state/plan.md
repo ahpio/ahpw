@@ -80,7 +80,7 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 | With no `signIn`, an offered `verify` stays a head button, and runs as task 02 says | (defaulted: today's place, with the click that works) | 01, 02 |
 | In the menu, the main sign-in action leads beside Install, and "Sign in again" opens the last group, not in red | (defaulted: the last group holds what a person does less often; red says destructive) | 01 |
 | A link that is not `https:` reads as no link: the page says there is no verification page to open | (defaulted: the same words as an answer with no link) | 02 |
-| The wire log replaces the query of an `https:` string under a `link` or `x-ahpd.link` key, in any frame, as ahpd's `--wire` capture does | (defaulted: "never keeping it"; the login link is masked too) | 02 |
+| The wire log replaces the query and fragment of a link under a `link` or `x-ahpd.link` key, in any frame, as ahpd's `--wire` capture does | (defaulted: "never keeping it"; the login link is masked too) | 02 |
 | "Open verification page" in a chat is a link button under the error's message, beside nothing else | (defaulted: the error part is an alert; a button inside it matches the sign-in panel) | 03 |
 
 ## Proposed architecture
@@ -101,7 +101,7 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 | Task | Status | Depends on |
 | --- | --- | --- |
 | [01 - one-sign-in-action-by-state](task-01-one-sign-in-action-by-state.md) | done | - |
-| [02 - verify-opens-its-page](task-02-verify-opens-its-page.md) | todo | 01 |
+| [02 - verify-opens-its-page](task-02-verify-opens-its-page.md) | done | 01 |
 | [03 - a-chat-error-opens-the-page](task-03-a-chat-error-opens-the-page.md) | todo | 02 |
 | [04 - the-page-redraws-after-a-login](task-04-the-page-redraws-after-a-login.md) | todo | 01 |
 | [05 - the-docs-say-it](task-05-the-docs-say-it.md) | todo | 01, 02, 03, 04 |
@@ -114,8 +114,8 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Resume state
 
-- **Done so far:** task 01, 2026-12-08.
-- **Next action:** [task-02-verify-opens-its-page.md](task-02-verify-opens-its-page.md).
+- **Done so far:** tasks 01 and 02, 2026-12-08.
+- **Next action:** [task-03-a-chat-error-opens-the-page.md](task-03-a-chat-error-opens-the-page.md).
 - **Open questions:** none.
 - **Watch out for:** the verification link never goes in the store, React state, a log line or an error text.
 

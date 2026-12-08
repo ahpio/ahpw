@@ -66,6 +66,25 @@ describe('log', () => {
     expect(JSON.parse(String(logLines()[0]?.detail)).params).toMatchObject({ operationId: 'loginCode', target: { id: 'mine' }, input: '••••••' });
   });
 
+  it("keeps a page link's host and path, and drops its query, in an answer, a frame's _meta and a chat error", () => {
+    const link = 'https://accounts.google.com/v3/signin/continue?plt=AL-secret&continue=x#frag';
+    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'x-ahpd/invokeOperation', params: { channel: 'x-ahpd-agents://', operationId: 'verify', target: { id: 'mine' } } }));
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', id: 7, result: { verified: false, link, row: { id: 'mine' } } }));
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', method: 'root/progress', params: { progressToken: 't', progress: 1, _meta: { 'x-ahpd.link': link } } }));
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', method: 'action', params: { channel: 'ahp-chat:/c', action: { type: 'chat/error', turnId: 'x', part: { kind: 'error', error: { errorType: 'authRequired', message: 'Verify the account.', _meta: { 'x-ahpd.link': link } } } } } }));
+    const all = JSON.stringify(logLines());
+    expect(all).not.toContain('AL-secret');
+    expect(all).not.toContain('#frag');
+    expect(all).toContain('https://accounts.google.com/v3/signin/continue?<redacted>');
+  });
+
+  it('keeps a link with no query, and a link field that is no address, as they are', () => {
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', id: 8, result: { link: 'https://example.com/page', other: { link: 'not a url' } } }));
+    const detail = String(logLines()[0]?.detail);
+    expect(detail).toContain('https://example.com/page');
+    expect(detail).toContain('not a url');
+  });
+
   it("keeps another operation's input, which names no code", () => {
     noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'x-ahpd/invokeOperation', params: { channel: 'x-ahpd-tunnels://', operationId: 'devtunnel/new', input: { name: 'web' } } }));
     expect(JSON.parse(String(logLines()[0]?.detail)).params.input).toEqual({ name: 'web' });
