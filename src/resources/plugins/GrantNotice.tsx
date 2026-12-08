@@ -6,7 +6,7 @@ import { useOwnGrants } from '../../bridges/own-grants.js';
 import type { PluginRow } from '../../bridges/plugins.js';
 import { Alert, Button } from '../../ui/index.js';
 import { grantOne, mayGrant } from './actions.js';
-import { grantsInWords } from './permissions.js';
+import { grantNotice } from './permissions.js';
 import './PermissionsList.css';
 
 /**
@@ -18,12 +18,13 @@ export function GrantNotice({ host, id, row }: { host: string; id: string; row: 
   const { t } = useI18n();
   const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
   const own = useOwnGrants(host, offers);
+  const notice = grantNotice(id, row, offers.catalog ?? {});
+  if (notice === undefined) return null;
+  const { title } = notice;
   const ungranted = row.ungranted ?? [];
-  if (ungranted.length === 0) return null;
-  const title = row.title ?? id;
   return (
     <Alert tone="warning">
-      <span>{t('plugins/grant/asks', { title, grants: grantsInWords(ungranted, offers.catalog ?? {}) })}</span>
+      <span>{t('plugins/grant/asks', notice)}</span>
       {mayGrant(offers, own) ? (
         <span className="web-grant-actions">
           <Button size="sm" variant="primary" label={t('plugins/grant/allow')} onClick={() => void grantOne(host, id, title, ungranted)} />

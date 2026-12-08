@@ -3343,6 +3343,16 @@
       "asks": "{title} asks for: {grants}",
       "asksShort": "Asks for: {grants}"
     },
+    "revoke": {
+      "button": "Remove",
+      "label": "Remove {grant}",
+      "confirmTitle": "Remove {grant} from {title}?",
+      "confirmBody": "The host takes {grant} out of its entry and applies it.",
+      "confirmAsked": "{title} asks for {grant}, so what it does with it stops. The host takes it out of its entry and applies it, and {title} asks for it again.",
+      "done": "{grant} removed from {title}",
+      "restart": "{title} keeps {grant} until the host restarts, because it holds a port.",
+      "failed": "Couldn't remove {grant} from {title}"
+    },
     "remove": {
       "button": "Remove",
       "note": "Removing takes it out of the configuration.",

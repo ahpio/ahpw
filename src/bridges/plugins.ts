@@ -1,10 +1,10 @@
 /**
  * The host's plugins, through ahpd's `x-ahpd-plugins://` records channel and
  * its `x-ahpd/plugins/enable`, `/disable`, `/options`, `/reload`, `/apply`,
- * `/install`, `/write`, `/remove` and `/grant` commands. Reading takes
- * `plugin:list`, and each command its own grant: `plugin:enable`,
+ * `/install`, `/write`, `/remove`, `/grant` and `/revoke` commands. Reading
+ * takes `plugin:list`, and each command its own grant: `plugin:enable`,
  * `plugin:disable`, `plugin:options`, `plugin:reload`, `plugin:apply`, and
- * `plugin:install` for the last four. A host refuses the rest in its own words. It applies a
+ * `plugin:install` for the last five. A host refuses the rest in its own words. It applies a
  * change at once, and sets `ahpd.restartNeeded` in its root config only when a
  * plugin that holds a port or a URI scheme is in the way.
  *
@@ -34,6 +34,7 @@ export const PLUGINS = {
   write: 'x-ahpd/plugins/write',
   remove: 'x-ahpd/plugins/remove',
   grant: 'x-ahpd/plugins/grant',
+  revoke: 'x-ahpd/plugins/revoke',
   available: 'x-ahpd/plugins/available',
   details: 'x-ahpd/plugins/details',
 } as const;
@@ -180,6 +181,27 @@ export async function grantPlugin(host: string, id: string): Promise<PluginGrant
   const answer = await hostBridge(host).request(PLUGINS.grant as never, { id } as never) as Partial<PluginGranted> | null;
   if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${PLUGINS.grant} answered no plugin`);
   return { id: answer.id, granted: ungrantedIn({ ungranted: answer.granted }), restart: answer.restart === true };
+}
+
+/** What a revoke answers: the plugin, the grants taken out of its entry, whether only a restart applies it, and what its manifest still asks for. */
+export interface PluginRevoked {
+  id: string;
+  revoked: string[];
+  restart: boolean;
+  /** The grants the manifest asks for and the entry no longer gives; empty when it lacks none. */
+  ungranted: string[];
+}
+
+/**
+ * Takes `grants` out of a plugin's entry, each as the entry writes it, and
+ * applies the plugin, which closes the connections it opened with them. The
+ * host refuses a grant the entry does not hold word for word, and removes
+ * none then. A plugin that holds a port keeps them until the host restarts.
+ */
+export async function revokePlugin(host: string, id: string, grants: readonly string[]): Promise<PluginRevoked> {
+  const answer = await hostBridge(host).request(PLUGINS.revoke as never, { id, grants: [...grants] } as never) as Partial<PluginRevoked> | null;
+  if (typeof answer !== 'object' || answer === null || typeof answer.id !== 'string') throw new Error(`${PLUGINS.revoke} answered no plugin`);
+  return { id: answer.id, revoked: ungrantedIn({ ungranted: answer.revoked }), restart: answer.restart === true, ungranted: ungrantedIn(answer) };
 }
 
 /** Calls a method a plugin registered, as a Button of its view names it. */
