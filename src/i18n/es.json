@@ -3287,7 +3287,8 @@
       "incompatible": "Incompatible",
       "unconfigured": "Sin configurar",
       "ready": "Listo",
-      "disabled": "Desactivado"
+      "disabled": "Desactivado",
+      "waiting": "Esperando un permiso"
     },
     "categories": {
       "agent": "Agente",
@@ -3338,7 +3339,9 @@
       "confirmTitle": "¿Permitir que {title} actúe en este host?",
       "confirmBody": "Pide estos permisos, que su entrada aún no le da: {grants}. El host los escribe en su entrada y lo aplica. Solo puedes dar permisos que tienes.",
       "allow": "Permitir",
-      "failed": "No se pudieron conceder los permisos de {title}"
+      "failed": "No se pudieron conceder los permisos de {title}",
+      "asks": "{title} pide: {grants}",
+      "asksShort": "Pide: {grants}"
     },
     "remove": {
       "button": "Quitar",

@@ -110,6 +110,23 @@ describe('mayToggle', () => {
   });
 });
 
+describe('mayGrant', () => {
+  const offers = { ...NO_OFFERS, methods: ['x-ahpd/plugins/grant'], methodGrants: { 'x-ahpd/plugins/grant': 'plugin:install' } };
+
+  it('needs the method offered and plugin:install held', () => {
+    expect(mayGrant(offers, ['plugin:install'])).toBe(true);
+    expect(mayGrant(offers, ['plugin:list', 'plugin:enable'])).toBe(false);
+    expect(mayGrant(offers, null)).toBe(true);
+    expect(mayGrant({ ...offers, methods: [] }, null)).toBe(false);
+  });
+
+  it('needs plugin:install even where the host names no grant for the method', () => {
+    const open = { ...offers, methodGrants: {} };
+    expect(mayGrant(open, ['plugin:list'])).toBe(false);
+    expect(mayGrant(open, ['plugin:*'])).toBe(true);
+  });
+});
+
 describe('grantOne', () => {
   it('names every grant it asks for, and grants and reads again on a yes', async () => {
     confirm.mockResolvedValue(true);

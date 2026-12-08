@@ -2,10 +2,8 @@ import type { ReactElement } from 'react';
 import { useI18n, useStore } from '@softov/scena/react';
 import { ahpPaths } from '../../bridges/data.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
-import { useOwnGrants } from '../../bridges/own-grants.js';
 import type { PluginRow } from '../../bridges/plugins.js';
-import { Button, DetailList, Note, Row, Text } from '../../ui/index.js';
-import { grantOne, mayGrant } from './actions.js';
+import { DetailList, Note, Row, Text } from '../../ui/index.js';
 import { grantsBySubject } from './permissions.js';
 import './PermissionsList.css';
 
@@ -40,14 +38,13 @@ function GrantList({ title, grants, offers, missing, notGranted }: {
 
 /**
  * An installed plugin's permissions: the grants its manifest asks for, with
- * the ones its entry lacks marked and *Allow* to grant them; the grants its
- * entry gives its own connection; and the ones its manifest says a role that
- * uses it must hold.
+ * the ones its entry lacks marked, which the notice under the page's head
+ * offers to allow; the grants its entry gives its own connection; and the
+ * ones its manifest says a role that uses it must hold.
  */
 export function PermissionsList({ host, id, row }: { host: string; id: string; row: PluginRow }): ReactElement {
   const { t } = useI18n();
   const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
-  const own = useOwnGrants(host, offers);
   const asked = row.manifest?.grants ?? [];
   const ungranted = row.ungranted ?? [];
   const granted = typeof row.spec === 'object' ? row.spec.grants ?? [] : [];
@@ -56,14 +53,7 @@ export function PermissionsList({ host, id, row }: { host: string; id: string; r
     <>
       <Text variant="h3" text={t('plugins/page/permissions')} />
       {asked.length === 0 ? null : (
-        <>
-          <GrantList title={t('plugins/page/asksFor')} grants={asked} offers={offers} missing={new Set(ungranted)} notGranted={t('plugins/page/notGranted')} />
-          {ungranted.length === 0 || !mayGrant(offers, own) ? null : (
-            <Row>
-              <Button variant="primary" onClick={() => void grantOne(host, id, row.title ?? id, ungranted)}>{t('plugins/grant/allow')}</Button>
-            </Row>
-          )}
-        </>
+        <GrantList title={t('plugins/page/asksFor')} grants={asked} offers={offers} missing={new Set(ungranted)} notGranted={t('plugins/page/notGranted')} />
       )}
       {granted.length === 0 ? <Note>{t('plugins/page/grantedNothing')}</Note> : <GrantList title={t('plugins/page/granted')} grants={granted} offers={offers} />}
       {callers.length === 0 ? null : <GrantList title={t('plugins/page/callerGrants')} grants={callers} offers={offers} />}

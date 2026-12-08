@@ -17,6 +17,7 @@ import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList } from '../../shell/explorer/ExplorerList.js';
 import { installListed, mayInstall, mayList, mayReload, mayToggle, reloadOne, saidOf, toggleMethod, togglePlugin } from './actions.js';
 import { entryKeyOf, KNOWN_CATEGORIES, listedKey, listedRows, NO_CATEGORY, pluginRows, type ListedEntry, type PluginEntry, type PluginGrouping } from './rows.js';
+import { grantsInWords } from './permissions.js';
 import { ACTIVE_LISTED, ACTIVE_PLUGIN, INSTALLING, installKey, PLUGINS_GROUP } from './state.js';
 
 /** A menu entry's tooltip, when the host says what its command does. */
@@ -92,6 +93,8 @@ export default function PluginsExplorer(): ReactElement {
       loadFailed: t('plugins/page/loadFailed'),
       failing: t('plugins/page/failing'),
       category: (category) => categoryWord(t, category),
+      waiting: t('plugins/states/waiting'),
+      asks: (entry) => t('plugins/grant/asksShort', { grants: grantsInWords(entry.row.ungranted, (offers[hosts.indexOf(entry.host)] ?? NO_OFFERS).catalog ?? {}) }),
       menu,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

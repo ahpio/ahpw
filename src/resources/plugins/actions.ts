@@ -1,7 +1,7 @@
 import { translate } from '@softov/scena';
 import { hostBridge, ROOT } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
-import { mayCall, type OwnGrants } from '../../bridges/own-grants.js';
+import { mayCall, mayDo, type OwnGrants } from '../../bridges/own-grants.js';
 import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
 import { confirm, failed } from '../../shell/notify/index.js';
 import type { BindingPath } from '@softov/scena/types';
@@ -24,8 +24,18 @@ export const mayRemove = (offers: Offers): boolean => offers.methods.includes(PL
 /** Whether a host answers the plugins its lists hold. */
 export const mayList = (offers: Offers): boolean => offers.methods.includes(PLUGINS.available) && offers.methods.includes(PLUGINS.details);
 
-/** Whether the host offers to grant a plugin what it asks for, and the reader holds that command's grant. */
-export const mayGrant = (offers: Offers, grants: OwnGrants): boolean => mayCall(offers, grants, PLUGINS.grant);
+/** The grant every command that changes what a plugin may do, or the code it runs, asks of a caller. */
+export const PLUGIN_INSTALL = 'plugin:install';
+
+/**
+ * Whether the host offers `method`, the reader holds the grant the host names
+ * for it, and the reader holds `plugin:install`, which ahpd asks for granting,
+ * revoking, updating and installing a plugin.
+ */
+export const mayManage = (offers: Offers, grants: OwnGrants, method: string): boolean => mayCall(offers, grants, method) && mayDo(grants, PLUGIN_INSTALL);
+
+/** Whether the host offers to grant a plugin what it asks for, and the reader holds `plugin:install`. */
+export const mayGrant = (offers: Offers, grants: OwnGrants): boolean => mayManage(offers, grants, PLUGINS.grant);
 
 /** Whether a host installs a plugin for this reader. */
 export const mayInstall = (offers: Offers): boolean => offers.methods.includes(PLUGINS.install);

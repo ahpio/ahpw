@@ -15,6 +15,8 @@ import { mayList, mayReload, mayRemove, mayToggle, reloadOne, removeOne, saidOf,
 import { marketplaceFacts, PluginFacts, ReadText, TabBody, urlOf } from './ListTabs.js';
 import { Options } from './Options.js';
 import { Features, installationFacts, Overview } from './Overview.js';
+import { GrantNotice } from './GrantNotice.js';
+import { waitsForGrant } from './permissions.js';
 import { keepPluginTabKey, pluginTab, pluginTabKey } from './state.js';
 import { mayRestart } from '../../bridges/restart.js';
 import { RESTART_HOST } from '../host/restart.js';
@@ -120,7 +122,9 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
           emoji={EMOJIcon.hostPlugins}
           title={title}
           uri={uri}
-          state={<Badge tone={TONE[row.state]} text={t(`plugins/states/${row.state}`)} />}
+          state={waitsForGrant(row)
+            ? <Badge tone="warning" text={t('plugins/states/waiting')} />
+            : <Badge tone={TONE[row.state]} text={t(`plugins/states/${row.state}`)} />}
         />
         {manifest?.description === undefined ? null : <Note>{manifest.description}</Note>}
         {mayToggle(offers, grants, row) || mayReload(offers) ? (
@@ -139,6 +143,7 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
           </PageActions>
         ) : null}
       </PageHead>
+      <GrantNotice host={host} id={id} row={row} />
       {restartNeeded(root.state) ? (
         <Alert tone="warning">
           {t('plugins/restart')}
