@@ -109,7 +109,7 @@ head Change version -> available versions (palette) -> changeVersion -> x-ahpd/p
 | [01 - A waiting grant shows on the page and list](task-01-a-waiting-grant-shows-on-page-and-list.md) | done | - |
 | [02 - Each granted grant has Remove](task-02-each-granted-grant-has-remove.md) | done | 01 |
 | [03 - Update and Change version](task-03-update-and-change-version.md) | done | 01 |
-| [04 - The docs say it](task-04-the-docs-say-it.md) | todo | 01, 02, 03 |
+| [04 - The docs say it](task-04-the-docs-say-it.md) | done | 01, 02, 03 |
 
 ## Risks and tradeoffs
 
@@ -119,16 +119,16 @@ head Change version -> available versions (palette) -> changeVersion -> x-ahpd/p
 
 ## Resume state
 
-- **Done so far:** tasks 01, 02 and 03, 2026-12-08.
-- **Next action:** [task-04-the-docs-say-it.md](task-04-the-docs-say-it.md).
+- **Done so far:** tasks 01 to 04, 2026-12-08.
+- **Next action:** Softov's check by hand on an ahpd with #711; then `implemented.md` and `status: built` by whoever closes the plan.
 - **Open questions:** none.
 - **Watch out for:** `mayGrant` changes for every caller; Remove sends the grant as the entry writes it, not as `grantParts` splits it.
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm test` passes.
-- [ ] `pnpm build` passes.
-- [ ] Each action's wire, the grant gate and the returning notice have a test.
-- [ ] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
+- [x] `pnpm typecheck` passes.
+- [x] `pnpm test` passes.
+- [x] `pnpm build` passes.
+- [x] Each action's wire, the grant gate and the returning notice have a test.
+- [x] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
 - [ ] The notice, Remove, Update and Change version checked by hand on an ahpd with #711.
