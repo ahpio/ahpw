@@ -1,6 +1,6 @@
 ---
 title: The active session follows focus in any surface
-status: todo
+status: done
 depends: []
 layer: "sessions"
 refs:
@@ -41,4 +41,6 @@ A session focused in main becomes active again, and any other focused tab leaves
 
 ## Resume
 
-Empty.
+Done on 2026-12-08. `followFocus` listens to `scena:mount:focused` and seeds from main's active tab.
+`SessionPage` focuses its mount with `scena.surfaces.focus`.
+The three new `focus.test.ts` cases fail against the old layout subscription.

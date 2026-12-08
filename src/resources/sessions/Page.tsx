@@ -276,23 +276,18 @@ function useOpenQuestions(host: string, needed: SessionState['inputNeeded'], cha
 
 /**
  * One session: what it is, its chat, and a composer to talk to it. A pointer
- * down anywhere in it gives its tab the focus in
- * `main`, so the right sidebar follows the session a person works in. While
- * its tab is on the right sidebar, the page is drawn beside that session, and
- * leaves the session's unread mark alone; a drag of the tab changes it. The
- * `beside` prop holds until the tab's surface is found.
+ * down anywhere in it gives its tab the focus, wherever that tab is, so the
+ * session panels follow the session a person works in. While its tab is on the
+ * right sidebar, the page is drawn beside that session, and leaves the
+ * session's unread mark alone; a drag of the tab changes it. The `beside` prop
+ * holds until the tab's surface is found.
  */
 export default function SessionPage({ host, resource, beside: opened = false }: { host: string; resource?: string; beside?: boolean }): ReactElement {
   const scena = useScena();
   const beside = isBeside(useMountSurface(resource === undefined ? undefined : sessionKey(host, resource)), opened);
   const focus = (): void => {
     if (resource === undefined) return;
-    const key = sessionKey(host, resource);
-    const main = scena.layout.get().surfaces.main;
-    if (main?.activeContainerKey === key) return;
-    // Only the page's own tab in `main`; the same session drawn elsewhere leaves the focus where it is.
-    if (!scena.surfaces.listAt('main').some((mount) => mount.key === key)) return;
-    scena.layout.setSurface('main', { ...main, visible: main?.visible ?? true, activeContainerKey: key });
+    scena.surfaces.focus(sessionKey(host, resource));
   };
   return (
     <div className="web-session-page" onPointerDownCapture={focus}>
