@@ -5,6 +5,7 @@ import type { Dot, Row } from '../../shell/explorer/ExplorerList.js';
 import { EMOJIcon } from '../emojis.js';
 import { arrange } from '../sessions/grouping.js';
 import { alertLines, alertTip } from '../../shell/explorer/alertLines.js';
+import { waitsForGrant, withoutGrantLine } from './permissions.js';
 
 /** How the list groups its plugins. */
 export type PluginGrouping = 'state' | 'category';
@@ -42,8 +43,18 @@ export interface RowWords {
   /** What a running plugin that raised an error is said to be. */
   failing: string;
   category: (category: string) => string;
+  /** The group and the dot's words for a ready plugin that waits for a grant. */
+  waiting: string;
+  /** The line that names the grants a plugin asks for and its entry lacks. */
+  asks: (entry: PluginEntry) => string;
+  /** The mark of a plugin whose list holds a newer version that fits the host, or nothing. */
+  newer?: (entry: PluginEntry) => string | undefined;
   menu: (entry: PluginEntry) => PickerAction[];
 }
+
+/** The group a ready plugin that waits for a grant is listed under by state: just before Ready. */
+const WAITING_GROUP = 'waiting';
+const WAITING_RANK = PLUGIN_STATES.indexOf('ready') - 0.5;
 
 /** A plugin's categories, or the one *Other* stands for. */
 const categoriesOf = (row: PluginRow): string[] => {
@@ -66,7 +77,12 @@ function categoryRank(category: string): number {
 export function pluginRows(entries: readonly PluginEntry[], by: PluginGrouping, words: RowWords): Row[] {
   const sorted = [...entries].sort((a, b) => (a.row.title ?? a.id).localeCompare(b.row.title ?? b.id) || a.host.localeCompare(b.host));
   const placed = by === 'state'
-    ? sorted.map((entry) => ({ entry, group: { key: entry.row.state, label: words.state(entry.row.state), rank: PLUGIN_STATES.indexOf(entry.row.state) } }))
+    ? sorted.map((entry) => ({
+      entry,
+      group: waitsForGrant(entry.row)
+        ? { key: WAITING_GROUP, label: words.waiting, rank: WAITING_RANK }
+        : { key: entry.row.state, label: words.state(entry.row.state), rank: PLUGIN_STATES.indexOf(entry.row.state) },
+    }))
     : sorted.flatMap((entry) => categoriesOf(entry.row).map((category) => ({
       entry,
       group: { key: `category:${category}`, label: words.category(category), rank: categoryRank(category) },
@@ -78,23 +94,27 @@ export function pluginRows(entries: readonly PluginEntry[], by: PluginGrouping, 
     const { row } = entry;
     const title = row.title ?? entry.id;
     const categories = (row.manifest?.categories ?? []).map(words.category).join(', ');
-    const error = row.alerts?.find((alert) => alert.level === 'error');
+    // The row names the grants it waits for itself, so ahpd's long line for them goes.
+    const alerts = withoutGrantLine(row.alerts, row);
+    const error = alerts.find((alert) => alert.level === 'error');
+    const waiting = waitsForGrant(row);
     return {
       key: by === 'state' ? refKey(entry.host, entry.id) : `${group.key}|${refKey(entry.host, entry.id)}`,
       // An error is louder than what the configuration says.
-      dot: error === undefined ? DOT[row.state] : 'failed',
-      dotLabel: error === undefined ? words.state(row.state) : row.loaded === false ? words.loadFailed : words.failing,
+      dot: error !== undefined ? 'failed' : waiting ? 'attention' : DOT[row.state],
+      dotLabel: error !== undefined ? (row.loaded === false ? words.loadFailed : words.failing) : waiting ? words.waiting : words.state(row.state),
       title,
       ...(row.manifest?.icons === undefined ? {} : { icons: row.manifest.icons }),
       emoji: EMOJIcon.hostPlugins,
       lines: [
-        [words.multi ? entry.hostName : undefined, title === entry.id ? undefined : entry.id, row.version, categories === '' ? undefined : categories]
+        [words.multi ? entry.hostName : undefined, title === entry.id ? undefined : entry.id, row.version, words.newer?.(entry), categories === '' ? undefined : categories]
           .filter((bit) => bit !== undefined).join(' \u{00B7} '),
         ...(row.problem === undefined ? [] : [row.problem]),
+        ...((row.ungranted?.length ?? 0) === 0 ? [] : [words.asks(entry)]),
         // ahpd repeats a configured problem as the load's; one line says it.
-        ...alertLines(row.alerts, [row.problem]),
+        ...alertLines(alerts, [row.problem]),
       ].filter((line) => line !== ''),
-      ...(alertTip(row.alerts) === undefined ? {} : { tip: alertTip(row.alerts) as string }),
+      ...(alertTip(alerts) === undefined ? {} : { tip: alertTip(alerts) as string }),
       menu: words.menu(entry),
       group: { key: group.key, label: group.label },
     };

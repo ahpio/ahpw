@@ -11,10 +11,14 @@ import type { PeopleState } from '../../bridges/people.js';
 import { availablePlugins, installedFiles, PLUGINS, pluginsReducer, restartNeeded, specEnabled, type InstalledFiles, type ListedPlugin, type PluginRow, type PluginState } from '../../bridges/plugins.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { EMOJIcon } from '../emojis.js';
-import { mayList, mayReload, mayRemove, mayToggle, reloadOne, removeOne, saidOf, toggleMethod, togglePlugin } from './actions.js';
+import { mayChangeVersion, mayList, mayReload, mayRemove, mayToggle, mayUpdate, reloadOne, removeOne, saidOf, toggleMethod, togglePlugin, updateOne, versionsByPath } from './actions.js';
+import { openVersions } from './open-versions.js';
+import { versionsEntry } from './versions.js';
 import { marketplaceFacts, PluginFacts, ReadText, TabBody, urlOf } from './ListTabs.js';
 import { Options } from './Options.js';
 import { Features, installationFacts, Overview } from './Overview.js';
+import { GrantNotice } from './GrantNotice.js';
+import { waitsForGrant } from './permissions.js';
 import { keepPluginTabKey, pluginTab, pluginTabKey } from './state.js';
 import { mayRestart } from '../../bridges/restart.js';
 import { RESTART_HOST } from '../host/restart.js';
@@ -77,21 +81,22 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
     return () => { live = false; };
   }, [host, id, version, reads]);
 
-  // The list entry the host installed this plugin from, when it came from one; a plugin from a folder or a file has none.
-  const [listed, setListed] = useState<ListedPlugin | undefined>(undefined);
+  // What the host's lists hold of this plugin: the entry it was installed from,
+  // when it came from one, for the Marketplace facts; and the entry its
+  // versions come from, which may be a list that has it installed from none.
+  const [entries, setEntries] = useState<ListedPlugin[]>([]);
   useEffect(() => {
     let live = true;
     if (!lists) return undefined;
     void availablePlugins(host).then(
-      (answer) => {
-        const entry = answer.plugins.find((one) => one.installed?.id === id && one.installed.marketplace === one.marketplace);
-        if (live) setListed(entry);
-      },
-      // A list the host cannot read leaves the page with no Marketplace facts.
-      () => { if (live) setListed(undefined); },
+      (answer) => { if (live) setEntries(answer.plugins.filter((one) => one.installed?.id === id)); },
+      // A list the host cannot read leaves the page with no Marketplace facts and no versions.
+      () => { if (live) setEntries([]); },
     );
     return () => { live = false; };
   }, [host, id, version, lists]);
+  const listed = entries.find((one) => one.installed?.marketplace === one.marketplace);
+  const versioned = versionsEntry(entries, id);
 
   if (plugins.error !== null) return <PageAlert tone="danger" title={t('plugins/notices/none')} message={plugins.error} />;
   if (plugins.state === undefined) return <PageSpinner label={t('plugins/notices/reading')} />;
@@ -100,6 +105,22 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
   const title = row.title ?? id;
   const manifest = row.manifest;
   const uri = [`${PLUGINS.channel}${id}`, row.version, row.module].filter((one) => one !== undefined).join(' \u{00B7} ');
+  const restartable = mayRestart(offers);
+  const updates = mayUpdate(offers, grants, row);
+  const changes = mayChangeVersion(offers, grants, row, versioned);
+  // An Incompatible plugin wants another sdk; Update is what fixes it, so it leads.
+  const update = updates ? (
+    <Button
+      size="sm"
+      variant={row.state === 'incompatible' ? 'primary' : 'default'}
+      label={t('plugins/versions/update')}
+      {...said(saidOf(offers, PLUGINS.update))}
+      onClick={() => void updateOne(host, id, title, restartable)}
+    />
+  ) : null;
+  const change = changes && versioned !== undefined ? (
+    <Button size="sm" label={t('plugins/versions/change')} onClick={() => openVersions(scena, host, id, title, versioned, row.version, restartable)} />
+  ) : null;
 
   const facts = (
     <PluginFacts
@@ -120,11 +141,16 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
           emoji={EMOJIcon.hostPlugins}
           title={title}
           uri={uri}
-          state={<Badge tone={TONE[row.state]} text={t(`plugins/states/${row.state}`)} />}
+          state={waitsForGrant(row)
+            ? <Badge tone="warning" text={t('plugins/states/waiting')} />
+            : <Badge tone={TONE[row.state]} text={t(`plugins/states/${row.state}`)} />}
         />
         {manifest?.description === undefined ? null : <Note>{manifest.description}</Note>}
-        {mayToggle(offers, grants, row) || mayReload(offers) ? (
+        {versionsByPath(offers, grants, row) ? <Note>{t('plugins/versions/byPath')}</Note> : null}
+        {mayToggle(offers, grants, row) || mayReload(offers) || update !== null || change !== null ? (
           <PageActions>
+            {update}
+            {change}
             {mayReload(offers) ? (
               <Button size="sm" label={t('plugins/actions/reimport')} {...said(saidOf(offers, PLUGINS.reload))} onClick={() => void reloadOne(host, id)} />
             ) : null}
@@ -139,6 +165,7 @@ export default function PluginPage({ host, plugin: id }: { host: string; plugin:
           </PageActions>
         ) : null}
       </PageHead>
+      <GrantNotice host={host} id={id} row={row} />
       {restartNeeded(root.state) ? (
         <Alert tone="warning">
           {t('plugins/restart')}
