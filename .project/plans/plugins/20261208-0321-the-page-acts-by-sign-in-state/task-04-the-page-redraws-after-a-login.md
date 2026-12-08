@@ -1,6 +1,6 @@
 ---
 title: The page redraws after a login
-status: todo
+status: done
 depends: [task-01-one-sign-in-action-by-state.md]
 layer: "resources agents"
 refs:
@@ -34,3 +34,5 @@ A test pins that the agent page redraws from `root/agentsChanged` and from a row
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-08. The page already followed both writes, so `Page.tsx` is unchanged. The test mocks `useChannel` to read the store, as the host's frames write it. With the state ignored, two of its four cases fail. "Models 0" after a login was the host's gap, which ahpd's #712 closed.
