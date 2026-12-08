@@ -1,6 +1,6 @@
 ---
 title: The docs say it
-status: todo
+status: done
 depends: [task-01-a-sign-out-in-the-menu.md]
 layer: "docs"
 refs:
@@ -29,4 +29,4 @@ The agents doc says where Sign out is and when it shows. The changelog lists the
 
 ## Resume
 
-Empty until started.
+Done 2026-12-08. *One sign-in action at a time* names Sign out, its grant and the page after it. The changelog has its entry under Unreleased, Added. `pnpm docs:build` passes.
