@@ -4,7 +4,7 @@ import type { Operation } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { operationItems } from '../operations/run.js';
 import { createScena } from '@softov/scena/core';
-import { agentActions, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
+import { agentActions, agentMenu, agentMenuItems, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
 import { SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 
 const { confirm, failed, request, settleProgress } = vi.hoisted(() => ({ confirm: vi.fn(), failed: vi.fn(), request: vi.fn(), settleProgress: vi.fn() }));
@@ -22,8 +22,18 @@ const OPERATIONS: Operation[] = [
   op('install', 'config:change', { confirmation: "Install this agent's program on this host?" }),
   op('login', 'config:change', { confirmation: "Sign this agent's program in on this host?" }),
   op('loginCode', 'config:change', { input: { type: 'object', properties: { code: { type: 'string', writeOnly: true, secret: true } } } }),
+  op('verify', 'config:change', { label: 'Open verification page' }),
   op('remove', 'agent:remove', { confirmation: 'Remove this agent?' }),
 ];
+/** The operations without `verify`, as a row offers them outside the `verify` state. */
+const WITHOUT_VERIFY = OPERATIONS.filter((one) => one.id !== 'verify');
+/** Where each operation of a split is drawn, by id. */
+const drawn = (split: ReturnType<typeof agentActions>) => ({
+  main: ids(split.main),
+  again: split.again?.id,
+  plain: ids(split.plain),
+  danger: ids(split.danger),
+});
 const ids = (list: readonly Operation[]): string[] => list.map((one) => one.id);
 /** A menu item as `operationItems` makes it. */
 type Item = { title: string; disabled?: boolean; group?: string; color?: string };
@@ -39,7 +49,7 @@ beforeEach(() => {
 
 describe('agentActions', () => {
   it('draws Install and Log in first, the code as no button, and Remove alone in the danger zone', () => {
-    const split = agentActions(OPERATIONS);
+    const split = agentActions(WITHOUT_VERIFY);
     expect(ids(split.main)).toEqual(['install', 'login']);
     expect(split.code?.id).toBe('loginCode');
     expect(ids(split.plain)).toEqual(['pause', 'check']);
@@ -47,19 +57,19 @@ describe('agentActions', () => {
   });
 
   it('gives a person without config:change no main action and no code field', () => {
-    const split = agentActions(runnableBy(OPERATIONS, ['agent:put', 'agent:remove']));
+    const split = agentActions(runnableBy(WITHOUT_VERIFY, ['agent:put', 'agent:remove']));
     expect(split.main).toEqual([]);
     expect(split.code).toBeUndefined();
     expect(ids(split.danger)).toEqual(['remove']);
   });
 
   it('gives one who holds config:change, or every grant, both', () => {
-    expect(ids(agentActions(runnableBy(OPERATIONS, ['config:change'])).main)).toEqual(['install', 'login']);
-    expect(ids(agentActions(runnableBy(OPERATIONS, null)).main)).toEqual(['install', 'login']);
+    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, ['config:change'])).main)).toEqual(['install', 'login']);
+    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, null)).main)).toEqual(['install', 'login']);
   });
 
   it('never offers the code in a menu, and leads the menu with the main actions, out of the red group', () => {
-    const items = operationItems(scena, place, menuOperations(OPERATIONS), MAIN_ACTIONS) as Item[];
+    const items = operationItems(scena, place, menuOperations(WITHOUT_VERIFY), MAIN_ACTIONS) as Item[];
     expect(items.map((one) => one.title)).toEqual(['install', 'login', 'pause', 'check', 'remove']);
     expect(items[0]).not.toHaveProperty('color');
     expect(items[4]).toMatchObject({ group: 'more', color: 'red' });
@@ -68,6 +78,74 @@ describe('agentActions', () => {
   it('turns a main action off while its row runs it', () => {
     const items = operationItems(scena, place, [{ ...OPERATIONS[2]!, status: 'running' }], MAIN_ACTIONS) as Item[];
     expect(items[0]?.disabled).toBe(true);
+  });
+});
+
+describe('agentActions by sign-in state', () => {
+  /** A signed-in agent's program is found, so Install is not offered. */
+  const found = (list: readonly Operation[]): Operation[] => list.filter((one) => one.id !== 'install');
+
+  it('shows Log in alone while the sign-in is required', () => {
+    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'required'))).toEqual({ main: ['login'], again: undefined, plain: ['pause', 'check'], danger: ['remove'] });
+  });
+
+  it('shows Open verification page alone while the account waits, with Log in kept for the menu', () => {
+    expect(drawn(agentActions(found(OPERATIONS), 'verify'))).toEqual({ main: ['verify'], again: 'login', plain: ['pause', 'check'], danger: ['remove'] });
+  });
+
+  it('shows no sign-in action once ready, with Log in kept for the menu', () => {
+    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'ready'))).toEqual({ main: [], again: 'login', plain: ['pause', 'check'], danger: ['remove'] });
+  });
+
+  it('never draws Log in or Open verification page twice, whatever the host offers', () => {
+    for (const state of ['required', 'verify', 'ready'] as const) {
+      const split = agentActions(OPERATIONS, state);
+      const all = [...ids(split.main), ...ids(split.plain), ...ids(split.danger)];
+      expect(all.filter((id) => id === 'login' || id === 'verify').length).toBeLessThanOrEqual(1);
+    }
+    expect(ids(agentActions(OPERATIONS, 'required').main)).toEqual(['install', 'login']);
+  });
+
+  it('keeps Install first beside the sign-in action', () => {
+    expect(ids(agentActions(OPERATIONS, 'verify').main)).toEqual(['install', 'verify']);
+  });
+
+  it("keeps today's split for a row that says no state", () => {
+    expect(drawn(agentActions(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, plain: ['pause', 'check', 'verify'], danger: ['remove'] });
+  });
+
+  it('gives no Sign in again to a person who may not run login', () => {
+    expect(agentActions(runnableBy(OPERATIONS, ['agent:put', 'agent:remove']), 'ready').again).toBeUndefined();
+  });
+});
+
+describe('agentMenu', () => {
+  const titles = (menu: ReturnType<typeof agentMenu>) => ({ main: ids(menu.main), again: menu.again?.id, rest: ids(menu.rest) });
+
+  it('holds Sign in again in the verify and ready states', () => {
+    expect(titles(agentMenu(OPERATIONS, 'verify'))).toEqual({ main: ['install', 'verify'], again: 'login', rest: ['pause', 'check', 'remove'] });
+    expect(titles(agentMenu(WITHOUT_VERIFY, 'ready'))).toEqual({ main: ['install'], again: 'login', rest: ['pause', 'check', 'remove'] });
+  });
+
+  it('holds no Sign in again while the sign-in is required, or when login is not offered', () => {
+    expect(titles(agentMenu(WITHOUT_VERIFY, 'required'))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'remove'] });
+    expect(agentMenu(WITHOUT_VERIFY.filter((one) => one.id !== 'login'), 'ready').again).toBeUndefined();
+  });
+
+  it('titles Sign in again, first in the last group and not red, and runs login', async () => {
+    const items = agentMenuItems(scena, place, OPERATIONS, 'verify') as (Item & { onSelect: (menu: { closeMenu: () => void }) => void })[];
+    expect(items.map((one) => one.title)).toEqual(['install', 'Open verification page', 'Sign in again', 'pause', 'check', 'remove']);
+    expect(items[1]).not.toHaveProperty('group');
+    expect(items[2]).toMatchObject({ group: 'more' });
+    expect(items[2]).not.toHaveProperty('color');
+    expect(items[5]).toMatchObject({ group: 'more', color: 'red' });
+    confirm.mockResolvedValue(false);
+    items[2]!.onSelect({ closeMenu: () => {} });
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ body: "Sign this agent's program in on this host?" })));
+  });
+
+  it("keeps today's menu for a row that says no state, and never the code", () => {
+    expect(titles(agentMenu(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'verify', 'remove'] });
   });
 });
 

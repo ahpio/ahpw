@@ -100,7 +100,7 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - one-sign-in-action-by-state](task-01-one-sign-in-action-by-state.md) | todo | - |
+| [01 - one-sign-in-action-by-state](task-01-one-sign-in-action-by-state.md) | done | - |
 | [02 - verify-opens-its-page](task-02-verify-opens-its-page.md) | todo | 01 |
 | [03 - a-chat-error-opens-the-page](task-03-a-chat-error-opens-the-page.md) | todo | 02 |
 | [04 - the-page-redraws-after-a-login](task-04-the-page-redraws-after-a-login.md) | todo | 01 |
@@ -114,8 +114,8 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-one-sign-in-action-by-state.md](task-01-one-sign-in-action-by-state.md).
+- **Done so far:** task 01, 2026-12-08.
+- **Next action:** [task-02-verify-opens-its-page.md](task-02-verify-opens-its-page.md).
 - **Open questions:** none.
 - **Watch out for:** the verification link never goes in the store, React state, a log line or an error text.
 

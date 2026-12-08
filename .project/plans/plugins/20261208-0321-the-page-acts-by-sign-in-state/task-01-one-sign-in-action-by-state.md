@@ -1,6 +1,6 @@
 ---
 title: One sign-in action by state
-status: todo
+status: done
 depends: []
 layer: "bridges, resources operations, resources agents"
 refs:
@@ -17,7 +17,7 @@ The page shows Log in, "Open verification page" or neither, by the row's `signIn
 ## Files
 
 - `UPDATE: src/bridges/agents.ts` - `AgentRow.signIn` and the `SignInState` type.
-- `UPDATE: src/resources/agents/main-actions.ts` - `agentActions` takes the state; `agentMenu` orders the menu and names "Sign in again".
+- `UPDATE: src/resources/agents/main-actions.ts` - `agentActions` takes the state; `agentMenu` orders the menu; `agentMenuItems` names "Sign in again".
 - `UPDATE: src/resources/agents/main-actions.test.ts` - each state's button set and menu.
 - `UPDATE: src/resources/operations/Buttons.tsx` - `OperationButtons` takes how a button runs.
 - `UPDATE: src/resources/agents/Page.tsx` - passes `signIn`, and runs the head's buttons through `runAgentOperation`.
@@ -48,3 +48,5 @@ The page shows Log in, "Open verification page" or neither, by the row's `signIn
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-08. The menu's items are built by `agentMenuItems` in `main-actions.ts`, not in `Explorer.tsx`, so the title and group of "Sign in again" are tested in node.

@@ -5,7 +5,13 @@ import { labelOf, type Operation } from '../../bridges/operations.js';
 import { runOperation, running, type OperationPlace } from './run.js';
 
 /** A record's operations as the page's buttons, then the page's own `children`; one that asks first is left to `DangerOperations`. */
-export function OperationButtons({ place, operations, children }: { place: OperationPlace; operations: readonly Operation[]; children?: ReactNode }): ReactElement | null {
+export function OperationButtons({ place, operations, children, run }: {
+  place: OperationPlace;
+  operations: readonly Operation[];
+  children?: ReactNode;
+  /** How one runs; `runOperation` by default. */
+  run?: (operation: Operation) => unknown;
+}): ReactElement | null {
   const scena = useScena();
   const plain = operations.filter((one) => one.confirmation === undefined);
   if (plain.length === 0 && (children === undefined || children === null || children === false)) return null;
@@ -17,7 +23,7 @@ export function OperationButtons({ place, operations, children }: { place: Opera
           label={labelOf(operation)}
           disabled={running(operation)}
           {...(operation.description === undefined ? {} : { title: operation.description })}
-          onClick={() => void runOperation(scena, place, operation)}
+          onClick={() => void (run === undefined ? runOperation(scena, place, operation) : run(operation))}
         />
       ))}
       {children}
