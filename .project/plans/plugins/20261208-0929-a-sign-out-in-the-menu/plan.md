@@ -79,7 +79,7 @@ row.operations with logout -> runnableBy(grants) -> agentMenu (signOut) -> agent
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - a-sign-out-in-the-menu](task-01-a-sign-out-in-the-menu.md) | todo | - |
+| [01 - a-sign-out-in-the-menu](task-01-a-sign-out-in-the-menu.md) | done | - |
 | [02 - the-docs-say-it](task-02-the-docs-say-it.md) | todo | 01 |
 
 ## Risks and tradeoffs
@@ -89,8 +89,8 @@ row.operations with logout -> runnableBy(grants) -> agentMenu (signOut) -> agent
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-a-sign-out-in-the-menu.md](task-01-a-sign-out-in-the-menu.md).
+- **Done so far:** task 01, 2026-12-08.
+- **Next action:** [task-02-the-docs-say-it.md](task-02-the-docs-say-it.md).
 - **Open questions:** none.
 - **Watch out for:** keep `logout` out of both page placements, and keep its menu item out of red by treating it as a leading operation.
 

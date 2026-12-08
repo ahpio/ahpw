@@ -30,6 +30,8 @@ const OPERATIONS: Operation[] = [
 ];
 /** The operations without `verify`, as a row offers them outside the `verify` state. */
 const WITHOUT_VERIFY = OPERATIONS.filter((one) => one.id !== 'verify');
+/** A signed-in agent whose program supports ACP logout, so its row offers `logout`. */
+const WITH_LOGOUT: Operation[] = [...OPERATIONS, op('logout', 'config:change', { label: 'Sign out', confirmation: "Sign this agent's program out on this host?" })];
 /** Where each operation of a split is drawn, by id. */
 const drawn = (split: ReturnType<typeof agentActions>) => ({
   main: ids(split.main),
@@ -153,6 +155,53 @@ describe('agentMenu', () => {
 
   it("keeps today's menu for a row that says no state, and never the code", () => {
     expect(titles(agentMenu(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'verify', 'remove'] });
+  });
+});
+
+describe('Sign out', () => {
+  const signOut = (menu: ReturnType<typeof agentMenu>) => menu.signOut?.id;
+
+  it('is in the menu only while the row offers logout and the person may run it', () => {
+    expect(signOut(agentMenu(WITH_LOGOUT, 'ready'))).toBe('logout');
+    expect(signOut(agentMenu(OPERATIONS, 'ready'))).toBeUndefined();
+    expect(signOut(agentMenu(runnableBy(WITH_LOGOUT, ['agent:put', 'agent:remove']), 'ready'))).toBeUndefined();
+    expect(signOut(agentMenu(runnableBy(WITH_LOGOUT, ['config:change']), 'ready'))).toBe('logout');
+  });
+
+  it('leads the last group beside Sign in again, out of red, and never on the page', () => {
+    const items = agentMenuItems(scena, place, WITH_LOGOUT, 'ready') as Item[];
+    expect(items.map((one) => one.title)).toEqual(['install', 'Sign in again', 'Sign out', 'pause', 'check', 'remove']);
+    expect(items[2]).toMatchObject({ group: 'more' });
+    expect(items[2]).not.toHaveProperty('color');
+    for (const state of [undefined, 'required', 'verify', 'ready'] as const) {
+      const split = agentActions(WITH_LOGOUT, state);
+      expect([...ids(split.main), ...ids(split.plain), ...ids(split.danger)]).not.toContain('logout');
+    }
+  });
+
+  it("asks the host's confirmation first, then sends logout", async () => {
+    const items = agentMenuItems(scena, place, WITH_LOGOUT, 'ready') as (Item & { onSelect: (menu: { closeMenu: () => void }) => void })[];
+    const item = items.find((one) => one.title === 'Sign out')!;
+    const closeMenu = vi.fn();
+    confirm.mockResolvedValue(true);
+    request.mockResolvedValue({ row: { id: 'mine', signIn: 'required' } });
+    item.onSelect({ closeMenu });
+    expect(closeMenu).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(request).toHaveBeenCalledWith('x-ahpd/invokeOperation', { channel: 'x-ahpd-agents://', operationId: 'logout', target: { id: 'mine' } }));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ body: "Sign this agent's program out on this host?", tone: 'danger' }));
+  });
+
+  it('sends nothing on a no, and says a refusal in the host\'s words', async () => {
+    const logout = WITH_LOGOUT.find((one) => one.id === 'logout')!;
+    confirm.mockResolvedValue(false);
+    await runAgentOperation(scena, place, logout);
+    expect(request).not.toHaveBeenCalled();
+
+    confirm.mockResolvedValue(true);
+    const refusal = new Error('x-ahpd/agents/logout needs config:change');
+    request.mockRejectedValue(refusal);
+    await runAgentOperation(scena, place, logout);
+    expect(failed).toHaveBeenCalledWith("Couldn't run Sign out", refusal);
   });
 });
 
