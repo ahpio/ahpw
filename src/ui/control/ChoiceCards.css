@@ -61,33 +61,36 @@
 
 .oo-choice-cards__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
 .oo-choice-cards__label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--oo-spacing-xs);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .oo-choice-cards__key {
+  margin-right: var(--oo-spacing-xs);
   color: var(--oo-color-muted);
   font-family: var(--oo-font-mono, monospace);
   font-size: var(--oo-font-size-xs);
 }
 
 .oo-choice-cards__tag {
+  display: inline-block;
+  margin-left: var(--oo-spacing-xs);
   color: var(--oo-color-success);
   font-size: var(--oo-font-size-xs);
+  white-space: nowrap;
 }
 
 .oo-choice-cards__hint {
   color: var(--oo-color-muted);
   font-size: var(--oo-font-size-sm);
+  overflow-wrap: anywhere;
 }
 
 /* The card for an answer of one's own: its mark, then its text box across the rest. */

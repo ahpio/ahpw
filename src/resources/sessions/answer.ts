@@ -13,6 +13,13 @@ export interface Draft {
 
 export const EMPTY: Draft = { picked: [], text: '', other: false };
 
+/** A question's heading, only when it is non-empty and differs from the question text itself. */
+export function headingOf(question: ChatInputQuestion): string | undefined {
+  const title = question.title?.trim();
+  if (title === undefined || title === '' || title === question.message.trim()) return undefined;
+  return title;
+}
+
 /** The options a question offers; a yes/no question offers two. */
 export function optionsOf(question: ChatInputQuestion): { id: string; label: string; description?: string; recommended?: boolean }[] {
   const kind = String(question.kind);
