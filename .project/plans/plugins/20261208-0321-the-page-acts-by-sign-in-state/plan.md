@@ -104,7 +104,7 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 | [02 - verify-opens-its-page](task-02-verify-opens-its-page.md) | done | 01 |
 | [03 - a-chat-error-opens-the-page](task-03-a-chat-error-opens-the-page.md) | done | 02 |
 | [04 - the-page-redraws-after-a-login](task-04-the-page-redraws-after-a-login.md) | done | 01 |
-| [05 - the-docs-say-it](task-05-the-docs-say-it.md) | todo | 01, 02, 03, 04 |
+| [05 - the-docs-say-it](task-05-the-docs-say-it.md) | done | 01, 02, 03, 04 |
 
 ## Risks and tradeoffs
 
@@ -114,8 +114,8 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Resume state
 
-- **Done so far:** tasks 01 to 04, 2026-12-08.
-- **Next action:** [task-05-the-docs-say-it.md](task-05-the-docs-say-it.md).
+- **Done so far:** tasks 01 to 05, 2026-12-08.
+- **Next action:** Softov's review of the branch on a host with the matching ahpd change; then `implemented.md` and `status: built` by whoever closes the plan.
 - **Open questions:** none.
 - **Watch out for:** the verification link never goes in the store, React state, a log line or an error text.
 
