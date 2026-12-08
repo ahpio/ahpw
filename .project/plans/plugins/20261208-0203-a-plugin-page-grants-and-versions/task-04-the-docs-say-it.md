@@ -1,6 +1,6 @@
 ---
 title: The docs say it
-status: todo
+status: done
 depends: [task-01-a-waiting-grant-shows-on-page-and-list.md, task-02-each-granted-grant-has-remove.md, task-03-update-and-change-version.md]
 layer: "docs"
 refs:
@@ -31,3 +31,6 @@ The plugins docs say how a person allows and removes a grant and changes a versi
 - The prose lint finds nothing in the lines added.
 
 ## Resume
+
+- **Done 2026-12-08:** `PLUGINS.md` has the waiting group, the newer mark, the menu's new entries, the notice, *Versions* and *Permissions*. The changelog has three lines under *Added*.
+- **Checked:** `pnpm typecheck`, `pnpm test` (217 files, 1398 tests) and `pnpm build` pass. The prose lint finds only two lines that were there before.
