@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { getLocale } from '@softov/scena';
 import { useI18n } from '@softov/scena/react';
 import { Column, type DetailItem, DetailList, Modal, Note, Progress, Text, Tree, type TreeNode } from '../../ui/index.js';
@@ -159,18 +160,28 @@ export function PlanPart({ quotas, account, now = Date.now() }: { quotas: Record
   );
 }
 
-/** The session's Usage view: the context part, and the plan part when the session has one. */
-export function UsageDialog({ usage, onClose }: { usage: UsageMeta; onClose: () => void }): ReactElement {
+/** The session's Usage view: the context part, and the plan part when the session has one, over the page and titled with the session's name. */
+export function UsageDialog({ usage, name, onClose }: { usage: UsageMeta; name: string; onClose: () => void }): ReactElement {
   const { t } = useI18n();
   const [now] = useState(() => Date.now());
-  return (
-    <Modal open title={t('sessions/usage/title')} onClose={onClose}>
+  return createPortal(
+    <Modal open title={t('sessions/usage/titled', { name })} onClose={onClose}>
       <div className="web-usage">
         {usage.context === undefined ? <Note>{t('sessions/usage/noContext')}</Note> : <ContextPart context={usage.context} />}
         <PlanPart quotas={usage.quotas} account={usage.account} now={now} />
       </div>
-    </Modal>
+    </Modal>,
+    document.body,
   );
+}
+
+/** The open state of one session's Usage view, and the view when it is open. Nothing is shared between sessions. */
+export function useUsageDialog(usage: UsageMeta, name: string): { openUsage?: () => void; dialog: ReactElement | null } {
+  const [open, setOpen] = useState(false);
+  return {
+    ...(hasUsage(usage) ? { openUsage: (): void => setOpen(true) } : {}),
+    dialog: open && hasUsage(usage) ? <UsageDialog usage={usage} name={name} onClose={() => setOpen(false)} /> : null,
+  };
 }
 
 /** Whether a session's usage has anything to show. */
