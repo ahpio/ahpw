@@ -12,3 +12,10 @@
   gap: var(--oo-spacing-sm);
   margin-top: var(--oo-spacing-sm);
 }
+
+/* A granted operation with its Remove beside it, kept on one line. */
+.web-grant {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}

@@ -3343,6 +3343,16 @@
       "asks": "{title} pide: {grants}",
       "asksShort": "Pide: {grants}"
     },
+    "revoke": {
+      "button": "Quitar",
+      "label": "Quitar {grant}",
+      "confirmTitle": "¿Quitar {grant} a {title}?",
+      "confirmBody": "El host quita {grant} de su entrada y lo aplica.",
+      "confirmAsked": "{title} pide {grant}, así que lo que hace con él se detiene. El host lo quita de su entrada y lo aplica, y {title} vuelve a pedirlo.",
+      "done": "{grant} quitado a {title}",
+      "restart": "{title} conserva {grant} hasta que el host se reinicie, porque tiene un puerto.",
+      "failed": "No se pudo quitar {grant} a {title}"
+    },
     "remove": {
       "button": "Quitar",
       "note": "Quitarlo lo saca de la configuración.",

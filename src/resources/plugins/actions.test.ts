@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BindingPath } from '@softov/scena/types';
 import type { ListedPlugin, PluginRow } from '../../bridges/plugins.js';
-import { grantOne, installListed, mayGrant, mayToggle, reloadOne, togglePlugin } from './actions.js';
+import { grantOne, installListed, mayGrant, mayRevoke, mayToggle, reloadOne, revokeOne, togglePlugin } from './actions.js';
+import { grantNotice } from './permissions.js';
 import { NO_OFFERS } from '../../bridges/offers.js';
 import { INSTALLING } from './state.js';
 
-const { confirm, failed, enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin, refresh } = vi.hoisted(() => ({
+const { confirm, failed, done, warn, enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin, revokePlugin, refresh } = vi.hoisted(() => ({
   confirm: vi.fn(),
   failed: vi.fn(),
+  done: vi.fn(),
+  warn: vi.fn(),
+  revokePlugin: vi.fn(),
   enablePlugin: vi.fn(),
   disablePlugin: vi.fn(),
   reloadPlugin: vi.fn(),
@@ -16,9 +20,9 @@ const { confirm, failed, enablePlugin, disablePlugin, reloadPlugin, installPlugi
   refresh: vi.fn(),
 }));
 
-vi.mock('../../shell/notify/index.js', () => ({ confirm, failed }));
+vi.mock('../../shell/notify/index.js', () => ({ confirm, failed, done, warn }));
 vi.mock('../../bridges/data.js', () => ({ hostBridge: () => ({ refresh }), ROOT: 'ahp-root://' }));
-vi.mock('../../bridges/plugins.js', async (actual) => ({ ...(await actual<object>()), enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin }));
+vi.mock('../../bridges/plugins.js', async (actual) => ({ ...(await actual<object>()), enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin, revokePlugin }));
 
 const row = (enabled: boolean): PluginRow => ({ spec: { source: './bot', enabled }, state: 'ready' }) as unknown as PluginRow;
 const listed: ListedPlugin = { id: 'bot', name: 'Bot', source: '@ahpd/bot', marketplace: 'https://example.com/plugins.json' } as ListedPlugin;
@@ -35,11 +39,12 @@ const marks = () => {
 };
 
 beforeEach(() => {
-  for (const mock of [confirm, failed, enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin, refresh]) mock.mockReset();
+  for (const mock of [confirm, failed, done, warn, enablePlugin, disablePlugin, reloadPlugin, installPlugin, grantPlugin, revokePlugin, refresh]) mock.mockReset();
   refresh.mockResolvedValue(undefined);
   installPlugin.mockResolvedValue({ id: 'bot', restart: false, ungranted: [] });
   reloadPlugin.mockResolvedValue({ ungranted: [] });
   grantPlugin.mockResolvedValue({ id: 'bot', granted: [], restart: false });
+  revokePlugin.mockResolvedValue({ id: 'webhook', revoked: [], restart: false, ungranted: [] });
 });
 
 describe('togglePlugin', () => {
@@ -178,5 +183,73 @@ describe('asking for grants after an install and a reimport', () => {
 describe('mayGrant', () => {
   it('is false on a host that does not offer the command', () => {
     expect(mayGrant(NO_OFFERS, { granted: [] } as never)).toBe(false);
+  });
+});
+
+describe('revokeOne', () => {
+  it('sends nothing on a no', async () => {
+    confirm.mockResolvedValue(false);
+    expect(await revokeOne('h', 'webhook', 'Webhook', 'session:create', true)).toBe(false);
+    expect(revokePlugin).not.toHaveBeenCalled();
+  });
+
+  it('asks in the danger tone, saying what stops when the manifest asks for the grant', async () => {
+    confirm.mockResolvedValue(false);
+    await revokeOne('h', 'webhook', 'Webhook', 'session:create', true);
+    expect(confirm).toHaveBeenLastCalledWith(expect.objectContaining({ tone: 'danger', body: expect.stringContaining('stops') }));
+    await revokeOne('h', 'webhook', 'Webhook', 'bot:read', false);
+    expect(confirm).toHaveBeenLastCalledWith(expect.objectContaining({ body: expect.not.stringContaining('stops') }));
+  });
+
+  it('sends the one grant on a yes, reads again and says it', async () => {
+    confirm.mockResolvedValue(true);
+    revokePlugin.mockResolvedValue({ id: 'webhook', revoked: ['session:create'], restart: false, ungranted: ['session:create'] });
+    expect(await revokeOne('h', 'webhook', 'Webhook', 'session:create', true)).toBe(true);
+    expect(revokePlugin).toHaveBeenCalledWith('h', 'webhook', ['session:create']);
+    expect(refresh).toHaveBeenCalledWith('x-ahpd-plugins://');
+    expect(done).toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('says the grant holds until a restart, with Restart only where the host offers it', async () => {
+    confirm.mockResolvedValue(true);
+    revokePlugin.mockResolvedValue({ id: 'webhook', revoked: ['session:create'], restart: true, ungranted: [] });
+    await revokeOne('h', 'webhook', 'Webhook', 'session:create', true, true);
+    expect(warn).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({ description: expect.stringContaining('restarts'), actions: [expect.objectContaining({ command: 'ahp.restartHost', args: { host: 'h' } })] }));
+    await revokeOne('h', 'webhook', 'Webhook', 'session:create', true, false);
+    expect(warn.mock.lastCall?.[1]).not.toHaveProperty('actions');
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('says a refusal in the host\'s words', async () => {
+    confirm.mockResolvedValue(true);
+    const refusal = new Error('webhook holds session:create through session:*; remove session:*');
+    revokePlugin.mockRejectedValue(refusal);
+    expect(await revokeOne('h', 'webhook', 'Webhook', 'session:create', true)).toBe(false);
+    expect(failed).toHaveBeenCalledWith(expect.any(String), refusal);
+  });
+});
+
+describe('the grant notice after a revoke', () => {
+  it('comes back with the row the host sends once a grant the manifest asks for is removed', async () => {
+    const before: PluginRow = { spec: { source: 'webhook', grants: ['session:create'] }, name: 'webhook', state: 'ready', title: 'Webhook', manifest: { grants: ['session:create'] } } as unknown as PluginRow;
+    expect(grantNotice('webhook', before, {})).toBeUndefined();
+    confirm.mockResolvedValue(true);
+    revokePlugin.mockResolvedValue({ id: 'webhook', revoked: ['session:create'], restart: false, ungranted: ['session:create'] });
+    await revokeOne('h', 'webhook', 'Webhook', 'session:create', true);
+    // The page reads the row again, and the host's row now carries what the manifest asks for.
+    expect(refresh).toHaveBeenCalledWith('x-ahpd-plugins://');
+    const after: PluginRow = { ...before, spec: { source: 'webhook' }, ungranted: ['session:create'] } as unknown as PluginRow;
+    expect(grantNotice('webhook', after, {})).toEqual({ title: 'Webhook', grants: 'session: create' });
+  });
+});
+
+describe('mayRevoke', () => {
+  const offers = { ...NO_OFFERS, methods: ['x-ahpd/plugins/revoke'], methodGrants: { 'x-ahpd/plugins/revoke': 'plugin:install' } };
+
+  it('needs the method offered and plugin:install held', () => {
+    expect(mayRevoke(offers, ['plugin:install'])).toBe(true);
+    expect(mayRevoke(offers, ['plugin:list'])).toBe(false);
+    expect(mayRevoke({ ...offers, methods: [] }, null)).toBe(false);
   });
 });

@@ -33,6 +33,17 @@ export function grantsInWords(grants: readonly string[] | undefined, catalog: Gr
   return grantsBySubject(grants, catalog).map((one) => `${one.title}: ${one.operations.join(', ')}`).join('; ');
 }
 
+/**
+ * What a plugin's grant notice says: its title and the grants its manifest
+ * asks for and its entry lacks, in words; nothing, and no notice, once the
+ * entry holds them all. A revoke of a grant the manifest asks for brings it
+ * back with the next row.
+ */
+export function grantNotice(id: string, row: PluginRow, catalog: GrantCatalog): { title: string; grants: string } | undefined {
+  const ungranted = row.ungranted ?? [];
+  return ungranted.length === 0 ? undefined : { title: row.title ?? id, grants: grantsInWords(ungranted, catalog) };
+}
+
 /** Whether a plugin that is otherwise ready waits for a grant its manifest asks for and its entry lacks. */
 export const waitsForGrant = (row: PluginRow): boolean => row.state === 'ready' && (row.ungranted?.length ?? 0) > 0;
 

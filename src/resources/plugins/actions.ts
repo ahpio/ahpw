@@ -2,8 +2,9 @@ import { translate } from '@softov/scena';
 import { hostBridge, ROOT } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
 import { mayCall, mayDo, type OwnGrants } from '../../bridges/own-grants.js';
-import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
-import { confirm, failed } from '../../shell/notify/index.js';
+import { applyPlugins, callPluginMethod, disablePlugin, enablePlugin, grantPlugin, installPlugin, PLUGINS, reloadPlugin, removePlugin, revokePlugin, specEnabled, type ListedPlugin, type PluginRow } from '../../bridges/plugins.js';
+import { confirm, done, failed, warn } from '../../shell/notify/index.js';
+import { RESTART_HOST, type RestartArgs } from '../host/restart.js';
 import type { BindingPath } from '@softov/scena/types';
 import { INSTALLING, installKey } from './state.js';
 
@@ -36,6 +37,9 @@ export const mayManage = (offers: Offers, grants: OwnGrants, method: string): bo
 
 /** Whether the host offers to grant a plugin what it asks for, and the reader holds `plugin:install`. */
 export const mayGrant = (offers: Offers, grants: OwnGrants): boolean => mayManage(offers, grants, PLUGINS.grant);
+
+/** Whether the host offers to take a grant back from a plugin's entry, and the reader holds `plugin:install`. */
+export const mayRevoke = (offers: Offers, grants: OwnGrants): boolean => mayManage(offers, grants, PLUGINS.revoke);
 
 /** Whether a host installs a plugin for this reader. */
 export const mayInstall = (offers: Offers): boolean => offers.methods.includes(PLUGINS.install);
@@ -164,6 +168,46 @@ export async function grantOne(host: string, id: string, title: string, ungrante
     return true;
   } catch (error) {
     failed(translate('plugins/grant/failed', { title }), error);
+    return false;
+  }
+}
+
+/**
+ * Says that a change waits for the host's restart, naming what waits, with
+ * Restart when the host offers it to this reader. The host holds a port or a
+ * URI scheme for the plugin, so it cannot load the change while it runs.
+ */
+export function sayRestart(host: string, title: string, what: string, restartable: boolean): void {
+  warn(title, {
+    description: what,
+    dismissAuto: false,
+    ...(restartable ? { actions: [{ label: translate('host/restart/button'), command: RESTART_HOST, args: { host } satisfies RestartArgs }] } : {}),
+  });
+}
+
+/**
+ * Takes one grant back from a plugin's entry once the person has said yes,
+ * then reads the list and the root again. `asked` says the manifest asks for
+ * it, so the question says what the plugin stops doing, and the next row
+ * brings the grant notice back. A plugin that holds a port keeps the grant
+ * until the host restarts, which is said; a refusal is the host's, in its
+ * words. Answers whether it was removed.
+ */
+export async function revokeOne(host: string, id: string, title: string, grant: string, asked: boolean, restartable = false): Promise<boolean> {
+  if (!(await confirm({
+    title: translate('plugins/revoke/confirmTitle', { grant, title }),
+    body: translate(asked ? 'plugins/revoke/confirmAsked' : 'plugins/revoke/confirmBody', { grant, title }),
+    confirmLabel: translate('plugins/revoke/button'),
+    tone: 'danger',
+  }))) return false;
+  try {
+    const answer = await revokePlugin(host, id, [grant]);
+    await rereadAfterChange(host);
+    if (answer.restart) sayRestart(host, translate('plugins/revoke/done', { grant, title }), translate('plugins/revoke/restart', { grant, title }), restartable);
+    else done(translate('plugins/revoke/done', { grant, title }));
+    return true;
+  } catch (error) {
+    failed(translate('plugins/revoke/failed', { grant, title }), error);
     return false;
   }
 }

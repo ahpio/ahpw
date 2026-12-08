@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RootState } from '@microsoft/agent-host-protocol';
 import { NO_OFFERS } from './offers.js';
-import { availablePlugins, disablePlugin, enablePlugin, grantPlugin, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, reloadPlugin, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
+import { availablePlugins, disablePlugin, enablePlugin, grantPlugin, revokePlugin, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, reloadPlugin, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
 
 const request = vi.hoisted(() => vi.fn());
 
@@ -66,6 +66,16 @@ describe('install, write and remove', () => {
     expect(request).toHaveBeenLastCalledWith(PLUGINS.grant, { id: 'webhook' });
     request.mockResolvedValue(null);
     await expect(grantPlugin('h', 'webhook')).rejects.toThrow(/answered no plugin/);
+  });
+
+  it('revokes one grant as the entry writes it, and reads the restart and what the manifest still asks for', async () => {
+    request.mockResolvedValue({ id: 'webhook', revoked: ['session:create'], restart: true, ungranted: ['session:create'] });
+    await expect(revokePlugin('h', 'webhook', ['session:create'])).resolves.toEqual({ id: 'webhook', revoked: ['session:create'], restart: true, ungranted: ['session:create'] });
+    expect(request).toHaveBeenLastCalledWith(PLUGINS.revoke, { id: 'webhook', grants: ['session:create'] });
+    request.mockResolvedValue({ id: 'webhook', revoked: ['bot:read'] });
+    await expect(revokePlugin('h', 'webhook', ['bot:read'])).resolves.toEqual({ id: 'webhook', revoked: ['bot:read'], restart: false, ungranted: [] });
+    request.mockResolvedValue(null);
+    await expect(revokePlugin('h', 'webhook', ['bot:read'])).rejects.toThrow(/answered no plugin/);
   });
 
   it('write sends the id and both files as given', async () => {

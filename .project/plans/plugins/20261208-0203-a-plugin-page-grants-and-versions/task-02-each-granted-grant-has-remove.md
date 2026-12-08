@@ -1,6 +1,6 @@
 ---
 title: Each granted grant has Remove
-status: todo
+status: done
 depends: [task-01-a-waiting-grant-shows-on-page-and-list.md]
 layer: "bridges, resources plugins, i18n"
 refs:
@@ -20,7 +20,9 @@ Each grant under *Granted to it* has Remove, for a reader holding `plugin:instal
 - `UPDATE: src/resources/plugins/actions.ts` - `mayRevoke`, `revokeOne` and `sayRestart`.
 - `UPDATE: src/resources/plugins/PermissionsList.tsx` - Remove beside each granted operation.
 - `UPDATE: src/resources/plugins/PermissionsList.css` - the operation and its Remove.
-- `UPDATE: src/resources/plugins/actions.test.ts` - ask, send, restart, refusal and gate.
+- `UPDATE: src/resources/plugins/actions.test.ts` - ask, send, restart, refusal, gate and the notice coming back.
+- `UPDATE: src/resources/plugins/permissions.ts` - `grantNotice`, what the notice says or nothing.
+- `UPDATE: src/resources/plugins/GrantNotice.tsx` - the notice reads `grantNotice`.
 - `UPDATE: src/i18n/en.json` - the Remove words.
 - `UPDATE: src/i18n/es.json` - the same keys.
 - `UPDATE: src/i18n/pt.json` - the same keys.
@@ -45,3 +47,6 @@ Each grant under *Granted to it* has Remove, for a reader holding `plugin:instal
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+- **Done 2026-12-08:** `revokePlugin` sends `{ id, grants: [one] }`. `revokeOne` asks in the danger tone, sends, reads again, and says done, the restart, or the host's refusal. Remove is an icon button beside each operation of *Granted to it*, for a reader `mayRevoke` admits.
+- **Departure:** `grantNotice` moved out of `GrantNotice`, so a test reads the notice before and after a revoke. ahpw has no component tests.
