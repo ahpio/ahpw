@@ -2191,6 +2191,7 @@
     },
     "usage": {
       "title": "Uso",
+      "titled": "Uso · {name}",
       "open": "Mostrar qué llena el contexto y los límites del plan",
       "context": "Ventana de contexto",
       "used": "{used} de {window} ({share})",

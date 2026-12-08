@@ -2191,6 +2191,7 @@
     },
     "usage": {
       "title": "Usage",
+      "titled": "Usage · {name}",
       "open": "Show what fills the context and the plan limits",
       "context": "Context window",
       "used": "{used} of {window} ({share})",

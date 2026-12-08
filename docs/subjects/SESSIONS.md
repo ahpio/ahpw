@@ -129,6 +129,8 @@ The menu also lists the files this session changed. You can drop a file from the
 
 The box keeps your draft on the host. Under it, the model pill, the setting pills and the context readout show what the next turn uses.
 
+The context readout opens the session's Usage panel, and so does **Usage** in the header's menu. The panel shows over the page, titled with the session's name: what fills the context window, and the plan usage when the host reports it.
+
 ## Details
 
 The **Session** tab in the right sidebar shows the session last focused in the main area or the right sidebar. It shows the agent, model, folder, terminals, project, and when it started and changed. It also shows turns, tokens, tool calls, changes, and the automation run it came from. Click the folder to show it in the explorer. **New terminal** there starts a terminal in the session's folder.
