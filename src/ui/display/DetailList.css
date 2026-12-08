@@ -14,12 +14,15 @@
   grid-column: 1 / -1;
 }
 .oo-detail-list__label {
+  min-width: 0;
   font-size: var(--oo-font-size-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--oo-color-muted);
+  overflow-wrap: anywhere;
 }
 .oo-detail-list__value {
+  min-width: 0;
   margin: 0;
   font-size: var(--oo-font-size-sm);
   color: var(--oo-color-text);
@@ -28,7 +31,7 @@
 
 /* ahpw extension: each label beside its value, in two columns. */
 .oo-detail-list[data-inline='true'] {
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
   gap: 2px var(--oo-spacing-md);
 }
 
@@ -37,7 +40,9 @@
 }
 
 .oo-detail-list[data-inline='true'] > dt {
+  min-width: 0;
   color: var(--oo-color-muted);
+  overflow-wrap: anywhere;
 }
 
 .oo-detail-list[data-inline='true'] > dd {
