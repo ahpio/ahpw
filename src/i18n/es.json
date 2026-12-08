@@ -2433,6 +2433,9 @@
         "off": "Desactivado",
         "on": "Activado"
       }
+    },
+    "error": {
+      "openVerification": "Abrir página de verificación"
     }
   },
   "host": {
