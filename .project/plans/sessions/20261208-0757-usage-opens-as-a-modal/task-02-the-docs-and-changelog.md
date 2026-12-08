@@ -1,6 +1,6 @@
 ---
 title: The docs and the changelog
-status: todo
+status: done
 depends:
   - task-01-usage-opens-for-its-session.md
 layer: "docs"
@@ -34,4 +34,4 @@ The docs say that Usage opens over the page, titled with the session's name, and
 
 ## Resume
 
-Empty until started.
+Done 2026-12-08. `SESSIONS.md` names the two buttons and says the panel shows over the page with the session's name. The changelog's Fixed section records the Spatial fault.
