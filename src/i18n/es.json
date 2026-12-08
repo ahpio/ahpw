@@ -1595,6 +1595,10 @@
       "refused": "No se envió el código",
       "failed": "El inicio de sesión en {name} falló",
       "again": "Iniciar sesión de nuevo"
+    },
+    "verify": {
+      "verified": "La cuenta está verificada",
+      "noPage": "No hay una página de verificación para abrir"
     }
   },
   "commands": {

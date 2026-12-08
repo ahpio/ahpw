@@ -7,10 +7,13 @@ import { createScena } from '@softov/scena/core';
 import { agentActions, agentMenu, agentMenuItems, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
 import { SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 
-const { confirm, failed, request, settleProgress } = vi.hoisted(() => ({ confirm: vi.fn(), failed: vi.fn(), request: vi.fn(), settleProgress: vi.fn() }));
+const { confirm, failed, done, warn, request, settleProgress, openSite } = vi.hoisted(() => ({
+  confirm: vi.fn(), failed: vi.fn(), done: vi.fn(), warn: vi.fn(), request: vi.fn(), settleProgress: vi.fn(), openSite: vi.fn(),
+}));
 
 vi.mock('../../shell/notify/confirm.js', () => ({ confirm }));
-vi.mock('../../shell/notify/say.js', () => ({ failed }));
+vi.mock('../../shell/notify/say.js', () => ({ failed, done, warn }));
+vi.mock('../../shell/sites/open.js', () => ({ openSite }));
 vi.mock('../../shell/notify/progress.js', () => ({ settleProgress }));
 vi.mock('../../bridges/data.js', () => ({ hostBridge: () => ({ request }) }));
 
@@ -39,10 +42,14 @@ const ids = (list: readonly Operation[]): string[] => list.map((one) => one.id);
 type Item = { title: string; disabled?: boolean; group?: string; color?: string };
 const scena = { store: { set: vi.fn() }, commands: { execute: vi.fn() } } as unknown as Scena;
 const place = { host: 'h', channel: 'x-ahpd-agents://', target: 'mine', held: { name: 'Mine' } };
+const VERIFY = OPERATIONS.find((one) => one.id === 'verify')!;
 
 beforeEach(() => {
   confirm.mockReset();
   failed.mockReset();
+  done.mockReset();
+  warn.mockReset();
+  openSite.mockReset();
   request.mockReset();
   settleProgress.mockReset();
 });
@@ -181,6 +188,53 @@ describe('runAgentOperation', () => {
     await runAgentOperation(scena, place, OPERATIONS[2]!);
     expect(failed).toHaveBeenCalledWith('Couldn\'t run install', refusal);
     expect(settleProgress).not.toHaveBeenCalled();
+  });
+});
+
+describe('Open verification page', () => {
+  const link = 'https://accounts.google.com/v3/signin/continue?plt=AL-fake&continue=x';
+
+  it("asks nothing, and opens the answer's https: page in a new tab that cannot reach back", async () => {
+    request.mockResolvedValue({ verified: false, link, row: { id: 'mine' } });
+    const { store } = createScena();
+    await runAgentOperation({ ...scena, store } as unknown as Scena, place, VERIFY);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(request).toHaveBeenCalledWith('x-ahpd/invokeOperation', { channel: 'x-ahpd-agents://', operationId: 'verify', target: { id: 'mine' } });
+    expect(openSite).toHaveBeenCalledWith(link, 'noopener,noreferrer');
+    expect(warn).not.toHaveBeenCalled();
+    // The link is opened and dropped: the store never holds it.
+    expect(JSON.stringify(store.get(SIGN_INS) ?? {})).not.toContain('accounts.google.com');
+  });
+
+  it('says the account is verified, and opens nothing', async () => {
+    request.mockResolvedValue({ verified: true, row: { id: 'mine' } });
+    await runAgentOperation(scena, place, VERIFY);
+    expect(done).toHaveBeenCalledWith('The account is verified');
+    expect(openSite).not.toHaveBeenCalled();
+  });
+
+  it('says there is no page when the answer names none', async () => {
+    request.mockResolvedValue({ verified: false, row: { id: 'mine' } });
+    await runAgentOperation(scena, place, VERIFY);
+    expect(warn).toHaveBeenCalledWith('There is no verification page to open');
+    expect(openSite).not.toHaveBeenCalled();
+  });
+
+  it('opens no link that is not https:, and says there is no page', async () => {
+    for (const bad of ['http://accounts.google.com/v3', 'javascript:alert(1)', 'data:text/html,hi', 'not a url']) {
+      request.mockResolvedValue({ verified: false, link: bad, row: {} });
+      await runAgentOperation(scena, place, VERIFY);
+    }
+    expect(openSite).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(4);
+  });
+
+  it('opens nothing and says nothing more when the host refuses', async () => {
+    request.mockRejectedValue(new Error('x-ahpd/invokeOperation needs config:change'));
+    await runAgentOperation(scena, place, VERIFY);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(openSite).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 

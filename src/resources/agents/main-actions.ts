@@ -18,7 +18,8 @@ import type { SignInState } from '../../bridges/agents.js';
 import type { Operation } from '../../bridges/operations.js';
 import { settleProgress } from '../../shell/notify/progress.js';
 import { operationItems, runOperation, type OperationPlace } from '../operations/run.js';
-import { noteSignInAnswer } from './sign-in.js';
+import { done, warn } from '../../shell/notify/say.js';
+import { noteSignInAnswer, openSignInPage, verifyAnswer } from './sign-in.js';
 
 /** The operations drawn first by a row that says no sign-in state, in this order. */
 export const MAIN_ACTIONS: readonly string[] = ['install', 'login'];
@@ -127,10 +128,30 @@ export function settleAnswer(host: string, answer: unknown): void {
   settleProgress(host, token, held.ok, typeof held.output === 'string' ? held.output : undefined);
 }
 
-/** Run one of an agent's operations through `runOperation`, and act on its answer: a sign-in's link and terminal are kept for its page. */
+/**
+ * Act on a `verify` answer: open its `https:` page in the person's own
+ * browser, or say that the account is verified, or that there is no page to
+ * open. The link is opened and dropped; nothing keeps it.
+ */
+export function actOnVerify(answer: unknown, open?: (url: string, features: string) => unknown): void {
+  const read = verifyAnswer(answer);
+  if (read.verified) {
+    done(translate('agents/verify/verified'));
+    return;
+  }
+  if (read.link !== undefined && (open === undefined ? openSignInPage(read.link) : openSignInPage(read.link, open))) return;
+  warn(translate('agents/verify/noPage'));
+}
+
+/**
+ * Run one of an agent's operations through `runOperation`, and act on its
+ * answer: a sign-in's link and terminal are kept for its page, and a
+ * verification's page is opened.
+ */
 export async function runAgentOperation(scena: Scena, place: OperationPlace, operation: Operation): Promise<unknown> {
   const answer = await runOperation(scena, place, operation);
   if (answer === undefined) return undefined;
+  if (operation.id === VERIFY_ACTION) actOnVerify(answer);
   if (operation.id === LOGIN_ACTION && place.target !== undefined) noteSignInAnswer(scena.store, place.host, place.target, answer);
   settleAnswer(place.host, answer);
   return answer;

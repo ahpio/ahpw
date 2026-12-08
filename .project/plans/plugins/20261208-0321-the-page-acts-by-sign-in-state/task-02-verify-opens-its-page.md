@@ -1,6 +1,6 @@
 ---
 title: Open verification page opens its page
-status: todo
+status: done
 depends: [task-01-one-sign-in-action-by-state.md]
 layer: "bridges, resources operations, resources agents, resources log"
 refs:
@@ -37,7 +37,7 @@ refs:
 4. Make `runAgentOperation` open a `verify` answer's link with `openSignInPage`.
 5. Say "verified" with `done` for `verified: true`, and "no page" with `warn` for no link.
 6. Keep the link out of the store, React state and any text a person reads.
-7. In `masked`, replace the query of each `https:` string under a `link` or `x-ahpd.link` key with `<redacted>`.
+7. In `masked`, replace the query and fragment of a link under a `link` or `x-ahpd.link` key with `<redacted>`.
 8. Add the words to every locale.
 
 ## Validation
@@ -51,3 +51,5 @@ refs:
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-08. `actOnVerify` in `main-actions.ts` acts on the answer. The wire log copies ahpd's `redactedLink`, which drops the fragment with the query, so the step says both. The mask runs on every frame, so the login link and a chat error's link lose their queries too.

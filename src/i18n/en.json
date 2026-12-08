@@ -1595,6 +1595,10 @@
       "refused": "The code wasn't sent",
       "failed": "The sign-in to {name} failed",
       "again": "Sign in again"
+    },
+    "verify": {
+      "verified": "The account is verified",
+      "noPage": "There is no verification page to open"
     }
   },
   "commands": {

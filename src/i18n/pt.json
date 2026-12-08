@@ -1595,6 +1595,10 @@
       "refused": "O código não foi enviado",
       "failed": "O login em {name} falhou",
       "again": "Entrar de novo"
+    },
+    "verify": {
+      "verified": "A conta está verificada",
+      "noPage": "Não há página de verificação para abrir"
     }
   },
   "commands": {
