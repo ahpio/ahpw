@@ -1593,7 +1593,12 @@
       "send": "Enviar código",
       "sent": "Código enviado. El inicio de sesión termina cuando el programa lo acepta.",
       "refused": "No se envió el código",
-      "failed": "El inicio de sesión en {name} falló"
+      "failed": "El inicio de sesión en {name} falló",
+      "again": "Iniciar sesión de nuevo"
+    },
+    "verify": {
+      "verified": "La cuenta está verificada",
+      "noPage": "No hay una página de verificación para abrir"
     }
   },
   "commands": {
@@ -2428,6 +2433,9 @@
         "off": "Desactivado",
         "on": "Activado"
       }
+    },
+    "error": {
+      "openVerification": "Abrir página de verificación"
     }
   },
   "host": {

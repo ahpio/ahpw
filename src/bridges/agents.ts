@@ -85,7 +85,15 @@ export interface AgentRow {
   operations?: string[];
   /** The call running on it, such as `{ id: 'install', status: 'running' }`, from a host that says so. */
   operation?: { id: string; status: string };
+  /** Where its sign-in is, from a host that says so; absent before its first check. */
+  signIn?: SignInState;
 }
+
+/**
+ * Where an agent's sign-in is: `required` signs in with Log in, `verify` is
+ * signed in to an account that waits on a verification, and `ready` works.
+ */
+export type SignInState = 'required' | 'verify' | 'ready';
 
 /** What a new record starts from, as an engine offers it. */
 export interface AgentTemplate {

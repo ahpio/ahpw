@@ -1593,7 +1593,12 @@
       "send": "Enviar código",
       "sent": "Código enviado. O login termina quando o programa o aceitar.",
       "refused": "O código não foi enviado",
-      "failed": "O login em {name} falhou"
+      "failed": "O login em {name} falhou",
+      "again": "Entrar de novo"
+    },
+    "verify": {
+      "verified": "A conta está verificada",
+      "noPage": "Não há página de verificação para abrir"
     }
   },
   "commands": {
@@ -2428,6 +2433,9 @@
         "off": "Desligado",
         "on": "Ligado"
       }
+    },
+    "error": {
+      "openVerification": "Abrir página de verificação"
     }
   },
   "host": {
