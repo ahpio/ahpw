@@ -1,46 +1,79 @@
 /**
- * An agent's operations as its page and its menu draw them. Install and Log
- * in are its main actions, drawn first where a person sees the agent's state,
- * though both ask the host's question first. `loginCode` is the sign-in's
- * code field, never a button. What else asks first, Remove, stays in the
- * danger zone; the rest are the head's buttons.
+ * An agent's operations as its page and its menu draw them. Install and the
+ * one sign-in action its state calls for are its main actions, drawn first
+ * where a person sees the agent's state, though each asks the host's
+ * question first when it has one. `loginCode` is the sign-in's code field,
+ * never a button. What else asks first, Remove, stays in the danger zone;
+ * the rest are the head's buttons.
+ *
+ * The row's `signIn` chooses the sign-in action: Log in while it is
+ * `required`, Open verification page while it is `verify`, and none once it
+ * is `ready`. Signed in, Log in moves to the row's menu as Sign in again. A
+ * row from a host that says no `signIn` draws Install and Log in, as before.
  */
 
-import type { Scena } from '@softov/scena/types';
+import { translate } from '@softov/scena';
+import type { PickerAction, Scena } from '@softov/scena/types';
+import type { SignInState } from '../../bridges/agents.js';
 import type { Operation } from '../../bridges/operations.js';
 import { settleProgress } from '../../shell/notify/progress.js';
-import { runOperation, type OperationPlace } from '../operations/run.js';
-import { noteSignInAnswer } from './sign-in.js';
+import { operationItems, runOperation, type OperationPlace } from '../operations/run.js';
+import { done, warn } from '../../shell/notify/say.js';
+import { noteSignInAnswer, openSignInPage, verifyAnswer } from './sign-in.js';
 
-/** The operations drawn first, in this order. */
+/** The operations drawn first by a row that says no sign-in state, in this order. */
 export const MAIN_ACTIONS: readonly string[] = ['install', 'login'];
+
+/** The operation that signs an agent in. */
+export const LOGIN_ACTION = 'login';
+
+/** The operation that answers the page an account is verified on. */
+export const VERIFY_ACTION = 'verify';
 
 /** The operation that sends a sign-in's code, which the sign-in draws as its field. */
 export const CODE_ACTION = 'loginCode';
 
 /** A record's operations, split by where they are drawn. */
 export interface AgentActions {
-  /** Install and Log in, as primary buttons. */
+  /** Install and the sign-in action, as primary buttons. */
   main: Operation[];
   /** `loginCode`, when the person may send a code now. */
   code?: Operation;
+  /** Log in, for the menu only, while the agent is signed in. */
+  again?: Operation;
   /** The head's buttons: what asks nothing first. */
   plain: Operation[];
   /** The danger zone: what asks first and is not a main action. */
   danger: Operation[];
 }
 
+/** The ids drawn first for a sign-in state: Install, then the one sign-in action, if any. */
+const mainIds = (signIn: SignInState | undefined): readonly string[] => {
+  if (signIn === undefined) return MAIN_ACTIONS;
+  if (signIn === 'required') return ['install', LOGIN_ACTION];
+  if (signIn === 'verify') return ['install', VERIFY_ACTION];
+  return ['install'];
+};
+
 /**
  * Split the operations a person may run on a record, which `runnableBy`
- * already filtered by their grants.
+ * already filtered by their grants, by the record's sign-in state. With a
+ * state, Log in and Open verification page show only as the main action
+ * the state calls for, and Log in is `again` once the agent is signed in.
  */
-export function agentActions(operations: readonly Operation[]): AgentActions {
-  const main = MAIN_ACTIONS.flatMap((id) => operations.filter((one) => one.id === id));
+export function agentActions(operations: readonly Operation[], signIn?: SignInState): AgentActions {
+  const leading = mainIds(signIn);
+  const main = leading.flatMap((id) => operations.filter((one) => one.id === id));
   const code = operations.find((one) => one.id === CODE_ACTION);
-  const rest = operations.filter((one) => !MAIN_ACTIONS.includes(one.id) && one.id !== CODE_ACTION);
+  const login = operations.find((one) => one.id === LOGIN_ACTION);
+  const again = signIn === 'verify' || signIn === 'ready' ? login : undefined;
+  // With a state, the sign-in operations are drawn only where the state puts them.
+  const placed = signIn === undefined ? [] : [LOGIN_ACTION, VERIFY_ACTION];
+  const rest = operations.filter((one) => !leading.includes(one.id) && one.id !== CODE_ACTION && !placed.includes(one.id));
   return {
     main,
     ...(code === undefined ? {} : { code }),
+    ...(again === undefined ? {} : { again }),
     plain: rest.filter((one) => one.confirmation === undefined),
     danger: rest.filter((one) => one.confirmation !== undefined),
   };
@@ -48,6 +81,38 @@ export function agentActions(operations: readonly Operation[]): AgentActions {
 
 /** The operations an agent's menu offers: every one but the code, which only its page takes. */
 export const menuOperations = (operations: readonly Operation[]): Operation[] => operations.filter((one) => one.id !== CODE_ACTION);
+
+/** An agent's menu, in order: the main actions, then Sign in again, then the rest. */
+export interface AgentMenu {
+  main: Operation[];
+  again?: Operation;
+  rest: Operation[];
+}
+
+/** The menu of a row in the agents list, from the operations a person may run and the row's sign-in state. */
+export function agentMenu(operations: readonly Operation[], signIn?: SignInState): AgentMenu {
+  const split = agentActions(operations, signIn);
+  // A row with no state keeps today's menu: every operation but the code after the main ones.
+  const rest = signIn === undefined
+    ? menuOperations(operations).filter((one) => !split.main.includes(one))
+    : [...split.plain, ...split.danger];
+  return { main: split.main, ...(split.again === undefined ? {} : { again: split.again }), rest };
+}
+
+/**
+ * The menu items of a row in the agents list. Install and the sign-in action
+ * lead; Sign in again opens the last group, out of red, before the rest.
+ */
+export function agentMenuItems(scena: Scena, place: OperationPlace, operations: readonly Operation[], signIn?: SignInState): PickerAction[] {
+  const { main, again, rest } = agentMenu(operations, signIn);
+  const first = [...main, ...(again === undefined ? [] : [again])];
+  return operationItems(scena, place, [...first, ...rest], first.map((one) => one.id), (operation) => runAgentOperation(scena, place, operation))
+    .map((item, at) => {
+      if (at < main.length) return item;
+      if (at === main.length && again !== undefined) return { ...item, title: translate('agents/signIn/again'), group: 'more' };
+      return { ...item, group: 'more' };
+    });
+}
 
 type Bag = Record<string, unknown>;
 
@@ -63,11 +128,31 @@ export function settleAnswer(host: string, answer: unknown): void {
   settleProgress(host, token, held.ok, typeof held.output === 'string' ? held.output : undefined);
 }
 
-/** Run one of an agent's operations through `runOperation`, and act on its answer: a sign-in's link and terminal are kept for its page. */
+/**
+ * Act on a `verify` answer: open its `https:` page in the person's own
+ * browser, or say that the account is verified, or that there is no page to
+ * open. The link is opened and dropped; nothing keeps it.
+ */
+export function actOnVerify(answer: unknown, open?: (url: string, features: string) => unknown): void {
+  const read = verifyAnswer(answer);
+  if (read.verified) {
+    done(translate('agents/verify/verified'));
+    return;
+  }
+  if (read.link !== undefined && (open === undefined ? openSignInPage(read.link) : openSignInPage(read.link, open))) return;
+  warn(translate('agents/verify/noPage'));
+}
+
+/**
+ * Run one of an agent's operations through `runOperation`, and act on its
+ * answer: a sign-in's link and terminal are kept for its page, and a
+ * verification's page is opened.
+ */
 export async function runAgentOperation(scena: Scena, place: OperationPlace, operation: Operation): Promise<unknown> {
   const answer = await runOperation(scena, place, operation);
   if (answer === undefined) return undefined;
-  if (operation.id === 'login' && place.target !== undefined) noteSignInAnswer(scena.store, place.host, place.target, answer);
+  if (operation.id === VERIFY_ACTION) actOnVerify(answer);
+  if (operation.id === LOGIN_ACTION && place.target !== undefined) noteSignInAnswer(scena.store, place.host, place.target, answer);
   settleAnswer(place.host, answer);
   return answer;
 }

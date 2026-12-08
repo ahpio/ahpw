@@ -173,6 +173,42 @@ function hiddenConfig(config: Bag): Bag {
   return Object.fromEntries(Object.entries(config).map(([field, value]) => [field, typeof value === 'string' && value !== '' ? HIDDEN : value]));
 }
 
+/** What the log shows in place of a link's query and fragment. */
+const REDACTED = '<redacted>';
+
+/** The keys a page link is sent under: a sign-in's or a verification's answer, and a frame's or a chat error's `_meta`. */
+const LINK_KEYS = new Set(['link', 'x-ahpd.link']);
+
+/**
+ * A page link as the log keeps it: its origin and path, with the query and
+ * the fragment replaced, as ahpd's `--wire` capture writes it. A sign-in's or
+ * a verification's link holds a value tied to an account there. A value that
+ * is not an address is left as it is.
+ */
+export function redactedLink(value: string): string {
+  let url: URL;
+  try { url = new URL(value); } catch { return value; }
+  if (url.search === '' && url.hash === '') return value;
+  return `${url.origin}${url.pathname}?${REDACTED}`;
+}
+
+/** A value with every link under `LINK_KEYS` redacted, wherever it sits; the same value when none changed. */
+function withoutLinks(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const next = value.map(withoutLinks);
+    return next.some((one, at) => one !== value[at]) ? next : value;
+  }
+  if (typeof value !== 'object' || value === null) return value;
+  let changed = false;
+  const next: Bag = {};
+  for (const [key, one] of Object.entries(value as Bag)) {
+    const shown = LINK_KEYS.has(key) && typeof one === 'string' ? redactedLink(one) : withoutLinks(one);
+    if (shown !== one) changed = true;
+    next[key] = shown;
+  }
+  return changed ? next : value;
+}
+
 /**
  * A frame with its credentials masked, or the frame itself when it carries
  * none, since the log is readable by anyone at the screen. `authenticate`
@@ -180,9 +216,11 @@ function hiddenConfig(config: Bag): Bag {
  * send a typed key in `params.config`, and `signin-finish` sends the code the
  * provider showed in `params.code`. An agent's sign-in sends its code in
  * `params.code` of `x-ahpd/agents/loginCode`, or as the whole `input` of an
- * `x-ahpd/invokeOperation` of `loginCode`.
+ * `x-ahpd/invokeOperation` of `loginCode`. A page link under a `link` or
+ * `x-ahpd.link` key, anywhere in the frame, loses its query and fragment.
  */
-function masked(frame: Bag): Bag {
+function masked(sent: Bag): Bag {
+  const frame = withoutLinks(sent) as Bag;
   const params = bag(frame.params);
   if (frame.method === 'authenticate' && typeof params.token === 'string') return { ...frame, params: { ...params, token: HIDDEN } };
   if ((frame.method === CONNECTORS.signinFinish || frame.method === AGENT_LOGIN_CODE) && params.code !== undefined) return { ...frame, params: { ...params, code: HIDDEN } };

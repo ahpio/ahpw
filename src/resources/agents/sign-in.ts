@@ -56,7 +56,7 @@ export function signInLink(value: unknown): string | undefined {
 }
 
 /**
- * Open a sign-in link in the person's own browser, in a new tab that cannot
+ * Open a sign-in or a verification link in the person's own browser, in a new tab that cannot
  * reach back to this page or learn it from the referrer, through `openSite`,
  * as every page outside ahpw opens: a site the browser does not trust yet is
  * asked about first. A link that is not `https:` opens nothing. Answers
@@ -67,6 +67,23 @@ export function openSignInPage(link: unknown, open: (url: string, features: stri
   if (kept === undefined) return false;
   void open(kept, 'noopener,noreferrer');
   return true;
+}
+
+/** What a `verify` answer says: whether the account is verified, and the page to verify it on, `https:` only. */
+export interface VerifyAnswer {
+  verified: boolean;
+  link?: string;
+}
+
+/**
+ * Read a `verify` answer, `{ verified, link?, row }`. A link that is not
+ * `https:` is no link. A verified account has no page to open.
+ */
+export function verifyAnswer(answer: unknown): VerifyAnswer {
+  const said = typeof answer === 'object' && answer !== null ? answer as Record<string, unknown> : {};
+  if (said.verified === true) return { verified: true };
+  const link = signInLink(said.link);
+  return { verified: false, ...(link === undefined ? {} : { link }) };
 }
 
 /** The sign-ins with what one frame says; the same object when the frame is not a sign-in's. */

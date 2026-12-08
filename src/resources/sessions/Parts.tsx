@@ -16,6 +16,7 @@ import { failed } from '../../shell/notify/index.js';
 import { CopyButton } from '../../ui/control/CopyButton.js';
 import { useAsks } from '../agent-tools/asks.js';
 import { ClientAsk } from './ClientAsk.js';
+import { TurnError } from './TurnError.js';
 import { Confirm } from './Confirm.js';
 import { InputRequest } from './Question.js';
 import { durationOf, fileOf, inputText, kindOf, lineOf, MOVE_CALL, movableOf, outcomeOf, outputOf, segmentsOf, type Outcome, type Output, type ToolKind } from './tool.js';
@@ -255,7 +256,7 @@ export const Part = memo(function Part({ part, send, live, turnId }: { part: Res
     case 'inputRequest':
       return 'request' in part ? <InputRequest request={part.request} send={send} live={live} response={'response' in part && part.response !== undefined ? String(part.response) : undefined} /> : null;
     case 'error':
-      return <Alert tone="danger" message={'error' in part && part.error.message !== '' ? part.error.message : t('sessions/tool/agentError')} />;
+      return <TurnError {...('error' in part ? { error: part.error } : {})} />;
     case 'systemNotification':
       return <Note>{'content' in part ? textOf(part.content as string) : ''}</Note>;
     default:

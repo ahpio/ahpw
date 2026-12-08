@@ -61,6 +61,24 @@ On ahpd 0.17 or later, an agent can install its program and sign in from its pag
 
 Each button asks the host's question first, and is off while it runs. They are the first rows of the agent's menu in the list too. **Remove** stays in **Settings**.
 
+### One sign-in action at a time
+
+A host that says where an agent's sign-in is shows one sign-in action on the agent's page, beside its state:
+
+| Sign-in | The page shows |
+|---|---|
+| Needs a sign-in, or not checked yet | **Log in** |
+| Signed in, but the account waits on a verification | **Open verification page** |
+| Ready | No sign-in action |
+
+Once the agent is signed in, **Sign in again** is in the agent's menu in the list, in its last group. It runs the same sign-in as **Log in**. A host that does not say where the sign-in is shows **Log in** as before.
+
+**Open verification page** asks the host for the page where the account is verified, with no question first, and opens it in a new tab of your browser. ahpw opens only an `https:` page and keeps it nowhere; the page's log shows its address without the query. If the account is already verified, a notification says so. If the host names no page, a notification says there is none to open.
+
+A chat whose turn stops because the account waits on a verification ends with the host's message and **Open verification page**, which opens the same page the same way.
+
+When a sign-in ends well, the page shows the agent's models, state and alerts as the host reads them again, with no reload.
+
 While an install or a sign-in runs, a notification says what it is doing, with the last line the program wrote. **Open terminal** opens the terminal it runs in, which only you can see. When it ends, the notification says how, and goes by itself a moment later. A failed install folds what it wrote under **Show details**.
 
 While the agent signs in, its page shows a box under the head:

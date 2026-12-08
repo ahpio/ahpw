@@ -104,6 +104,20 @@ export async function invokeOperation(host: string, channel: string, operation: 
   return await hostBridge(host).request(INVOKE_OPERATION as never, invokeParams(channel, operation, target, input) as never);
 }
 
+/**
+ * The operations that only read, by channel: running one changes nothing on
+ * the host, so ahpw asks nothing before it unless the host gives it a
+ * `confirmation`. The wire names no such flag, so ahpw keeps the list; an
+ * operation not on it asks first, as every action does.
+ */
+export const READ_ONLY: Readonly<Record<string, readonly string[]>> = {
+  // Reads an agent's verification page again; the answer is the page to open.
+  'x-ahpd-agents://': ['verify'],
+};
+
+/** Whether an operation on `channel` only reads, as `READ_ONLY` lists it. */
+export const readsOnly = (channel: string, operation: Operation): boolean => READ_ONLY[channel]?.includes(operation.id) === true;
+
 /** Ask the operation's own question, when it has one; true when there is none. */
 export async function askFirst(operation: Operation): Promise<boolean> {
   const question = textOf(operation.confirmation);

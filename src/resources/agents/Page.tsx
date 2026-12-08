@@ -85,7 +85,8 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
   // A host that lists the agents' operations draws a record's buttons from them; an older host gets ahpw's own.
   const operations = record === undefined || records?.operations === undefined ? undefined : runnableBy(rowOperations(records, record), grants);
   const place = record === undefined ? undefined : { host, channel: AGENTS.channel, target: record.id, held: record as unknown as Record<string, unknown> };
-  const actions = operations === undefined ? undefined : agentActions(operations);
+  // The row's sign-in state picks the one sign-in action the page shows; Sign in again is in the row's menu.
+  const actions = operations === undefined ? undefined : agentActions(operations, record?.signIn);
   // Install and Log in show once: on the standby notice when the page shows one, else in the head.
   const standby = agent.status === 'standby' && record !== undefined && record.state !== 'failed';
   const main = actions === undefined || place === undefined
@@ -136,7 +137,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
             </>
           )}
         />
-        {actions !== undefined && place !== undefined ? <OperationButtons place={place} operations={actions.plain}>{standby ? null : main}{newSession}</OperationButtons> : (
+        {actions !== undefined && place !== undefined ? <OperationButtons place={place} operations={actions.plain} run={(operation) => runAgentOperation(scena, place, operation)}>{standby ? null : main}{newSession}</OperationButtons> : (
           <PageActions>
             {record === undefined ? null : agentModes(offers, record, grants).map((mode) => (
               <Button key={mode} label={t(`agents/actions/${mode}`)} {...said(offers.described[AGENTS[mode]])} onClick={() => void setMode(host, record, mode)} />
