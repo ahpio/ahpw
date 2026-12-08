@@ -3287,7 +3287,8 @@
       "incompatible": "Incompatible",
       "unconfigured": "Unconfigured",
       "ready": "Ready",
-      "disabled": "Disabled"
+      "disabled": "Disabled",
+      "waiting": "Waiting for a grant"
     },
     "categories": {
       "agent": "Agent",
@@ -3338,7 +3339,9 @@
       "confirmTitle": "Allow {title} to act on this host?",
       "confirmBody": "It asks for these permissions, which its entry does not give yet: {grants}. The host writes them into its entry and applies it. You can give only permissions you hold.",
       "allow": "Allow",
-      "failed": "Couldn't grant {title} its permissions"
+      "failed": "Couldn't grant {title} its permissions",
+      "asks": "{title} asks for: {grants}",
+      "asksShort": "Asks for: {grants}"
     },
     "remove": {
       "button": "Remove",

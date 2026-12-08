@@ -1,6 +1,6 @@
 ---
 title: A waiting grant shows on the page and in the list
-status: todo
+status: done
 depends: []
 layer: "resources plugins, i18n"
 refs:
@@ -55,3 +55,7 @@ A plugin with `ungranted` shows "<Plugin> asks for: <grants in words>" with Allo
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+- **Done 2026-12-08:** `mayManage` gates on the method and `plugin:install`, and `mayGrant` uses it. `GrantNotice` draws the words and Allow under the head. The badge and the row say "Waiting for a grant", and the row has its own group before Ready.
+- **Done 2026-12-08:** `withoutGrantLine` hides ahpd's grant line on the page and the row while `ungranted` is present. The row names the grants on a line of its own, in every state.
+- **Found:** the row's `asks` words take the whole entry, because the grant words need the host's catalog.

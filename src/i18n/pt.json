@@ -3287,7 +3287,8 @@
       "incompatible": "Incompatível",
       "unconfigured": "Sem configuração",
       "ready": "Pronto",
-      "disabled": "Desativado"
+      "disabled": "Desativado",
+      "waiting": "Aguardando uma permissão"
     },
     "categories": {
       "agent": "Agente",
@@ -3338,7 +3339,9 @@
       "confirmTitle": "Permitir que {title} aja neste host?",
       "confirmBody": "Ele pede estas permissões, que a entrada dele ainda não dá: {grants}. O host as escreve na entrada dele e o aplica. Você só pode dar permissões que tem.",
       "allow": "Permitir",
-      "failed": "Não foi possível conceder as permissões de {title}"
+      "failed": "Não foi possível conceder as permissões de {title}",
+      "asks": "{title} pede: {grants}",
+      "asksShort": "Pede: {grants}"
     },
     "remove": {
       "button": "Remover",

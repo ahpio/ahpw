@@ -4,9 +4,40 @@ import { entryKeyOf, listedRows, pluginRows, type PluginEntry, type RowWords } f
 
 const entry = (id: string, row: Partial<PluginRow>): PluginEntry => ({ host: 'h', hostName: 'dev', id, row: { spec: id, name: id, state: 'ready', ...row } });
 
-const WORDS: RowWords = { multi: false, state: (state) => state, loadFailed: 'Did not load', failing: 'Has errors', category: (category) => (category === '' ? 'Other' : category), menu: () => [] };
+const WORDS: RowWords = {
+  multi: false,
+  state: (state) => state,
+  loadFailed: 'Did not load',
+  failing: 'Has errors',
+  category: (category) => (category === '' ? 'Other' : category),
+  waiting: 'Waiting for a grant',
+  asks: (one) => `Asks for: ${(one.row.ungranted ?? []).join(', ')}`,
+  menu: () => [],
+};
 
 describe('pluginRows', () => {
+  it('lists a ready plugin that waits for a grant under its own group, before Ready, without ahpd\'s long line', () => {
+    const line = { level: 'error' as const, text: 'plugin webhook: its manifest asks for session:create, which its entry does not grant; allow them' };
+    const rows = pluginRows([
+      entry('fine', {}),
+      entry('webhook', { ungranted: ['session:create'], alerts: [line] }),
+      entry('off', { state: 'disabled' }),
+    ], 'state', WORDS);
+    expect(rows.map((one) => `${one.group?.label}:${one.title}`)).toEqual(['Waiting for a grant:webhook', 'ready:fine', 'disabled:off']);
+    const [waiting] = rows;
+    expect(waiting?.dot).toBe('attention');
+    expect(waiting?.dotLabel).toBe('Waiting for a grant');
+    expect(waiting?.lines).toEqual(['Asks for: session:create']);
+    expect(waiting?.tip).toBeUndefined();
+  });
+
+  it('keeps a plugin with a problem of its own in its state, and still names what it asks for', () => {
+    const [row] = pluginRows([entry('webhook', { state: 'unconfigured', ungranted: ['session:create'] })], 'state', WORDS);
+    expect(row?.group?.key).toBe('unconfigured');
+    expect(row?.dot).toBe('attention');
+    expect(row?.lines).toEqual(['Asks for: session:create']);
+  });
+
   it('carries the manifest\'s icons on its row', () => {
     const icons = [{ src: 'data:image/png;base64,AAAA' }];
     const rows = pluginRows([entry('drawn', { manifest: { icons } }), entry('plain', {})], 'state', WORDS);
