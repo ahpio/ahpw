@@ -1594,7 +1594,8 @@
       "sent": "Code sent. The sign-in ends once the program takes it.",
       "refused": "The code wasn't sent",
       "failed": "The sign-in to {name} failed",
-      "again": "Sign in again"
+      "again": "Sign in again",
+      "signOut": "Sign out"
     },
     "verify": {
       "verified": "The account is verified",
