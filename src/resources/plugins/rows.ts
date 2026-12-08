@@ -47,6 +47,8 @@ export interface RowWords {
   waiting: string;
   /** The line that names the grants a plugin asks for and its entry lacks. */
   asks: (entry: PluginEntry) => string;
+  /** The mark of a plugin whose list holds a newer version that fits the host, or nothing. */
+  newer?: (entry: PluginEntry) => string | undefined;
   menu: (entry: PluginEntry) => PickerAction[];
 }
 
@@ -105,7 +107,7 @@ export function pluginRows(entries: readonly PluginEntry[], by: PluginGrouping, 
       ...(row.manifest?.icons === undefined ? {} : { icons: row.manifest.icons }),
       emoji: EMOJIcon.hostPlugins,
       lines: [
-        [words.multi ? entry.hostName : undefined, title === entry.id ? undefined : entry.id, row.version, categories === '' ? undefined : categories]
+        [words.multi ? entry.hostName : undefined, title === entry.id ? undefined : entry.id, row.version, words.newer?.(entry), categories === '' ? undefined : categories]
           .filter((bit) => bit !== undefined).join(' \u{00B7} '),
         ...(row.problem === undefined ? [] : [row.problem]),
         ...((row.ungranted?.length ?? 0) === 0 ? [] : [words.asks(entry)]),

@@ -108,7 +108,7 @@ head Change version -> available versions (palette) -> changeVersion -> x-ahpd/p
 | --- | --- | --- |
 | [01 - A waiting grant shows on the page and list](task-01-a-waiting-grant-shows-on-page-and-list.md) | done | - |
 | [02 - Each granted grant has Remove](task-02-each-granted-grant-has-remove.md) | done | 01 |
-| [03 - Update and Change version](task-03-update-and-change-version.md) | todo | 01 |
+| [03 - Update and Change version](task-03-update-and-change-version.md) | done | 01 |
 | [04 - The docs say it](task-04-the-docs-say-it.md) | todo | 01, 02, 03 |
 
 ## Risks and tradeoffs
@@ -119,8 +119,8 @@ head Change version -> available versions (palette) -> changeVersion -> x-ahpd/p
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-12-08.
-- **Next action:** [task-03-update-and-change-version.md](task-03-update-and-change-version.md).
+- **Done so far:** tasks 01, 02 and 03, 2026-12-08.
+- **Next action:** [task-04-the-docs-say-it.md](task-04-the-docs-say-it.md).
 - **Open questions:** none.
 - **Watch out for:** `mayGrant` changes for every caller; Remove sends the grant as the entry writes it, not as `grantParts` splits it.
 

@@ -31,6 +31,12 @@ describe('pluginRows', () => {
     expect(waiting?.tip).toBeUndefined();
   });
 
+  it('marks a row whose list holds a newer version that fits, on its first line', () => {
+    const words = { ...WORDS, newer: (one: PluginEntry) => (one.id === 'web' ? '0.10.2 available' : undefined) };
+    const rows = pluginRows([entry('web', { version: '0.9.0' }), entry('bot', { version: '1.0.0' })], 'state', words);
+    expect(rows.map((one) => one.lines[0])).toEqual(['1.0.0', '0.9.0 \u{00B7} 0.10.2 available']);
+  });
+
   it('keeps a plugin with a problem of its own in its state, and still names what it asks for', () => {
     const [row] = pluginRows([entry('webhook', { state: 'unconfigured', ungranted: ['session:create'] })], 'state', WORDS);
     expect(row?.group?.key).toBe('unconfigured');

@@ -15,7 +15,9 @@ import { mayRestart } from '../../bridges/restart.js';
 import { RESTART_HOST } from '../host/restart.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList } from '../../shell/explorer/ExplorerList.js';
-import { installListed, mayInstall, mayList, mayReload, mayToggle, reloadOne, saidOf, toggleMethod, togglePlugin } from './actions.js';
+import { installListed, mayChangeVersion, mayInstall, mayList, mayReload, mayToggle, mayUpdate, reloadOne, saidOf, toggleMethod, togglePlugin, updateOne } from './actions.js';
+import { openVersions } from './open-versions.js';
+import { newerFitting, versionsEntry } from './versions.js';
 import { entryKeyOf, KNOWN_CATEGORIES, listedKey, listedRows, NO_CATEGORY, pluginRows, type ListedEntry, type PluginEntry, type PluginGrouping } from './rows.js';
 import { grantsInWords } from './permissions.js';
 import { ACTIVE_LISTED, ACTIVE_PLUGIN, INSTALLING, installKey, PLUGINS_GROUP } from './state.js';
@@ -69,8 +71,14 @@ export default function PluginsExplorer(): ReactElement {
 
   const rows = useMemo(() => {
     const entries: PluginEntry[] = hosts.flatMap((host, at) => (states[at]?.records ?? []).map(({ id, record }) => ({ host, hostName: hostName(host), id, row: record })));
+    // The list entry each installed plugin's versions come from, when a list holds it.
+    const versioned = (host: string, id: string): ListedPlugin | undefined => versionsEntry(listed[host] ?? [], id);
     const menu = ({ host, id, row }: PluginEntry): PickerAction[] => {
       const held = offers[hosts.indexOf(host)] ?? NO_OFFERS;
+      const own = grants[hosts.indexOf(host)] ?? [];
+      const title = row.title ?? id;
+      const entry = versioned(host, id);
+      const restartable = mayRestart(held);
       return [
         { title: t('plugins/actions/open'), onSelect: (picker) => { picker.closeMenu(); open(refKey(host, id)); } },
         ...(mayToggle(held, grants[hosts.indexOf(host)] ?? [], row) ? [{
@@ -85,7 +93,23 @@ export default function PluginsExplorer(): ReactElement {
           onSelect: (picker: { closeMenu: () => void }) => { picker.closeMenu(); void reloadOne(host, id); },
           ...tooltip(saidOf(held, PLUGINS.reload)),
         }] : []),
+        ...(mayUpdate(held, own, row) ? [{
+          title: t('plugins/versions/update'),
+          group: 'versions',
+          onSelect: (picker: { closeMenu: () => void }) => { picker.closeMenu(); void updateOne(host, id, title, restartable); },
+          ...tooltip(saidOf(held, PLUGINS.update)),
+        }] : []),
+        ...(entry !== undefined && mayChangeVersion(held, own, row, entry) ? [{
+          title: t('plugins/versions/change'),
+          group: 'versions',
+          onSelect: (picker: { closeMenu: () => void }) => { picker.closeMenu(); openVersions(scena, host, id, title, entry, row.version, restartable); },
+        }] : []),
       ];
+    };
+    const newer = ({ host, id, row }: PluginEntry): string | undefined => {
+      const entry = versioned(host, id);
+      const version = entry === undefined ? undefined : newerFitting(entry, entry.installed?.version ?? row.version);
+      return version === undefined ? undefined : t('plugins/versions/newer', { version });
     };
     return pluginRows(entries, grouping, {
       multi,
@@ -94,11 +118,12 @@ export default function PluginsExplorer(): ReactElement {
       failing: t('plugins/page/failing'),
       category: (category) => categoryWord(t, category),
       waiting: t('plugins/states/waiting'),
+      newer,
       asks: (entry) => t('plugins/grant/asksShort', { grants: grantsInWords(entry.row.ungranted, (offers[hosts.indexOf(entry.host)] ?? NO_OFFERS).catalog ?? {}) }),
       menu,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosts, states, offers, grants, hostName, grouping, t]);
+  }, [hosts, states, offers, grants, hostName, grouping, listed, t]);
 
   const listedEntries: ListedEntry[] = useMemo(
     () => listing.flatMap((host) => (listed[host] ?? []).map((plugin) => ({ host, hostName: hostName(host), plugin }))),

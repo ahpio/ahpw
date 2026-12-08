@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RootState } from '@microsoft/agent-host-protocol';
 import { NO_OFFERS } from './offers.js';
-import { availablePlugins, disablePlugin, enablePlugin, grantPlugin, revokePlugin, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, reloadPlugin, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
+import { availablePlugins, disablePlugin, enablePlugin, grantPlugin, revokePlugin, updatePlugin, sourceOfSpec, installedFiles, installPlugin, PLUGINS, pluginDetails, pluginsReducer, reloadPlugin, removePlugin, restartNeeded, servesPlugins, specEnabled, writePlugin, type PluginRow } from './plugins.js';
 
 const request = vi.hoisted(() => vi.fn());
 
@@ -76,6 +76,22 @@ describe('install, write and remove', () => {
     await expect(revokePlugin('h', 'webhook', ['bot:read'])).resolves.toEqual({ id: 'webhook', revoked: ['bot:read'], restart: false, ungranted: [] });
     request.mockResolvedValue(null);
     await expect(revokePlugin('h', 'webhook', ['bot:read'])).rejects.toThrow(/answered no plugin/);
+  });
+
+  it('update sends the id and reads where it moved, or that nothing moved', async () => {
+    request.mockResolvedValue({ id: 'web', from: '0.9.0', to: '0.10.2', restart: true });
+    await expect(updatePlugin('h', 'web')).resolves.toEqual({ id: 'web', from: '0.9.0', to: '0.10.2', restart: true });
+    expect(request).toHaveBeenLastCalledWith(PLUGINS.update, { id: 'web' });
+    request.mockResolvedValue({ id: 'web' });
+    await expect(updatePlugin('h', 'web')).resolves.toEqual({ id: 'web', restart: false });
+    request.mockResolvedValue(null);
+    await expect(updatePlugin('h', 'web')).rejects.toThrow(/answered no plugin/);
+  });
+
+  it('reads the module an entry names, as source or as an older name', () => {
+    expect(sourceOfSpec('@ahpd/web')).toBe('@ahpd/web');
+    expect(sourceOfSpec({ source: './bot' })).toBe('./bot');
+    expect(sourceOfSpec({ name: '@ahpd/bot' })).toBe('@ahpd/bot');
   });
 
   it('write sends the id and both files as given', async () => {
