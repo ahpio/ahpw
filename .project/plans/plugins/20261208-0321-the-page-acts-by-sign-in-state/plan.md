@@ -121,9 +121,9 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Final verification checklist
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm test` passes.
-- [ ] `pnpm build` passes.
-- [ ] Each link rule has a test: `https:` only, never kept, never logged with its query.
-- [ ] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
+- [x] `pnpm typecheck` passes.
+- [x] `pnpm test` passes.
+- [x] `pnpm build` passes.
+- [x] Each link rule has a test: `https:` only, never kept, never logged with its query.
+- [x] `scripts/lint-prose.mjs` passes on this plan's folder, or each finding is kept on purpose.
 - [ ] Each state checked by hand on a host with the matching ahpd change.
