@@ -1,7 +1,7 @@
 import type { Disposable, Scena } from '@softov/scena/types';
 import { ACTIVE_SESSION, type ActiveSession } from './state.js';
 
-/** The mount key of a session's tab in `main`: `session:<host>:<resource>`. */
+/** The mount key of a session's tab: `session:<host>:<resource>`. */
 export const sessionKey = (host: string, resource: string): string => `session:${host}:${resource}`;
 
 /**
