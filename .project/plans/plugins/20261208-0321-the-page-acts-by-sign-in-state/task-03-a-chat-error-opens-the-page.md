@@ -1,6 +1,6 @@
 ---
 title: A chat error opens the verification page
-status: todo
+status: done
 depends: [task-02-verify-opens-its-page.md]
 layer: "resources sessions"
 refs:
@@ -37,3 +37,5 @@ A turn that ends with `errorType: 'authRequired'` and an `https:` `_meta["x-ahpd
 - `pnpm typecheck` and `pnpm test` pass.
 
 ## Resume
+
+Done 2026-12-08. The button sits inside the alert after the message, as a link button. The bot chat draws its errors as text in `bots/chat/mark.ts` and offers no link.

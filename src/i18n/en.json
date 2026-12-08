@@ -2433,6 +2433,9 @@
         "off": "Off",
         "on": "On"
       }
+    },
+    "error": {
+      "openVerification": "Open verification page"
     }
   },
   "host": {

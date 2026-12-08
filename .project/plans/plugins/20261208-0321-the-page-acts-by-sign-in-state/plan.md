@@ -102,7 +102,7 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 | --- | --- | --- |
 | [01 - one-sign-in-action-by-state](task-01-one-sign-in-action-by-state.md) | done | - |
 | [02 - verify-opens-its-page](task-02-verify-opens-its-page.md) | done | 01 |
-| [03 - a-chat-error-opens-the-page](task-03-a-chat-error-opens-the-page.md) | todo | 02 |
+| [03 - a-chat-error-opens-the-page](task-03-a-chat-error-opens-the-page.md) | done | 02 |
 | [04 - the-page-redraws-after-a-login](task-04-the-page-redraws-after-a-login.md) | todo | 01 |
 | [05 - the-docs-say-it](task-05-the-docs-say-it.md) | todo | 01, 02, 03, 04 |
 
@@ -114,8 +114,8 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-12-08.
-- **Next action:** [task-03-a-chat-error-opens-the-page.md](task-03-a-chat-error-opens-the-page.md).
+- **Done so far:** tasks 01 to 03, 2026-12-08.
+- **Next action:** [task-04-the-page-redraws-after-a-login.md](task-04-the-page-redraws-after-a-login.md).
 - **Open questions:** none.
 - **Watch out for:** the verification link never goes in the store, React state, a log line or an error text.
 
