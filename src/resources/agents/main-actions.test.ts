@@ -4,7 +4,7 @@ import type { Operation } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { operationItems } from '../operations/run.js';
 import { createScena } from '@softov/scena/core';
-import { agentActions, agentMenu, agentMenuItems, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
+import { agentActions, agentMenu, agentMenuItems, agentPageMenuItems, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
 import { SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 
 const { confirm, failed, done, warn, request, settleProgress, openSite } = vi.hoisted(() => ({
@@ -155,6 +155,51 @@ describe('agentMenu', () => {
 
   it("keeps today's menu for a row that says no state, and never the code", () => {
     expect(titles(agentMenu(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'verify', 'remove'] });
+  });
+});
+
+describe('agentPageMenuItems', () => {
+  const titles = (items: ReturnType<typeof agentPageMenuItems>): string[] => (items as Item[]).map((one) => one.title);
+
+  it("holds the row menu without its main actions and danger operations, and never Open", () => {
+    // The row's menu adds Open and New session outside `agentMenuItems`; the page is already open, so this menu starts from the split.
+    const row = (agentMenuItems(scena, place, WITH_LOGOUT, 'ready') as Item[]).map((one) => one.title);
+    const page = titles(agentPageMenuItems(scena, place, WITH_LOGOUT, 'ready'));
+    expect(row).toEqual(['install', 'Sign in again', 'Sign out', 'pause', 'check', 'remove']);
+    expect(page).toEqual(['Sign in again', 'Sign out', 'pause', 'check']);
+    expect(page).toEqual(row.filter((title) => title !== 'install' && title !== 'remove'));
+    expect(new Set(page).size).toBe(page.length);
+  });
+
+  it('leads with Sign in again and Sign out, out of red, and keeps the rest in the last group', () => {
+    const items = agentPageMenuItems(scena, place, WITH_LOGOUT, 'verify') as Item[];
+    expect(items.map((one) => one.title)).toEqual(['Sign in again', 'Sign out', 'pause', 'check']);
+    expect(items[0]).toMatchObject({ group: 'more' });
+    expect(items[0]).not.toHaveProperty('color');
+    expect(items[1]).toMatchObject({ group: 'more' });
+    expect(items[1]).not.toHaveProperty('color');
+  });
+
+  it('shows Sign out only while the row offers logout and the person may run it', () => {
+    const noLogout = WITH_LOGOUT.filter((one) => one.id !== 'logout');
+    expect(titles(agentPageMenuItems(scena, place, noLogout, 'ready'))).not.toContain('Sign out');
+    const noGrant = runnableBy(WITH_LOGOUT, ['agent:put', 'agent:remove']);
+    expect(titles(agentPageMenuItems(scena, place, noGrant, 'ready'))).not.toContain('Sign out');
+    expect(titles(agentPageMenuItems(scena, place, noGrant, 'ready'))).not.toContain('Sign in again');
+    const configOnly = runnableBy(WITH_LOGOUT, ['config:change']);
+    expect(titles(agentPageMenuItems(scena, place, configOnly, 'ready'))).toContain('Sign out');
+  });
+
+  it("asks the host's confirmation first, then sends logout from the page's menu", async () => {
+    const items = agentPageMenuItems(scena, place, WITH_LOGOUT, 'ready') as (Item & { onSelect: (menu: { closeMenu: () => void }) => void })[];
+    const item = items.find((one) => one.title === 'Sign out')!;
+    const closeMenu = vi.fn();
+    confirm.mockResolvedValue(true);
+    request.mockResolvedValue({ row: { id: 'mine', signIn: 'required' } });
+    item.onSelect({ closeMenu });
+    expect(closeMenu).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(request).toHaveBeenCalledWith('x-ahpd/invokeOperation', { channel: 'x-ahpd-agents://', operationId: 'logout', target: { id: 'mine' } }));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ body: "Sign this agent's program out on this host?", tone: 'danger' }));
   });
 });
 

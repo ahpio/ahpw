@@ -1515,6 +1515,7 @@
       "optional": "Optional",
       "overview": "Overview",
       "settings": "Settings",
+      "menu": "More actions",
       "standby": {
         "unavailable": "The {engine} engine isn't loaded, so this agent isn't available.",
         "invalid": "These settings don't match the {engine} engine, so this agent isn't available.",
