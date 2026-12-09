@@ -1,7 +1,7 @@
 ---
 title: The session views follow the last focused session
 domain: sessions
-status: active
+status: built
 priority: medium
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -80,8 +80,8 @@ pointer in a session page -> surfaces.focus(key) -> the same path
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, on 2026-12-08.
-- **Next action:** none. The plan stays active by Softov's instruction.
+- **Done so far:** tasks 01 and 02, on 2026-12-08. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** `sessionOfKey` must answer null for a view key such as `session:mcp`.
 

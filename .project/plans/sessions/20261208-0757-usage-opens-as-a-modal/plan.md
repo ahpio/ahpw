@@ -1,7 +1,7 @@
 ---
 title: Usage opens as a modal for its session
 domain: sessions
-status: active
+status: built
 priority: medium
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -84,8 +84,8 @@ context ring or header's Usage item -> SessionView's openUsage -> usageOpen
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02 on 2026-12-08. The dialog is portaled and named for its session, and the docs and changelog record it.
-- **Next action:** none. The plan stays active until Softov checks it in the Spatial layout.
+- **Done so far:** tasks 01 and 02 on 2026-12-08. The dialog is portaled and named for its session, and the docs and changelog record it. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** the open state is already per session, so do not add a new shared store for it. Fix the containing element and make the title name the session.
 
