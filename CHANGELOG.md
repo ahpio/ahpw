@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **ahpw builds against `@softov/scena` 0.10.2.** ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **ahpw builds against `@softov/scena` 0.10.3**, whose stack headers have no background of their own and show a grab cursor. ([#178](https://github.com/ahpio/ahpw/pull/178))
 - **ahpw builds against `@softov/scena` 0.10.4**, whose forms draw a field that is only a `oneOf` or `anyOf` as a union with its picker, even with an object first, where it said "No parameters defined." ([#180](https://github.com/ahpio/ahpw/pull/180))
+- **ahpw builds against `@softov/scena` 0.10.5**, whose menus, context menus and popovers close on any press or focus outside them, on typing elsewhere, on Escape and when the window loses focus, where a click into a composer or a control that stopped the press left one open. ([#190](https://github.com/ahpio/ahpw/pull/190))
 - **A click on a toast hides it**, but not a click on its buttons or one that ends a selection, so its text still copies. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A page's tab row scrolls sideways with the wheel**, as an agent's page's. ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **A session on screen raises no toast** when it starts waiting for you, in any group of main or the right sidebar, not only the focused one. ([#177](https://github.com/ahpio/ahpw/pull/177))
