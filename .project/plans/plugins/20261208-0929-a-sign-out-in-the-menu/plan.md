@@ -1,7 +1,7 @@
 ---
 title: Sign out in the menu
 domain: plugins
-status: active
+status: built
 priority: medium
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -89,8 +89,8 @@ row.operations with logout -> runnableBy(grants) -> agentMenu (signOut) -> agent
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-12-08.
-- **Next action:** Softov's review of the branch on a host with the matching ahpd change.
+- **Done so far:** tasks 01 and 02, 2026-12-08. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** keep `logout` out of both page placements, and keep its menu item out of red by treating it as a leading operation.
 
