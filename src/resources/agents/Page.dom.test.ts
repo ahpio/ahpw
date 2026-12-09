@@ -28,6 +28,7 @@ const op = (id: string, more: Partial<Operation> = {}): Operation => ({ id, kind
 const OPERATIONS: Operation[] = [
   op('check', { label: 'Check' }),
   op('login', { label: 'Log in', confirmation: "Sign this agent's program in on this host?" }),
+  op('logout', { label: 'Sign out', confirmation: "Sign this agent's program out on this host?" }),
   op('verify', { label: 'Open verification page' }),
   op('remove', { label: 'Remove', confirmation: 'Remove this agent?' }),
 ];
@@ -120,5 +121,30 @@ describe('the agent page', () => {
     await render();
     expect(buttons()).toContain('Log in');
     expect(buttons()).toContain('Open verification page');
+  });
+
+  it("opens the row's menu from the head, with the secondary items once and no button they replace", async () => {
+    scena.store.set(ahpPaths(HOST).agents, [info(1)]);
+    await writeRow(row({ signIn: 'ready', operations: ['check', 'login', 'logout', 'remove'] }));
+    await render();
+    // Check moved from the head into the menu, so it is drawn once.
+    expect(buttons()).not.toContain('Check');
+    const more = [...container.querySelectorAll('button')].find((one) => (one.textContent ?? '') === '⋯');
+    expect(more).toBeDefined();
+    await act(async () => more!.click());
+    const items = [...document.querySelectorAll('.oo-action-list__title')].map((one) => one.textContent ?? '');
+    expect(items).toEqual(['Sign in again', 'Sign out', 'Check']);
+    expect(items).not.toContain('Log in');
+    expect(items).not.toContain('Remove');
+  });
+
+  it('shows no Sign out when the row does not offer logout', async () => {
+    scena.store.set(ahpPaths(HOST).agents, [info(1)]);
+    await writeRow(row({ signIn: 'ready', operations: ['check', 'login', 'remove'] }));
+    await render();
+    const more = [...container.querySelectorAll('button')].find((one) => (one.textContent ?? '') === '⋯');
+    await act(async () => more!.click());
+    const items = [...document.querySelectorAll('.oo-action-list__title')].map((one) => one.textContent ?? '');
+    expect(items).not.toContain('Sign out');
   });
 });

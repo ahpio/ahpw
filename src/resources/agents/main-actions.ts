@@ -113,12 +113,10 @@ export function agentMenu(operations: readonly Operation[], signIn?: SignInState
 }
 
 /**
- * The menu items of a row in the agents list. Install and the sign-in action
- * lead; Sign in again opens the last group, out of red, with Sign out beside
- * it, before the rest.
+ * The items of a split agent menu: the main actions lead, Sign in again and
+ * Sign out follow, and the rest opens the last group, out of red.
  */
-export function agentMenuItems(scena: Scena, place: OperationPlace, operations: readonly Operation[], signIn?: SignInState): PickerAction[] {
-  const { main, again, signOut, rest } = agentMenu(operations, signIn);
+function menuItemsOf(scena: Scena, place: OperationPlace, { main, again, signOut, rest }: AgentMenu): PickerAction[] {
   const first = [...main, ...(again === undefined ? [] : [again]), ...(signOut === undefined ? [] : [signOut])];
   const all = [...first, ...rest];
   return operationItems(scena, place, all, first.map((one) => one.id), (operation) => runAgentOperation(scena, place, operation))
@@ -129,6 +127,30 @@ export function agentMenuItems(scena: Scena, place: OperationPlace, operations: 
       if (at < main.length) return item;
       return { ...item, group: 'more' };
     });
+}
+
+/**
+ * The menu items of a row in the agents list. Install and the sign-in action
+ * lead; Sign in again opens the last group, out of red, with Sign out beside
+ * it, before the rest.
+ */
+export function agentMenuItems(scena: Scena, place: OperationPlace, operations: readonly Operation[], signIn?: SignInState): PickerAction[] {
+  return menuItemsOf(scena, place, agentMenu(operations, signIn));
+}
+
+/**
+ * The menu items of an agent's page: Sign in again, Sign out and the row
+ * menu's plain operations. The main actions stay the head's buttons, and the
+ * danger operations stay in the Settings zone, so no operation is drawn twice.
+ */
+export function agentPageMenuItems(scena: Scena, place: OperationPlace, operations: readonly Operation[], signIn?: SignInState): PickerAction[] {
+  const menu = agentMenu(operations, signIn);
+  return menuItemsOf(scena, place, {
+    main: [],
+    ...(menu.again === undefined ? {} : { again: menu.again }),
+    ...(menu.signOut === undefined ? {} : { signOut: menu.signOut }),
+    rest: menu.rest.filter((one) => one.confirmation === undefined),
+  });
 }
 
 type Bag = Record<string, unknown>;
