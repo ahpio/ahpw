@@ -1515,6 +1515,7 @@
       "optional": "Opcional",
       "overview": "Resumen",
       "settings": "Ajustes",
+      "menu": "Más acciones",
       "standby": {
         "unavailable": "El motor {engine} no está cargado, así que este agente no está disponible.",
         "invalid": "Estos ajustes no coinciden con el motor {engine}, así que este agente no está disponible.",
