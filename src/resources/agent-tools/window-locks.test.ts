@@ -25,7 +25,14 @@ function channel(): () => Bus {
   };
 }
 
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
+/**
+ * Lets every message in flight arrive: a run of timer turns, not a span of time.
+ * A clock as coarse as Windows' can fire a 10 ms timer in the same pass as the
+ * first hop of a two-hop exchange, before the reply is delivered.
+ */
+const settle = async (): Promise<void> => {
+  for (let turn = 0; turn < 10; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+};
 const asLocks = (locks: unknown): LockManager => locks as LockManager;
 
 describe('the windows\' own locks', () => {
