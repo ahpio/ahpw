@@ -1,7 +1,7 @@
 ---
 title: A plugin's page allows, removes its grants and changes its version
 domain: plugins
-status: active
+status: built
 priority: high
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -119,8 +119,8 @@ head Change version -> available versions (palette) -> changeVersion -> x-ahpd/p
 
 ## Resume state
 
-- **Done so far:** tasks 01 to 04, 2026-12-08.
-- **Next action:** Softov's check by hand on an ahpd with #711; then `implemented.md` and `status: built` by whoever closes the plan.
+- **Done so far:** tasks 01 to 04, 2026-12-08. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** `mayGrant` changes for every caller; Remove sends the grant as the entry writes it, not as `grantParts` splits it.
 

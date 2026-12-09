@@ -1,7 +1,7 @@
 ---
 title: The page head has the row menu
 domain: plugins
-status: active
+status: built
 priority: medium
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -89,8 +89,8 @@ row.operations -> runnableBy(grants) -> agentPageMenuItems -> agentMenu -> Conte
 
 ## Resume state
 
-- **Done so far:** tasks 01 and 02, 2026-12-08. `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
-- **Next action:** Softov's review of the branch.
+- **Done so far:** tasks 01 and 02, 2026-12-08. `pnpm typecheck`, `pnpm test` and `pnpm build` pass. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** keep Remove in the Settings danger zone, and keep today's head for a row that sends no `signIn`.
 
