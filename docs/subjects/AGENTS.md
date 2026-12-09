@@ -28,7 +28,7 @@ Right-click a row for **Open** and **New session**. **New session** shows only f
 
 ## The page
 
-The head shows the status, **Needs sign-in** when the agent asks for it, and a **New session** button. A standby agent shows why it is not served. **Install** and **Log in** show in the head, or on that notice when the page shows one, as [Install and sign in](#install-and-sign-in) says.
+The head shows the status, **Needs sign-in** when the agent asks for it, and a **New session** button. A standby agent shows why it is not served. **Install** and **Log in** show in the head, or on that notice when the page shows one, as [Install and sign in](#install-and-sign-in) says. A host that sends the agent's sign-in state ends the head with a **⋯** menu, as [One sign-in action at a time](#one-sign-in-action-at-a-time) says.
 
 An agent with a record has two tabs, **Overview** and **Settings**. An agent with no record shows only the overview.
 
@@ -59,7 +59,7 @@ On ahpd 0.17 or later, an agent can install its program and sign in from its pag
 | **Install** | The agent's program is not installed on the host, and the agent ships an install line. The notice says "This agent's program isn't installed on this host". | Runs the vendor's install line on the host, then checks the agent again. |
 | **Log in** | The agent's program is found, and its row names a sign-in, such as Antigravity. | Runs the program's sign-in on the host, as the daemon's user, so every session of the agent that uses no login connector is signed in. |
 
-Each button asks the host's question first, and is off while it runs. They are the first rows of the agent's menu in the list too. **Remove** stays in **Settings**.
+Each button asks the host's question first, and is off while it runs. They are the first rows of the agent's menu in the list, and the page's **⋯** menu leaves them to its buttons. **Remove** stays in **Settings**.
 
 ### One sign-in action at a time
 
@@ -71,9 +71,11 @@ A host that says where an agent's sign-in is shows one sign-in action on the age
 | Signed in, but the account waits on a verification | **Open verification page** |
 | Ready | No sign-in action |
 
-Once the agent is signed in, **Sign in again** is in the agent's menu in the list, in its last group. It runs the same sign-in as **Log in**. A host that does not say where the sign-in is shows **Log in** as before.
+Once the agent is signed in, **Sign in again** is in the agent's menu, in its last group. The menu is the page head's **⋯**, and the list row's right-click. It runs the same sign-in as **Log in**. A host that does not say where the sign-in is shows **Log in** and **Open verification page** in the head as before, with no **⋯** menu.
 
-**Sign out** sits beside **Sign in again** while the agent's program supports logout and the agent is signed in, ready or waiting on a verification. It needs `config:change`, asks the host's question first, and the agent's page shows **Log in** after it.
+**Sign out** sits beside **Sign in again** in both menus while the agent's program supports logout and the agent is signed in, ready or waiting on a verification. It needs `config:change`, asks the host's question first, and the agent's page shows **Log in** after it.
+
+The page's **⋯** menu holds the operations the head used to draw as buttons, such as **Pause**, **Disable** and **Check**, so each is drawn once. **Remove** stays in **Settings**.
 
 **Open verification page** asks the host for the page where the account is verified, with no question first, and opens it in a new tab of your browser. ahpw opens only an `https:` page and keeps it nowhere; the page's log shows its address without the query. If the account is already verified, a notification says so. If the host names no page, a notification says there is none to open.
 
