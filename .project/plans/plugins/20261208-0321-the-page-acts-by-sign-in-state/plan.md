@@ -1,7 +1,7 @@
 ---
 title: An agent's page acts by its sign-in state
 domain: plugins
-status: active
+status: built
 priority: high
 created: 2026-12-08
 revalidated: 2026-12-08
@@ -114,8 +114,8 @@ root/agentsChanged -> publishHost -> ahpPaths(host).agents -> page redraws model
 
 ## Resume state
 
-- **Done so far:** tasks 01 to 05, 2026-12-08.
-- **Next action:** Softov's review of the branch on a host with the matching ahpd change; then `implemented.md` and `status: built` by whoever closes the plan.
+- **Done so far:** tasks 01 to 05, 2026-12-08. Accepted as built by Softov on 2026-12-09.
+- **Next action:** none. The plan is built.
 - **Open questions:** none.
 - **Watch out for:** the verification link never goes in the store, React state, a log line or an error text.
 
