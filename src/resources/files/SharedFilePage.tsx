@@ -1,4 +1,4 @@
-import type { Extension } from '@codemirror/state';
+import { Compartment, type Extension } from '@codemirror/state';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { annotationsReducer, type AnnotationsState, type TextRange } from '@microsoft/agent-host-protocol';
@@ -36,8 +36,15 @@ const KIND_MARK: Partial<Record<PersonKind, string>> = { root: EMOJIcon.host, us
  * unlocks it in the person's save mode, which the `ui.fileSaveMode` setting
  * starts and the page changes for this file. A host that does not serve the
  * document calls `onPlain`, and the plain page takes over.
+ *
+ * A page with a `preview`, as Markdown's live preview, has a button that turns
+ * it off, so the text is read and edited as it is written, and on again.
  */
-export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra = [], alwaysWraps = false }: FilePageProps & { uri: string; onPlain: () => void; extra?: Extension[]; alwaysWraps?: boolean }): ReactElement {
+export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra = [], preview, pageSelection, alwaysWraps = false }: FilePageProps & {
+  uri: string; onPlain: () => void; extra?: Extension[]; preview?: Extension; alwaysWraps?: boolean;
+  /** A selection the browser holds inside the editor's drawn blocks, as a range of the text; the editor does not see it. */
+  pageSelection?: (view: EditorView, selection: Selection | null) => { from: number; to: number } | null;
+}): ReactElement {
   const { t } = useI18n();
   const scena = useScena();
   const [open, setOpen] = useState(false);
@@ -45,6 +52,9 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
   const [mode, setMode] = useState<SaveMode>(() => (FILE_SAVE_MODE.read(scena.store) === 'manual' ? 'manual' : 'live'));
   /** Whether the comments sit in a margin; folded away, one thread opens as a card by its line. */
   const [shown, setShown] = useState(() => FILE_COMMENTS.read(scena.store) === 'shown');
+  /** Whether the preview is off, and the text shows as it is written. */
+  const [source, setSource] = useState(false);
+  const [previewSlot] = useState(() => new Compartment());
   /** Whether long lines wrap; a page that always wraps, as the Markdown preview, has no ↵. */
   const [wrap, setWrap] = useWrap();
   /** What a click in the text away from a comment does: close the card, while the comments are folded away. */
@@ -97,6 +107,7 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
       },
     }),
     ...extra,
+    preview === undefined ? [] : previewSlot.of(preview),
   ]);
 
   useEffect(() => {
@@ -132,6 +143,9 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
   }, [host, uri]);
 
   useEffect(() => { doc.current?.setMode(mode); }, [mode]);
+  useEffect(() => {
+    if (preview !== undefined) view.current?.dispatch({ effects: previewSlot.reconfigure(source ? [] : preview) });
+  }, [source, preview, previewSlot]);
   // Everyone sees who is editing, not only reading.
   useEffect(() => { doc.current?.setEditing(!locked); }, [locked, open]);
 
@@ -172,10 +186,36 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
       const main = editor.state.selection.main;
       const box = body.current?.getBoundingClientRect();
       const at = main.empty || box === undefined ? null : editor.coordsAtPos(main.from);
+      fromPage.current = false;
       setSelection(at === null || box === undefined ? null : { range: rangeOf(main.from, main.to, editor), left: at.left - box.left, top: at.top - box.top });
     }
     if (update.docChanged || update.geometryChanged || update.viewportChanged) measure(editor);
   };
+  /*
+   * A selection inside a drawn block, as a table, is the browser's own: it is
+   * read here, and the add-comment button goes over its start.
+   */
+  const fromPage = useRef(false);
+  useEffect(() => {
+    const editor = view.current;
+    if (editor === null || !open || pageSelection === undefined) return undefined;
+    const changed = (): void => {
+      const box = body.current?.getBoundingClientRect();
+      const selected = document.getSelection();
+      const range = pageSelection(editor, selected);
+      if (range === null || box === undefined || selected === null) {
+        // Only a selection this set is cleared here; the editor's own comes through its updates.
+        if (fromPage.current) { fromPage.current = false; setSelection(null); }
+        return;
+      }
+      const at = selected.getRangeAt(0).getClientRects()[0] ?? selected.getRangeAt(0).getBoundingClientRect();
+      fromPage.current = true;
+      setSelection({ range: rangeOf(range.from, range.to, editor), left: at.left - box.left, top: at.top - box.top });
+    };
+    document.addEventListener('selectionchange', changed);
+    return () => { document.removeEventListener('selectionchange', changed); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pageSelection]);
   // The editor's scroll moves the threads with their lines.
   useEffect(() => {
     const editor = view.current;
@@ -323,7 +363,6 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
       </span>
       {locked ? (
         <>
-          <span className="web-file__state" title={t('files/shared/locked')} aria-label={t('files/shared/locked')}>{EMOJIcon.lock}</span>
           <Button variant="filled" shape="icon" title={t('files/shared/edit')} ariaLabel={t('files/shared/edit')} onClick={() => setLocked(false)}>{EMOJIcon.edit}</Button>
         </>
       ) : (
@@ -343,6 +382,11 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
           ) : null}
         </>
       )}
+      {preview === undefined ? null : (
+        <Button variant="subtle" shape="icon" pressed={source}
+          title={source ? t('files/shared/showPage') : t('files/shared/showSource')} ariaLabel={source ? t('files/shared/showPage') : t('files/shared/showSource')}
+          onClick={() => setSource((was) => !was)}>{source ? EMOJIcon.markdown : EMOJIcon.file}</Button>
+      )}
       {alwaysWraps ? null : <WrapButton wrap={wrap} onChange={setWrap} />}
       <Button variant="tool" pressed={shown}
         title={shown ? t('files/comments/hideAll') : t('files/comments/showAll')} ariaLabel={shown ? t('files/comments/hideAll') : t('files/comments/showAll')}
@@ -356,7 +400,8 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
       {refused === null ? null : <Alert tone="danger" title={t('files/shared/refused')} message={refused} />}
       {open ? null : <Spinner label={t('files/reading')} />}
       <div className="web-file__body web-file__body--editor web-file__body--comments" hidden={!open} ref={body}>
-        {selection === null || draft !== null ? null : (
+        {/* Comment on a selection while the comments are shown; with them folded away, a selection is only a selection. */}
+        {!shown || selection === null || draft !== null ? null : (
           <Button variant="filled" shape="icon" style={{ position: 'absolute', zIndex: 5, left: selection.left, top: Math.max(0, selection.top - 26) }}
             title={t('files/comments/add')} ariaLabel={t('files/comments/add')} onMouseDown={(event) => event.preventDefault()}
             onClick={() => { setFocused(null); setDraft(selection.range); setSelection(null); }}>{EMOJIcon.comment}</Button>

@@ -123,6 +123,16 @@ describe('the blocks drawn whole', () => {
   it('draws every block while the text is locked', () => {
     expect(blocks(stateOf(doc, doc.indexOf('A -->'), true))).toHaveLength(2);
   });
+
+  it('leaves a locked block\'s events to the page, so its text can be selected, and takes them while it is editable', () => {
+    const takes = (locked: boolean): boolean[] => {
+      const out: boolean[] = [];
+      blockDecorations(stateOf(doc, locked ? 0 : doc.length, locked), options).between(0, doc.length, (_from, _to, deco) => { out.push(deco.spec.widget.ignoreEvent(new Event('mousedown'))); });
+      return out;
+    };
+    expect(takes(true)).toEqual([true, true]);
+    expect(takes(false)).toEqual([false, false]);
+  });
 });
 
 describe('a paragraph\'s lines', () => {
