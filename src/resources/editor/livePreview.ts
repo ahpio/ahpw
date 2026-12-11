@@ -179,10 +179,15 @@ class Picture extends WidgetType {
   }
 }
 
-/** A table or a fenced block, drawn whole from its Markdown; its height is part of it, as an image's is. */
+/**
+ * A table or a fenced block, drawn whole from its Markdown; its height is part
+ * of it, as an image's is. While the text is locked, the editor leaves its
+ * events to the page, so its text is selected and copied as a page's is; while
+ * it is editable, a click puts the caret in it and shows its Markdown.
+ */
 class BlockDrawing extends WidgetType {
-  constructor(readonly markdown: string, readonly height: number, readonly options: LivePreviewOptions) { super(); }
-  override eq(other: BlockDrawing): boolean { return other.markdown === this.markdown && other.height === this.height; }
+  constructor(readonly markdown: string, readonly height: number, readonly options: LivePreviewOptions, readonly locked = false) { super(); }
+  override eq(other: BlockDrawing): boolean { return other.markdown === this.markdown && other.height === this.height && other.locked === this.locked; }
   override get estimatedHeight(): number { return this.height > 0 ? this.height : -1; }
   toDOM(view: EditorView): HTMLElement {
     const holder: PictureHolder = document.createElement('div');
@@ -198,7 +203,7 @@ class BlockDrawing extends WidgetType {
     holder.watch?.disconnect();
     holder.undraw?.();
   }
-  override ignoreEvent(): boolean { return false; }
+  override ignoreEvent(): boolean { return this.locked; }
 }
 
 /** An HTML block's images, drawn in a row, aligned as the block's own tag says; the rest of its HTML is not drawn. */
@@ -290,7 +295,7 @@ export const blockDecorations = (state: EditorState, options: LivePreviewOptions
         if (htmlImages(markdown).length > 0) ranges.push(Decoration.replace({ widget: new HtmlImages(markdown, heights.get(markdown) ?? 0, options), block: true }).range(first.from, last.to));
         return false;
       }
-      ranges.push(Decoration.replace({ widget: new BlockDrawing(markdown, heights.get(markdown) ?? 0, options), block: true }).range(first.from, last.to));
+      ranges.push(Decoration.replace({ widget: new BlockDrawing(markdown, heights.get(markdown) ?? 0, options, state.readOnly), block: true }).range(first.from, last.to));
       return false;
     },
   });
