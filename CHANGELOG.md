@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0-rc.1] - 2026-12-13
+
+A candidate for ahpd 0.17.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates. What says it needs ahpd 0.17 shows only on a host that offers it.
+
 ### Added
 
 - **A plugin waiting for a grant says so.** Its page shows "<Plugin> asks for: <grants>" under the head with Allow, and the list puts it under Waiting for a grant in place of Ready, without the load's long line. Allow shows only to a person holding `plugin:install`. Needs ahpd 0.17.
@@ -28,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - **The session views follow the session focused last in any surface.** Session, Files, Tools, MCP servers, Plugins and Changes follow a session focused in the right sidebar. They follow one focused in the main area the same way. A focused tab that is not a session leaves the last session in place.
+- **ahpw builds against `@ahpd/sdk` 0.17.0-rc.1**, and its peer range takes 0.16, 0.17 and the 0.17 release candidates. 0.15 is no longer in it.
 - **ahpw builds against `@softov/scena` 0.10.1.** ([#176](https://github.com/ahpio/ahpw/pull/176))
 - **ahpw builds against `@softov/scena` 0.10.2.** ([#177](https://github.com/ahpio/ahpw/pull/177))
 - **ahpw builds against `@softov/scena` 0.10.3**, whose stack headers have no background of their own and show a grab cursor. ([#178](https://github.com/ahpio/ahpw/pull/178))
@@ -525,7 +530,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...HEAD
+[0.11.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.10.0...v0.11.0-rc.1
 [0.10.0]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...v0.10.0
 [0.10.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.9.0...v0.10.0-rc.1
 [0.9.0]: https://github.com/ahpio/ahpw/compare/v0.9.0-rc.3...v0.9.0
