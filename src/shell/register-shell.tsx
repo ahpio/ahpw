@@ -49,6 +49,8 @@ import { registerPanel, registerPanelHide } from './panel/index.js';
 import { registerTerminals } from '../resources/terminals/index.js';
 import { registerBuiltinThemes } from '@softov/scena/themes';
 import { attachKeys } from './view/keys.js';
+import { listSurfaceWindows } from '@softov/scena/react';
+import { copyFromWindows } from '../ui/control/CopyButton.js';
 import { registerShellCommands } from './commands.js';
 import { registerBarCommands } from './bars.js';
 import { registerLayoutMenu } from './layout-menu.js';
@@ -135,6 +137,8 @@ export function registerShell(scena: Scena): Disposable {
     registerLayoutMenu(scena),
     registerManage(scena, embedded !== undefined),
     attachKeys(scena),
+    // A copy made in a tab dragged out into its own window goes through that window.
+    copyFromWindows(() => listSurfaceWindows(scena).map((one) => one.window)),
     scena.components.register({
       component: 'CommandPalette',
       category: 'chrome',
