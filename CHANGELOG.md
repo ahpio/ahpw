@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0-rc.2] - 2026-12-14
+
+A candidate for ahpd 0.17.0-rc.2, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates.
+
+### Changed
+
+- **ahpw builds against `@ahpd/sdk` 0.17.0-rc.2.** The peer range is unchanged.
+
+### Fixed
+
+- **Copy works in a tab dragged out into its own window.** Copy path and every other copy went through the page's clipboard, which the browser refuses to a document without focus, so nothing was copied there. A copy now goes through the window that has focus. ([#195](https://github.com/ahpio/ahpw/pull/195))
+
 ## [0.11.0-rc.1] - 2026-12-13
 
 A candidate for ahpd 0.17.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates. What says it needs ahpd 0.17 shows only on a host that offers it.
@@ -530,7 +542,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.2...HEAD
+[0.11.0-rc.2]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...v0.11.0-rc.2
 [0.11.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.10.0...v0.11.0-rc.1
 [0.10.0]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...v0.10.0
 [0.10.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.9.0...v0.10.0-rc.1
