@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **Copy works in a tab dragged out into its own window.** Copy path and every other copy went through the page's clipboard, which the browser refuses to a document without focus, so nothing was copied there. A copy now goes through the window that has focus. ([#195](https://github.com/ahpio/ahpw/pull/195))
+
 ## [0.11.0-rc.1] - 2026-12-13
 
 A candidate for ahpd 0.17.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates. What says it needs ahpd 0.17 shows only on a host that offers it.
