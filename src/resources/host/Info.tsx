@@ -13,6 +13,7 @@ import { TrustedFolders } from './Trusted.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import { mayRestart } from '../../bridges/restart.js';
 import { RESTART_HOST } from './restart.js';
+import { mayUpdateHost, UPDATE_COMMAND, UPDATE_HOST, type HostVersion } from '../../bridges/update.js';
 import { AUTOMATIONS_SECTION } from '../automations/index.js';
 import { SESSIONS_SECTION } from '../sessions/index.js';
 import { useAgentIcons } from '../agents/icons.js';
@@ -139,6 +140,8 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
   const caps = useStore<AutomationCapabilities | null>(ahpPaths(host).automationCaps);
   const hostOffers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
   const server = useStore<ServerInfo>(ahpPaths(host).server);
+  const version = useStore<HostVersion | null>(ahpPaths(host).version) ?? null;
+  const mayUpdate = mayUpdateHost(hostOffers, version);
   const about = useStore<HostAbout>(ahpPaths(host).about) ?? NO_ABOUT;
   const sessions = useStore<readonly unknown[]>(ahpPaths(host).sessions) ?? [];
   // Read so the title follows a rename the embedder sends.
@@ -168,6 +171,15 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
   if (server !== undefined) {
     software.push({ label: t('host/info/software'), value: server.name });
     if (server.version !== null) software.push({ label: t('host/info/version'), value: server.version });
+  }
+  if (version?.latest !== undefined) {
+    const checked = version.checkedAt === undefined ? NaN : Date.parse(version.checkedAt);
+    software.push({
+      label: t('host/update/latest'),
+      value: version.newer
+        ? t('host/update/available', { latest: version.latest })
+        : Number.isNaN(checked) ? t('host/update/upToDate') : t('host/update/upToDateChecked', { when: when(checked) }),
+    });
   }
   if (about.build !== undefined) software.push({ label: t('host/info/build'), value: about.build });
   software.push({ label: t('host/info/defaultFolder'), value: home === null || home === undefined ? t('host/info/none') : <code>{folderLabel(home)}</code> });
@@ -215,6 +227,16 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
       <DetailList items={link} columns={2} />
 
       <Section icon={EMOJIcon.archive} title={t('host/info/server')} />
+      {version?.newer === true && version.latest !== undefined ? (
+        <Alert tone="info">
+          {mayUpdate
+            ? t('host/update/pageMay', { latest: version.latest, current: version.current })
+            : t('host/update/pageRun', { latest: version.latest, current: version.current })}
+          {mayUpdate
+            ? <> <Button size="sm" variant="primary" label={t('host/update/button')} onClick={() => void scena.commands.execute(UPDATE_HOST, { host })} /></>
+            : <> <code>{UPDATE_COMMAND}</code></>}
+        </Alert>
+      ) : null}
       <DetailList items={software} columns={2} />
 
       {machine.length === 0 ? null : (

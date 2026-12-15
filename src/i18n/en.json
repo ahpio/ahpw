@@ -2448,7 +2448,8 @@
       "info": "Host information",
       "settings": "Host settings",
       "interface": "Interface settings",
-      "restart": "Restart host"
+      "restart": "Restart host",
+      "update": "Update ahpd"
     },
     "restart": {
       "button": "Restart",
@@ -2815,6 +2816,25 @@
       },
       "pluginNotSaved": "{plugin} was not saved",
       "pluginLocked": "You can see this plugin's settings but not change them."
+    },
+    "update": {
+      "button": "Update",
+      "anyway": "Update anyway",
+      "openHost": "Open host",
+      "out": "ahpd {latest} is out",
+      "outBody": "{host} runs {current}. Update installs the new version and restarts the host.",
+      "outRun": "{host} runs {current}. Run {command} on the host to update it.",
+      "latest": "Latest version",
+      "available": "{latest} is available",
+      "upToDate": "Up to date",
+      "upToDateChecked": "Up to date · checked {when}",
+      "pageMay": "ahpd {latest} is out. This host runs {current}.",
+      "pageRun": "ahpd {latest} is out. This host runs {current}. To update it, run this on the host:",
+      "confirm": "Update ahpd to {latest}?",
+      "note": "The host installs {latest} in place of {current}, moves its plugins to it and restarts. All clients disconnect until it is running again.",
+      "done": "Updating to {latest}. The host is restarting",
+      "refused": "The host can't update to {latest}",
+      "failed": "Couldn't update the host"
     }
   },
   "bridges": {

@@ -22,6 +22,15 @@ The **Host** page shows the connection's status. While it is not connected, **Re
 - **Trusted folders**: the folders you trusted in this browser. Your trusted folders are shared with the host whenever you connect. **Forget** drops an answer, and forgetting a yes tells the host at once.
 - **Terminals**: each terminal's title, and whether it is running or has exited.
 
+### A newer ahpd
+
+When a newer ahpd is out, ahpw says so once per version when it connects, and the **Server** section shows it, beside **Latest version**. ahpd checks npm every six hours, so the news can be up to six hours late.
+
+- The host's own connection, such as ahpw served by the host, gets **Update**. It checks first: a host that cannot update itself, such as one in a container or a checkout, says why, and one with a turn running offers **Update anyway**. Then it asks, installs the new version, moves the host's plugins to it and restarts the host. ahpw connects again on its own. The palette has **Update ahpd** too.
+- Anyone else is shown the command to run on the host, `ahpd update`. See [Upgrade](https://github.com/ahpio/ahpd/blob/main/docs/server/UPGRADE.md) in the ahpd docs.
+
+A host older than ahpd 0.17 says nothing about its version, and ahpw shows nothing.
+
 ## Settings
 
 <Shot id="host-settings" alt="The settings with the Host tab open" />

@@ -11,6 +11,8 @@ import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import { mayRestart } from '../../bridges/restart.js';
 import { trackServed } from '../../bridges/served.js';
 import { RESTART_HOST, restartWithNotice, type RestartArgs } from './restart.js';
+import { updateWithNotice, type UpdateArgs } from './update.js';
+import { mayUpdateHost, UPDATE_HOST, type HostVersion } from '../../bridges/update.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { keepSettingsTab, openSettingsAt, PLACES, placeItems, settingsHostOf, settingsPlace, type SettingsPlace } from './place.js';
 import { openPalette } from '../../shell/CommandPalette.js';
@@ -91,6 +93,22 @@ export function registerHost(scena: Scena): Disposable {
           return found === undefined ? uri : found.title === '' ? translate('sessions/untitled') : found.title;
         };
         return restartWithNotice(host, asked.force === true, nameOf);
+      },
+    }),
+    scena.commands.register({
+      id: UPDATE_HOST,
+      title: () => translate('host/commands/update'),
+      keywords: [english('host/commands/update')],
+      category: 'Host',
+      slots: [PALETTE_SLOT],
+      when: () => (embedMode() === 'multi' ? shownHosts(scena.store) : [windowHost()])
+        .some((one) => mayUpdateHost(offersOf(one), scena.store.get<HostVersion | null>(ahpPaths(one).version))),
+      run: (ctx, args) => {
+        const asked = (args ?? {}) as UpdateArgs;
+        const may = (one: string): boolean => mayUpdateHost(offersOf(one), ctx.store.get<HostVersion | null>(ahpPaths(one).version));
+        const host = asked.host ?? (embedMode() === 'multi' ? shownHosts(ctx.store).find(may) : windowHost());
+        if (host === undefined || !may(host)) return;
+        return updateWithNotice(host, asked.force === true);
       },
     }),
     // A settings tab's *Open in*: the places, in the palette, from the tab's strip.

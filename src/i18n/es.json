@@ -2448,7 +2448,8 @@
       "info": "Información del host",
       "settings": "Configuración del host",
       "interface": "Configuración de la interfaz",
-      "restart": "Reiniciar host"
+      "restart": "Reiniciar host",
+      "update": "Actualizar ahpd"
     },
     "restart": {
       "button": "Reiniciar",
@@ -2815,6 +2816,25 @@
       },
       "pluginNotSaved": "{plugin} no se guardó",
       "pluginLocked": "Puedes ver los ajustes de este plugin, pero no cambiarlos."
+    },
+    "update": {
+      "button": "Actualizar",
+      "anyway": "Actualizar de todos modos",
+      "openHost": "Abrir host",
+      "out": "Ya está disponible ahpd {latest}",
+      "outBody": "{host} usa {current}. Actualizar instala la nueva versión y reinicia el host.",
+      "outRun": "{host} usa {current}. Ejecuta {command} en el host para actualizarlo.",
+      "latest": "Última versión",
+      "available": "{latest} está disponible",
+      "upToDate": "Actualizado",
+      "upToDateChecked": "Actualizado · comprobado {when}",
+      "pageMay": "Ya está disponible ahpd {latest}. Este host usa {current}.",
+      "pageRun": "Ya está disponible ahpd {latest}. Este host usa {current}. Para actualizarlo, ejecuta esto en el host:",
+      "confirm": "¿Actualizar ahpd a {latest}?",
+      "note": "El host instala {latest} en lugar de {current}, mueve sus plugins y se reinicia. Todos los clientes se desconectan hasta que vuelva a funcionar.",
+      "done": "Actualizando a {latest}. El host se está reiniciando",
+      "refused": "El host no puede actualizarse a {latest}",
+      "failed": "No se pudo actualizar el host"
     }
   },
   "bridges": {
