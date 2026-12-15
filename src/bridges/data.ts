@@ -11,7 +11,7 @@ import { embedder, embedMode, type EmbedHost } from '../shell/embed/index.js';
 import { offering } from './protocol-versions.js';
 import { windowing } from './chat-view.js';
 import { readingServerInfo } from './server-info.js';
-import { offersOf } from './offers.js';
+import { NO_OFFERS, offersOf, type Offers } from './offers.js';
 import { aboutOf, rootMetaOf } from './host-about.js';
 import { hostTrustOf, joinedUris, keepTrust, readTrust, trustAction, trustedOnHost, trustedUris } from './trust.js';
 import { hostSocketUrl, plainUrl, socketUrl } from './socket.js';
@@ -54,6 +54,8 @@ export interface AhpPaths {
   detached: BindingPath;
   /** In multi, whether the host refuses the token its socket offers; undefined until a failure asked. */
   refused: BindingPath;
+  /** What the host says about its version and npm's latest, as `HostVersion`, or null when it says nothing. */
+  version: BindingPath;
 }
 
 const pathsByHost = new Map<string, AhpPaths>();
@@ -79,6 +81,7 @@ export function ahpPaths(host: string): AhpPaths {
       about: at('about'),
       detached: at('terminals/detached'),
       refused: at('refused'),
+      version: at('version'),
     };
     pathsByHost.set(host, paths);
   }
@@ -693,6 +696,19 @@ function greet(store: ReactiveStore, multi: MultiHostClient, id: string): void {
   const uris = trustedUris(answers);
   if (uris.length > 0) void pushMissingTrust(store, multi, id, uris);
   multi.client(id)?.rawClient().setServerRequestHandler(hostRequests(store, id) as never);
+  void tellVersion(store, id);
+}
+
+/**
+ * Reads whether a newer ahpd is out for host `id`, and tells a person once per
+ * version. Loaded when asked: the module reaches back into this one.
+ */
+async function tellVersion(store: ReactiveStore, id: string): Promise<void> {
+  const { readVersion, tellNewer } = await import('./update.js');
+  await readVersion(store, id, (version) => {
+    const name = embedMode() === 'multi' ? store.get<HostFacts>(ahpPaths(id).host)?.label ?? id : window.location.host;
+    tellNewer(id, version, store.get<Offers>(ahpPaths(id).offers) ?? NO_OFFERS, name);
+  });
 }
 
 /**
