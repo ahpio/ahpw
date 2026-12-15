@@ -4,6 +4,7 @@ title: What 0.11.0 needs before its tag
 
 `@ahpd/web 0.11.0-rc.1` is on npm under `next`, built against `@ahpd/sdk 0.17.0-rc.1`. Status at 2026-12-14.
 `0.11.0-rc.2` builds against `@ahpd/sdk 0.17.0-rc.2` and holds the fix of #195.
+`0.11.0-rc.3` builds against `@ahpd/sdk 0.17.0-rc.3`, approved on 2026-12-15, and shows a newer ahpd.
 ahpd's own steps are in `.project/pending/release.md` in the ahpd repository, and 0.11.0 follows ahpd 0.17.0 there.
 
 ## Before 0.11.0
