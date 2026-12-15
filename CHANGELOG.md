@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0-rc.3] - 2026-12-15
+
+A candidate for ahpd 0.17.0-rc.3, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates.
+
+### Changed
+
+- **ahpw builds against `@ahpd/sdk` 0.17.0-rc.3.** The peer range is unchanged.
+
 ### Added
 
 - **ahpw says when a newer ahpd is out.** When it connects, it tells you once per version, and the host page's Server section shows the latest version. The host's own connection gets **Update**, which checks whether the host can update itself, asks, installs the new version, moves the plugins and restarts the host; the palette has **Update ahpd**. Anyone else is shown `ahpd update` to run on the host. Needs ahpd 0.17.0-rc.3, which answers `x-ahpd/version`.
@@ -546,7 +554,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.2...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.3...HEAD
+[0.11.0-rc.3]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.2...v0.11.0-rc.3
 [0.11.0-rc.2]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...v0.11.0-rc.2
 [0.11.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.10.0...v0.11.0-rc.1
 [0.10.0]: https://github.com/ahpio/ahpw/compare/v0.10.0-rc.1...v0.10.0
