@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
+The web UI for ahpd 0.17.0. It installs beside `@ahpd/sdk` 0.16 and 0.17, and what needs ahpd 0.17 shows only on a host that offers it. Since 0.10.0 it says when a newer ahpd is out and updates the host from its page, asks for a plugin's grants and takes them back, updates a plugin or changes its version, installs and signs in an agent from its page, moves views between the sidebars and the panel, and opens a chat's pictures in a gallery. The release candidates below list each change.
+
+### Changed
+
+- **ahpw builds against `@ahpd/sdk` 0.17.0**, and its peer range takes 0.16 and 0.17.
+
 ## [0.11.0-rc.3] - 2026-12-15
 
 A candidate for ahpd 0.17.0-rc.3, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16 and 0.17, and the 0.17 release candidates.
@@ -554,7 +562,8 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.3...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.3...v0.11.0
 [0.11.0-rc.3]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.2...v0.11.0-rc.3
 [0.11.0-rc.2]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...v0.11.0-rc.2
 [0.11.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.10.0...v0.11.0-rc.1

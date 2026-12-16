@@ -2,7 +2,7 @@
 title: What 0.11.0 needs before its tag
 ---
 
-`@ahpd/web 0.11.0-rc.1` is on npm under `next`, built against `@ahpd/sdk 0.17.0-rc.1`. Status at 2026-12-14.
+`@ahpd/web 0.11.0-rc.1` is on npm under `next`, built against `@ahpd/sdk 0.17.0-rc.1`. Status at 2026-12-16.
 `0.11.0-rc.2` builds against `@ahpd/sdk 0.17.0-rc.2` and holds the fix of #195.
 `0.11.0-rc.3` builds against `@ahpd/sdk 0.17.0-rc.3`, approved on 2026-12-15, and shows a newer ahpd.
 ahpd's own steps are in `.project/pending/release.md` in the ahpd repository, and 0.11.0 follows ahpd 0.17.0 there.
@@ -21,9 +21,13 @@ ahpd's own steps are in `.project/pending/release.md` in the ahpd repository, an
    - `@ahpd/sdk` in `devDependencies` goes to `0.17.0`.
    - The peer becomes `>=0.16.0 <0.18.0-0`, and drops the clause for the 0.17 candidates.
    - `package.json` goes to `0.11.0`.
-   - `[Unreleased]` and the rc sections fold into a dated `[0.11.0]` section, and its first line no longer says candidate.
+   - A dated `[0.11.0]` section goes above the rc sections, as `[0.10.0]` did, and says what changed since 0.10.0.
    - The typecheck, the tests and the build pass.
 7. The tag `v0.11.0` on Softov's word, then his approval of the staged package. Pass: `npm view @ahpd/web dist-tags` gives `latest: 0.11.0`, and `ahpd plugin install @ahpd/web` installs it beside sdk 0.17.0.
+
+## Done
+
+- **0.11.0.** ahpd `0.17.0` was tagged on 2026-12-16 on Softov's word: "lets publish 0.17". Steps 3 and 4 were not run on a 0.17 rc. ahpw `0.11.0` follows it.
 
 ## After 0.11.0
 
