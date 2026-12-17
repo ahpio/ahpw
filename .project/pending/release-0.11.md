@@ -1,33 +1,22 @@
 ---
-title: What 0.11.0 needs before its tag
+title: What 0.11.0 left
 ---
 
-`@ahpd/web 0.11.0-rc.1` is on npm under `next`, built against `@ahpd/sdk 0.17.0-rc.1`. Status at 2026-12-16.
-`0.11.0-rc.2` builds against `@ahpd/sdk 0.17.0-rc.2` and holds the fix of #195.
-`0.11.0-rc.3` builds against `@ahpd/sdk 0.17.0-rc.3`, approved on 2026-12-15, and shows a newer ahpd.
-ahpd's own steps are in `.project/pending/release.md` in the ahpd repository, and 0.11.0 follows ahpd 0.17.0 there.
+`@ahpd/web 0.11.0` is on npm under `latest`, built against `@ahpd/sdk 0.17.0`, and approved on 2026-12-16. ahpd 0.17.0 went out the same day.
 
-## Before 0.11.0
+## Waiting for Softov
 
-1. ahpd `0.17.0-rc.2` is on npm under `next`, approved on 2026-12-14.
-   The tag `v0.11.0-rc.2` goes on Softov's word, then his approval of the staged package.
-   Pass: `npm view @ahpd/web dist-tags` gives `next: 0.11.0-rc.2`.
-2. ahpw shows a newer ahpd and updates the host, with ahpd `0.17.0-rc.3`, in [hosts/20261215-0350-a-host-says-a-newer-ahpd-is-out](../plans/hosts/20261215-0350-a-host-says-a-newer-ahpd-is-out/plan.md).
-   ahpd rc.3 and ahpw `0.11.0-rc.3` go out together, each tag on Softov's word.
-3. Softov's working day on ahpd rc.3 with ahpw rc.3 covers plugin grants and updates, the agent sign-in, the moved views and the ahpd update.
-4. [plugins/20261207-2327-an-agent-installs-and-signs-in](../plans/plugins/20261207-2327-an-agent-installs-and-signs-in/plan.md) gets `implemented.md` and `status: built` after that day. It is one of the two active plans.
-5. A fault from that day gets a fix and an entry under `[Unreleased]`, and another rc when it changes what a person sees.
-6. After ahpd `0.17.0` is on npm under `latest`, the bump:
-   - `@ahpd/sdk` in `devDependencies` goes to `0.17.0`.
-   - The peer becomes `>=0.16.0 <0.18.0-0`, and drops the clause for the 0.17 candidates.
-   - `package.json` goes to `0.11.0`.
-   - A dated `[0.11.0]` section goes above the rc sections, as `[0.10.0]` did, and says what changed since 0.10.0.
-   - The typecheck, the tests and the build pass.
-7. The tag `v0.11.0` on Softov's word, then his approval of the staged package. Pass: `npm view @ahpd/web dist-tags` gives `latest: 0.11.0`, and `ahpd plugin install @ahpd/web` installs it beside sdk 0.17.0.
+Softov tagged ahpd 0.17.0 after rc.3, so the working day on a 0.17 rc did not happen. Two plans wait for his check on a host with ahpd 0.17.0:
+
+1. [plugins/20261207-2327-an-agent-installs-and-signs-in](../plans/plugins/20261207-2327-an-agent-installs-and-signs-in/plan.md): an agent installs and signs in from its page.
+2. [hosts/20261215-0350-a-host-says-a-newer-ahpd-is-out](../plans/hosts/20261215-0350-a-host-says-a-newer-ahpd-is-out/plan.md): the notice, the host page and Update. Until a version after 0.17.0 is out, a test needs `~/.config/ahpd/update.json` to name a newer `latest`.
+
+Each gets `implemented.md` and `status: built` once it passes. A fault gets a fix and an entry under `[Unreleased]`.
 
 ## Done
 
-- **0.11.0.** ahpd `0.17.0` was tagged on 2026-12-16 on Softov's word: "lets publish 0.17". Steps 3 and 4 were not run on a 0.17 rc. ahpw `0.11.0` follows it.
+- **0.11.0.** ahpw #199 merged, `v0.11.0` was pushed on Softov's word, and release run 49755582654 passed. `@ahpd/web 0.11.0` installs beside `@ahpd/sdk 0.17.0` with no peer warning.
+- **The rcs.** `0.11.0-rc.1` on 2026-12-13, `rc.2` on 2026-12-14 with the fix of #195, and `rc.3` on 2026-12-15 with the newer-ahpd notice of #197.
 
 ## After 0.11.0
 
