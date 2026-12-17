@@ -3,7 +3,7 @@ import { ensureSyntaxTree } from '@codemirror/language';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorSelection, EditorState } from '@codemirror/state';
 import type { Decoration } from '@codemirror/view';
-import { blockDecorations, htmlImages, previewDecorations, sourceLines } from './livePreview.js';
+import { blockDecorations, blockSource, htmlImages, previewDecorations, sourceLines } from './livePreview.js';
 
 /*
  * The live preview's decorations, on an `EditorState`: what each part is
@@ -182,5 +182,39 @@ describe('images written as HTML', () => {
     const out: string[] = [];
     blockDecorations(stateOf(doc, 0), options).between(0, doc.length, (from, to) => { out.push(doc.slice(from, to)); });
     expect(out).toEqual(['<p align="center"><img src="a.png" width="200"></p>']);
+  });
+});
+
+describe('a block inside a list or a quote', () => {
+  /** The Markdown each drawn block is given, with the text locked so no line shows its source. */
+  const given = (doc: string): string[] => {
+    const out: string[] = [];
+    blockDecorations(stateOf(doc, null, true), options).between(0, doc.length, (_from, _to, deco: Decoration) => {
+      out.push((deco.spec.widget as { markdown: string }).markdown);
+    });
+    return out;
+  };
+
+  it('draws a fence in a nested list item without the item\'s indent', () => {
+    const doc = '3. **URL:**\n   - Homologation:\n     ```text\n     https://hm.example/hook\n     ```\n4. Next\n';
+    expect(given(doc)).toEqual(['```text\nhttps://hm.example/hook\n```']);
+  });
+
+  it('keeps the code\'s own indent past the item\'s', () => {
+    const doc = '- one:\n  ```js\n  if (a) {\n    b();\n  }\n  ```\n';
+    expect(given(doc)).toEqual(['```js\nif (a) {\n  b();\n}\n```']);
+  });
+
+  it('draws a fence in a quote without its marks', () => {
+    const doc = '> say:\n>\n> ```sh\n> echo hi\n> ```\n';
+    expect(given(doc)).toEqual(['```sh\necho hi\n```']);
+  });
+
+  it('cuts a fence that starts on its bullet\'s line at the fence', () => {
+    expect(blockSource(['- ```text', '  hello', '  ```'], '- ')).toBe('```text\nhello\n```');
+  });
+
+  it('leaves a block at the margin as it is', () => {
+    expect(given('```\n  x\n```\n')).toEqual(['```\n  x\n```']);
   });
 });

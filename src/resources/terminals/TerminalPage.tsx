@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Button } from '../../ui/index.js';
-import { Terminal } from '@xterm/xterm';
+import { Terminal, type ITheme } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
@@ -14,6 +14,27 @@ import './terminal-page.css';
 function cssVar(element: HTMLElement, name: string, fallback: string): string {
   const value = getComputedStyle(element).getPropertyValue(name).trim();
   return value === '' ? fallback : value;
+}
+
+/** An `--oo-rgb-*` triplet (`"91 155 255"`) as a translucent colour xterm can parse. */
+function rgbVar(element: HTMLElement, name: string, alpha: number, fallback: string): string {
+  const parts = cssVar(element, name, fallback).split(/[\s,]+/u).filter((part) => part !== '');
+  return parts.length === 3 ? `rgba(${parts.join(', ')}, ${alpha})` : `rgba(${fallback.split(' ').join(', ')}, ${alpha})`;
+}
+
+/**
+ * The xterm colours from the current theme's tokens. Read again whenever the
+ * theme changes, since xterm paints on a canvas and does not follow CSS.
+ */
+function themeOf(element: HTMLElement): ITheme {
+  return {
+    background: cssVar(element, '--oo-color-canvas', '#1e1e1e'),
+    foreground: cssVar(element, '--oo-color-text', '#d4d4d4'),
+    cursor: cssVar(element, '--oo-color-accent', '#d4d4d4'),
+    cursorAccent: cssVar(element, '--oo-color-canvas', '#1e1e1e'),
+    selectionBackground: rgbVar(element, '--oo-rgb-accent', 0.35, '91 155 255'),
+    selectionInactiveBackground: rgbVar(element, '--oo-rgb-accent', 0.2, '91 155 255'),
+  };
 }
 
 /**
@@ -49,12 +70,18 @@ export default function TerminalPage({ host, uri }: { host: string; uri?: string
       fontSize: 13,
       cursorBlink: true,
       scrollback: 5_000,
-      theme: {
-        background: cssVar(container, '--oo-color-canvas', '#1e1e1e'),
-        foreground: cssVar(container, '--oo-color-text', '#d4d4d4'),
-        cursor: cssVar(container, '--oo-color-accent', '#d4d4d4'),
-      },
+      theme: themeOf(container),
     });
+
+    // Follow theme switches: the controller rewrites `data-theme`,
+    // `data-theme-mode` and inline tokens on <html>; a CSS-file theme lands
+    // when its stylesheet loads, so a load anywhere in the document recolours too.
+    const recolor = (): void => {
+      term.options.theme = themeOf(container);
+    };
+    const themeWatch = new MutationObserver(recolor);
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-mode', 'style', 'class'] });
+    document.addEventListener('load', recolor, true);
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.loadAddon(new WebLinksAddon());
@@ -108,6 +135,8 @@ export default function TerminalPage({ host, uri }: { host: string; uri?: string
 
     return () => {
       observer.disconnect();
+      themeWatch.disconnect();
+      document.removeEventListener('load', recolor, true);
       input.dispose();
       watch.dispose();
       term.dispose();
