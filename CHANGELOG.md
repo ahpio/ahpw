@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **The terminal follows the theme.** Switching between light and dark, or to another theme, now recolours an open terminal. Before, it kept the colours it opened with.
+- **A selection shows in the terminal in light mode.** The selection is now a see-through tint of the theme's accent colour, in light and dark.
+- **A fenced block inside a list or a quote draws as a block in the Markdown editor.** A ```` ``` ```` block indented under a list item, or inside a `>` quote, showed as plain text in the live preview. It now draws as a code block, a diagram or a table, as it does at the left margin.
+
+### Changed
+
+- **The host page's default folder opens in the Explorer.** Click it to show the folder in the Explorer, as a session's folder does.
+
 ## [0.11.0] - 2026-12-16
 
 The web UI for ahpd 0.17.0. It installs beside `@ahpd/sdk` 0.16 and 0.17, and what needs ahpd 0.17 shows only on a host that offers it. Since 0.10.0 it says when a newer ahpd is out and updates the host from its page, asks for a plugin's grants and takes them back, updates a plugin or changes its version, installs and signs in an agent from its page, moves views between the sidebars and the panel, and opens a chat's pictures in a gallery. The release candidates below list each change.

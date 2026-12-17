@@ -182,7 +182,14 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
     });
   }
   if (about.build !== undefined) software.push({ label: t('host/info/build'), value: about.build });
-  software.push({ label: t('host/info/defaultFolder'), value: home === null || home === undefined ? t('host/info/none') : <code>{folderLabel(home)}</code> });
+  software.push({
+    label: t('host/info/defaultFolder'),
+    value: home === null || home === undefined ? t('host/info/none') : (
+      <Button variant="link" title={t('sessions/details/revealFolder')} onClick={() => void scena.commands.execute('ahp.revealFolder', { host, uri: home })}>
+        <code>{folderLabel(home)}</code>
+      </Button>
+    ),
+  });
   if (facts?.activeSessions !== null && facts?.activeSessions !== undefined) {
     software.push({
       label: t('host/info/activeSessions'),

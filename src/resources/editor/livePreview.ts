@@ -275,6 +275,37 @@ const softBreaks = (state: EditorState, from: number, to: number, shown: Readonl
   return out;
 };
 
+/**
+ * A block's Markdown as it reads on its own. A fence or a table inside a list
+ * item or a quote sits after that container's indent and `>` marks; drawn
+ * with them, a renderer reads the indent as a code block, or the marks as a
+ * quote, and the fence shows as text. The first line starts at the block;
+ * each line after loses as many quote marks as the first has before it, then
+ * up to as many columns of space as the rest of that lead is wide (a list
+ * marker included, as its item's text lines up after it).
+ */
+export const blockSource = (lines: readonly string[], lead: string): string => {
+  const quotes = (lead.match(/>/g) ?? []).length;
+  const indent = lead.replace(/^(?:[ \t]{0,3}>[ \t]?)*/, '').replace(/\t/g, '    ').length;
+  if (lead === '') return lines.join('\n');
+  return lines.map((line, index) => {
+    if (index === 0) return line.slice(lead.length);
+    let rest = line;
+    for (let mark = 0; mark < quotes; mark += 1) {
+      const quote = /^[ \t]{0,3}>[ \t]?/.exec(rest);
+      if (quote === null) break;
+      rest = rest.slice(quote[0].length);
+    }
+    let width = 0;
+    let cut = 0;
+    while (cut < rest.length && width < indent && (rest[cut] === ' ' || rest[cut] === '\t')) {
+      width += rest[cut] === '\t' ? 4 : 1;
+      cut += 1;
+    }
+    return rest.slice(cut);
+  }).join('\n');
+};
+
 /** The blocks drawn whole: each table and fenced block away from the caret's lines, and an HTML block's images. */
 export const blockDecorations = (state: EditorState, options: LivePreviewOptions, heights: ReadonlyMap<string, number> = new Map()): DecorationSet => {
   const shown = sourceLines(state);
@@ -289,7 +320,9 @@ export const blockDecorations = (state: EditorState, options: LivePreviewOptions
       const first = state.doc.lineAt(node.from);
       const last = state.doc.lineAt(node.to);
       for (let line = first.number; line <= last.number; line += 1) if (shown.has(line)) return false;
-      const markdown = state.doc.sliceString(first.from, last.to);
+      const lines: string[] = [];
+      for (let line = first.number; line <= last.number; line += 1) lines.push(state.doc.line(line).text);
+      const markdown = blockSource(lines, state.doc.sliceString(first.from, node.from));
       if (node.name === 'HTMLBlock') {
         // Only an HTML block with images is drawn; any other stays as its text.
         if (htmlImages(markdown).length > 0) ranges.push(Decoration.replace({ widget: new HtmlImages(markdown, heights.get(markdown) ?? 0, options), block: true }).range(first.from, last.to));
