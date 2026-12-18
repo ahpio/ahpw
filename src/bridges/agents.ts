@@ -100,6 +100,8 @@ export interface AgentTemplate {
   name: string;
   description?: string;
   icon?: Icon;
+  /** The icons a client draws beside it, with each `src` resolved by the host. */
+  icons?: Icon[];
   model?: string;
   config?: Record<string, unknown>;
 }
