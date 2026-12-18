@@ -59,6 +59,13 @@
   box-shadow: inset 0 0 0 2px var(--oo-color-surface);
 }
 
+.oo-choice-cards__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-top: 1px;
+}
+
 .oo-choice-cards__body {
   display: flex;
   flex: 1;

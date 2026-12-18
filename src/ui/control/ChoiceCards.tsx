@@ -12,6 +12,8 @@ export interface ChoiceCard {
   hint?: string;
   // A word after the label in the success colour, such as Recommended.
   tag?: string;
+  // What is drawn between the mark and the label, such as the option's logo.
+  icon?: ReactNode;
 }
 
 export interface ChoiceCardsProps {
@@ -35,6 +37,7 @@ export function ChoiceCards({ options, picked, many, onPick, numbered, disabled,
         return (
           <button key={option.id} type="button" className="oo-choice-cards__card" role={role} aria-checked={on} data-on={on} disabled={disabled} onClick={() => onPick(option.id)}>
             <span className="oo-choice-cards__mark" data-many={many} aria-hidden="true" />
+            {option.icon === undefined ? null : <span className="oo-choice-cards__icon" aria-hidden="true">{option.icon}</span>}
             <span className="oo-choice-cards__body">
               <span className="oo-choice-cards__label">
                 {numbered === true ? <span className="oo-choice-cards__key">{index + 1}</span> : null}
