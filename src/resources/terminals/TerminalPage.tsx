@@ -7,7 +7,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import type { StateAction } from '@microsoft/agent-host-protocol';
 import { ahpPaths, channelErrorPath, channelPath, hostBridge, type HostFacts } from '../../bridges/data.js';
-import { clientClaim, deltaOf, foldTerminal, holderOf, joinParts, normalizeState } from './terminal.js';
+import { clientClaim, deltaOf, foldTerminal, holderOf, joinParts, normalizeState, NOTHING_DRAWN, type Drawn, type FoldedTerminal } from './terminal.js';
 import './terminal-page.css';
 
 /** A CSS custom property's value on an element, or the fallback. */
@@ -65,30 +65,48 @@ export default function TerminalPage({ host, uri }: { host: string; uri?: string
   useEffect(() => {
     const container = holder.current;
     if (container === null || uri === undefined) return;
+    const firstTheme = themeOf(container);
     const term = new Terminal({
       fontFamily: cssVar(container, '--oo-font-mono', 'ui-monospace, SFMono-Regular, Menlo, monospace'),
       fontSize: 13,
       cursorBlink: true,
       scrollback: 5_000,
-      theme: themeOf(container),
+      theme: firstTheme,
     });
 
     // Follow theme switches: the controller rewrites `data-theme`,
     // `data-theme-mode` and inline tokens on <html>; a CSS-file theme lands
-    // when its stylesheet loads, so a load anywhere in the document recolours too.
+    // when its stylesheet loads. Read once a frame however many of those come,
+    // and given to xterm only when a colour changed: each read of a tab not
+    // shown makes the browser render it, and each new theme redraws the whole
+    // screen. A page loading its images and scripts was hundreds of both, in
+    // every terminal open, enough to hold the page from loading.
+    let painted = JSON.stringify(firstTheme);
+    let frame = 0;
     const recolor = (): void => {
-      term.options.theme = themeOf(container);
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const theme = themeOf(container);
+        const key = JSON.stringify(theme);
+        if (key === painted) return;
+        painted = key;
+        term.options.theme = theme;
+      });
+    };
+    const onLoad = (event: Event): void => {
+      if (event.target instanceof HTMLLinkElement && event.target.rel === 'stylesheet') recolor();
     };
     const themeWatch = new MutationObserver(recolor);
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-mode', 'style', 'class'] });
-    document.addEventListener('load', recolor, true);
+    document.addEventListener('load', onLoad, true);
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.loadAddon(new WebLinksAddon());
     term.open(container);
 
-    /** The stream as far as the screen has drawn it. */
-    let drawn = '';
+    /** How far the screen has drawn the stream. */
+    let drawn: Drawn = NOTHING_DRAWN;
     /**
      * True on a terminal with no pty: this client echoes, sends Enter as a
      * newline, and starts a line of output at the left margin, since plain
@@ -98,13 +116,13 @@ export default function TerminalPage({ host, uri }: { host: string; uri?: string
 
     const draw = (value: unknown): void => {
       if (value === undefined) return;
-      const next = normalizeState(value);
+      const next = normalizeState(value) as FoldedTerminal;
       discipline = next.isPty === false;
       term.options.convertEol = discipline;
-      const delta = deltaOf(drawn, joinParts(next.content));
+      const delta = deltaOf(drawn, joinParts(next.content), next.trimmed ?? 0);
       if (delta.reset) term.reset();
       if (delta.text !== '') term.write(delta.text);
-      drawn = delta.reset ? delta.text : drawn + delta.text;
+      drawn = delta.drawn;
     };
     draw(scena.store.get(channelPath(host, uri)));
     const watch = scena.store.subscribe(channelPath(host, uri), () => draw(scena.store.get(channelPath(host, uri))));
@@ -136,7 +154,8 @@ export default function TerminalPage({ host, uri }: { host: string; uri?: string
     return () => {
       observer.disconnect();
       themeWatch.disconnect();
-      document.removeEventListener('load', recolor, true);
+      document.removeEventListener('load', onLoad, true);
+      cancelAnimationFrame(frame);
       input.dispose();
       watch.dispose();
       term.dispose();
