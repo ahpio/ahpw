@@ -1,0 +1,32 @@
+/*
+ * ahpw's own values over scena's default theme, loaded after scena's styles,
+ * so a colour of the default theme changes here without a scena release.
+ * The other themes keep scena's values.
+ */
+
+/* A field, as an input, a text area or a select: a shade under the canvas in
+   light and a shade over it in dark, so a place to type stands out from the page. */
+:root:not([data-theme]),
+:root[data-theme='default'] {
+  --oo-rgb-field: 253 253 253;
+  --oo-color-field: rgb(var(--oo-rgb-field));
+  --input-background: var(--oo-color-field);
+  --oo-input-bg: var(--oo-color-field);
+}
+
+:root:not([data-theme])[data-theme-mode='dark'],
+:root[data-theme='default'][data-theme-mode='dark'] {
+  --oo-rgb-field: 7 12 30;
+}
+
+/* scena's select paints the canvas itself rather than the input background. */
+:root:not([data-theme]) select,
+:root[data-theme='default'] select {
+  background: var(--oo-color-field);
+}
+
+/* The composer is a field too, though its text area is see-through over its box. */
+:root:not([data-theme]) .oo-message-box,
+:root[data-theme='default'] .oo-message-box {
+  background: var(--oo-color-field);
+}

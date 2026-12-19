@@ -17,6 +17,8 @@ import '@softov/scena/styles/media.css';
 import '@softov/scena/styles/menu.css';
 import '@softov/scena/styles/navigation.css';
 import '@softov/scena/styles/overlay.css';
+// ahpw's own values over scena's default theme; after scena's styles, so they win.
+import './style/themes/default.css';
 
 import { applyTheme, resolveThemeMode, type ThemeModeChoice } from '@softov/scena/styles';
 import './style/app.css';
