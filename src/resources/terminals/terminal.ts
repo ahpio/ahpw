@@ -46,9 +46,45 @@ export function normalizeState(raw: unknown): TerminalState {
   } as TerminalState;
 }
 
-/** Fold one action into a terminal's state; the reducer `follow` takes. */
-export function foldTerminal(state: unknown, action: unknown): TerminalState {
-  return terminalReducer(normalizeState(state), action as TerminalAction);
+/**
+ * How much of a terminal's stream a client keeps, as ahpd keeps for a client
+ * that subscribes late: past it, the front goes. Without it, a terminal that
+ * writes all day grows without end here, and each frame joins and compares
+ * all of it: a few megabytes of output took a frame's whole time.
+ */
+export const KEEP = 200_000;
+
+/** A terminal's state as this client folds it: with how much of its stream's front it dropped, which the host never sends. */
+export type FoldedTerminal = TerminalState & { trimmed?: number };
+
+/** The characters a part holds. */
+const sizeOf = (part: TerminalContentPart): number => partText(part).length;
+
+/**
+ * The content cut to its last `KEEP` characters once it holds twice that, so
+ * a cut comes once per `KEEP` characters written, not on each one: whole parts
+ * from the front, then the first part's front. `trimmed` counts what went.
+ */
+export function trimmed(state: FoldedTerminal): FoldedTerminal {
+  let size = 0;
+  for (const part of state.content) size += sizeOf(part);
+  if (size <= 2 * KEEP) return state;
+  const parts = [...state.content];
+  let gone = 0;
+  while (size - gone > KEEP && parts.length > 1 && size - gone - sizeOf(parts[0]!) >= KEEP) gone += sizeOf(parts.shift()!);
+  const head = parts[0];
+  const excess = size - gone - KEEP;
+  if (head !== undefined && excess > 0) {
+    parts[0] = head.type === 'command' ? { ...head, output: head.output.slice(excess) } : { ...head, value: head.value.slice(excess) };
+    gone += excess;
+  }
+  return { ...state, content: parts, trimmed: (state.trimmed ?? 0) + gone };
+}
+
+/** Fold one action into a terminal's state; the reducer `follow` takes. Its content is kept to its last `KEEP` characters or so. */
+export function foldTerminal(state: unknown, action: unknown): FoldedTerminal {
+  // The reducer spreads the state, so `trimmed` goes along.
+  return trimmed(terminalReducer(normalizeState(state), action as TerminalAction) as FoldedTerminal);
 }
 
 export function isClaim(value: unknown): value is TerminalClaim {
@@ -88,15 +124,34 @@ export function newTerminalUri(): string {
   return `ahp-terminal:/${Date.now().toString(36)}-${counter.toString(36)}`;
 }
 
-/**
- * What to write to the screen to go from `drawn` to `next`: the new tail, or
- * the whole of `next` after a reset when it no longer starts with `drawn`
- * (cleared, or trimmed by the host).
- */
-export function deltaOf(drawn: string, next: string): { reset: boolean; text: string } {
-  if (next.startsWith(drawn)) return { reset: false, text: next.slice(drawn.length) };
-  return { reset: true, text: next };
+/** How far the screen has drawn a terminal's stream: where it ended, counted from the stream's start, and the characters before that end. */
+export interface Drawn {
+  end: number;
+  anchor: string;
 }
+
+/** The characters a drawn end keeps, to tell the same stream from a new one. */
+const ANCHOR = 64;
+
+/**
+ * What to write to the screen to go from `drawn` to `next`, which starts
+ * `trimmed` characters into the stream: the new tail, when `next` still holds
+ * the drawn end and the characters before it; else all of `next` after a reset
+ * (cleared, or a snapshot of another stretch). A front this client trimmed is
+ * not a reset, so the screen keeps its scrollback.
+ */
+export function deltaOf(drawn: Drawn, next: string, trimmed = 0): { reset: boolean; text: string; drawn: Drawn } {
+  const at = drawn.end - trimmed;
+  // The part of the drawn end's characters a trim left, which must still be there.
+  const kept = Math.min(drawn.anchor.length, Math.max(at, 0));
+  const reset = at < 0 || at > next.length || next.slice(at - kept, at) !== drawn.anchor.slice(drawn.anchor.length - kept);
+  const text = reset ? next : next.slice(at);
+  const end = trimmed + next.length;
+  return { reset, text, drawn: { end, anchor: next.slice(Math.max(0, next.length - ANCHOR)) } };
+}
+
+/** Nothing drawn yet. */
+export const NOTHING_DRAWN: Drawn = { end: 0, anchor: '' };
 
 /** A terminal's name as a tab or a row shows it. */
 export function terminalTitle(info: { title?: string; resource?: string }): string {
