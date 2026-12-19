@@ -22,12 +22,3 @@
 .web-usage__apart[data-under-carets='true'] {
   padding-left: calc(16px + 4px);
 }
-
-/* A computer's page: its use as bars, its mounts, and the runtime's own record, folded. */
-
-.web-usage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oo-spacing-sm);
-  max-width: 480px;
-}

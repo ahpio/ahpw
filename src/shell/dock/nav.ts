@@ -11,7 +11,7 @@
 import type { BindingPath, Label, ResolvedMount, Scena, SurfaceLayoutState } from '@softov/scena/types';
 import { resolveLabel, translate } from '@softov/scena';
 import { laidOut, setDocks } from './actions.js';
-import { takeOut, type DockPlace } from './docks.js';
+import { joinDock, takeOut, type DockPlace } from './docks.js';
 import { newDockId } from './moves.js';
 
 const RAIL = 'activitybar';
@@ -60,6 +60,15 @@ export function navToDock(scena: Scena, railKey: string, place: DockPlace): void
   if (navItem(scena, railKey) === undefined) return;
   setRail(scena, { away: [...awayItems(scena).filter((key) => key !== railKey), railKey] });
   setDocks(scena.store, takeOut(laidOut(scena.store), [navKey(railKey)], newDockId(), place));
+}
+
+/** Takes the activity item `railKey` out of the bar into the dock `dock`, before its item at `index`, or at its end. */
+export function navJoinDock(scena: Scena, railKey: string, dock: string, index?: number): void {
+  if (navItem(scena, railKey) === undefined) return;
+  const docks = laidOut(scena.store);
+  if (!docks.some((one) => one.id === dock)) return;
+  setRail(scena, { away: [...awayItems(scena).filter((key) => key !== railKey), railKey] });
+  setDocks(scena.store, joinDock(docks, [navKey(railKey)], dock, index));
 }
 
 /** Brings the activity item `railKey` back to the bar, before the item `before`, or where it was. */

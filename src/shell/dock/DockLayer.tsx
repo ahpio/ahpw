@@ -17,7 +17,7 @@ import { botsInShownChats, shownMountKeys } from '../../resources/bots/layer/sho
 import { done } from '../notify/say.js';
 import { ACTION_GROUPS, ACTION_HOME, actionOf, DOCK_ACTIONS, DOCKS_PATH, dockedActions, docksOf, IN_BAR_PATH, isAction, isTool, setDocks, type DockAction } from './actions.js';
 import { dockedNav, isNav, navIcon, navItem, navMenuSlot, navName, navToBar, railKeyOf, runNav } from './nav.js';
-import { barSpot, markBarSpot, SNAP_PREVIEW_PATH, toBar, type BarSpot } from './bar.js';
+import { barSpot, DOCK_TARGET_PATH, markBarSpot, SNAP_PREVIEW_PATH, toBar, type BarSpot, type DockSpot } from './bar.js';
 import { BOT_HOME, fillDocks, isFloating, isRow, joinDock, moveDock, snapDock, splitCluster, takeOut, type Dock, type DockPlace, type Edge } from './docks.js';
 import { isMovable, isShownItem, leaveGroup, moveGroupOf, joinGroup, newDockId } from './moves.js';
 import './dock.css';
@@ -159,6 +159,8 @@ export default function DockLayer(): ReactElement | null {
   const inBarNow = useStore<unknown>(IN_BAR_PATH);
   // A shortcut dragged out of a bar: where its drop would rest, as a dock drag shows it.
   const snapPreview = useStore<DockPlace | null>(SNAP_PREVIEW_PATH);
+  // The dock an item dragged out of the activity bar would join.
+  const barTarget = useStore<DockSpot | null>(DOCK_TARGET_PATH);
   for (const one of DOCK_ACTIONS) {
     // DOCK_ACTIONS does not change, so the hooks keep their order.
     // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -496,7 +498,11 @@ export default function DockLayer(): ReactElement | null {
           const moving = drag?.items.includes(key) === true;
           const keep = (element: HTMLElement | null): void => {
             if (element === null) itemBoxes.current.delete(key);
-            else itemBoxes.current.set(key, element);
+            else {
+              itemBoxes.current.set(key, element);
+              // For a drag out of the activity bar, which finds where it would join a dock by the page.
+              element.dataset['dockItem'] = key;
+            }
           };
           const handlers = {
             onPointerDown: (event: PointerEvent<HTMLElement>) => down(event, key, dock),
@@ -613,8 +619,9 @@ export default function DockLayer(): ReactElement | null {
               else dockBoxes.current.set(dock.id, element);
             }}
             className="web-bot-puck web-dock"
+            data-dock-id={dock.id}
             data-edge={isFloating(dock.place) ? 'float' : dock.place.edge}
-            data-target={drag?.target?.dock === dock.id ? 'true' : 'false'}
+            data-target={drag?.target?.dock === dock.id || barTarget?.dock === dock.id ? 'true' : 'false'}
             data-armed={armed === dock.id ? 'true' : 'false'}
             data-pill={grouped ? 'true' : 'false'}
             data-alone={shown.length === 1 ? 'true' : 'false'}

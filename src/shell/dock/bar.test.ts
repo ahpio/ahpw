@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScena } from '@softov/scena/core';
 import { DOCK_ACTIONS, inBar, laidOut } from './actions.js';
-import { barSpot, markBarSpot, registerBarShortcuts, shortcutKey, SNAP_PREVIEW_PATH, stripDock, toBar, toDock } from './bar.js';
+import { barSpot, DOCK_TARGET_PATH, dockSpot, markBarSpot, registerBarShortcuts, shortcutKey, SNAP_PREVIEW_PATH, stripDock, toBar, toDock } from './bar.js';
+import { navJoinDock, navToDock } from './nav.js';
 import { resetActions } from './moves.js';
 
 const held = new Map<string, string>();
@@ -214,6 +215,54 @@ describe('an activity item dragged into the left strip', () => {
     fire(entry, 'dragend', 60, 350);
     expect(laidOut(scena.store).find((dock) => dock.items.includes('nav:folders:nav'))?.place).toMatchObject({ edge: 'left' });
     expect(scena.store.get(SNAP_PREVIEW_PATH)).toBeNull();
+    shortcuts.dispose();
+    document.body.innerHTML = '';
+  });
+});
+
+describe('an activity item dragged onto a dock', () => {
+  it('joins that dock where it is dropped, at the end of the drag, and the dock shows it is the target', () => {
+    const scena = createScena();
+    for (const key of ['sessions:nav', 'folders:nav', 'agents:nav']) {
+      scena.surfaces.mount({ surface: 'activitybar', key, resource: { component: 'ActivityBarItem', label: key, section: `ahp:${key}` } });
+    }
+    navToDock(scena, 'sessions:nav', { edge: 'left', at: 0.5 });
+    const dock = laidOut(scena.store).find((one) => one.items.includes('nav:sessions:nav'))!;
+    navJoinDock(scena, 'agents:nav', dock.id);
+    // A left dock at x 4..40 over the bar, its items at y 300..340 and 340..380.
+    document.body.innerHTML = `
+      <div class="oo-layout--rail oo-bar" data-side="left" data-orientation="vertical">
+        <div class="oo-bar__group"><div class="oo-bar__entry" data-rail-key="folders:nav"></div></div>
+        <div class="oo-bar__group oo-bar__group--secondary"></div>
+      </div>
+      <div data-dock-id="${dock.id}" data-edge="left"><span data-dock-item="nav:sessions:nav"></span><span data-dock-item="nav:agents:nav"></span></div>`;
+    const box = (el: Element, left: number, top: number, width: number, height: number) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + height, left, right: left + width, width, height, x: left, y: top, toJSON: () => ({}) });
+    box(document.querySelector('.oo-layout--rail')!, 0, 0, 48, 700);
+    box(document.querySelector('[data-dock-id]')!, 4, 300, 36, 80);
+    box(document.querySelector('[data-dock-item="nav:sessions:nav"]')!, 4, 300, 36, 40);
+    box(document.querySelector('[data-dock-item="nav:agents:nav"]')!, 4, 340, 36, 40);
+    expect(dockSpot(document, 20, 310)).toEqual({ dock: dock.id, index: 0 });
+    expect(dockSpot(document, 20, 330)).toEqual({ dock: dock.id, index: 1 });
+    expect(dockSpot(document, 20, 375)).toEqual({ dock: dock.id, index: 2 });
+    expect(dockSpot(document, 20, 500)).toBeNull();
+    const shortcuts = registerBarShortcuts(scena);
+    const entry = document.querySelector('[data-rail-key="folders:nav"]')!;
+    const fire = (target: Element, type: string, x: number, y: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true }) as DragEvent;
+      Object.defineProperty(event, 'clientX', { value: x });
+      Object.defineProperty(event, 'clientY', { value: y });
+      Object.defineProperty(event, 'dataTransfer', { value: { dropEffect: 'move' } });
+      target.dispatchEvent(event);
+      return event;
+    };
+    fire(entry, 'dragstart', 20, 20);
+    expect(fire(entry, 'dragover', 20, 330).defaultPrevented).toBe(true);
+    expect(scena.store.get(DOCK_TARGET_PATH)).toEqual({ dock: dock.id, index: 1 });
+    fire(entry, 'drop', 20, 330);
+    fire(entry, 'dragend', 20, 330);
+    expect(laidOut(scena.store).find((one) => one.id === dock.id)?.items).toEqual(['nav:sessions:nav', 'nav:folders:nav', 'nav:agents:nav']);
+    expect(scena.store.get(DOCK_TARGET_PATH)).toBeNull();
     shortcuts.dispose();
     document.body.innerHTML = '';
   });
