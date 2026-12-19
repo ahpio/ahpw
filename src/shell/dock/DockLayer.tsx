@@ -299,10 +299,11 @@ export default function DockLayer(): ReactElement | null {
       held.items = held.whole ? held.dock.items : movable;
       setOpened(null);
     }
-    // Over the activity bar, actions land there as shortcuts and activity items go back; a bot never does.
-    const spot = barSpotFor(held.items, event.clientX, event.clientY);
+    // A dock under the point takes the drop first: a left dock sits over the activity bar's column.
+    // Elsewhere over the activity bar, actions land there as shortcuts and activity items go back; a bot never does.
+    const target = dockAt(event.clientX, event.clientY, held.items);
+    const spot = target === null ? barSpotFor(held.items, event.clientX, event.clientY) : null;
     markBarSpot(document, spot);
-    const target = spot === null ? dockAt(event.clientX, event.clientY, held.items) : null;
     const mayFloat = !held.items.some(isBot);
     setDrag({ items: held.items, x: event.clientX, y: event.clientY, target, place: target === null && spot === null ? snapDock(event.clientX, event.clientY, window.innerWidth, window.innerHeight, mayFloat) : null });
   };
@@ -323,7 +324,8 @@ export default function DockLayer(): ReactElement | null {
       return;
     }
     markBarSpot(document, null);
-    const spot = barSpotFor(held.items, event.clientX, event.clientY);
+    const target = dockAt(event.clientX, event.clientY, held.items);
+    const spot = target === null ? barSpotFor(held.items, event.clientX, event.clientY) : null;
     if (spot !== null) {
       setDrag(null);
       for (const key of held.items) {
@@ -333,7 +335,6 @@ export default function DockLayer(): ReactElement | null {
       }
       return;
     }
-    const target = dockAt(event.clientX, event.clientY, held.items);
     const mayFloat = !held.items.some(isBot);
     const place = snapDock(event.clientX, event.clientY, window.innerWidth, window.innerHeight, mayFloat);
     const next = target !== null
