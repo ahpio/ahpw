@@ -1,0 +1,96 @@
+/*
+ * The session's header: the title, with the buttons and the menu at the end,
+ * over the line that says what the session is doing, its dot first.
+ * A pane narrower than 36rem, as one of two side by side is, moves only the
+ * changed files to the end of the line, so the header stays two lines; the
+ * title and the line each end in an ellipsis.
+ */
+.web-session-head {
+  container: session-head / inline-size;
+}
+
+.web-session-head__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    'title files buttons more'
+    'line  line  line    line';
+  align-items: center;
+  column-gap: var(--oo-spacing-xs);
+  row-gap: 2px;
+}
+
+.web-session-head__title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: var(--oo-spacing-sm);
+  min-width: 0;
+}
+
+.web-session-head__title > * {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.web-session-head__line {
+  grid-area: line;
+  min-width: 0;
+}
+
+.web-session-head__line > .oo-row-button {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The tools' wrapper gives its two parts to the grid. */
+.web-session-head .web-session-tools {
+  display: contents;
+}
+
+.web-session-head .web-session-tools__files {
+  grid-area: files;
+  justify-self: end;
+}
+
+.web-session-head .web-session-tools__buttons {
+  grid-area: buttons;
+  justify-self: end;
+}
+
+.web-session-head .web-session-tools__more {
+  grid-area: more;
+}
+
+@container session-head (width < 36rem) {
+  .web-session-head__grid {
+    grid-template-areas:
+      'title title buttons more'
+      'line  files files   files';
+  }
+
+  .web-session-head .web-session-tools__buttons {
+    flex-wrap: nowrap;
+  }
+
+  /* The filter is in the menu. */
+  .web-session-head .web-session-tools__filter {
+    display: none;
+  }
+}
+
+/* Elsewhere, as in a chat with a bot, the tools are one row. */
+.web-session-tools,
+.web-session-tools__files,
+.web-session-tools__buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--oo-spacing-xs);
+}
+
+.web-session-tools__filter {
+  display: contents;
+}

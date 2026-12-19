@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { isBeside, useMountSurface } from './beside.js';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Badge, Button, ChatView, ContextMenu, Note, Pill, Row, RowButton, Spinner, Text } from '../../ui/index.js';
+import { Alert, Button, ChatView, ContextMenu, Note, Pill, RowButton, Spinner, Text } from '../../ui/index.js';
 import {
   chatReducer,
   sessionReducer,
@@ -39,7 +39,7 @@ import { Composer } from './Composer.js';
 import { OlderTurns } from './OlderTurns.js';
 import { HeaderLine, SessionInfo } from './HeaderInfo.js';
 import { ChatContext, SessionHostContext, WorkspaceContext } from './workspace.js';
-import { ACTIVITY_TONE, activityLabel, activityOf, isArchived, isRead } from './status.js';
+import { activityLabel, activityOf, isArchived, isRead } from './status.js';
 import { closesOnArchive } from './archived.js';
 import { marksRead, type ReadMark } from './read-marks.js';
 import { ARCHIVED_SESSION_OPEN } from './view-settings.js';
@@ -582,16 +582,19 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
       }}
       head={(
         <>
-          <Row justify="spaceBetween" align="center" wrap gap="var(--oo-spacing-sm)">
-            <Row align="center" wrap gap="var(--oo-spacing-sm)">
-              <Text variant="h2" text={sessionName} />
-              <Badge tone={ACTIVITY_TONE[activity]} text={activityLabel(activity)} />
-            </Row>
-            {tools}
-          </Row>
-          <HeaderLine summary={summary} chat={chat.state} open={infoOpen} onToggle={() => toggleInfo(!infoOpen)} />
+          {/* Two lines at any width: the title, then the line that says what the session is doing; see session-head.css. */}
+          <div className="web-session-head">
+            <div className="web-session-head__grid">
+              <div className="web-session-head__title" title={sessionName}>
+                <Text variant="h2" text={sessionName} />
+              </div>
+              {tools}
+              <div className="web-session-head__line">
+                <HeaderLine summary={summary} chat={chat.state} activity={activity} doing={doing} open={infoOpen} onToggle={() => toggleInfo(!infoOpen)} />
+              </div>
+            </div>
+          </div>
           {filterBar}
-          {doing === undefined || doing === '' ? null : <Note inline>{doing}</Note>}
         </>
       )}
       below={(

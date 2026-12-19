@@ -59,6 +59,11 @@ button.oo-btn[data-variant='tool'] {
   font-variant-numeric: tabular-nums;
 }
 
+/* A note in a tool button, as the deletions beside the additions are, takes the button's size, not its own. */
+button.oo-btn[data-variant='tool'] .oo-note {
+  font-size: inherit;
+}
+
 button.oo-btn[data-variant='tool'][data-active='true'] {
   --button-border: var(--oo-color-accent);
   background: var(--oo-color-selected);

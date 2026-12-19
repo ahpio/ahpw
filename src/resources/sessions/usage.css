@@ -7,6 +7,20 @@
   width: min(36rem, calc(max(320px, 80vw) - 34px));
   max-height: 70vh;
   overflow-y: auto;
+  /* Over the card's right padding, padded back by as much, so the scrollbar is at the card's edge and the text stays put. */
+  box-sizing: content-box;
+  margin-right: calc(-1 * var(--oo-spacing-md));
+  padding-right: var(--oo-spacing-md);
+}
+
+/* The rows have no icons; their empty slot would stand between the caret and the name. */
+.web-usage .oo-tree__icon:empty {
+  display: none;
+}
+
+/* The caret's width and the row's gap, as scena's Tree draws them; on the box, as the tree pads its rows inline. */
+.web-usage__apart[data-under-carets='true'] {
+  padding-left: calc(16px + 4px);
 }
 
 /* A computer's page: its use as bars, its mounts, and the runtime's own record, folded. */

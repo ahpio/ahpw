@@ -67,6 +67,16 @@ export function ContextPart({ context }: { context: ContextUsage }): ReactElemen
   const over = context.total > whole;
   const counted = rows.filter((row) => row.counts).map((row) => nodeOf(t, row, whole));
   const apart = rows.filter((row) => !row.counts).map((row) => nodeOf(t, row, whole));
+  // A row opens on a click anywhere on it, not only on its caret: there is nothing here to select.
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const toggle = (node: TreeNode): void => {
+    if (node.children === undefined) return;
+    setOpen((was) => {
+      const next = new Set(was);
+      if (!next.delete(node.key)) next.add(node.key);
+      return next;
+    });
+  };
   return (
     <Column gap="var(--oo-spacing-sm)">
       <Text variant="h3" text={t('sessions/usage/context')} />
@@ -76,10 +86,13 @@ export function ContextPart({ context }: { context: ContextUsage }): ReactElemen
       ].join(' \u{00B7} ')} />
       <Progress value={Math.min(context.total, whole)} max={whole} color={over ? 'red' : 'blue'} height={6} />
       {over ? <Note>{t('sessions/usage/over')}</Note> : null}
-      <Tree nodes={counted} />
+      <Tree nodes={counted} expanded={open} onExpandedChange={setOpen} onSelect={toggle} />
       {apart.length === 0 ? null : (
         <>
-          <Tree nodes={apart} />
+          {/* A tree without folds draws no caret space, so this one moves in by it when the tree above has carets, and the names line up. */}
+          <div className="web-usage__apart" data-under-carets={counted.some((node) => node.children !== undefined) ? 'true' : undefined}>
+            <Tree nodes={apart} />
+          </div>
           <Note>{t('sessions/usage/deferredNote')}</Note>
         </>
       )}
