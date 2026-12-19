@@ -17,7 +17,6 @@ import { EMOJIcon } from '../emojis.js';
 import { PageTitle } from '../../shell/HostIcon.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
 import './page.css';
-import '../sessions/usage.css';
 import '../clients/page.css';
 
 type Tone = 'default' | 'success' | 'warning' | 'danger' | 'info';
@@ -57,7 +56,7 @@ function UsageView({ usage }: { usage: Usage }): ReactElement {
   const cpu = Math.round(usage.cpu.percent);
   const memory = Math.round(usage.memory.percent);
   return (
-    <div className="web-usage">
+    <div className="web-computer-usage">
       <Column gap="var(--oo-spacing-xs)">
         <Note inline>{usage.cpu.cores === undefined ? t('computers/usage/cpu', { percent: cpu }) : t('computers/usage/cpuOf', { percent: cpu, cores: usage.cpu.cores })}</Note>
         <Progress value={Math.min(cpu, 100)} max={100} color={cpu >= 85 ? 'red' : cpu >= 65 ? 'orange' : 'blue'} />

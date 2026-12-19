@@ -22,3 +22,11 @@
   align-items: center;
   gap: var(--oo-spacing-xs);
 }
+
+/* A running computer's use: CPU and memory as bars, then its figures. Its own name: the session's Usage dialog is `.web-usage`. */
+.web-computer-usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-sm);
+  max-width: 480px;
+}
