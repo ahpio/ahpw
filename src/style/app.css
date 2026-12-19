@@ -123,3 +123,13 @@
   --ahpw-code-meta: #8b949e;
 }
 
+
+/*
+ * scena's stack draws a line under each section no divider follows, which is
+ * there to part a collapsed section from the next one. The last section has
+ * no next one, so the line only underlined the sidebar above the status bar.
+ * Its style is inline, so only `!important` takes it off.
+ */
+.oo-stack-section:not(:has(~ .oo-stack-section)) {
+  border-bottom: 0 !important;
+}
