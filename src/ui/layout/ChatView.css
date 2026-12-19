@@ -40,7 +40,9 @@
   gap: var(--oo-spacing-sm);
   padding: var(--oo-spacing-lg) var(--oo-chat-gutter) 32px;
   margin-bottom: calc(-1 * var(--oo-spacing-lg));
-  background: linear-gradient(to bottom, var(--oo-color-canvas) 0%, var(--oo-color-canvas) 70%, transparent 90%);
+  /* Solid down to the bottom padding, then faded, at any height: a head made
+     taller by a wrapped title faded over its own last line when it faded by percent. */
+  background: linear-gradient(to bottom, var(--oo-color-canvas) 0, var(--oo-color-canvas) calc(100% - 28px), transparent calc(100% - 4px));
 }
 
 /* Compact: closer turns and a shorter head. */

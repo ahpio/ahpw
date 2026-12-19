@@ -2241,7 +2241,6 @@
         "one": "{count} turn",
         "other": "{count} turns"
       },
-      "workingFor": "{time} working",
       "tokenCount": "{count} tokens",
       "turns": "Turns",
       "cancelled": {

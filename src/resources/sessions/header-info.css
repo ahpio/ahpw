@@ -5,3 +5,25 @@
   gap: var(--oo-spacing-lg);
   padding-bottom: var(--oo-spacing-lg);
 }
+
+/* The line under the title: the state, then its parts, one line that ends in an ellipsis. */
+.web-head-line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.web-head-line__state {
+  color: var(--oo-color-text);
+  font-weight: 500;
+}
+
+.web-head-line__state[data-tone='warning'] { color: rgb(var(--oo-rgb-amber)); }
+.web-head-line__state[data-tone='danger'] { color: rgb(var(--oo-rgb-red)); }
+
+.web-head-line__part::before {
+  content: '\00B7';
+  margin-inline: 0.5em;
+}

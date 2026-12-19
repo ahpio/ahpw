@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Button, ContextMenu, Note, Row } from '../../ui/index.js';
+import { Button, ContextMenu, Note } from '../../ui/index.js';
 import type { PickerAction } from '@softov/scena/types';
 import type { ChatState, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
 import { ahpPaths, hostBridge, type HostFacts } from '../../bridges/data.js';
@@ -17,6 +17,7 @@ import { sessionKey } from './focus.js';
 import { SESSIONS_PINS, togglePin } from './pins.js';
 import { otherClients } from './tooling.js';
 import '../files/diff-page.css';
+import './session-head.css';
 
 /**
  * The session's terminals: the ones it holds by claim, and the others whose
@@ -53,8 +54,9 @@ function useSessionTerminals(host: string, session: string, folder: string | und
  * its menu, or by itself as `ui.canvasAutoOpen` says), the session's own
  * chats, a way back from a subagent's chat, and a menu: the views that show
  * the session, a new terminal in its folder, the bot a chat is with, and how
- * the chat reads: the Raw view, and the calls hidden. Each of those, while
- * on, shows its icon, which turns it off.
+ * the chat reads: the filter, the Raw view, and the calls hidden. Each of
+ * those, while on, shows its icon, which turns it off. The menu is apart
+ * from the buttons, for a narrow header to place.
  */
 export function SessionHeaderTools({ host, summary, session, chat, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter }: {
   host: string;
@@ -138,68 +140,79 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
     ...(bot === undefined ? [] : [{ title: t('bots/commands/open'), icon: EMOJIcon.bots, group: reads, onSelect: (picked) => { picked.closeMenu(); run('ahp.openBot', { host, slug: bot.bot, name: bot.name }); } } satisfies PickerAction]),
     ...(onUsage === undefined ? [] : [{ title: t('sessions/usage/title'), icon: EMOJIcon.usage, group: reads, onSelect: (picked) => { picked.closeMenu(); onUsage(); } } satisfies PickerAction]),
     { title: t('sessions/raw/button'), icon: EMOJIcon.data, group: reads, active: raw, onSelect: () => onRaw(!raw) },
+    // The filter is a button too, which a narrow header leaves out for this.
+    ...(filter === undefined ? [] : [{ title: t(filter.open ? 'sessions/filter/close' : 'sessions/filter/open'), icon: EMOJIcon.filter, group: reads, active: filter.open, onSelect: (picked) => { picked.closeMenu(); filter.onToggle(); } } satisfies PickerAction]),
     ...(calls === undefined ? [] : [{ title: t('sessions/header/hideCalls'), icon: EMOJIcon.callsHidden, group: reads, active: calls.hidden, onSelect: () => calls.onHidden(!calls.hidden) }]),
     ...acts,
   ]);
 
+  // The changed files, the other buttons and the menu are apart, so a narrow header can put the files on the line under the title.
   return (
-    <Row align="center" wrap gap="var(--oo-spacing-xs)">
+    <div className="web-session-tools">
       {changes?.files === undefined || changes.files === 0 ? null : (
-        <Button variant="tool" title={plural('sessions/header/files', changes.files)} onClick={() => run('ahp.showRight.changes:explorer')}>
-          <span>{`${EMOJIcon.file} ${String(changes.files)}`}</span>
-          <span className="web-diff--add">+{changes.additions ?? 0}</span>
-          <Note inline tone="danger">{'\u{2212}'}{changes.deletions ?? 0}</Note>
-        </Button>
+        <div className="web-session-tools__files">
+          <Button variant="tool" title={plural('sessions/header/files', changes.files)} onClick={() => run('ahp.showRight.changes:explorer')}>
+            <span>{`${EMOJIcon.file} ${String(changes.files)}`}</span>
+            <span className="web-diff--add">+{changes.additions ?? 0}</span>
+            <Note inline tone="danger">{'\u{2212}'}{changes.deletions ?? 0}</Note>
+          </Button>
+        </div>
       )}
-      {others.length === 0 || info === undefined ? null : (
-        <Button variant="tool" active={info.open} title={plural('sessions/clients/others', others.length)} onClick={info.onToggle}>
-          {`${EMOJIcon.clients} ${String(others.length)}`}
+      <div className="web-session-tools__buttons">
+        {others.length === 0 || info === undefined ? null : (
+          <Button variant="tool" active={info.open} title={plural('sessions/clients/others', others.length)} onClick={info.onToggle}>
+            {`${EMOJIcon.clients} ${String(others.length)}`}
+          </Button>
+        )}
+        {terminals.length === 0 ? null : (
+          <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 ? run('ahp.openTerminal', { uri: terminals[0] }) : run('ahp.showRight.session:details'))}>
+            {`${EMOJIcon.terminal} ${String(terminals.length)}`}
+          </Button>
+        )}
+        {subagents.length === 0 ? null : (
+          <Button variant="tool" tone={running > 0 ? 'accent' : undefined} active={inSubagent} title={running > 0 ? t('sessions/header/subagentsRunning', { running, total: subagents.length }) : plural('sessions/header/subagents', subagents.length)} hasPopup="menu" onClick={subagentMenu}>
+            {`${EMOJIcon.subagent} ${running > 0 ? `${String(running)}/${String(subagents.length)}` : String(subagents.length)}`}
+          </Button>
+        )}
+        {canvases.length === 0 ? null : (
+          <Button variant="tool" title={plural('sessions/header/canvases', canvases.length)} hasPopup="menu" onClick={canvasMenu}>
+            {`${EMOJIcon.canvas} ${String(canvases.length)}`}
+          </Button>
+        )}
+        {inSubagent && own[0] !== undefined ? (
+          <Button variant="tool" title={t('sessions/header/backToChat')} onClick={() => onChat(session?.defaultChat ?? own[0]!.resource)}>
+            {'\u{21A9}'}
+          </Button>
+        ) : null}
+        {own.length < 2 ? null : (
+          <Button variant="tool" title={t('sessions/header/chats')} hasPopup="menu" onClick={ownMenu}>
+            {`${ownAt < 0 ? '\u{2013}' : String(ownAt + 1)}/${String(own.length)} \u{25BE}`}
+          </Button>
+        )}
+        {calls?.hidden === true ? (
+          <Button variant="tool" active title={t('sessions/header/showCalls')} onClick={() => calls.onHidden(false)}>
+            {EMOJIcon.callsHidden}
+          </Button>
+        ) : null}
+        {raw ? (
+          <Button variant="tool" active title={t('sessions/raw/back')} onClick={() => onRaw(false)}>
+            {EMOJIcon.data}
+          </Button>
+        ) : null}
+        {filter === undefined ? null : (
+          <span className="web-session-tools__filter">
+            <Button variant="tool" active={filter.open} pressed={filter.open} title={t(filter.open ? 'sessions/filter/close' : 'sessions/filter/open')} onClick={filter.onToggle}>
+              {EMOJIcon.filter}
+            </Button>
+          </span>
+        )}
+      </div>
+      <div className="web-session-tools__more">
+        <Button variant="tool" title={t('sessions/header/view')} hasPopup="menu" onClick={viewMenu}>
+          {EMOJIcon.more}
         </Button>
-      )}
-      {terminals.length === 0 ? null : (
-        <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 ? run('ahp.openTerminal', { uri: terminals[0] }) : run('ahp.showRight.session:details'))}>
-          {`${EMOJIcon.terminal} ${String(terminals.length)}`}
-        </Button>
-      )}
-      {subagents.length === 0 ? null : (
-        <Button variant="tool" tone={running > 0 ? 'accent' : undefined} active={inSubagent} title={running > 0 ? t('sessions/header/subagentsRunning', { running, total: subagents.length }) : plural('sessions/header/subagents', subagents.length)} hasPopup="menu" onClick={subagentMenu}>
-          {`${EMOJIcon.subagent} ${running > 0 ? `${String(running)}/${String(subagents.length)}` : String(subagents.length)}`}
-        </Button>
-      )}
-      {canvases.length === 0 ? null : (
-        <Button variant="tool" title={plural('sessions/header/canvases', canvases.length)} hasPopup="menu" onClick={canvasMenu}>
-          {`${EMOJIcon.canvas} ${String(canvases.length)}`}
-        </Button>
-      )}
-      {inSubagent && own[0] !== undefined ? (
-        <Button variant="tool" title={t('sessions/header/backToChat')} onClick={() => onChat(session?.defaultChat ?? own[0]!.resource)}>
-          {'\u{21A9}'}
-        </Button>
-      ) : null}
-      {own.length < 2 ? null : (
-        <Button variant="tool" title={t('sessions/header/chats')} hasPopup="menu" onClick={ownMenu}>
-          {`${ownAt < 0 ? '\u{2013}' : String(ownAt + 1)}/${String(own.length)} \u{25BE}`}
-        </Button>
-      )}
-      {calls?.hidden === true ? (
-        <Button variant="tool" active title={t('sessions/header/showCalls')} onClick={() => calls.onHidden(false)}>
-          {EMOJIcon.callsHidden}
-        </Button>
-      ) : null}
-      {raw ? (
-        <Button variant="tool" active title={t('sessions/raw/back')} onClick={() => onRaw(false)}>
-          {EMOJIcon.data}
-        </Button>
-      ) : null}
-      {filter === undefined ? null : (
-        <Button variant="tool" active={filter.open} pressed={filter.open} title={t(filter.open ? 'sessions/filter/close' : 'sessions/filter/open')} onClick={filter.onToggle}>
-          {EMOJIcon.filter}
-        </Button>
-      )}
-      <Button variant="tool" title={t('sessions/header/view')} hasPopup="menu" onClick={viewMenu}>
-        {EMOJIcon.more}
-      </Button>
+      </div>
       {menu === null ? null : <ContextMenu spec={{ items: menu.items }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
-    </Row>
+    </div>
   );
 }
