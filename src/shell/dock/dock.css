@@ -472,3 +472,10 @@
   color: var(--oo-color-text);
   box-shadow: var(--oo-shadow-md);
 }
+
+/* A drop into a bar's group that has no entries: a line where its first entry will be, as an entry's own mark draws it. */
+.oo-bar__group[data-drop='empty'] {
+  min-block-size: 2px;
+  min-inline-size: 2px;
+  background: var(--oo-color-accent);
+}

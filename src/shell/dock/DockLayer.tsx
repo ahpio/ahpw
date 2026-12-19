@@ -16,7 +16,7 @@ import { BotPopover } from '../../resources/bots/layer/BotPopover.js';
 import { botsInShownChats, shownMountKeys } from '../../resources/bots/layer/shown.js';
 import { done } from '../notify/say.js';
 import { ACTION_GROUPS, ACTION_HOME, actionOf, DOCK_ACTIONS, DOCKS_PATH, dockedActions, docksOf, IN_BAR_PATH, isAction, isTool, setDocks, type DockAction } from './actions.js';
-import { dockedNav, isNav, navIcon, navItem, navName, navToBar, railKeyOf, runNav } from './nav.js';
+import { dockedNav, isNav, navIcon, navItem, navMenuSlot, navName, navToBar, railKeyOf, runNav } from './nav.js';
 import { barSpot, markBarSpot, SNAP_PREVIEW_PATH, toBar, type BarSpot } from './bar.js';
 import { BOT_HOME, fillDocks, isFloating, isRow, joinDock, moveDock, snapDock, splitCluster, takeOut, type Dock, type DockPlace, type Edge } from './docks.js';
 import { isMovable, isShownItem, leaveGroup, moveGroupOf, joinGroup, newDockId } from './moves.js';
@@ -171,6 +171,14 @@ export default function DockLayer(): ReactElement | null {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [menu, setMenu] = useState<Opened | null>(null);
   const [overflow, setOverflow] = useState<{ x: number; y: number; bots: string[] } | null>(null);
+  // The menu an activity item opens in place of a section, as Settings does, at its button.
+  const [itemMenu, setItemMenu] = useState<{ slot: string; x: number; y: number } | null>(null);
+  /** Opens the activity item's menu at `x`, `y`, or runs it as the bar does when it has none. */
+  const openNav = (railKey: string, x: number, y: number): void => {
+    const slot = navMenuSlot(scena, railKey);
+    if (slot === undefined) runNav(scena, railKey);
+    else setItemMenu({ slot, x, y });
+  };
   const [drag, setDrag] = useState<Drag | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
@@ -350,7 +358,7 @@ export default function DockLayer(): ReactElement | null {
       return;
     }
     if (isNav(key)) {
-      runNav(scena, railKeyOf(key));
+      openNav(railKeyOf(key), box.left, box.top);
       return;
     }
     setOpened(opened?.key === key ? null : { key, ...besideOf(box, place) });
@@ -420,7 +428,7 @@ export default function DockLayer(): ReactElement | null {
     ];
   };
 
-  /** An activity item's menu: open its section, move it, or send it back to the activity bar. */
+  /** An activity item's menu: open its section or its own menu, move it, or send it back to the activity bar. */
   const navMenu = (key: string, at: Opened): PickerAction[] => {
     const railKey = railKeyOf(key);
     const dock = laid.find((held) => held.items.includes(key));
@@ -428,7 +436,7 @@ export default function DockLayer(): ReactElement | null {
     const name = nameOf(key);
     const place = t('shell/dock/placeGroup');
     return [
-      { title: t('shell/dock/openSection', { name }), ...(navIcon(scena, railKey) === undefined ? {} : { icon: navIcon(scena, railKey)! }), group: name, onSelect: (host) => { host.closeMenu(); runNav(scena, railKey); } },
+      { title: t('shell/dock/openSection', { name }), ...(navIcon(scena, railKey) === undefined ? {} : { icon: navIcon(scena, railKey)! }), group: name, onSelect: (host) => { host.closeMenu(); openNav(railKey, at.x, at.y); } },
       { title: t('shell/dock/move'), icon: '✥', group: place, onSelect: (host) => host.pushList({ title: t('shell/dock/back'), items: moveList(key, at.x, at.y) }) },
       ...(grouped ? [{ title: t('shell/dock/takeOut'), icon: '⇱', group: place, onSelect: (host: HostCtx) => { host.closeMenu(); leaveGroup(scena.store, key); } }] : []),
       { title: t('shell/dock/toBar'), icon: '▮', group: place, onSelect: (host) => { host.closeMenu(); navToBar(scena, railKey); } },
@@ -508,7 +516,8 @@ export default function DockLayer(): ReactElement | null {
             if (item === undefined) return <span key={key} />;
             // The bar's own item, with its icon, badges and tooltip; its click
             // is the dock's, so a drag that ends on it does not click it too.
-            const node = { ...item.component, onClick: () => {} } as ComponentNode;
+            // Without its menu, which it would open on its own before the dock's click.
+            const node = { ...item.component, menu: undefined, onClick: () => {} } as ComponentNode;
             return (
               <span
                 key={key}
@@ -522,7 +531,8 @@ export default function DockLayer(): ReactElement | null {
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' && event.key !== ' ') return;
                   event.preventDefault();
-                  runNav(scena, railKey);
+                  const box = event.currentTarget.getBoundingClientRect();
+                  openNav(railKey, box.left, box.top);
                 }}
               >
                 <ViewMount node={node} />
@@ -653,6 +663,9 @@ export default function DockLayer(): ReactElement | null {
           y={overflow.y}
           onClose={() => setOverflow(null)}
         />
+      )}
+      {itemMenu === null ? null : (
+        <ContextMenu spec={{ query: { slot: itemMenu.slot }, groupLabels: false }} x={itemMenu.x} y={itemMenu.y} onClose={() => setItemMenu(null)} />
       )}
       {menu === null || !isNav(menu.key) || navItem(scena, railKeyOf(menu.key)) === undefined ? null : (
         <ContextMenu spec={{ items: navMenu(menu.key, menu) }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />

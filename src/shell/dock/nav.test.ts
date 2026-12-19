@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScena } from '@softov/scena/core';
 import { laidOut } from './actions.js';
 import { registerBarShortcuts } from './bar.js';
-import { awayItems, dockedNav, navKey, navToBar, navToDock, runNav } from './nav.js';
+import { awayItems, dockedNav, navKey, navMenuSlot, navToBar, navToDock, runNav } from './nav.js';
 
 const held = new Map<string, string>();
 beforeEach(() => {
@@ -40,9 +40,24 @@ describe('an activity item in a dock', () => {
     expect(docked()).not.toContain(navKey('folders:nav'));
   });
 
-  it('only for an item that opens a section: a menu item stays in the bar', () => {
+  it('for an item that opens a menu too, whose menu the dock opens in place of a section', async () => {
     const { scena } = setup();
+    const run = vi.fn();
+    scena.commands.register({ id: 'sidebar.activate', title: 'Activate', run: (_ctx, args) => run(args) });
     navToDock(scena, 'manage:nav', { edge: 'left', at: 0.4 });
+    expect(awayItems(scena)).toEqual(['manage:nav']);
+    expect(dockedNav(scena)).toEqual([navKey('manage:nav')]);
+    expect(navMenuSlot(scena, 'manage:nav')).toBe('manage');
+    expect(navMenuSlot(scena, 'sessions:nav')).toBeUndefined();
+    runNav(scena, 'manage:nav');
+    await Promise.resolve();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('not for an item that only runs a command: it stays in the bar', () => {
+    const { scena } = setup();
+    scena.surfaces.mount({ surface: 'activitybar', key: 'palette:nav', resource: { component: 'ActivityBarItem', label: 'Palette', command: 'palette.open' } });
+    navToDock(scena, 'palette:nav', { edge: 'left', at: 0.4 });
     expect(awayItems(scena)).toEqual([]);
   });
 

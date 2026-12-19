@@ -1,7 +1,8 @@
 /**
  * The activity bar's items in the docks: a person drags an item that opens a
- * section, such as Sessions or Explorer, out of the activity bar, and it rests
- * in a dock as a button that opens its section, as a click in the bar does.
+ * section, such as Sessions or Explorer, or a menu, as Settings does, out of
+ * the activity bar, and it rests in a dock as a button that opens its section
+ * or its menu, as a click in the bar does.
  * It leaves the bar while it is in a dock, as Softov chose on 2026-12-05, and a
  * drag over the bar or its menu brings it back. The bar keeps which items are
  * away in its own state, `rail.away`, apart from the items a person hides.
@@ -36,11 +37,17 @@ export function awayItems(scena: Scena): string[] {
   return railOf(scena)?.rail?.away ?? [];
 }
 
-/** The activity item a dock's key names, when it opens a section; an item that only runs a command or opens a menu stays in the bar. */
+/** The activity item a dock's key names, when it opens a section or a menu; an item that only runs a command stays in the bar. */
 export function navItem(scena: Scena, railKey: string): ResolvedMount | undefined {
   const mount = scena.surfaces.listAt(RAIL).find((m) => m.key === railKey);
-  const section = mount?.component.section;
-  return typeof section === 'string' && section !== '' ? mount : undefined;
+  const { section, menu } = (mount?.component ?? {}) as { section?: unknown; menu?: unknown };
+  return (typeof section === 'string' && section !== '') || (typeof menu === 'string' && menu !== '') ? mount : undefined;
+}
+
+/** The slot of the menu the activity item `railKey` opens, when it opens one in place of a section. */
+export function navMenuSlot(scena: Scena, railKey: string): string | undefined {
+  const menu = navItem(scena, railKey)?.component.menu;
+  return typeof menu === 'string' && menu !== '' ? menu : undefined;
 }
 
 /** The dock keys of the activity items in the docks whose item is mounted. */
@@ -81,10 +88,10 @@ export function navAllToBar(scena: Scena): void {
   for (const railKey of awayItems(scena)) navToBar(scena, railKey);
 }
 
-/** Runs the activity item `railKey`, as a click in the bar does: its command, then its section. */
+/** Runs the activity item `railKey`, as a click in the bar does: its command, then its section. An item with a menu is the dock's to open, beside its button. */
 export function runNav(scena: Scena, railKey: string): void {
   const item = navItem(scena, railKey);
-  if (item === undefined) return;
+  if (item === undefined || navMenuSlot(scena, railKey) !== undefined) return;
   const { command, args, section } = item.component as { command?: unknown; args?: Record<string, unknown>; section?: unknown };
   if (typeof command === 'string') void scena.commands.execute(command, args);
   void scena.commands.execute('sidebar.activate', { ...args, section });
