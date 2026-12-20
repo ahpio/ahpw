@@ -32,6 +32,7 @@ export const EMOJIcon = {
   // pages: the activity bar and their tabs
   sessions: mono('💬'),
   inbox: mono('📥'),
+  flows: mono('🔀'),
   automations: mono('⏰'),
   agents: mono('🤖'),
   host: mono('🖥'),
@@ -81,6 +82,7 @@ export const EMOJIcon = {
   period: '◷',
   filter: '▽',
   records: mono('🧾'),
+  tag: mono('🏷'),
   pin: mono('📌'),
   folder: mono('📁'),
   tree: '⊢',
@@ -173,3 +175,177 @@ export const EMOJIcon = {
   cacheRead: '⟲',
   cacheWrite: '⟳',
 };
+
+/**
+ * Global action-name -> glyph table, so menus and operations infer consistent
+ * monochrome icons from standard action names (`remove`, `close`, `revoke`,
+ * `edit`, `assign`, `take-over`, `release`, etc.) without each plugin repeating them.
+ */
+export const ACTION_ICONS: Readonly<Record<string, string>> = {
+  // edit / mutate
+  edit: EMOJIcon.edit,
+  update: EMOJIcon.edit,
+  rename: EMOJIcon.edit,
+  configure: EMOJIcon.settings,
+  config: EMOJIcon.settings,
+  save: EMOJIcon.save,
+  apply: EMOJIcon.apply,
+
+  // create / open
+  create: '+',
+  new: '+',
+  add: '+',
+  open: EMOJIcon.open,
+  view: EMOJIcon.open,
+  show: EMOJIcon.open,
+  inspect: EMOJIcon.search,
+
+  // destructive / stop / revoke
+  remove: EMOJIcon.trash,
+  delete: EMOJIcon.trash,
+  destroy: EMOJIcon.trash,
+  uninstall: EMOJIcon.trash,
+  purge: EMOJIcon.trash,
+  close: EMOJIcon.close,
+  cancel: EMOJIcon.close,
+  dismiss: EMOJIcon.close,
+  revoke: EMOJIcon.clear,
+  disable: EMOJIcon.clear,
+  block: EMOJIcon.clear,
+  ban: EMOJIcon.clear,
+  deny: EMOJIcon.clear,
+  'opt-out': EMOJIcon.clear,
+  optout: EMOJIcon.clear,
+
+  // lifecycle
+  start: EMOJIcon.run,
+  run: EMOJIcon.run,
+  enable: EMOJIcon.run,
+  activate: EMOJIcon.run,
+  resume: EMOJIcon.run,
+  trigger: EMOJIcon.action,
+  execute: EMOJIcon.run,
+  stop: EMOJIcon.stop,
+  kill: EMOJIcon.stop,
+  terminate: EMOJIcon.stop,
+  pause: EMOJIcon.pause,
+  suspend: EMOJIcon.pause,
+  sleep: EMOJIcon.pause,
+  restart: EMOJIcon.reload,
+  reload: EMOJIcon.reload,
+  refresh: EMOJIcon.reload,
+  retry: EMOJIcon.reload,
+  sync: EMOJIcon.reload,
+  reconnect: EMOJIcon.reload,
+  reopen: EMOJIcon.reopen,
+  reset: EMOJIcon.reopen,
+  clear: EMOJIcon.clear,
+
+  // transfer / packages
+  install: EMOJIcon.download,
+  download: EMOJIcon.download,
+  pull: EMOJIcon.download,
+  export: EMOJIcon.download,
+  upload: EMOJIcon.upload,
+  push: EMOJIcon.upload,
+  import: EMOJIcon.upload,
+  deploy: EMOJIcon.upload,
+  publish: EMOJIcon.upload,
+
+  // auth & trust
+  login: EMOJIcon.signIn,
+  signin: EMOJIcon.signIn,
+  'sign-in': EMOJIcon.signIn,
+  auth: EMOJIcon.signIn,
+  authenticate: EMOJIcon.signIn,
+  connect: EMOJIcon.link,
+  token: EMOJIcon.keys,
+  logout: EMOJIcon.signOut,
+  signout: EMOJIcon.signOut,
+  'sign-out': EMOJIcon.signOut,
+  disconnect: EMOJIcon.signOut,
+  verify: EMOJIcon.check,
+  check: EMOJIcon.check,
+  validate: EMOJIcon.check,
+  approve: EMOJIcon.check,
+  confirm: EMOJIcon.check,
+  accept: EMOJIcon.check,
+  test: EMOJIcon.check,
+
+  // messaging / collaboration
+  send: EMOJIcon.commentSend,
+  'send-template': EMOJIcon.commentSend,
+  template: EMOJIcon.markdown,
+  reply: EMOJIcon.commentSend,
+  message: EMOJIcon.comment,
+  assign: EMOJIcon.users,
+  reassign: EMOJIcon.users,
+  transfer: EMOJIcon.forward,
+  'take-over': EMOJIcon.forward,
+  takeover: EMOJIcon.forward,
+  claim: EMOJIcon.forward,
+  release: EMOJIcon.back,
+  unassign: EMOJIcon.back,
+  handoff: EMOJIcon.back,
+  'hand-off': EMOJIcon.back,
+  tags: EMOJIcon.tag,
+  'set-tags': EMOJIcon.tag,
+  tag: EMOJIcon.tag,
+
+  // misc
+  pin: EMOJIcon.pin,
+  unpin: EMOJIcon.pin,
+  copy: EMOJIcon.copy,
+  clone: EMOJIcon.copy,
+  duplicate: EMOJIcon.copy,
+  share: EMOJIcon.share,
+  invite: EMOJIcon.share,
+  link: EMOJIcon.link,
+  lock: EMOJIcon.lock,
+  unlock: EMOJIcon.lock,
+};
+
+const EMOJI_BY_KEY: Readonly<Record<string, string>> = EMOJIcon;
+
+function normalizeActionSlug(raw: string): string {
+  const leaf = raw.includes('/') ? raw.slice(raw.lastIndexOf('/') + 1) : raw;
+  return leaf
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function lookupActionIcon(raw: string | undefined): string | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined;
+  const slug = normalizeActionSlug(raw);
+  if (slug === '') return undefined;
+  if (ACTION_ICONS[slug] !== undefined) return ACTION_ICONS[slug];
+  const parts = slug.split('-');
+  // Try compound pairs first (e.g. "toggle-opt-out" -> "opt-out").
+  for (let i = 0; i < parts.length - 1; i++) {
+    const pair = `${parts[i]!}-${parts[i + 1]!}`;
+    if (ACTION_ICONS[pair] !== undefined) return ACTION_ICONS[pair];
+  }
+  for (const part of parts) {
+    if (ACTION_ICONS[part] !== undefined) return ACTION_ICONS[part];
+  }
+  return undefined;
+}
+
+/**
+ * Infer a monochrome icon for an operation/action:
+ * 1. Explicit icon (either an `EMOJIcon`/`ACTION_ICONS` key or a raw glyph).
+ * 2. Action id (e.g. `conversation/close`, `contact/set-tags`, `update`, `revoke`).
+ * 3. Action label fallback (e.g. `Take over`, `Remove`).
+ */
+export function iconForAction(id?: string, label?: string, explicitIcon?: string): string | undefined {
+  if (explicitIcon !== undefined && explicitIcon.trim() !== '') {
+    const trimmed = explicitIcon.trim();
+    if (EMOJI_BY_KEY[trimmed] !== undefined) return EMOJI_BY_KEY[trimmed];
+    const fromKey = lookupActionIcon(trimmed);
+    if (fromKey !== undefined) return fromKey;
+    return toMonochromeEmoji(trimmed);
+  }
+  return lookupActionIcon(id) ?? lookupActionIcon(label);
+}

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from 'react';
 import { sessionReducer, type SessionState, type StateAction } from '@microsoft/agent-host-protocol';
 import { useScena, useStore } from '@softov/scena/react';
-import { Alert, Badge, Button, Note } from '../../ui/index.js';
+import type { PickerAction } from '@softov/scena/types';
+import { Alert, Badge, Button, ContextMenu, Note } from '../../ui/index.js';
 import { ConversationComposer, type PendingAttachment } from '../../ui/chat/ConversationComposer.js';
 import { MessageBubble, type BubbleActionItem } from '../../ui/chat/MessageBubble.js';
 import { useChannel } from '../../bridges/channel.js';
@@ -11,8 +12,8 @@ import { runnableBy, useOwnGrants } from '../../bridges/own-grants.js';
 import { failed } from '../../shell/notify/say.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
-import { OperationButtons } from '../operations/Buttons.js';
-import { runOperation } from '../operations/run.js';
+import { EMOJIcon } from '../emojis.js';
+import { operationItems, runOperation } from '../operations/run.js';
 import { FileUrls } from '../files/media.js';
 import { Gallery } from '../sessions/Gallery.js';
 import type { Picture } from '../sessions/pictures.js';
@@ -98,6 +99,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const [replyingTo, setReplyingTo] = useState<InboxMessage | null>(null);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
   const [galleryAt, setGalleryAt] = useState<number | null>(null);
+  const [headerMenu, setHeaderMenu] = useState<{ x: number; y: number; items: PickerAction[] } | null>(null);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -168,7 +170,6 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
     ...(listRow === undefined ? {} : { held: listRow.record }),
   };
   const templateOp = operations.find((one) => one.id.endsWith('/send-template'));
-  const closeOp = operations.find((one) => one.id.endsWith('/close'));
 
   if (error !== null) return <PageAlert tone="danger" title="Could not load conversation" message={error} />;
   if (thread === undefined) return <PageSpinner label="Loading conversation…" />;
@@ -252,6 +253,41 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
 
   const windowText = windowRemainingText(conv);
 
+  const buildHeaderMenuItems = (): PickerAction[] => {
+    const plainOps = operationItems(scena, place, operations.filter((one) => one.confirmation === undefined));
+    const dangerOps = operationItems(scena, place, operations.filter((one) => one.confirmation !== undefined));
+    const navItems: PickerAction[] = [
+      ...(conv.contactId ? [{
+        title: 'Contact',
+        icon: EMOJIcon.users,
+        group: 'Open',
+        onSelect: (picked) => {
+          picked.closeMenu();
+          void scena.commands.execute('ahp.openListRecord', { host, scheme: 'x-ahpd-contacts', id: conv.contactId });
+        },
+      } satisfies PickerAction] : []),
+      ...(sessionUri ? [{
+        title: 'AHP Session',
+        icon: EMOJIcon.sessions,
+        group: 'Open',
+        onSelect: (picked) => {
+          picked.closeMenu();
+          void scena.commands.execute('ahp.openSession', { host, resource: sessionUri });
+        },
+      } satisfies PickerAction] : []),
+    ];
+    return [...plainOps, ...navItems, ...dangerOps];
+  };
+
+  const hasHeaderMenu = operations.length > 0 || Boolean(conv.contactId) || Boolean(sessionUri);
+
+  const openHeaderMenu = (event: MouseEvent<HTMLButtonElement>): void => {
+    const items = buildHeaderMenuItems();
+    if (items.length === 0) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    setHeaderMenu({ x: box.left, y: box.bottom, items });
+  };
+
   return (
     <div className="web-inbox-page">
       <header className="web-inbox-page__head">
@@ -267,31 +303,29 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
           {conv.waitingTeam ? <span className="web-inbox-page__meta">{`Queue: ${conv.waitingTeam.replace(/^team:/, '#')}`}</span> : null}
         </div>
 
-        <div className="web-inbox-page__actions">
-          <OperationButtons place={place} operations={operations} />
-          {closeOp === undefined ? null : (
-            <Button label="Close" onClick={() => void runOperation(scena, place, closeOp)} />
-          )}
-          {conv.contactId ? (
-            <Button
-              label="Contact"
-              onClick={() => void scena.commands.execute('ahp.openListRecord', { host, scheme: 'x-ahpd-contacts', id: conv.contactId })}
-            />
-          ) : null}
-          {sessionUri ? (
-            <Button
-              label="AHP Session"
-              onClick={() => void scena.commands.execute('ahp.openSession', { host, resource: sessionUri })}
-            />
-          ) : null}
-        </div>
+        {hasHeaderMenu ? (
+          <div className="web-inbox-page__actions">
+            <Button variant="tool" title="Conversation actions" hasPopup="menu" onClick={openHeaderMenu}>
+              {EMOJIcon.more}
+            </Button>
+          </div>
+        ) : null}
       </header>
+      {headerMenu === null ? null : (
+        <ContextMenu
+          spec={{ items: headerMenu.items }}
+          x={headerMenu.x}
+          y={headerMenu.y}
+          onClose={() => setHeaderMenu(null)}
+        />
+      )}
 
       <div className="web-inbox-page__scroll-wrap">
         <div ref={scrollRef} className="web-inbox-page__messages" onScroll={onScroll}>
-          {messages.length === 0 ? (
-            <Note inset>No messages recorded in this conversation yet.</Note>
-          ) : messages.map((msg, index) => {
+          <div className="web-inbox-page__messages-inner">
+            {messages.length === 0 ? (
+              <Note inset>No messages recorded in this conversation yet.</Note>
+            ) : messages.map((msg, index) => {
             const prev = index > 0 ? messages[index - 1] : undefined;
             const author = authorNameOf(msg, conv);
             const sameAuthorAsPrev = prev !== undefined
@@ -356,7 +390,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
               />
             );
           })}
-          <div ref={endRef} />
+            <div ref={endRef} />
+          </div>
         </div>
 
         {showScrollDown ? (

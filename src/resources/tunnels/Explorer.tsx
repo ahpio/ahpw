@@ -12,6 +12,7 @@ import { useServingHosts } from '../../bridges/served.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
+import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import { ACTIVE_TUNNEL } from './state.js';
 import { detailOf, dotOf, factsOf, statusKey, TUNNELS, TUNNELS_SCHEME, tunnelsReducer, type TunnelsState } from './tunnels.js';
@@ -42,10 +43,10 @@ export default function TunnelExplorer(): ReactElement {
       const place = { host, channel: TUNNELS, target: id, held: facts.settings };
       const item = (title: string, run: () => void, extra: Partial<PickerAction> = {}): PickerAction => ({ title, onSelect: (menu) => { menu.closeMenu(); run(); }, ...extra });
       const menu: PickerAction[] = [
-        item(t('tunnels/actions/open'), () => open(refKey(host, id))),
-        ...(facts.url === undefined ? [] : [item(t('tunnels/actions/copyUrl'), () => void copyText(facts.url!))]),
+        item(t('tunnels/actions/open'), () => open(refKey(host, id)), { icon: EMOJIcon.open }),
+        ...(facts.url === undefined ? [] : [item(t('tunnels/actions/copyUrl'), () => void copyText(facts.url!), { icon: EMOJIcon.copy })]),
         ...operationItems(scena, place, runnableBy(rowOperations(state, record), mine)),
-        item(t('tunnels/actions/copyId'), () => void copyText(id), { group: 'more' }),
+        item(t('tunnels/actions/copyId'), () => void copyText(id), { icon: EMOJIcon.copy, group: 'more' }),
       ];
       return {
         key: refKey(host, id),

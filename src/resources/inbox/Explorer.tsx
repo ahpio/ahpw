@@ -10,6 +10,7 @@ import { runnableBy, useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { useServingHosts } from '../../bridges/served.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
+import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import { rowScopeOperations, shortTime } from '../lists/lists.js';
 import {
@@ -82,8 +83,8 @@ export default function InboxExplorer(): ReactElement {
         ...extra,
       });
       const menu: PickerAction[] = [
-        item('Open conversation', () => open(refKey(host, conv.id))),
-        ...(conv.sessionUri === '' ? [] : [item('Open AHP session', () => void scena.commands.execute('ahp.openSession', { host, resource: conv.sessionUri }))]),
+        item('Open conversation', () => open(refKey(host, conv.id)), { icon: EMOJIcon.inbox }),
+        ...(conv.sessionUri === '' ? [] : [item('Open AHP session', () => void scena.commands.execute('ahp.openSession', { host, resource: conv.sessionUri }), { icon: EMOJIcon.sessions })]),
         ...operationItems(scena, place, ops),
       ];
       const windowBit = !conv.windowOpen ? 'Window expired' : windowRemainingText(conv);

@@ -11,6 +11,7 @@ import { useServingHosts } from '../../bridges/served.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
+import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import {
   activeListRecordPath, pluginListReducer, rowScopeOperations, shortTime,
@@ -115,9 +116,9 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
         ...extra,
       });
       const menu: PickerAction[] = [
-        item('Open', () => open(refKey(host, row.id))),
+        item('Open', () => open(refKey(host, row.id)), { icon: EMOJIcon.open }),
         ...operationItems(scena, place, ops),
-        item('Copy ID', () => void copyText(row.id), { group: 'more' }),
+        item('Copy ID', () => void copyText(row.id), { icon: EMOJIcon.copy, group: 'more' }),
       ];
       return {
         key: refKey(host, row.id),

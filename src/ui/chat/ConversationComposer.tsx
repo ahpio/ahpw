@@ -174,11 +174,13 @@ export function ConversationComposer({
   if (!windowOpen) {
     return (
       <div className="web-conv-composer">
-        <div className="web-conv-composer__expired">
-          <span>The 24-hour customer service window has expired. Send an approved template to re-open the conversation.</span>
-          {canTemplate ? (
-            <Button label="Send template" variant="primary" onClick={onOpenTemplate} />
-          ) : null}
+        <div className="web-conv-composer__inner">
+          <div className="web-conv-composer__expired">
+            <span>The 24-hour customer service window has expired. Send an approved template to re-open the conversation.</span>
+            {canTemplate ? (
+              <Button label="Send template" variant="primary" onClick={onOpenTemplate} />
+            ) : null}
+          </div>
         </div>
       </div>
     );
@@ -186,6 +188,7 @@ export function ConversationComposer({
 
   return (
     <div className="web-conv-composer">
+      <div className="web-conv-composer__inner">
       {replyingTo ? (
         <div className="web-conv-composer__reply">
           <span>{`Replying to ${replyingTo.author}: "${replyingTo.text.slice(0, 80)}"`}</span>
@@ -328,6 +331,7 @@ export function ConversationComposer({
 
       <div className="web-conv-composer__hint">
         Enter to send · Shift + Enter for a new line
+      </div>
       </div>
     </div>
   );

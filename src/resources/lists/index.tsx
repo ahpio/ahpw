@@ -7,6 +7,7 @@
 import type { BindingPath, Disposable, Scena } from '@softov/scena/types';
 import { combineDisposables, type ModusClass } from '@softov/scena';
 import { PALETTE_SLOT, openPalette } from '../../shell/CommandPalette.js';
+import { MANAGE_SLOT } from '../../shell/manage.js';
 import { LIST_PLACES } from '../../shell/places.js';
 import { ahpPaths, channelPath, hostBridge } from '../../bridges/data.js';
 import { HOST_FILTER_ACTION, hostNameOf, onEachHost, shownHosts } from '../../bridges/hosts.js';
@@ -32,22 +33,55 @@ export interface OpenListRecordArgs {
 
 /** Mounts dynamic explorers for every plugin `registerList` channel across connected hosts. */
 export function registerPluginLists(scena: Scena): Disposable {
-  const mounted = new Map<string, Disposable>();
+  const mounted = new Map<string, { disp: Disposable; signature: string }>();
   const hostSchemes = new Map<string, Map<string, AdvertisedListChannel>>();
 
   const servingHosts = (scheme: string): string[] =>
     shownHosts(scena.store).filter((host) => scena.store.get<Offers>(ahpPaths(host).offers)?.listChannels?.[scheme] !== undefined);
 
+  const placementOf = (meta: AdvertisedListChannel): 'primary' | 'secondary' | 'manage' =>
+    meta.display?.placement ?? 'secondary';
+
+  const mountSignature = (meta: AdvertisedListChannel): string =>
+    `${placementOf(meta)}\u0000${meta.title}\u0000${meta.icon ?? ''}`;
+
   const mountScheme = (scheme: string, meta: AdvertisedListChannel): Disposable => {
     const section = listSectionOf(scheme);
     const channelUri = `${scheme}://`;
     const icon = iconForList(meta.icon, scheme);
+    const placement = placementOf(meta);
     const componentName = `PluginListExplorer:${scheme}`;
     const newCmd = `list.${scheme}.new`;
     const reloadCmd = `list.${scheme}.reload`;
     const showCmd = `ahp.showList.${scheme}`;
+    const manageCmd = `ahp.manage.list.${scheme}`;
     const hasCreate = Object.values(meta.kinds).some((k) => k.operations.some((op) => op.scopes.includes('list')))
       || meta.operations.some((op) => op.scopes.includes('list'));
+
+    const navDisposable = placement === 'manage'
+      ? scena.commands.register({
+          id: manageCmd,
+          title: () => meta.title,
+          icon,
+          category: 'host',
+          slots: [MANAGE_SLOT],
+          run: (ctx) => {
+            ctx.host?.closeMenu();
+            void ctx.scena.commands.execute('sidebar.activate', { section });
+          },
+        })
+      : scena.surfaces.mount({
+          surface: 'activitybar',
+          key: `list:${scheme}:nav`,
+          resource: {
+            component: 'ActivityBarItem',
+            icon,
+            label: meta.title,
+            ...(placement === 'secondary' ? { pos: 'bottom' } : {}),
+            section,
+            args: TOGGLE,
+          },
+        });
 
     return combineDisposables(
       scena.components.register({
@@ -112,18 +146,7 @@ export function registerPluginLists(scena: Scena): Disposable {
         resource: { component: componentName },
         policy: { closable: false, places: LIST_PLACES },
       }),
-      scena.surfaces.mount({
-        surface: 'activitybar',
-        key: `list:${scheme}:nav`,
-        resource: {
-          component: 'ActivityBarItem',
-          icon,
-          label: meta.title,
-          pos: 'bottom',
-          section,
-          args: TOGGLE,
-        },
-      }),
+      navDisposable,
     );
   };
 
@@ -134,15 +157,16 @@ export function registerPluginLists(scena: Scena): Disposable {
         if (!active.has(scheme)) active.set(scheme, meta);
       }
     }
-    for (const [scheme, disp] of [...mounted.entries()]) {
-      if (!active.has(scheme)) {
-        disp.dispose();
+    for (const [scheme, entry] of [...mounted.entries()]) {
+      const next = active.get(scheme);
+      if (next === undefined || mountSignature(next) !== entry.signature) {
+        entry.disp.dispose();
         mounted.delete(scheme);
       }
     }
     for (const [scheme, meta] of active) {
       if (!mounted.has(scheme)) {
-        mounted.set(scheme, mountScheme(scheme, meta));
+        mounted.set(scheme, { disp: mountScheme(scheme, meta), signature: mountSignature(meta) });
       }
     }
   };
@@ -195,7 +219,7 @@ export function registerPluginLists(scena: Scena): Disposable {
     watching,
     {
       dispose: () => {
-        for (const disp of mounted.values()) disp.dispose();
+        for (const entry of mounted.values()) entry.disp.dispose();
         mounted.clear();
       },
     },

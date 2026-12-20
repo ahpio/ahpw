@@ -150,7 +150,7 @@ export function rowScopeOperations(list: AdvertisedListChannel | undefined, stat
 export function iconForList(icon: string | undefined, scheme: string): string {
   const key = (icon ?? scheme).toLowerCase();
   if (key.includes('contact')) return EMOJIcon.users;
-  if (key.includes('flow')) return EMOJIcon.automations;
+  if (key.includes('flow')) return EMOJIcon.flows;
   if (key.includes('inbox') || key.includes('message') || key.includes('conversation')) return EMOJIcon.sessions;
   if (key.includes('ticket') || key.includes('issue') || key.includes('task')) return EMOJIcon.records;
   return EMOJIcon.records;

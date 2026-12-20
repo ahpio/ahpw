@@ -26,6 +26,9 @@ export interface ChannelWords {
   icon?: string;
 }
 
+/** Where a dynamic plugin list's default navigation shortcut lives. */
+export type ListPlacement = 'primary' | 'secondary' | 'manage';
+
 /** Display hints advertised by a `registerList` channel. */
 export interface ListDisplayHint {
   layout?: string;
@@ -36,6 +39,7 @@ export interface ListDisplayHint {
   counter?: string;
   icon?: string;
   meta?: string[];
+  placement?: ListPlacement;
 }
 
 /** Open target advertised by a `registerList` channel. */
@@ -249,6 +253,9 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
           ...(typeof display.counter === 'string' ? { counter: display.counter } : {}),
           ...(typeof display.icon === 'string' ? { icon: display.icon } : {}),
           ...(Array.isArray(display.meta) ? { meta: display.meta.filter((m): m is string => typeof m === 'string') } : {}),
+          ...(display.placement === 'primary' || display.placement === 'secondary' || display.placement === 'manage'
+            ? { placement: display.placement }
+            : {}),
         },
       }),
       ...(open !== null && (open.kind === 'detail' || open.kind === 'session') ? {

@@ -7,6 +7,7 @@
 import { combineDisposables, translate } from '@softov/scena';
 import type { BindingPath, Disposable, PickerAction, Scena } from '@softov/scena/types';
 import { askBefore, askFirst, invokeOperation, labelOf, madeId, readsOnly, sayRefused, type Operation } from '../../bridges/operations.js';
+import { iconForAction } from '../emojis.js';
 
 type Bag = Record<string, unknown>;
 
@@ -89,31 +90,39 @@ export function operationItems(
 ): PickerAction[] {
   const first = operations.filter((one) => leading.includes(one.id));
   const rest = operations.filter((one) => !leading.includes(one.id));
-  return [...first, ...rest].map((operation) => ({
-    title: labelOf(operation),
-    ...(operation.description === undefined ? {} : { tooltip: operation.description }),
-    ...(operation.confirmation === undefined || leading.includes(operation.id) ? {} : { group: 'more', color: 'red' as const }),
-    ...(running(operation) ? { disabled: true } : {}),
-    onSelect: (menu) => {
-      menu.closeMenu();
-      void run(operation);
-    },
-  }));
+  return [...first, ...rest].map((operation) => {
+    const icon = iconForAction(operation.id, operation.label, operation.icon);
+    return {
+      title: labelOf(operation),
+      ...(icon === undefined ? {} : { icon }),
+      ...(operation.description === undefined ? {} : { tooltip: operation.description }),
+      ...(operation.confirmation === undefined || leading.includes(operation.id) ? {} : { group: 'more', color: 'red' as const }),
+      ...(running(operation) ? { disabled: true } : {}),
+      onSelect: (menu) => {
+        menu.closeMenu();
+        void run(operation);
+      },
+    };
+  });
 }
 
 /** The list's operations as a palette list, such as one New entry for each tunnel kind. */
 export function listChoices(scena: Scena, title: string, choices: readonly { place: OperationPlace; operation: Operation; hostName?: string }[]): { title: string; items: PickerAction[] } {
   return {
     title,
-    items: choices.map(({ place, operation, hostName }) => ({
-      title: labelOf(operation),
-      ...(operation.description === undefined && hostName === undefined ? {} : { description: [hostName, operation.description].filter(Boolean).join(' \u{00B7} ') }),
-      ...(running(operation) ? { disabled: true } : {}),
-      onSelect: (menu) => {
-        menu.closeMenu();
-        void runOperation(scena, place, operation);
-      },
-    })),
+    items: choices.map(({ place, operation, hostName }) => {
+      const icon = iconForAction(operation.id, operation.label, operation.icon);
+      return {
+        title: labelOf(operation),
+        ...(icon === undefined ? {} : { icon }),
+        ...(operation.description === undefined && hostName === undefined ? {} : { description: [hostName, operation.description].filter(Boolean).join(' \u{00B7} ') }),
+        ...(running(operation) ? { disabled: true } : {}),
+        onSelect: (menu) => {
+          menu.closeMenu();
+          void runOperation(scena, place, operation);
+        },
+      };
+    }),
   };
 }
 

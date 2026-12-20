@@ -1,10 +1,16 @@
 .web-conv-composer {
   position: relative;
+  padding: 10px 16px 8px;
+  border-top: 1px solid var(--oo-border, rgba(127, 127, 127, 0.2));
+}
+
+.web-conv-composer__inner {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 16px 8px;
-  border-top: 1px solid var(--oo-border, rgba(127, 127, 127, 0.2));
 }
 
 .web-conv-composer__reply {
