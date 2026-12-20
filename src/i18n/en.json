@@ -123,6 +123,7 @@
         "other": "Happened {count} times"
       },
       "dismiss": "Dismiss",
+      "copy": "Copy the error",
       "showDetails": "Show details",
       "hideDetails": "Hide details",
       "confirm": "Confirm",

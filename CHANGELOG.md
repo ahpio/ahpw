@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 A candidate for ahpd 0.18.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and the 0.18 release candidates. Since 0.11.0 the docks take Settings and an item dragged out of a bar, the session header is two lines, ahpw has its own theme values, and an open terminal no longer keeps a page from loading.
 
+### Added
+
+- **Copy a failure from its notice.** A failed notice has a copy icon beside the ×. It copies the title, the message and the details in one go, folded or not, to paste in a report.
+
 ### Changed
 
 - **ahpw builds against `@ahpd/sdk` 0.18.0-rc.1**, and its peer range takes 0.16, 0.17 and 0.18.
