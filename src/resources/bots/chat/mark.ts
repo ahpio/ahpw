@@ -6,7 +6,7 @@
  * tools and thinking stay in its own work.
  */
 
-import type { ActiveTurn, ResponsePart, Turn } from '@microsoft/agent-host-protocol';
+import type { ActiveTurn, ResponsePart, SessionInputRequest, Turn } from '@microsoft/agent-host-protocol';
 
 /** Who a chat is with, as the `_meta` of its session and its chat names the bot. */
 export interface BotMark {
@@ -94,7 +94,7 @@ export function chatItems(turn: Turn | ActiveTurn, live: boolean): ChatItem[] {
         break;
       case 'toolCall':
         // Only an approval the person is asked for; the bot's other calls are its own work.
-        if ('toolCall' in part && part.toolCall.status === 'pending-confirmation') replyNow().asks.push(part);
+        if ('toolCall' in part && (part.toolCall.status === 'pending-confirmation' || part.toolCall.status === 'pending-result-confirmation')) replyNow().asks.push(part);
         break;
       case 'systemNotification': {
         const content = 'content' in part ? part.content : '';
@@ -116,4 +116,60 @@ export function chatItems(turn: Turn | ActiveTurn, live: boolean): ChatItem[] {
   }
   if (!live && !items.some((item) => item.kind === 'reply' || item.kind === 'notice')) items.push({ kind: 'noReply' });
   return items;
+}
+
+/** A pending approval or question from the session's `inputNeeded` not already drawn on the Front turn. */
+export interface SessionAsk {
+  id: string;
+  chat: string;
+  turnId: string;
+  part: ResponsePart;
+}
+
+/**
+ * Pending approvals and questions on any chat of a bot's session (such as a
+ * Back chat or a subagent worker under it) that are not already drawn in the
+ * Front's running turn. Deduplicated by tool call or request id so a copy the
+ * bot plugin placed on the Front is never shown twice, while an uncopied one
+ * (for example under `askIn: 'own'` or after a restart) is still answerable
+ * directly from the bot's chat.
+ */
+export function sessionAsks(inputNeeded: readonly SessionInputRequest[] | undefined, active: ActiveTurn | undefined): SessionAsk[] {
+  if (inputNeeded === undefined || inputNeeded.length === 0) return [];
+  const shownCalls = new Set<string>();
+  const shownQuestions = new Set<string>();
+  for (const part of (active?.responseParts ?? []) as readonly ResponsePart[]) {
+    if (String(part.kind) === 'toolCall' && 'toolCall' in part
+      && (part.toolCall.status === 'pending-confirmation' || part.toolCall.status === 'pending-result-confirmation')) {
+      shownCalls.add(part.toolCall.toolCallId);
+    } else if (String(part.kind) === 'inputRequest' && 'request' in part) {
+      shownQuestions.add(part.request.id);
+    }
+  }
+  const out: SessionAsk[] = [];
+  for (const entry of inputNeeded) {
+    const kind = String(entry.kind);
+    if (kind === 'toolConfirmation' && 'toolCall' in entry && 'turnId' in entry) {
+      const toolCallId = entry.toolCall.toolCallId;
+      if (shownCalls.has(toolCallId)) continue;
+      shownCalls.add(toolCallId);
+      out.push({
+        id: entry.id,
+        chat: entry.chat,
+        turnId: entry.turnId,
+        part: { kind: 'toolCall', toolCall: entry.toolCall } as unknown as ResponsePart,
+      });
+    } else if (kind === 'chatInput' && 'request' in entry) {
+      const requestId = entry.request.id;
+      if (shownQuestions.has(requestId)) continue;
+      shownQuestions.add(requestId);
+      out.push({
+        id: entry.id,
+        chat: entry.chat,
+        turnId: active?.id ?? '',
+        part: { kind: 'inputRequest', request: entry.request } as unknown as ResponsePart,
+      });
+    }
+  }
+  return out;
 }

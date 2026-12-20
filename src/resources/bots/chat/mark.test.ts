@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Turn } from '@microsoft/agent-host-protocol';
-import { botMarkOf, chatItems } from './mark.js';
+import type { ActiveTurn, SessionInputRequest, Turn } from '@microsoft/agent-host-protocol';
+import { botMarkOf, chatItems, sessionAsks } from './mark.js';
 
 const turn = (text: string, parts: unknown[]): Turn => ({ id: 't1', message: { text }, responseParts: parts } as unknown as Turn);
 
@@ -54,5 +54,61 @@ describe('chatItems', () => {
   it('shows an error as a red notice', () => {
     expect(chatItems(turn('hi', [{ kind: 'error', error: { message: 'out of credit' } }]), false))
       .toEqual([{ kind: 'said', text: 'hi' }, { kind: 'notice', text: 'out of credit', tone: 'danger' }]);
+  });
+});
+
+describe('sessionAsks', () => {
+  it('surfaces back-chat tool confirmations and questions not already shown on the front turn', () => {
+    const backTool = {
+      id: 'toolConfirmation:ahp-chat:/back:bt1:tc1',
+      kind: 'toolConfirmation',
+      chat: 'ahp-chat:/back',
+      turnId: 'bt1',
+      toolCall: { toolCallId: 'tc1', toolName: 'call_mcp_tool', status: 'pending-confirmation', confirmationTitle: 'MCP Tool' },
+    };
+    const backQuestion = {
+      id: 'chatInput:ahp-chat:/back:q1',
+      kind: 'chatInput',
+      chat: 'ahp-chat:/back',
+      request: { id: 'q1', message: 'Pick one', questions: [] },
+    };
+    const clientTool = {
+      id: 'toolClientExecution:ahp-chat:/back:bt1:tc2',
+      kind: 'toolClientExecution',
+      chat: 'ahp-chat:/back',
+      turnId: 'bt1',
+      clientId: 'web',
+      toolCall: { toolCallId: 'tc2', status: 'running' },
+    };
+    const active = { id: 'ft1', message: { text: 'wake' }, responseParts: [] } as unknown as ActiveTurn;
+
+    const asks = sessionAsks([backTool, backQuestion, clientTool] as unknown as SessionInputRequest[], active);
+    expect(asks).toHaveLength(2);
+    expect(asks[0]).toMatchObject({ id: backTool.id, chat: 'ahp-chat:/back', turnId: 'bt1', part: { kind: 'toolCall', toolCall: { toolCallId: 'tc1' } } });
+    expect(asks[1]).toMatchObject({ id: backQuestion.id, chat: 'ahp-chat:/back', turnId: 'ft1', part: { kind: 'inputRequest', request: { id: 'q1' } } });
+  });
+
+  it('deduplicates approvals already copied onto the front turn', () => {
+    const frontTool = {
+      id: 'toolConfirmation:ahp-chat:/front:ft1:tc1',
+      kind: 'toolConfirmation',
+      chat: 'ahp-chat:/front',
+      turnId: 'ft1',
+      toolCall: { toolCallId: 'tc1', status: 'pending-confirmation' },
+    };
+    const backTool = {
+      id: 'toolConfirmation:ahp-chat:/back:bt1:tc1',
+      kind: 'toolConfirmation',
+      chat: 'ahp-chat:/back',
+      turnId: 'bt1',
+      toolCall: { toolCallId: 'tc1', status: 'pending-confirmation' },
+    };
+    const active = {
+      id: 'ft1',
+      message: { text: 'wake' },
+      responseParts: [{ kind: 'toolCall', toolCall: { toolCallId: 'tc1', status: 'pending-confirmation' } }],
+    } as unknown as ActiveTurn;
+
+    expect(sessionAsks([backTool, frontTool] as unknown as SessionInputRequest[], active)).toEqual([]);
   });
 });
