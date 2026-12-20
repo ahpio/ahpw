@@ -290,27 +290,6 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
 
   return (
     <div className="web-inbox-page">
-      <header className="web-inbox-page__head">
-        <div className="web-inbox-page__identity">
-          <h2 className="web-inbox-page__title">{conv.title}</h2>
-          <Badge tone="default" text={`${platformLabel(conv.platform)}${conv.connectorId ? ` · ${conv.connectorId}` : ''}`} />
-          <Badge tone={modeTone(conv.mode)} text={modeLabel(conv.mode)} />
-          {windowText === undefined ? null : (
-            <Badge tone={conv.windowOpen ? 'info' : 'warning'} text={windowText} />
-          )}
-          {conv.contactPhone ? <span className="web-inbox-page__meta">{conv.contactPhone}</span> : null}
-          {conv.assignee ? <span className="web-inbox-page__meta">{`Assigned: ${conv.assignee.replace(/^user:/, '@')}`}</span> : null}
-          {conv.waitingTeam ? <span className="web-inbox-page__meta">{`Queue: ${conv.waitingTeam.replace(/^team:/, '#')}`}</span> : null}
-        </div>
-
-        {hasHeaderMenu ? (
-          <div className="web-inbox-page__actions">
-            <Button variant="tool" title="Conversation actions" hasPopup="menu" onClick={openHeaderMenu}>
-              {EMOJIcon.more}
-            </Button>
-          </div>
-        ) : null}
-      </header>
       {headerMenu === null ? null : (
         <ContextMenu
           spec={{ items: headerMenu.items }}
@@ -322,6 +301,28 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
 
       <div className="web-inbox-page__scroll-wrap">
         <div ref={scrollRef} className="web-inbox-page__messages" onScroll={onScroll}>
+          <header className="web-inbox-page__head">
+            <div className="web-inbox-page__identity">
+              <h2 className="web-inbox-page__title">{conv.title}</h2>
+              <Badge tone="default" text={`${platformLabel(conv.platform)}${conv.connectorId ? ` · ${conv.connectorId}` : ''}`} />
+              <Badge tone={modeTone(conv.mode)} text={modeLabel(conv.mode)} />
+              {windowText === undefined ? null : (
+                <Badge tone={conv.windowOpen ? 'info' : 'warning'} text={windowText} />
+              )}
+              {conv.contactPhone ? <span className="web-inbox-page__meta">{conv.contactPhone}</span> : null}
+              {conv.assignee ? <span className="web-inbox-page__meta">{`Assigned: ${conv.assignee.replace(/^user:/, '@')}`}</span> : null}
+              {conv.waitingTeam ? <span className="web-inbox-page__meta">{`Queue: ${conv.waitingTeam.replace(/^team:/, '#')}`}</span> : null}
+            </div>
+
+            {hasHeaderMenu ? (
+              <div className="web-inbox-page__actions">
+                <Button variant="tool" title="Conversation actions" hasPopup="menu" onClick={openHeaderMenu}>
+                  {EMOJIcon.more}
+                </Button>
+              </div>
+            ) : null}
+          </header>
+
           <div className="web-inbox-page__messages-inner">
             {messages.length === 0 ? (
               <Note inset>No messages recorded in this conversation yet.</Note>

@@ -265,6 +265,8 @@ export const ACTION_ICONS: Readonly<Record<string, string>> = {
   'sign-out': EMOJIcon.signOut,
   disconnect: EMOJIcon.signOut,
   verify: EMOJIcon.check,
+  unverify: EMOJIcon.clear,
+  unblock: EMOJIcon.check,
   check: EMOJIcon.check,
   validate: EMOJIcon.check,
   approve: EMOJIcon.check,
@@ -280,9 +282,16 @@ export const ACTION_ICONS: Readonly<Record<string, string>> = {
   message: EMOJIcon.comment,
   assign: EMOJIcon.users,
   reassign: EMOJIcon.users,
+  user: EMOJIcon.users,
+  contact: EMOJIcon.users,
+  bot: EMOJIcon.bots,
+  session: EMOJIcon.sessions,
+  flow: EMOJIcon.flows,
   transfer: EMOJIcon.forward,
+  take: EMOJIcon.forward,
   'take-over': EMOJIcon.forward,
   takeover: EMOJIcon.forward,
+  hand: EMOJIcon.forward,
   claim: EMOJIcon.forward,
   release: EMOJIcon.back,
   unassign: EMOJIcon.back,
@@ -333,9 +342,15 @@ function lookupActionIcon(raw: string | undefined): string | undefined {
   return undefined;
 }
 
+/** True when `value` is an actual symbol/emoji glyph rather than an ASCII icon name like `"hand"`. */
+function isRawGlyph(value: string): boolean {
+  if (/[a-zA-Z]/.test(value)) return false;
+  return Array.from(value).length <= 4;
+}
+
 /**
  * Infer a monochrome icon for an operation/action:
- * 1. Explicit icon (either an `EMOJIcon`/`ACTION_ICONS` key or a raw glyph).
+ * 1. Explicit icon (resolved via `EMOJIcon`/`ACTION_ICONS` keys, or accepted directly only if it is a raw glyph — never an unrecognized ASCII word).
  * 2. Action id (e.g. `conversation/close`, `contact/set-tags`, `update`, `revoke`).
  * 3. Action label fallback (e.g. `Take over`, `Remove`).
  */
@@ -345,7 +360,7 @@ export function iconForAction(id?: string, label?: string, explicitIcon?: string
     if (EMOJI_BY_KEY[trimmed] !== undefined) return EMOJI_BY_KEY[trimmed];
     const fromKey = lookupActionIcon(trimmed);
     if (fromKey !== undefined) return fromKey;
-    return toMonochromeEmoji(trimmed);
+    if (isRawGlyph(trimmed)) return toMonochromeEmoji(trimmed);
   }
   return lookupActionIcon(id) ?? lookupActionIcon(label);
 }

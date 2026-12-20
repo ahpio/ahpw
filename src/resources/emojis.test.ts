@@ -34,9 +34,14 @@ describe('iconForAction', () => {
     expect(iconForAction('contact/set-tags')).toBe(EMOJIcon.tag);
   });
 
-  it('respects explicit icon keys or glyphs and falls back to label when id is opaque', () => {
+  it('respects explicit icon keys or glyphs, ignores unknown ASCII icon names, and falls back to id/label', () => {
     expect(iconForAction('custom', 'Custom', 'pin')).toBe(EMOJIcon.pin);
+    expect(iconForAction('custom', 'Custom', 'hand')).toBe(EMOJIcon.forward);
+    expect(iconForAction('custom', 'Custom', 'bot')).toBe(EMOJIcon.bots);
+    expect(iconForAction('custom', 'Custom', 'user')).toBe(EMOJIcon.users);
     expect(iconForAction('custom', 'Custom', '🔥')).toBe('🔥\u{FE0E}');
+    expect(iconForAction('remove', 'Remove', 'unknown-icon-name')).toBe(EMOJIcon.trash);
+    expect(iconForAction('op-42', 'Mystery', 'unknown-icon-name')).toBeUndefined();
     expect(iconForAction('op-42', 'Remove item')).toBe(EMOJIcon.trash);
     expect(iconForAction('op-42', 'Mystery')).toBeUndefined();
   });
