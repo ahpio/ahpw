@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A selection shows in the terminal in light mode.** The selection is now a see-through tint of the theme's accent colour, in light and dark.
 - **A fenced block inside a list or a quote draws as a block in the Markdown editor.** A ```` ``` ```` block indented under a list item, or inside a `>` quote, showed as plain text in the live preview. It now draws as a code block, a diagram or a table, as it does at the left margin.
 
+### Added
+
+- **Copy a failure from its notice.** A failed notice has a copy icon beside the ×. It copies the title, the message and the details in one go, folded or not, to paste in a report.
+
 ### Changed
 
 - **The host page's default folder opens in the Explorer.** Click it to show the folder in the Explorer, as a session's folder does.

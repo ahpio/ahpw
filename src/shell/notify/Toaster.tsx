@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Button, Row } from '../../ui/index.js';
+import { Button, CopyButton, Row } from '../../ui/index.js';
 import { NOTIFICATIONS } from './registry.js';
 import { getNotifications } from './context.js';
 import { TOAST_CORNER } from './settings.js';
@@ -48,6 +48,11 @@ export function Toaster({ animation = 'slide-up' }: ToasterProps): ReactElement 
       {top ? more : null}
     </div>
   );
+}
+
+/** A failure as one text to paste in a report: its title, what it says, and its details, whether shown or not. */
+export function failureText(notification: Pick<Notification, 'title' | 'description' | 'detail'>): string {
+  return [notification.title, notification.description, notification.detail].filter((part) => part !== undefined && part !== '').join('\n\n');
 }
 
 function Toast({ notification, animation }: { notification: Notification; animation: NotificationAnimation }): ReactElement {
@@ -99,6 +104,7 @@ function Toast({ notification, animation }: { notification: Notification; animat
         <span className="web-toast__icon" aria-hidden="true">{notification.icon ?? TONE_ICON[notification.tone]}</span>
         <span className="web-toast__title">{notification.title}</span>
         {notification.count > 1 ? <span className="web-toast__count" title={plural('shell/notify/raised', notification.count)}>{`\u{D7}${notification.count}`}</span> : null}
+        {notification.tone === 'danger' ? <CopyButton text={failureText(notification)} label={t('shell/notify/copy')} /> : null}
         <Button variant="quiet" ariaLabel={t('shell/notify/dismiss')} onClick={close}>{EMOJIcon.close}</Button>
       </Row>
       {notification.description === undefined ? null : <p className="web-toast__body">{notification.description}</p>}

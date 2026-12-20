@@ -6,7 +6,7 @@ import { createScena } from '@softov/scena/core';
 import { ScenaProvider } from '@softov/scena/react';
 import { initNotifications, resetNotifications } from './context.js';
 import { TOAST_CORNER } from './settings.js';
-import { Toaster } from './Toaster.js';
+import { failureText, Toaster } from './Toaster.js';
 
 afterEach(() => {
   resetNotifications();
@@ -41,6 +41,18 @@ describe('a toast', () => {
     window.getSelection()!.removeAllRanges();
     await click(body()!);
     expect(notifications.list()).toHaveLength(0);
+  });
+
+  it('offers to copy a failure whole, details folded or not, and nothing else', async () => {
+    const { notifications, host } = await draw();
+    await act(async () => {
+      notifications.publish({ type: 'default', tone: 'danger', title: 'Could not send attachment', description: 'not a participant', detail: 'RpcError: -32603', dismissAuto: false });
+      notifications.publish({ type: 'default', tone: 'info', title: 'Saved', dismissAuto: false });
+    });
+    const copies = [...host.querySelectorAll('.web-toast')].map((toast) => toast.querySelector('button[aria-label="Copy the error"]') !== null);
+    expect(copies.sort()).toEqual([false, true]);
+    expect(failureText({ title: 'Could not send attachment', description: 'not a participant', detail: 'RpcError: -32603' })).toBe('Could not send attachment\n\nnot a participant\n\nRpcError: -32603');
+    expect(failureText({ title: 'Lost' })).toBe('Lost');
   });
 
   it("stacks in the person's corner, the newest nearest it", async () => {
