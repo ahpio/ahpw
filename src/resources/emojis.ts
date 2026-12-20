@@ -31,6 +31,7 @@ const mono = (emoji: string): string => `${emoji}${VS_TEXT}`;
 export const EMOJIcon = {
   // pages: the activity bar and their tabs
   sessions: mono('💬'),
+  inbox: mono('📥'),
   automations: mono('⏰'),
   agents: mono('🤖'),
   host: mono('🖥'),
