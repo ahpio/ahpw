@@ -11,6 +11,10 @@ import { PageTitle } from '../../shell/HostIcon.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
 import { DangerOperations, OperationButtons } from '../operations/Buttons.js';
+import { runOperation } from '../operations/run.js';
+import type { Operation } from '../../bridges/operations-state.js';
+import { channelPath } from '../../bridges/data.js';
+import { INBOX_URI, conversationOfRow, type InboxState } from '../inbox/inbox.js';
 import {
   formatFieldValue, iconForList, pluginListReducer, rowScopeOperations,
   titleOfRow, type PluginListState,
@@ -73,6 +77,29 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
     simpleDetails.push({ label: field.label, value: formatFieldValue(field.value, field.def) });
   }
 
+  const runRowOp = async (operation: Operation): Promise<void> => {
+    const answer = await runOperation(scena, place, operation);
+    // When `contact/open` runs, jump straight into its Inbox conversation (or AHP session).
+    if (scheme === 'x-ahpd-contacts' && operation.id.endsWith('/open')) {
+      const inbox = scena.store.get<InboxState>(channelPath(host, INBOX_URI));
+      const matched = (inbox?.records ?? [])
+        .map(conversationOfRow)
+        .find((c) => c.contactId === entry.id);
+      if (matched !== undefined) {
+        void scena.commands.execute('ahp.openConversation', { host, id: matched.id, title: matched.title, sessionUri: matched.sessionUri });
+        return;
+      }
+      const returnedUri = typeof answer === 'string' && answer.startsWith('ahp-session:')
+        ? answer
+        : typeof answer === 'object' && answer !== null && typeof (answer as Bag).id === 'string' && String((answer as Bag).id).startsWith('ahp-session:')
+          ? String((answer as Bag).id)
+          : undefined;
+      if (returnedUri !== undefined) {
+        void scena.commands.execute('ahp.openSession', { host, resource: returnedUri });
+      }
+    }
+  };
+
   return (
     <Page>
       <PageHead>
@@ -82,7 +109,7 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
           uri={`${listMeta?.name ?? scheme}://${entry.id}`}
           {...(badgeText === '' ? {} : { state: <Badge tone="info" text={badgeText} /> })}
         />
-        <OperationButtons place={place} operations={operations}>
+        <OperationButtons place={place} operations={operations} run={runRowOp}>
           {typeof sessionUri === 'string' && sessionUri !== '' ? (
             <Button
               label="Open chat"

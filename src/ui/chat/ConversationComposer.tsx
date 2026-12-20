@@ -1,0 +1,334 @@
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactElement } from 'react';
+import { Button } from '../control/Button.js';
+import { MessageBox, MessageText } from '../forms/MessageBox.js';
+import { AudioPlayer } from './AudioPlayer.js';
+import { AudioRecorder, type RecordedAudio } from './AudioRecorder.js';
+import { EmojiPicker } from './EmojiPicker.js';
+import './ConversationComposer.css';
+
+export type SupportedMediaKind = 'image' | 'audio' | 'video' | 'document';
+
+export interface ComposerCapabilities {
+  reply?: boolean;
+  templates?: boolean;
+  media?: readonly SupportedMediaKind[];
+}
+
+export interface PendingAttachment {
+  type: SupportedMediaKind;
+  blob: Blob;
+  mime: string;
+  filename: string;
+  previewUrl: string;
+  size: number;
+}
+
+function inferKind(mime: string, allowed: readonly SupportedMediaKind[]): SupportedMediaKind | null {
+  if (mime.startsWith('image/') && allowed.includes('image')) return 'image';
+  if (mime.startsWith('audio/') && allowed.includes('audio')) return 'audio';
+  if (mime.startsWith('video/') && allowed.includes('video')) return 'video';
+  if (allowed.includes('document')) return 'document';
+  return null;
+}
+
+function acceptString(allowed: readonly SupportedMediaKind[]): string {
+  if (allowed.includes('document')) return '*/*';
+  const parts: string[] = [];
+  if (allowed.includes('image')) parts.push('image/*');
+  if (allowed.includes('audio')) parts.push('audio/*');
+  if (allowed.includes('video')) parts.push('video/*');
+  return parts.join(',');
+}
+
+/**
+ * Reusable capability-driven conversation composer built on ahpw's `MessageBox`:
+ * - Only exposes Attach / Audio Record / Template buttons when supported by the channel's `capabilities`.
+ * - Supports drag-and-drop files, clipboard image paste, categorized emoji insertion, and doop-style voice recording.
+ */
+export function ConversationComposer({
+  placeholder,
+  disabled = false,
+  sending = false,
+  windowOpen = true,
+  capabilities,
+  replyingTo,
+  onClearReply,
+  onSendText,
+  onSendAttachment,
+  onOpenTemplate,
+  onError,
+}: {
+  placeholder: string;
+  disabled?: boolean;
+  sending?: boolean;
+  windowOpen?: boolean;
+  capabilities: ComposerCapabilities;
+  replyingTo?: { author: string; text: string } | null;
+  onClearReply?: () => void;
+  onSendText: (text: string) => Promise<void> | void;
+  onSendAttachment?: (attachment: PendingAttachment, caption: string) => Promise<void> | void;
+  onOpenTemplate?: () => void;
+  onError?: (message: string) => void;
+}): ReactElement {
+  const [draft, setDraft] = useState('');
+  const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const allowedMedia = capabilities.media ?? [];
+  const canAttach = allowedMedia.length > 0 && onSendAttachment !== undefined;
+  const canRecordAudio = allowedMedia.includes('audio') && onSendAttachment !== undefined;
+  const canTemplate = capabilities.templates === true && onOpenTemplate !== undefined;
+
+  useEffect(() => () => {
+    if (attachment !== null) URL.revokeObjectURL(attachment.previewUrl);
+  }, [attachment]);
+
+  const setPendingFile = (file: File): void => {
+    const kind = inferKind(file.type || 'application/octet-stream', allowedMedia);
+    if (kind === null) {
+      onError?.(`This channel does not support attaching ${file.type || 'this file type'}.`);
+      return;
+    }
+    if (attachment !== null) URL.revokeObjectURL(attachment.previewUrl);
+    setAttachment({
+      type: kind,
+      blob: file,
+      mime: file.type || 'application/octet-stream',
+      filename: file.name || `${kind}-${String(Date.now())}`,
+      previewUrl: URL.createObjectURL(file),
+      size: file.size,
+    });
+  };
+
+  const clearAttachment = (): void => {
+    if (attachment !== null) URL.revokeObjectURL(attachment.previewUrl);
+    setAttachment(null);
+  };
+
+  const submit = async (): Promise<void> => {
+    if (disabled || sending) return;
+    const text = draft.trim();
+    if (attachment !== null && onSendAttachment !== undefined) {
+      const current = attachment;
+      setAttachment(null);
+      setDraft('');
+      try {
+        await onSendAttachment(current, text);
+      } finally {
+        URL.revokeObjectURL(current.previewUrl);
+      }
+      return;
+    }
+    if (text === '') return;
+    setDraft('');
+    await onSendText(text);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      void submit();
+    }
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
+    if (!canAttach) return;
+    const file = [...event.clipboardData.files][0];
+    if (file !== undefined) {
+      event.preventDefault();
+      setPendingFile(file);
+    }
+  };
+
+  const onDrop = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setDragOver(false);
+    if (!canAttach) return;
+    const file = [...event.dataTransfer.files][0];
+    if (file !== undefined) setPendingFile(file);
+  };
+
+  const insertEmoji = (emoji: string): void => {
+    setDraft((prev) => `${prev}${emoji}`);
+    setEmojiOpen(false);
+    textRef.current?.focus();
+  };
+
+  const handleRecorded = (audio: RecordedAudio): void => {
+    setRecording(false);
+    if (attachment !== null) URL.revokeObjectURL(attachment.previewUrl);
+    setAttachment({
+      type: 'audio',
+      blob: audio.blob,
+      mime: audio.mime,
+      filename: audio.filename,
+      previewUrl: URL.createObjectURL(audio.blob),
+      size: audio.blob.size,
+    });
+  };
+
+  if (!windowOpen) {
+    return (
+      <div className="web-conv-composer">
+        <div className="web-conv-composer__expired">
+          <span>The 24-hour customer service window has expired. Send an approved template to re-open the conversation.</span>
+          {canTemplate ? (
+            <Button label="Send template" variant="primary" onClick={onOpenTemplate} />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="web-conv-composer">
+      {replyingTo ? (
+        <div className="web-conv-composer__reply">
+          <span>{`Replying to ${replyingTo.author}: "${replyingTo.text.slice(0, 80)}"`}</span>
+          <button type="button" className="web-conv-composer__tool" aria-label="Cancel reply" onClick={onClearReply}>
+            ✕
+          </button>
+        </div>
+      ) : null}
+
+      {recording ? (
+        <AudioRecorder
+          onRecorded={handleRecorded}
+          onCancel={() => setRecording(false)}
+          {...(onError === undefined ? {} : { onError })}
+        />
+      ) : (
+        <MessageBox
+          drop={dragOver ? 'attach' : undefined}
+          zone={{
+            onDragOver: (ev) => {
+              if (!canAttach) return;
+              ev.preventDefault();
+              setDragOver(true);
+            },
+            onDragLeave: () => setDragOver(false),
+            onDrop,
+          }}
+          top={attachment === null ? undefined : (
+            <div className="web-conv-composer__attachment">
+              {attachment.type === 'image' ? (
+                <img src={attachment.previewUrl} alt={attachment.filename} className="web-conv-composer__thumb" />
+              ) : attachment.type === 'audio' ? (
+                <AudioPlayer src={attachment.previewUrl} name={attachment.filename} size={attachment.size} seedKey={attachment.filename} />
+              ) : (
+                <div className="web-conv-composer__att-info">
+                  <strong>{attachment.type === 'video' ? '🎬 ' : '📄 '}{attachment.filename}</strong>
+                  <span>{` (${(attachment.size / 1024).toFixed(1)} KB)`}</span>
+                </div>
+              )}
+              {attachment.type === 'image' ? (
+                <div className="web-conv-composer__att-info">
+                  <strong>{attachment.filename}</strong>
+                  <div>{`${(attachment.size / 1024).toFixed(1)} KB`}</div>
+                </div>
+              ) : null}
+              <button type="button" className="web-conv-composer__tool" title="Remove attachment" aria-label="Remove attachment" onClick={clearAttachment}>
+                ✕
+              </button>
+            </div>
+          )}
+          left={(
+            <div className="web-conv-composer__tools">
+              {canAttach ? (
+                <>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept={acceptString(allowedMedia)}
+                    style={{ display: 'none' }}
+                    onChange={(ev) => {
+                      const file = ev.target.files?.[0];
+                      if (file !== undefined) setPendingFile(file);
+                      ev.target.value = '';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="web-conv-composer__tool"
+                    title="Attach file or image"
+                    aria-label="Attach file or image"
+                    disabled={disabled || sending}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    📎
+                  </button>
+                </>
+              ) : null}
+              <button
+                type="button"
+                className="web-conv-composer__tool"
+                title="Insert emoji"
+                aria-label="Insert emoji"
+                disabled={disabled || sending}
+                onClick={() => setEmojiOpen((open) => !open)}
+              >
+                ☺
+              </button>
+              {canRecordAudio ? (
+                <button
+                  type="button"
+                  className="web-conv-composer__tool"
+                  title="Record voice message"
+                  aria-label="Record voice message"
+                  disabled={disabled || sending}
+                  onClick={() => { setEmojiOpen(false); setRecording(true); }}
+                >
+                  🎤
+                </button>
+              ) : null}
+              {canTemplate ? (
+                <button
+                  type="button"
+                  className="web-conv-composer__tool"
+                  title="Send template"
+                  aria-label="Send template"
+                  disabled={disabled || sending}
+                  onClick={onOpenTemplate}
+                >
+                  📄
+                </button>
+              ) : null}
+              {emojiOpen ? (
+                <div className="web-conv-composer__emoji-pop">
+                  <EmojiPicker onSelect={insertEmoji} onClose={() => setEmojiOpen(false)} />
+                </div>
+              ) : null}
+            </div>
+          )}
+          end={(
+            <Button
+              label={sending ? 'Sending…' : 'Send ↗'}
+              variant="primary"
+              disabled={disabled || sending || (draft.trim() === '' && attachment === null)}
+              onClick={() => void submit()}
+            />
+          )}
+        >
+          <MessageText
+            ref={textRef}
+            rows={1}
+            placeholder={attachment !== null ? 'Add a caption (optional)…' : placeholder}
+            value={draft}
+            disabled={disabled || sending}
+            onChange={(ev) => setDraft(ev.target.value)}
+            onKeyDown={onKeyDown}
+            onPaste={onPaste}
+          />
+        </MessageBox>
+      )}
+
+      <div className="web-conv-composer__hint">
+        Enter to send · Shift + Enter for a new line
+      </div>
+    </div>
+  );
+}

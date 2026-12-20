@@ -1,0 +1,98 @@
+.web-conv-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  border-top: 1px solid var(--oo-border, rgba(127, 127, 127, 0.2));
+}
+
+.web-conv-composer__reply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-left: 3px solid var(--oo-accent, #60a5fa);
+  background: var(--oo-surface-raised, rgba(127, 127, 127, 0.08));
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.web-conv-composer__attachment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--oo-border, rgba(127, 127, 127, 0.16));
+}
+
+.web-conv-composer__thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.web-conv-composer__att-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.web-conv-composer__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.web-conv-composer__tool {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--oo-muted, inherit);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.web-conv-composer__tool:hover:not(:disabled) {
+  background: var(--oo-surface-raised, rgba(127, 127, 127, 0.14));
+  color: inherit;
+}
+
+.web-conv-composer__tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.web-conv-composer__emoji-pop {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  z-index: 80;
+}
+
+.web-conv-composer__hint {
+  font-size: 11px;
+  color: var(--oo-muted, inherit);
+  padding: 0 4px;
+}
+
+.web-conv-composer__expired {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 12px;
+}

@@ -19,7 +19,7 @@ import { registerOperations } from '../resources/operations/run.js';
 import { registerTunnels } from '../resources/tunnels/index.js';
 import { COMPUTERS_SERVED } from '../resources/computers/state.js';
 import { BOTS_SECTION, registerBots } from '../resources/bots/index.js';
-import { INBOX_SECTION, INBOX_SERVED, registerInbox } from '../resources/inbox/index.js';
+import { INBOX_SECTION, INBOX_SERVED, INBOX_UNREAD, registerInbox } from '../resources/inbox/index.js';
 import { registerPluginLists } from '../resources/lists/index.js';
 import { registerCanvases } from '../resources/canvases/index.js';
 import { BOTS_SERVED } from '../resources/bots/state.js';
@@ -258,6 +258,9 @@ export function registerShell(scena: Scena): Disposable {
         label: 'Inbox',
         section: INBOX_SECTION,
         args: TOGGLE,
+        badge: { path: INBOX_UNREAD },
+        badgeTone: 'info',
+        badgeLabel: 'Unread conversations',
       },
     }),
     scena.surfaces.mount({

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { sessionReducer, type SessionState, type StateAction } from '@microsoft/agent-host-protocol';
 import { useScena, useStore } from '@softov/scena/react';
 import { Alert, Badge, Button, Note } from '../../ui/index.js';
+import { ConversationComposer, type PendingAttachment } from '../../ui/chat/ConversationComposer.js';
+import { MessageBubble, type BubbleActionItem } from '../../ui/chat/MessageBubble.js';
 import { useChannel } from '../../bridges/channel.js';
 import { ahpPaths, hostBridge } from '../../bridges/data.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
@@ -11,27 +13,62 @@ import { PageAlert } from '../../ui/display/PageAlert.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
 import { OperationButtons } from '../operations/Buttons.js';
 import { runOperation } from '../operations/run.js';
+import { FileUrls } from '../files/media.js';
+import { Gallery } from '../sessions/Gallery.js';
+import type { Picture } from '../sessions/pictures.js';
 import { rowScopeOperations, shortTime } from '../lists/lists.js';
 import {
   INBOX_SCHEME, INBOX_URI, MESSAGES_SCHEME, inboxReducer, modeLabel, modeTone,
   platformLabel, threadReducer, windowRemainingText,
-  type InboxMessage, type InboxState, type MessageActionDecl, type ThreadState,
+  type InboxConversation, type InboxMessage, type InboxState, type MessageActionDecl, type ThreadState,
 } from './inbox.js';
 import './page.css';
 
-const QUICK_EMOJIS = ['👍', '❤️', '😂', '🎉', '🙏', '👀'];
+const mediaUrlCache = new Map<string, string>();
+const mediaInflight = new Map<string, Promise<string>>();
 
-const receiptGlyph = (status: string): { glyph: string; label: string; cls: string } => {
-  if (status === 'read') return { glyph: '✓✓', label: 'Read', cls: 'web-inbox-msg__receipt--read' };
-  if (status === 'delivered') return { glyph: '✓✓', label: 'Delivered', cls: '' };
-  if (status === 'sent') return { glyph: '✓', label: 'Sent', cls: '' };
-  if (status === 'failed') return { glyph: '⚠', label: 'Failed', cls: 'web-inbox-msg__receipt--failed' };
-  return { glyph: '◌', label: status || 'Pending', cls: '' };
-};
+async function loadMediaObjectUrl(host: string, mediaId: string): Promise<string> {
+  const key = `${host}\u0000${mediaId}`;
+  const cached = mediaUrlCache.get(key);
+  if (cached !== undefined) return cached;
+  const pending = mediaInflight.get(key);
+  if (pending !== undefined) return pending;
 
-const actionIcon = (decl: MessageActionDecl): string => {
+  const task = (async () => {
+    const res = await hostBridge(host).request('x-ahpd/messaging/media' as never, { id: mediaId } as never) as { data: string; mime: string };
+    const binary = atob(res.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: res.mime || 'application/octet-stream' }));
+    mediaUrlCache.set(key, url);
+    return url;
+  })().finally(() => {
+    mediaInflight.delete(key);
+  });
+
+  mediaInflight.set(key, task);
+  return task;
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const buf = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function authorNameOf(msg: InboxMessage, conv: InboxConversation): string {
+  if (msg.senderName && msg.senderName.trim() !== '') return msg.senderName.trim();
+  if (msg.direction === 'inbound' && !conv.isGroup && conv.title) return conv.title;
+  return msg.sender.replace(/^(user:|contact:|flow:|bot:)/, '');
+}
+
+const menuIconOf = (decl: MessageActionDecl): string => {
   if (decl.id === 'conversation/reply') return '↩';
-  if (decl.id === 'conversation/react') return '☺';
   if (decl.id === 'conversation/favorite') return '★';
   if (decl.id === 'conversation/pin') return '📌';
   if (decl.id === 'messaging/retry') return '↻';
@@ -39,9 +76,9 @@ const actionIcon = (decl: MessageActionDecl): string => {
 };
 
 /**
- * Dedicated Inbox Conversation Chat page:
- * - Reads flat conversation + messages + declarative messageActions from `x-ahpd-messages://<convId>`.
- * - Sends replies through the backing host `conversation` session (`sessionUri` -> `defaultChat`).
+ * Dedicated Inbox Conversation Chat page built on reusable `MessageBubble` and `ConversationComposer`:
+ * - Reads flat conversation + messages + media + declarative messageActions from `x-ahpd-messages://<convId>`.
+ * - Sends text via the backing host `conversation` session (`sessionUri` -> `defaultChat`) and media via `x-ahpd/messaging/sendMedia`.
  */
 export default function InboxChatPage({ host, conversationId }: { host: string; conversationId?: string }): ReactElement {
   const scena = useScena();
@@ -57,11 +94,31 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const session = useChannel<SessionState>(host, sessionUri, sessionReducer);
   const chatUri = session.state?.defaultChat;
 
-  const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [replyingTo, setReplyingTo] = useState<InboxMessage | null>(null);
-  const [reactingId, setReactingId] = useState<string | null>(null);
+  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
+  const [galleryAt, setGalleryAt] = useState<number | null>(null);
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const fileUrls = useMemo(() => new FileUrls(), []);
+
+  useEffect(() => () => fileUrls.release(), [fileUrls]);
+
+  // All image/sticker messages as `Picture[]` for the shared Session `Gallery` visualizer.
+  const pictures = useMemo<Picture[]>(() => (thread?.messages ?? [])
+    .filter((m) => m.media !== undefined && (m.media.type === 'image' || m.media.type === 'sticker'))
+    .map((m) => {
+      const media = m.media!;
+      return {
+        key: m.id,
+        label: media.filename ?? media.caption ?? `${media.type}.${media.id}`,
+        contentType: media.mime || 'image/jpeg',
+        ...(media.uri !== undefined ? { uri: media.uri } : {}),
+      };
+    }),
+  [thread?.messages]);
+  const pictureIndexById = useMemo(() => new Map(pictures.map((p, idx) => [p.key, idx])), [pictures]);
 
   // Mark conversation read when opened or when unread count increases while viewing.
   useEffect(() => {
@@ -69,10 +126,34 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
     void hostBridge(host).request('x-ahpd/messaging/read' as never, { conversation: conv.id } as never).catch(() => {});
   }, [host, conv?.id, conv?.unreadCount]);
 
-  // Auto-scroll to latest message.
+  // Fetch local media blobs for any message with stored `media.id` and no direct URL.
+  const mediaIdsKey = useMemo(() => (thread?.messages ?? [])
+    .map((m) => (m.media !== undefined && m.media.url === undefined ? m.media.id : ''))
+    .filter((id) => id !== '')
+    .join(','), [thread?.messages]);
+
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [thread?.messages.length]);
+    if (mediaIdsKey === '') return;
+    let alive = true;
+    const ids = mediaIdsKey.split(',');
+    for (const id of ids) {
+      if (mediaUrls[id] !== undefined) continue;
+      void loadMediaObjectUrl(host, id)
+        .then((url) => {
+          if (alive) setMediaUrls((prev) => (prev[id] === url ? prev : { ...prev, [id]: url }));
+        })
+        .catch(() => {});
+    }
+    return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [host, mediaIdsKey]);
+
+  // Auto-scroll to latest message when near bottom or on new message.
+  useEffect(() => {
+    if (!showScrollDown) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [thread?.messages.length, showScrollDown]);
 
   const listMeta = offers.listChannels?.[INBOX_SCHEME];
   const listRow = inboxState?.records.find((one) => one.id === conversationId);
@@ -109,15 +190,12 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         action: actionId,
         input,
       } as never);
-      setReactingId(null);
     } catch (err) {
       failed('Message action failed', err);
     }
   };
 
-  const sendMessage = async (): Promise<void> => {
-    const text = draft.trim();
-    if (text === '' || sending) return;
+  const sendText = async (text: string): Promise<void> => {
     if (chatUri === undefined) {
       failed('Could not send message', 'Backing conversation chat is not ready yet.');
       return;
@@ -136,7 +214,6 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         startedAt: new Date().toISOString(),
         message,
       } as StateAction);
-      setDraft('');
       setReplyingTo(null);
     } catch (err) {
       failed('Could not send message', err);
@@ -145,11 +222,32 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      void sendMessage();
+  const sendAttachment = async (att: PendingAttachment, caption: string): Promise<void> => {
+    setSending(true);
+    try {
+      const data = await blobToBase64(att.blob);
+      await hostBridge(host).request('x-ahpd/messaging/sendMedia' as never, {
+        conversation: conv.id,
+        type: att.type,
+        mime: att.mime,
+        filename: att.filename,
+        ...(caption === '' ? {} : { caption }),
+        ...(replyingTo === null ? {} : { replyTo: replyingTo.turnId ?? replyingTo.id }),
+        data,
+      } as never);
+      setReplyingTo(null);
+    } catch (err) {
+      failed('Could not send attachment', err);
+    } finally {
+      setSending(false);
     }
+  };
+
+  const onScroll = (): void => {
+    const el = scrollRef.current;
+    if (el === null) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollDown(distanceFromBottom > 120);
   };
 
   const windowText = windowRemainingText(conv);
@@ -189,148 +287,123 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         </div>
       </header>
 
-      <div className="web-inbox-page__messages">
-        {messages.length === 0 ? (
-          <Note inset>No messages recorded in this conversation yet.</Note>
-        ) : messages.map((msg) => {
-          const outbound = msg.direction === 'outbound';
-          const receipt = outbound ? receiptGlyph(msg.status) : null;
-          const quoted = msg.replyTo ? msgByTurnOrId.get(msg.replyTo) : undefined;
-          const isFav = me !== undefined ? msg.favorites.includes(me) : msg.favorites.length > 0;
-          const offeredActions = (msg.actions ?? [])
-            .map((id) => actionsById.get(id))
-            .filter((decl): decl is MessageActionDecl => decl !== undefined);
+      <div className="web-inbox-page__scroll-wrap">
+        <div ref={scrollRef} className="web-inbox-page__messages" onScroll={onScroll}>
+          {messages.length === 0 ? (
+            <Note inset>No messages recorded in this conversation yet.</Note>
+          ) : messages.map((msg, index) => {
+            const prev = index > 0 ? messages[index - 1] : undefined;
+            const author = authorNameOf(msg, conv);
+            const sameAuthorAsPrev = prev !== undefined
+              && prev.direction === msg.direction
+              && prev.sender === msg.sender
+              && Math.abs(Date.parse(msg.timestamp) - Date.parse(prev.timestamp)) < 5 * 60_000;
+            const quoted = msg.replyTo ? msgByTurnOrId.get(msg.replyTo) : undefined;
+            const isFav = me !== undefined ? msg.favorites.includes(me) : msg.favorites.length > 0;
+            const canReact = conv.capabilities.reactions && (msg.actions ?? []).includes('conversation/react');
 
-          return (
-            <article
-              key={msg.id}
-              className={`web-inbox-msg ${outbound ? 'web-inbox-msg--outbound' : 'web-inbox-msg--inbound'} ${msg.pinned ? 'web-inbox-msg--pinned' : ''}`}
-            >
-              <div className="web-inbox-msg__bubble">
-                <div className="web-inbox-msg__sender">
-                  {msg.senderName ?? msg.sender.replace(/^(user:|contact:|flow:|bot:)/, '')}
-                  {msg.pinned ? ' · 📌 Pinned' : ''}
-                </div>
-                {quoted ? (
-                  <div className="web-inbox-msg__quote">
-                    {`${quoted.senderName ?? quoted.sender}: ${quoted.text.slice(0, 90)}`}
-                  </div>
-                ) : null}
-                <div className="web-inbox-msg__text">{msg.text}</div>
-                {msg.error ? <div className="web-inbox-msg__error">{msg.error}</div> : null}
-                <div className="web-inbox-msg__footer">
-                  <span>{shortTime(msg.timestamp) ?? msg.timestamp}</span>
-                  <span>
-                    {isFav ? '★ ' : ''}
-                    {receipt ? (
-                      <span className={receipt.cls} title={receipt.label}>{receipt.glyph}</span>
-                    ) : null}
-                  </span>
-                </div>
-              </div>
+            const bubbleActions: BubbleActionItem[] = (msg.actions ?? [])
+              .filter((id) => id !== 'conversation/react')
+              .map((id) => actionsById.get(id))
+              .filter((decl): decl is MessageActionDecl => decl !== undefined)
+              .map((decl) => {
+                const active = (decl.id === 'conversation/favorite' && isFav) || (decl.id === 'conversation/pin' && msg.pinned);
+                const label = decl.id === 'conversation/favorite' && isFav
+                  ? 'Remove favorite'
+                  : decl.id === 'conversation/pin' && msg.pinned
+                    ? 'Unpin'
+                    : decl.label;
+                return {
+                  id: decl.id,
+                  label,
+                  icon: menuIconOf(decl),
+                  active,
+                  onSelect: () => {
+                    if (decl.clientAction === 'quoteReply') {
+                      setReplyingTo(msg);
+                      return;
+                    }
+                    void runMessageAction(msg, decl.id);
+                  },
+                };
+              });
 
-              {msg.reactions.length > 0 ? (
-                <div className="web-inbox-msg__chips">
-                  {msg.reactions.map((r) => (
-                    <button
-                      key={r.emoji}
-                      type="button"
-                      className="web-inbox-msg__chip"
-                      title={`Reacted by ${r.by.join(', ')}`}
-                      onClick={() => void runMessageAction(msg, 'conversation/react', { emoji: r.emoji })}
-                    >
-                      <span>{r.emoji}</span>
-                      <span>{r.by.length}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
+            const mediaUrl = msg.media !== undefined ? (msg.media.url ?? mediaUrls[msg.media.id]) : undefined;
+            const picIdx = pictureIndexById.get(msg.id);
 
-              <div className="web-inbox-msg__toolbar">
-                {offeredActions.map((decl) => {
-                  const active = (decl.id === 'conversation/favorite' && isFav) || (decl.id === 'conversation/pin' && msg.pinned);
-                  return (
-                    <button
-                      key={decl.id}
-                      type="button"
-                      className={`web-inbox-msg__act ${active ? 'web-inbox-msg__act--active' : ''}`}
-                      title={decl.label}
-                      onClick={() => {
-                        if (decl.clientAction === 'quoteReply') {
-                          setReplyingTo(msg);
-                          return;
-                        }
-                        if (decl.id === 'conversation/react') {
-                          setReactingId((cur) => (cur === msg.id ? null : msg.id));
-                          return;
-                        }
-                        void runMessageAction(msg, decl.id);
-                      }}
-                    >
-                      {`${actionIcon(decl)} ${decl.label}`}
-                    </button>
-                  );
-                })}
-                {reactingId === msg.id ? (
-                  <span className="web-inbox-msg__picker" role="group" aria-label="Pick reaction">
-                    {QUICK_EMOJIS.map((emoji) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        className="web-inbox-msg__act"
-                        onClick={() => void runMessageAction(msg, 'conversation/react', { emoji })}
-                      >
-                        {emoji}
-                      </button>
-                    ))}
-                  </span>
-                ) : null}
-              </div>
-            </article>
-          );
-        })}
-        <div ref={endRef} />
+            return (
+              <MessageBubble
+                key={msg.id}
+                id={msg.id}
+                direction={msg.direction}
+                authorName={author}
+                showAuthor={!sameAuthorAsPrev}
+                text={msg.text}
+                timestamp={shortTime(msg.timestamp) ?? msg.timestamp}
+                status={msg.status}
+                {...(msg.error === undefined ? {} : { error: msg.error })}
+                {...(quoted === undefined ? {} : { quote: { author: authorNameOf(quoted, conv), text: quoted.text || `[${quoted.messageType}]` } })}
+                {...(msg.media === undefined ? {} : { media: msg.media })}
+                {...(mediaUrl === undefined ? {} : { mediaUrl })}
+                mediaLoading={msg.media !== undefined && mediaUrl === undefined}
+                reactions={msg.reactions}
+                favorited={isFav}
+                pinned={msg.pinned}
+                canReact={canReact}
+                actions={bubbleActions}
+                onReact={(emoji) => void runMessageAction(msg, 'conversation/react', { emoji })}
+                {...(picIdx === undefined ? {} : { onOpenImage: () => setGalleryAt(picIdx) })}
+              />
+            );
+          })}
+          <div ref={endRef} />
+        </div>
+
+        {showScrollDown ? (
+          <button
+            type="button"
+            className="web-inbox-page__to-end"
+            title="Scroll to latest"
+            aria-label="Scroll to latest"
+            onClick={() => {
+              setShowScrollDown(false);
+              endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }}
+          >
+            ↓
+          </button>
+        ) : null}
       </div>
 
-      <footer className="web-inbox-page__composer">
-        {conv.mode === 'closed' ? (
-          <Alert tone="info" title="Conversation closed" message="Send a new message or take over to reopen." />
-        ) : null}
+      {conv.mode === 'closed' ? (
+        <div className="web-inbox-page__closed-bar">
+          <Alert tone="info" title="Conversation closed" message="Send a message or take over to reopen." />
+        </div>
+      ) : null}
 
-        {!conv.windowOpen ? (
-          <div className="web-inbox-page__expired">
-            <span>The 24-hour customer service window has expired. Send an approved template to re-open the conversation.</span>
-            {templateOp === undefined ? null : (
-              <Button label="Send template" variant="primary" onClick={() => void runOperation(scena, place, templateOp)} />
-            )}
-          </div>
-        ) : (
-          <>
-            {replyingTo === null ? null : (
-              <div className="web-inbox-page__replying">
-                <span>{`Replying to ${replyingTo.senderName ?? replyingTo.sender}: "${replyingTo.text.slice(0, 80)}"`}</span>
-                <button type="button" className="web-inbox-msg__act" onClick={() => setReplyingTo(null)}>✕</button>
-              </div>
-            )}
-            <div className="web-inbox-page__input-row">
-              <textarea
-                className="web-inbox-page__textarea"
-                placeholder={chatUri === undefined ? 'Connecting to conversation session…' : `Reply to ${conv.title}… (Enter to send)`}
-                value={draft}
-                disabled={sending || chatUri === undefined}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={onKeyDown}
-              />
-              <Button
-                label={sending ? 'Sending…' : 'Send'}
-                variant="primary"
-                disabled={sending || draft.trim() === '' || chatUri === undefined}
-                onClick={() => void sendMessage()}
-              />
-            </div>
-          </>
-        )}
-      </footer>
+      <ConversationComposer
+        placeholder={chatUri === undefined ? 'Connecting to conversation session…' : `Reply to ${conv.title}…`}
+        disabled={chatUri === undefined}
+        sending={sending}
+        windowOpen={conv.windowOpen}
+        capabilities={conv.capabilities}
+        replyingTo={replyingTo === null ? null : { author: authorNameOf(replyingTo, conv), text: replyingTo.text || `[${replyingTo.messageType}]` }}
+        onClearReply={() => setReplyingTo(null)}
+        onSendText={sendText}
+        onSendAttachment={sendAttachment}
+        {...(templateOp === undefined ? {} : { onOpenTemplate: () => void runOperation(scena, place, templateOp) })}
+        onError={(msg) => failed('Composer error', msg)}
+      />
+
+      {galleryAt === null ? null : (
+        <Gallery
+          pictures={pictures}
+          at={galleryAt}
+          host={host}
+          urls={fileUrls}
+          onClose={() => setGalleryAt(null)}
+        />
+      )}
     </div>
   );
 }

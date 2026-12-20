@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
 import { Alert, Note, Spinner } from '../../ui/index.js';
@@ -16,8 +16,11 @@ import {
   activeListRecordPath, pluginListReducer, rowScopeOperations, shortTime,
   subtitleOfRow, titleOfRow, type PluginListState,
 } from './lists.js';
+import './explorer.css';
 
-/** Generic dynamic sidebar explorer for any plugin `registerList` channel. */
+type Bag = Record<string, unknown>;
+
+/** Generic dynamic sidebar explorer for any plugin `registerList` channel, with host-declared filters & sorts. */
 export default function PluginListExplorer({ scheme }: { scheme: string }): ReactElement {
   const scena = useScena();
   const channelUri = `${scheme}://`;
@@ -36,6 +39,18 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
     [offers, scheme],
   );
 
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [sortBy, setSortBy] = useState<string>('');
+
+  const primarySchemaProps = useMemo(() => {
+    const firstKind = Object.values(listMeta?.kinds ?? {})[0];
+    return typeof firstKind?.schema?.properties === 'object' && firstKind.schema.properties !== null
+      ? firstKind.schema.properties as Record<string, Bag>
+      : {};
+  }, [listMeta]);
+
+  const effectiveSort = sortBy || listMeta?.defaultSort || '';
+
   const open = (key: string): void => {
     const { host, id } = refOf(key);
     const hostIdx = hosts.indexOf(host);
@@ -52,15 +67,37 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
     void scena.commands.execute('ahp.openListRecord', { host, scheme, id });
   };
 
-  const rows = useMemo<Row[]>(() => hosts
-    .flatMap((host, at) => (states[at]?.records ?? []).map((row) => ({
-      host,
-      row,
-      state: states[at],
-      meta: offers[at]?.listChannels?.[scheme] ?? listMeta,
-      mine: grants[at] ?? null,
-    })))
-    .map(({ host, row, state, meta, mine }) => {
+  const rows = useMemo<Row[]>(() => {
+    const entries = hosts
+      .flatMap((host, at) => (states[at]?.records ?? []).map((row) => ({
+        host,
+        row,
+        state: states[at],
+        meta: offers[at]?.listChannels?.[scheme] ?? listMeta,
+        mine: grants[at] ?? null,
+      })))
+      .filter(({ row }) => {
+        for (const [field, wanted] of Object.entries(filterValues)) {
+          if (wanted === '') continue;
+          const actual = row.record[field];
+          if (String(actual ?? '') !== wanted) return false;
+        }
+        return true;
+      });
+
+    if (effectiveSort !== '') {
+      const desc = effectiveSort.startsWith('-');
+      const field = desc ? effectiveSort.slice(1) : effectiveSort;
+      entries.sort((a, b) => {
+        const av = a.row.record[field];
+        const bv = b.row.record[field];
+        if (typeof av === 'number' && typeof bv === 'number') return desc ? bv - av : av - bv;
+        const cmp = String(av ?? '').localeCompare(String(bv ?? ''));
+        return desc ? -cmp : cmp;
+      });
+    }
+
+    return entries.map(({ host, row, state, meta, mine }) => {
       const kindMeta = row.kind !== undefined ? meta?.kinds[row.kind] : Object.values(meta?.kinds ?? {})[0];
       const title = titleOfRow(row, meta?.display);
       const lines = subtitleOfRow(row, meta?.display, kindMeta?.schema);
@@ -92,9 +129,13 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
         strong: counter > 0,
         menu,
       };
-    }),
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [hosts, states, offers, grants, listMeta, hostName, multi, scheme, channelUri]);
+  }, [hosts, states, offers, grants, listMeta, hostName, multi, scheme, channelUri, filterValues, effectiveSort]);
+
+  const declaredFilters = listMeta?.filters ?? [];
+  const declaredSorts = listMeta?.sorts ?? [];
+  const hasControls = declaredFilters.length > 0 || declaredSorts.length > 1;
 
   const title = listMeta?.title ?? scheme;
   const error = multi ? null : errors[0] ?? null;
@@ -106,18 +147,83 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
       : state === undefined
         ? <Spinner label={`Loading ${title}…`} />
         : rows.length === 0
-          ? <Note inset>{`No ${title.toLowerCase()} yet.`}</Note>
+          ? <Note inset>{`No ${title.toLowerCase()} match.`}</Note>
           : null;
 
   return (
-    <ExplorerList
-      label={title}
-      rows={rows}
-      selected={active === undefined ? null : refKey(active.host, active.id)}
-      onOpen={open}
-      notice={notice}
-      filterLabel={`Filter ${title.toLowerCase()}`}
-      hostLines={multi}
-    />
+    <div className="web-plugin-list">
+      {hasControls ? (
+        <div className="web-plugin-list__controls" role="toolbar" aria-label={`${title} filters and sort`}>
+          {declaredFilters.map((f) => {
+            const def = primarySchemaProps[f.field];
+            const label = typeof def?.title === 'string' && def.title !== '' ? def.title : f.field;
+            const current = filterValues[f.field] ?? '';
+            if (f.type === 'boolean') {
+              const activeBool = current === 'true';
+              return (
+                <button
+                  key={f.field}
+                  type="button"
+                  className="web-plugin-list__chip"
+                  aria-pressed={activeBool}
+                  onClick={() => setFilterValues((prev) => ({ ...prev, [f.field]: activeBool ? '' : 'true' }))}
+                >
+                  {label}
+                </button>
+              );
+            }
+            const enumVals = Array.isArray(def?.enum) ? def.enum.filter((one): one is string => typeof one === 'string') : [];
+            const enumLabels = typeof def?.enumLabels === 'object' && def.enumLabels !== null ? def.enumLabels as Record<string, string> : {};
+            if (f.type === 'enum' && enumVals.length > 0) {
+              return (
+                <select
+                  key={f.field}
+                  className="web-plugin-list__select"
+                  aria-label={label}
+                  value={current}
+                  onChange={(ev) => setFilterValues((prev) => ({ ...prev, [f.field]: ev.target.value }))}
+                >
+                  <option value="">{`All ${label.toLowerCase()}`}</option>
+                  {enumVals.map((val) => (
+                    <option key={val} value={val}>{enumLabels[val] ?? val}</option>
+                  ))}
+                </select>
+              );
+            }
+            return null;
+          })}
+          {declaredSorts.length > 1 ? (
+            <select
+              className="web-plugin-list__select"
+              aria-label="Sort by"
+              value={effectiveSort}
+              onChange={(ev) => setSortBy(ev.target.value)}
+            >
+              {declaredSorts.map((field) => {
+                const def = primarySchemaProps[field];
+                const label = typeof def?.title === 'string' && def.title !== '' ? def.title : field;
+                return (
+                  <option key={field} value={listMeta?.defaultSort === `-${field}` ? `-${field}` : field}>
+                    {`Sort: ${label}`}
+                  </option>
+                );
+              })}
+            </select>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="web-plugin-list__body">
+        <ExplorerList
+          label={title}
+          rows={rows}
+          selected={active === undefined ? null : refKey(active.host, active.id)}
+          onOpen={open}
+          notice={notice}
+          filterLabel={`Filter ${title.toLowerCase()}`}
+          hostLines={multi}
+        />
+      </div>
+    </div>
   );
 }

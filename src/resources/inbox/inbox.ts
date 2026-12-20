@@ -5,6 +5,8 @@
 
 import type { BindingPath } from '@softov/scena/types';
 import type { Dot } from '../../shell/explorer/ExplorerList.js';
+import type { SupportedMediaKind } from '../../ui/chat/ConversationComposer.js';
+import type { BubbleMedia } from '../../ui/chat/MessageBubble.js';
 import { pluginListReducer, type PluginListRow, type PluginListState } from '../lists/lists.js';
 
 type Bag = Record<string, unknown>;
@@ -45,6 +47,7 @@ export interface InboxConversation {
     reply: boolean;
     reactions: boolean;
     templates: boolean;
+    media: SupportedMediaKind[];
   };
   updatedAt: string;
 }
@@ -60,6 +63,7 @@ export interface InboxMessage {
   replyTo?: string;
   text: string;
   messageType: string;
+  media?: BubbleMedia;
   status: string;
   error?: string;
   reactions: { emoji: string; by: string[] }[];
@@ -129,6 +133,9 @@ export function parseConversation(id: string, rec: Bag): InboxConversation {
       reply: caps?.reply !== false,
       reactions: caps?.reactions === true,
       templates: caps?.templates === true,
+      media: Array.isArray(caps?.media)
+        ? caps.media.filter((one): one is SupportedMediaKind => one === 'image' || one === 'audio' || one === 'video' || one === 'document')
+        : [],
     },
     updatedAt: str(rec.updatedAt) ?? '',
   };
