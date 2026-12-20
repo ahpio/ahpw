@@ -1,7 +1,10 @@
 .web-conv-composer {
+  --web-conv-composer-fade: 28px;
   position: relative;
-  padding: 10px 16px 8px;
-  border-top: 1px solid var(--oo-border, rgba(127, 127, 127, 0.2));
+  z-index: 2;
+  margin-top: calc(-1 * var(--web-conv-composer-fade));
+  padding: var(--web-conv-composer-fade) 16px 8px;
+  background: linear-gradient(to top, var(--oo-color-canvas) 0%, var(--oo-color-canvas) 70%, transparent 90%);
 }
 
 .web-conv-composer__inner {
