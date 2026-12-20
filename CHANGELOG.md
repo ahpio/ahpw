@@ -5,15 +5,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Fixed
+## [0.12.0-rc.1] - 2026-12-19
 
-- **The terminal follows the theme.** Switching between light and dark, or to another theme, now recolours an open terminal. Before, it kept the colours it opened with.
-- **A selection shows in the terminal in light mode.** The selection is now a see-through tint of the theme's accent colour, in light and dark.
-- **A fenced block inside a list or a quote draws as a block in the Markdown editor.** A ```` ``` ```` block indented under a list item, or inside a `>` quote, showed as plain text in the live preview. It now draws as a code block, a diagram or a table, as it does at the left margin.
+A candidate for ahpd 0.18.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and the 0.18 release candidates. Since 0.11.0 the docks take Settings and an item dragged out of a bar, the session header is two lines, ahpw has its own theme values, and an open terminal no longer keeps a page from loading.
+
+### Added
+
+- **Copy a failure from its notice.** A failed notice has a copy icon beside the ×. It copies the title, the message and the details in one go, folded or not, to paste in a report.
 
 ### Changed
 
-- **The host page's default folder opens in the Explorer.** Click it to show the folder in the Explorer, as a session's folder does.
+- **ahpw builds against `@ahpd/sdk` 0.18.0-rc.1**, and its peer range takes 0.16, 0.17 and 0.18.
+- **The session header is two lines at any width.** The first holds the title, cut with an ellipsis, then the buttons and the `...` menu. The second leads with the session's dot and state, then how long a running turn has run and what it is doing, or its turns, time, tokens and start. A click on it still opens the session's info. In a pane under 36rem only the changed files move to the second line, and the filter is in the menu. ([#203](https://github.com/ahpio/ahpw/pull/203))
+- **Fields are a shade off the canvas in the default theme.** Inputs, text areas, selects and the composer are a shade darker than the canvas in light and a shade lighter in dark. The other themes keep their values. ahpw's own values for the default theme are in `src/style/themes/default.css`, which loads after scena's styles. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **The host page's default folder opens in the Explorer.** Click it to show the folder in the Explorer, as a session's folder does. ([#201](https://github.com/ahpio/ahpw/pull/201))
+- **A note inside a tool button takes the button's size**, so a diff's deletions match its additions. ([#203](https://github.com/ahpio/ahpw/pull/203))
+- **The session's Usage dialog is easier to read.** Its rows open on a click anywhere on them, names line up with no empty icon slot, and the scrollbar sits at the dialog's edge. ([#203](https://github.com/ahpio/ahpw/pull/203))
+
+### Added
+
+- **Settings can rest in a dock.** An activity item that opens a menu, as Settings does, can be dragged into a dock, where a click opens its menu beside it. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **An item dragged out of the activity bar docks on the left edge.** The strip past the bar belongs to the docks, ahead of the left sidebar under it. The item docks when the drag ends. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **An item dragged from a bar onto a dock joins that dock where it is dropped.** An activity item or a shortcut marks the dock as the target, as a dock item's drag already did. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **A dock's item dragged back to the bar can go into a group that has no items.** The empty group takes room at its end of the bar and shows where the item lands. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **The Start from list on the New agent page draws each template's mark**, as the connector picker does, or the engine's mark where the template has none. ([#202](https://github.com/ahpio/ahpw/pull/202))
+
+### Fixed
+
+- **An open terminal no longer keeps the page from loading.** With terminal tabs open, a reloaded page stayed loading until they were closed, because each terminal re-read its theme colours on every load in the document and on every change to the page's style or class. A terminal now reads its colours at most once a frame, and gives xterm a theme only when a colour changed. ([#205](https://github.com/ahpio/ahpw/pull/205))
+- **A terminal that keeps printing no longer slows down.** The UI keeps the last 200,000 characters of a terminal's output, as ahpd does for a late subscriber, and writes the screen by its place in the stream, so a trimmed front does not redraw it. ([#205](https://github.com/ahpio/ahpw/pull/205))
+- **A dock under the pointer takes a dock item's drop before the activity bar.** A left dock sits over the bar's column, so grouping an item into it needed a precise aim. ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **No line under a stack's last section.** A view of one section, as Automations, had a line under the whole sidebar, just above the status bar. Lines between sections are unchanged. ([#206](https://github.com/ahpio/ahpw/pull/206))
+- **The header's fade no longer covers its last line** when a long title makes the header taller. ([#203](https://github.com/ahpio/ahpw/pull/203))
+- **The session's Usage dialog no longer takes a computer view's 480px cap and spacing.** ([#204](https://github.com/ahpio/ahpw/pull/204))
+- **The terminal follows the theme.** Switching between light and dark, or to another theme, now recolours an open terminal. Before, it kept the colours it opened with. ([#201](https://github.com/ahpio/ahpw/pull/201))
+- **A selection shows in the terminal in light mode.** The selection is now a see-through tint of the theme's accent colour, in light and dark. ([#201](https://github.com/ahpio/ahpw/pull/201))
+- **A fenced block inside a list or a quote draws as a block in the Markdown editor.** A ```` ``` ```` block indented under a list item, or inside a `>` quote, showed as plain text in the live preview. It now draws as a code block, a diagram or a table, as it does at the left margin. ([#201](https://github.com/ahpio/ahpw/pull/201))
 
 ## [0.11.0] - 2026-12-16
 

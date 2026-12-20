@@ -54,6 +54,7 @@ Notifications show at the bottom right, the newest nearest the corner.
 | Up to four | The rest fold into a line that counts them |
 | Repeats | A notice raised again shows how many times |
 | **Dismiss** | The × closes it |
+| **Copy the error** | On a failure, the icon beside the × copies its title, message and details in one go, details folded or not |
 | **Show details** | Shows the details, when it has some; **Hide details** folds them |
 | Hover or focus | Holds the notice open |
 

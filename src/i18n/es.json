@@ -123,6 +123,7 @@
         "other": "Ocurrió {count} veces"
       },
       "dismiss": "Descartar",
+      "copy": "Copiar el error",
       "showDetails": "Mostrar detalles",
       "hideDetails": "Ocultar detalles",
       "confirm": "Confirmar",
