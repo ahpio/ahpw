@@ -104,6 +104,13 @@
   max-width: 80%;
   margin-top: 0;
 }
+.web-turn__answer > .web-turn__attached {
+  justify-content: flex-start;
+  align-self: flex-start;
+  align-items: flex-start;
+  max-width: 80%;
+  margin-top: 0;
+}
 .web-turn__chip {
   display: inline-flex;
 }

@@ -206,6 +206,9 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
   const askHit = match !== undefined && !only && match.message;
   const ask = askOf(turn.message, session, origins);
   const attachments = turn.message.attachments === undefined || turn.message.attachments.length === 0 ? null : <SentAttachments attachments={turn.message.attachments} turn={turn.id} />;
+  // When a non-user participant (such as a bridged contact or bot) posts a turn with attachments,
+  // its text is in `responseParts` on the left, so its attachments belong on the left beside it too.
+  const answerAttachments = attachments !== null && turn.message.origin?.kind === 'agent' && turn.message.text === '';
   return (
     <article className="web-turn">
       {match === undefined || !only ? null : (
@@ -216,7 +219,7 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
       {!asked || ask.kind === 'hidden' ? null : ask.kind === 'notice' ? (
         <div className={askHit ? 'web-hit' : undefined}>
           <Notice line={ask.line} text={turn.message.text} />
-          {attachments}
+          {answerAttachments ? null : attachments}
         </div>
       ) : (
         <>
@@ -228,10 +231,11 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
             </div>
           )}
           {/* Under the bubble, not in it, as Softov asked on 2026-12-05. */}
-          {attachments}
+          {answerAttachments ? null : attachments}
         </>
       )}
       <div className="web-turn__answer">
+        {answerAttachments ? attachments : null}
         {groupParts(parts, live, factsOf(turn).duration).map((shown) => {
           if (shown.kind === 'activity') {
             return hideCalls && match === undefined && (shown.ended || !shown.steps.some(stepWaits))
