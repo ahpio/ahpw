@@ -28,6 +28,10 @@ export interface ModalProps {
   contained?: boolean | undefined;
   // ahpw extension: the card's widest size in CSS pixels, where the default is most of the page.
   maxWidth?: number | undefined;
+  // ahpw extension: the card's width in CSS pixels, within most of the page, where the default fits its content.
+  width?: number | undefined;
+  // ahpw extension: a button beside the close one fills the page with the card, and takes it back.
+  maximizable?: boolean | undefined;
 }
 
 // Backdrop + centered card. `open` is bindable via `useWriteBack('open')` so
@@ -47,6 +51,8 @@ export function Modal({
   alert,
   contained,
   maxWidth,
+  width,
+  maximizable,
 }: ModalProps) {
   // ahpw extension: the card takes the focus when it opens, not a button, so Enter cannot answer before the question is read; Escape closes it.
   const card = useRef<HTMLDivElement>(null);
@@ -57,6 +63,7 @@ export function Modal({
   const [internalOpen, setInternalOpen] = useState<boolean>(
     open ?? defaultOpen ?? false,
   );
+  const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
     if (open === undefined) return;
@@ -117,8 +124,13 @@ export function Modal({
           borderRadius: 'var(--oo-radius-sm, 4px)',
           padding: 16,
           minWidth: 320,
-          maxWidth: maxWidth === undefined ? '80vw' : `min(80vw, ${maxWidth}px)`,
-          maxHeight: '80vh',
+          ...(maximized
+            ? { width: 'calc(100% - 32px)', height: 'calc(100% - 32px)', maxWidth: 'none', maxHeight: 'none', boxSizing: 'border-box' as const }
+            : {
+              ...(width === undefined ? {} : { width: `min(80vw, ${width}px)`, boxSizing: 'border-box' as const }),
+              maxWidth: maxWidth === undefined ? '80vw' : `min(80vw, ${maxWidth}px)`,
+              maxHeight: '80vh',
+            }),
           overflow: 'auto',
         }}
       >
@@ -133,6 +145,25 @@ export function Modal({
             }}
           >
             <span id={titleId}>{title}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {maximizable === true ? (
+              <button
+                type="button"
+                onClick={() => setMaximized((was) => !was)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  color: 'inherit',
+                }}
+                aria-label={maximized ? t('common/restore', 'Restore') : t('common/maximize', 'Maximize')}
+                aria-pressed={maximized}
+                title={maximized ? t('common/restore', 'Restore') : t('common/maximize', 'Maximize')}
+              >
+                {maximized ? '❐' : '□'}
+              </button>
+            ) : null}
             {dismissable ? (
               <button
                 type="button"
@@ -149,6 +180,7 @@ export function Modal({
                 {NAMED_GLYPH.closePanel}
               </button>
             ) : null}
+            </span>
           </div>
         ) : null}
         {description === undefined ? null : <p id={descriptionId} style={{ margin: '0 0 12px', color: 'var(--oo-color-muted)' }}>{description}</p>}

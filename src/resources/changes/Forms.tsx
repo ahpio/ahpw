@@ -1,12 +1,11 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useI18n } from '@softov/scena/react';
-import { Button, CheckBox, Modal, Note, Row, Spinner, TextField } from '../../ui/index.js';
+import { Button, CheckBox, Column, Modal, Note, Row, Spinner, TextField } from '../../ui/index.js';
 import { plural } from '../../i18n/locales.js';
 import { textOf } from '../../bridges/words.js';
 import type { ChangesetForm } from './changeset.js';
 import type { PullRequestDraft } from './followup.js';
 import type { Change } from './words.js';
-import './forms.css';
 
 /** What a commit takes: the staged files, or every change when none is staged. */
 function takes(files: readonly Change[]): string {
@@ -21,8 +20,8 @@ function CommitForm({ form, files, onCommit, onClose }: { form: Extract<Changese
   const question = textOf(form.operation.confirmation);
   const ready = message.trim() !== '';
   return (
-    <Modal open title={form.operation.label} onClose={onClose}>
-      <div className="web-changeset-form">
+    <Modal open width={576} title={form.operation.label} onClose={onClose}>
+      <Column gap="var(--oo-spacing-sm)" align="stretch">
         <TextField label={t('changes/commit/message')} multiline rows={4} value={message} placeholder={t('changes/commit/placeholder')} onChange={setMessage} />
         <Note>{takes(files)}</Note>
         {question === '' ? null : <Note>{question}</Note>}
@@ -30,7 +29,7 @@ function CommitForm({ form, files, onCommit, onClose }: { form: Extract<Changese
           <Button label={t('changes/cancel')} variant="ghost" onClick={onClose} />
           <Button label={form.operation.label} variant="primary" disabled={!ready} onClick={() => onCommit(message.trim())} />
         </Row>
-      </div>
+      </Column>
     </Modal>
   );
 }
@@ -48,8 +47,8 @@ function PullRequestForm({ form, onCreate, onClose }: { form: Extract<ChangesetF
   const branches = form.draft.branchName === null && form.draft.baseBranchName === null ? null : `${form.draft.branchName ?? '?'} \u{2192} ${form.draft.baseBranchName ?? '?'}`;
   const ready = !form.preparing && form.create !== null && title.trim() !== '';
   return (
-    <Modal open title={t('changes/pr/title')} onClose={onClose}>
-      <div className="web-changeset-form">
+    <Modal open width={576} title={t('changes/pr/title')} onClose={onClose}>
+      <Column gap="var(--oo-spacing-sm)" align="stretch">
         {form.preparing ? <Spinner label={t('changes/pr/preparing')} /> : null}
         {form.draft.repository === null && branches === null ? null : (
           <Note>{[form.draft.repository, branches].filter((one) => one !== null).join(' \u{00B7} ')}</Note>
@@ -68,7 +67,7 @@ function PullRequestForm({ form, onCreate, onClose }: { form: Extract<ChangesetF
             <Button label={form.create.label} variant="primary" disabled={!ready} onClick={() => onCreate({ ...form.draft, title: title.trim(), description }, isDraft)} />
           )}
         </Row>
-      </div>
+      </Column>
     </Modal>
   );
 }

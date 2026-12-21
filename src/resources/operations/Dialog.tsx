@@ -1,13 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Button, Modal, Note, Row, SchemaForm } from '../../ui/index.js';
+import { Alert, Button, Column, Modal, Note, Row, SchemaForm } from '../../ui/index.js';
 import { askFirst, invokeOperation, labelOf, startingInput } from '../../bridges/operations.js';
 import { hostSaid } from '../../bridges/said.js';
 import { adapterSchema, configForForm, configForPut } from '../connectors/form.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
 import { SETTINGS_VIEWS } from '../editor/yamlView.js';
 import { OPERATION_DIALOG, openMade, refusedTitle, type OpenDialog } from './run.js';
-import '../changes/forms.css';
 
 type Bag = Record<string, unknown>;
 
@@ -47,8 +46,8 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
   };
 
   return (
-    <Modal open title={label} onClose={onClose}>
-      <div className="web-changeset-form">
+    <Modal open maximizable width={576} title={label} onClose={onClose}>
+      <Column gap="var(--oo-spacing-sm)" align="stretch">
         {open.operation.description === undefined ? null : <Note>{open.operation.description}</Note>}
         <SchemaForm schema={schema} value={value} onChange={setValue} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} />
         {failure === null ? null : <Alert tone="danger" title={refusedTitle(open.operation)} message={failure} />}
@@ -56,7 +55,7 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
           <Button label={t('operations/cancel')} variant="ghost" onClick={onClose} />
           <Button label={label} variant="primary" disabled={busy || !jsonValid} {...(jsonValid ? {} : { title: t('host/settings/fixJson') })} onClick={() => void send()} />
         </Row>
-      </div>
+      </Column>
     </Modal>
   );
 }

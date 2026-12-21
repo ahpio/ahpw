@@ -9,7 +9,9 @@
     "breadcrumb": "Ruta de navegación",
     "host": "Host",
     "dangerZone": "Zona de peligro",
-    "cannotUndo": "Esto no se puede deshacer."
+    "cannotUndo": "Esto no se puede deshacer.",
+    "maximize": "Maximizar",
+    "restore": "Restaurar"
   },
   "auth": {
     "subtitle": "Inicia sesión con tu token de acceso.",
