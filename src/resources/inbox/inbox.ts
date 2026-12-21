@@ -24,7 +24,8 @@ export type ConversationMode = 'waiting' | 'person' | 'flow' | 'bot' | 'closed';
 
 export interface InboxConversation {
   id: string;
-  sessionUri: string;
+  conversationUri?: string;
+  sessionUri?: string;
   platform: string;
   connectorId: string;
   externalChatId: string;
@@ -108,9 +109,12 @@ export function parseConversation(id: string, rec: Bag): InboxConversation {
     : typeof rec.windowOpen === 'boolean'
       ? rec.windowOpen
       : windowUntil === undefined || Date.parse(windowUntil) > Date.now();
+  const sessionUri = str(rec.sessionUri);
+  const conversationUri = str(rec.conversationUri);
   return {
     id,
-    sessionUri: str(rec.sessionUri) ?? '',
+    ...(conversationUri === undefined ? {} : { conversationUri }),
+    ...(sessionUri === undefined ? {} : { sessionUri }),
     platform: str(rec.platform) ?? 'messaging',
     connectorId: str(rec.connectorId) ?? '',
     externalChatId: str(rec.externalChatId) ?? '',
@@ -155,6 +159,9 @@ export function threadReducer(state: ThreadState, action: Bag): ThreadState {
     if (raw === null) return state;
     const id = str(raw.id) ?? state.conversation?.id ?? '';
     return { ...state, conversation: parseConversation(id, raw), messages, messageActions };
+  }
+  if (type === `${MESSAGES_SCHEME}/conversationRemoved`) {
+    return { conversation: null, messages: [], messageActions };
   }
   if (type === `${MESSAGES_SCHEME}/messageUpdated`) {
     const raw = typeof action.message === 'object' && action.message !== null ? action.message as unknown as InboxMessage : null;

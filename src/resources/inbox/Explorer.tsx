@@ -68,7 +68,10 @@ export default function InboxExplorer(): ReactElement {
     void scena.commands.execute('ahp.openConversation', {
       host,
       id,
-      ...(found === undefined ? {} : { title: found.conv.title, sessionUri: found.conv.sessionUri }),
+      ...(found === undefined ? {} : {
+        title: found.conv.title,
+        ...(found.conv.sessionUri === undefined ? {} : { sessionUri: found.conv.sessionUri }),
+      }),
     });
   };
 
@@ -84,7 +87,7 @@ export default function InboxExplorer(): ReactElement {
       });
       const menu: PickerAction[] = [
         item('Open conversation', () => open(refKey(host, conv.id)), { icon: EMOJIcon.inbox }),
-        ...(conv.sessionUri === '' ? [] : [item('Open AHP session', () => void scena.commands.execute('ahp.openSession', { host, resource: conv.sessionUri }), { icon: EMOJIcon.sessions })]),
+        ...(conv.sessionUri === undefined ? [] : [item('Open AHP session', () => void scena.commands.execute('ahp.openSession', { host, resource: conv.sessionUri }), { icon: EMOJIcon.sessions })]),
         ...operationItems(scena, place, ops),
       ];
       const windowBit = !conv.windowOpen ? 'Window expired' : windowRemainingText(conv);

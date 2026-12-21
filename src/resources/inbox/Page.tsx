@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from 'react';
-import { sessionReducer, type SessionState, type StateAction } from '@microsoft/agent-host-protocol';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
 import { Alert, Badge, Button, ContextMenu, Note } from '../../ui/index.js';
@@ -79,7 +78,7 @@ const menuIconOf = (decl: MessageActionDecl): string => {
 /**
  * Dedicated Inbox Conversation Chat page built on reusable `MessageBubble` and `ConversationComposer`:
  * - Reads flat conversation + messages + media + declarative messageActions from `x-ahpd-messages://<convId>`.
- * - Sends text via the backing host `conversation` session (`sessionUri` -> `defaultChat`) and media via `x-ahpd/messaging/sendMedia`.
+ * - Sends text via `x-ahpd/messaging/send` and media via `x-ahpd/messaging/sendMedia`.
  */
 export default function InboxChatPage({ host, conversationId }: { host: string; conversationId?: string }): ReactElement {
   const scena = useScena();
@@ -91,9 +90,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const me = offers.principal;
 
   const conv = thread?.conversation ?? null;
-  const sessionUri = conv?.sessionUri && conv.sessionUri !== '' ? conv.sessionUri : undefined;
-  const session = useChannel<SessionState>(host, sessionUri, sessionReducer);
-  const chatUri = session.state?.defaultChat;
+  const sessionUri = conv?.sessionUri;
 
   const [sending, setSending] = useState(false);
   const [replyingTo, setReplyingTo] = useState<InboxMessage | null>(null);
@@ -197,24 +194,13 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   };
 
   const sendText = async (text: string): Promise<void> => {
-    if (chatUri === undefined) {
-      failed('Could not send message', 'Backing conversation chat is not ready yet.');
-      return;
-    }
     setSending(true);
     try {
-      const turnId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `turn-${String(Date.now())}`;
-      const message = {
+      await hostBridge(host).request('x-ahpd/messaging/send' as never, {
+        conversation: conv.id,
         text,
-        origin: { kind: 'user' as const },
-        ...(replyingTo === null ? {} : { _meta: { replyTo: replyingTo.turnId ?? replyingTo.id } }),
-      };
-      hostBridge(host).dispatch(chatUri, {
-        type: 'chat/turnStarted',
-        turnId,
-        startedAt: new Date().toISOString(),
-        message,
-      } as StateAction);
+        ...(replyingTo === null ? {} : { replyTo: replyingTo.id }),
+      } as never);
       setReplyingTo(null);
     } catch (err) {
       failed('Could not send message', err);
@@ -233,7 +219,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         mime: att.mime,
         filename: att.filename,
         ...(caption === '' ? {} : { caption }),
-        ...(replyingTo === null ? {} : { replyTo: replyingTo.turnId ?? replyingTo.id }),
+        ...(replyingTo === null ? {} : { replyTo: replyingTo.id }),
         data,
       } as never);
       setReplyingTo(null);
@@ -418,8 +404,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
       ) : null}
 
       <ConversationComposer
-        placeholder={chatUri === undefined ? 'Connecting to conversation session…' : `Reply to ${conv.title}…`}
-        disabled={chatUri === undefined}
+        placeholder={`Reply to ${conv.title}…`}
+        disabled={false}
         sending={sending}
         windowOpen={conv.windowOpen}
         capabilities={conv.capabilities}

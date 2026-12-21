@@ -79,23 +79,32 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
 
   const runRowOp = async (operation: Operation): Promise<void> => {
     const answer = await runOperation(scena, place, operation);
-    // When `contact/open` runs, jump straight into its Inbox conversation (or AHP session).
+    // When `contact/open` runs, jump straight into its Inbox conversation.
     if (scheme === 'x-ahpd-contacts' && operation.id.endsWith('/open')) {
       const inbox = scena.store.get<InboxState>(channelPath(host, INBOX_URI));
       const matched = (inbox?.records ?? [])
         .map(conversationOfRow)
         .find((c) => c.contactId === entry.id);
       if (matched !== undefined) {
-        void scena.commands.execute('ahp.openConversation', { host, id: matched.id, title: matched.title, sessionUri: matched.sessionUri });
+        void scena.commands.execute('ahp.openConversation', {
+          host,
+          id: matched.id,
+          title: matched.title,
+          ...(matched.sessionUri === undefined ? {} : { sessionUri: matched.sessionUri }),
+        });
         return;
       }
-      const returnedUri = typeof answer === 'string' && answer.startsWith('ahp-session:')
+      const returnedId = typeof answer === 'string' && answer !== ''
         ? answer
-        : typeof answer === 'object' && answer !== null && typeof (answer as Bag).id === 'string' && String((answer as Bag).id).startsWith('ahp-session:')
+        : typeof answer === 'object' && answer !== null && typeof (answer as Bag).id === 'string' && String((answer as Bag).id) !== ''
           ? String((answer as Bag).id)
           : undefined;
-      if (returnedUri !== undefined) {
-        void scena.commands.execute('ahp.openSession', { host, resource: returnedUri });
+      if (returnedId !== undefined) {
+        if (returnedId.startsWith('ahp-session:')) {
+          void scena.commands.execute('ahp.openSession', { host, resource: returnedId });
+        } else {
+          void scena.commands.execute('ahp.openConversation', { host, id: returnedId, title });
+        }
       }
     }
   };

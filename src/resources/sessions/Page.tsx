@@ -50,6 +50,8 @@ import { AttachmentPreview } from './Attached.js';
 import { FileUrls } from '../files/media.js';
 import { Gallery } from './Gallery.js';
 import { pictureKey, pictureOf, picturesOf } from './pictures.js';
+import { mediaAttachmentOf } from './media-attachments.js';
+import { MediaAttachmentView } from './MediaAttachmentView.js';
 import { PicturesContext, Thumbnail, usePictures, type PicturesShared } from './Thumbnail.js';
 import { attachmentMenu, type MenuItem } from './picture-menu.js';
 import { EMOJIcon } from '../emojis.js';
@@ -156,6 +158,11 @@ function SentAttachments({ attachments, turn }: { attachments: readonly MessageA
         // A picture is a thumbnail that opens the chat's gallery.
         const picture = pictures === null ? undefined : pictureOf(attachment, pictureKey(turn, index));
         if (picture !== undefined && pictures !== null) return <Thumbnail key={index} picture={picture} shared={pictures} />;
+        // Audio and video attachments render inline (AudioPlayer / HTML5 video) using the shared FileUrls cache.
+        const media = pictures === null ? undefined : mediaAttachmentOf(attachment, pictureKey(turn, index));
+        if (media !== undefined && pictures !== null) {
+          return <MediaAttachmentView key={index} media={media} shared={pictures} onContextMenu={menuOf(attachment, media.uri)} />;
+        }
         const held = attachment as { uri?: unknown; displayKind?: unknown };
         const uri = typeof held.uri === 'string' && held.displayKind !== 'directory' ? held.uri : undefined;
         const label = attachmentLabel(attachment);
