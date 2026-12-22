@@ -36,3 +36,4 @@ export * from './display/PageSpinner.js';
 export * from './display/StatusRow.js';
 export { CopyButton, copyText } from './control/CopyButton.js';
 export * from './navigation/KeptTabs.js';
+export * from './chat/index.js';

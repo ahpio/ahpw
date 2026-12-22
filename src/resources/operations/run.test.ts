@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Scena } from '@softov/scena/types';
 import type { Operation } from '../../bridges/operations.js';
-import { nameOf, runOperation } from './run.js';
+import { EMOJIcon } from '../emojis.js';
+import { nameOf, operationItems, runOperation } from './run.js';
 
 const { confirm, request } = vi.hoisted(() => ({ confirm: vi.fn(), request: vi.fn() }));
 
@@ -86,5 +87,22 @@ describe('nameOf', () => {
     expect(nameOf(place)).toBe('Claude');
     expect(nameOf({ ...place, held: {} })).toBe('claude');
     expect(nameOf({ host: 'h', channel: 'c' })).toBeUndefined();
+  });
+});
+
+describe('operationItems', () => {
+  it('attaches inferred icons from standard action names to menu items', () => {
+    const items = operationItems(scena, place, [
+      { ...disable, id: 'update', label: 'Edit' },
+      { ...disable, id: 'revoke', label: 'Revoke', confirmation: 'Revoke?' },
+      { ...disable, id: 'conversation/close', label: 'Close', confirmation: 'Close?' },
+      remove,
+    ]) as { title: string; icon?: string }[];
+    expect(items.map((one) => ({ title: one.title, icon: one.icon }))).toEqual([
+      { title: 'Edit', icon: EMOJIcon.edit },
+      { title: 'Revoke', icon: EMOJIcon.clear },
+      { title: 'Close', icon: EMOJIcon.close },
+      { title: 'Remove', icon: EMOJIcon.trash },
+    ]);
   });
 });

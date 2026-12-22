@@ -9,10 +9,11 @@ import { EMOJIcon } from '../../emojis.js';
 import { Composer } from '../../sessions/Composer.js';
 import { OlderTurns } from '../../sessions/OlderTurns.js';
 import { Part, type Send } from '../../sessions/Parts.js';
-import { activityOf } from '../../sessions/status.js';
+import { activityLabel, activityOf } from '../../sessions/status.js';
+import { ChatContext } from '../../sessions/workspace.js';
 import { Bood } from '../Bood.js';
 import { colorOf } from '../look.js';
-import { chatItems, type BotMark, type ChatFile, type ChatItem } from './mark.js';
+import { chatItems, sessionAsks, type BotMark, type ChatFile, type ChatItem } from './mark.js';
 import '../../../shell/markdown/markdown.css';
 import './bot-chat.css';
 
@@ -90,24 +91,40 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
   const following = useRef(true);
   const turns = chat.state?.turns ?? [];
   const active = chat.state?.activeTurn;
-  const shown = (active?.responseParts.length ?? 0) + turns.length;
+  const extraAsks = sessionAsks(session.state?.inputNeeded, active);
+  const pendingFront = (active?.responseParts ?? []).filter((part) => (
+    String(part.kind) === 'inputRequest'
+    || (String(part.kind) === 'toolCall' && 'toolCall' in part
+      && (part.toolCall.status === 'pending-confirmation' || part.toolCall.status === 'pending-result-confirmation'))
+  )).length;
+  const shown = (active?.responseParts.length ?? 0) + turns.length + pendingFront + extraAsks.length;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (following.current) end.current?.scrollIntoView({ block: 'end' });
   }, [shown]);
-  // A tab drawn while hidden cannot scroll; when it shows, and whenever its box changes size, it goes to the newest message.
+  // A tab drawn while hidden cannot scroll; when it shows, and whenever its box or any child changes size (e.g. an approval card opens), it goes to the newest message.
   useEffect(() => {
     const held = box.current;
-    if (held === null) return;
-    const watch = new ResizeObserver(() => {
+    if (held === null || typeof ResizeObserver === 'undefined') return;
+    const follow = (): void => {
       if (following.current) end.current?.scrollIntoView({ block: 'end' });
-    });
+    };
+    const watch = new ResizeObserver(follow);
     watch.observe(held);
-    return () => watch.disconnect();
+    for (const child of held.children) watch.observe(child);
+    const added = new MutationObserver((changes) => {
+      for (const change of changes) for (const node of change.addedNodes) if (node instanceof Element) watch.observe(node);
+    });
+    added.observe(held, { childList: true });
+    return () => {
+      added.disconnect();
+      watch.disconnect();
+    };
   }, []);
 
   const activity = activityOf(summary.status);
-  const working = activity === 'running' || activity === 'input';
+  const needsInput = activity === 'input' || pendingFront > 0 || extraAsks.length > 0;
+  const working = activity === 'running' || needsInput;
   const doing = chat.state?.activity ?? summary.activity;
 
   return (
@@ -128,10 +145,10 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
         </Row>
       )}
       below={working ? (
-        <p className="web-botchat__status">
+        <p className="web-botchat__status" {...(needsInput ? { 'data-tone': 'input' } : {})}>
           <span className="web-botchat__pulse" aria-hidden="true" />
-          {t('bots/chat/working', { name: mark.name })}
-          {doing === undefined || doing === null || doing === '' ? null : <Note inline>{` \u{00B7} ${doing}`}</Note>}
+          {needsInput ? `${mark.name} \u{00B7} ${activityLabel('input')}` : t('bots/chat/working', { name: mark.name })}
+          {!needsInput && doing !== undefined && doing !== null && doing !== '' ? <Note inline>{` \u{00B7} ${doing}`}</Note> : null}
         </p>
       ) : null}
       composer={chat.state === undefined || chatUri === undefined ? null : (
@@ -165,6 +182,24 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
           )}
           {turns.map((turn) => chatItems(turn, false).map((item, at) => <Item key={`${turn.id}:${at}`} host={host} mark={mark} item={item} send={send} live={false} turnId={turn.id} />))}
           {active === undefined ? null : chatItems(active, true).map((item, at) => <Item key={`${active.id}:${at}`} host={host} mark={mark} item={item} send={send} live turnId={active.id} />)}
+          {extraAsks.length === 0 ? null : (
+            <div className="web-botchat__reply">
+              <Bood body={mark.body} color={mark.color} width={28} still />
+              <div className="web-botchat__bubble">
+                <span className="web-botchat__name" style={{ color: colorOf(mark.color) }}>{mark.name}</span>
+                {extraAsks.map((ask) => (
+                  <ChatContext.Provider key={ask.id} value={ask.chat}>
+                    <Part
+                      part={ask.part}
+                      send={(action) => hostBridge(host).dispatch(ask.chat, action)}
+                      live
+                      turnId={ask.turnId}
+                    />
+                  </ChatContext.Provider>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
       {chat.state !== undefined && turns.length === 0 && active === undefined ? <p className="web-botchat__notice" data-tone="quiet">{t('bots/chat/empty', { name: mark.name })}</p> : null}

@@ -19,6 +19,8 @@ import { registerOperations } from '../resources/operations/run.js';
 import { registerTunnels } from '../resources/tunnels/index.js';
 import { COMPUTERS_SERVED } from '../resources/computers/state.js';
 import { BOTS_SECTION, registerBots } from '../resources/bots/index.js';
+import { INBOX_SECTION, INBOX_SERVED, INBOX_UNREAD, registerInbox } from '../resources/inbox/index.js';
+import { registerPluginLists } from '../resources/lists/index.js';
 import { registerCanvases } from '../resources/canvases/index.js';
 import { BOTS_SERVED } from '../resources/bots/state.js';
 import { registerUsers } from '../resources/users/index.js';
@@ -245,6 +247,22 @@ export function registerShell(scena: Scena): Disposable {
         secondBadgeLabel: bound('shell/nav/working'),
       },
     }),
+    // Shown while a host serves bridged messaging conversations (`x-ahpd-conversations`).
+    scena.surfaces.mount({
+      surface: 'activitybar',
+      key: 'inbox:nav',
+      when: `${INBOX_SERVED} == true`,
+      resource: {
+        component: 'ActivityBarItem',
+        icon: EMOJIcon.inbox,
+        label: 'Inbox',
+        section: INBOX_SECTION,
+        args: TOGGLE,
+        badge: { path: INBOX_UNREAD },
+        badgeTone: 'info',
+        badgeLabel: 'Unread conversations',
+      },
+    }),
     scena.surfaces.mount({
       surface: 'activitybar',
       key: 'folders:nav',
@@ -327,6 +345,8 @@ export function registerShell(scena: Scena): Disposable {
     registerTunnels(scena),
     registerClients(scena),
     registerBots(scena),
+    registerInbox(scena),
+    registerPluginLists(scena),
     registerDock(scena),
     registerCanvases(scena),
     registerUsers(scena),

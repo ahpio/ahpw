@@ -9,7 +9,9 @@
     "breadcrumb": "Trilha de navegação",
     "host": "Host",
     "dangerZone": "Zona de perigo",
-    "cannotUndo": "Isso não pode ser desfeito."
+    "cannotUndo": "Isso não pode ser desfeito.",
+    "maximize": "Maximizar",
+    "restore": "Restaurar"
   },
   "auth": {
     "subtitle": "Entre com seu token de acesso.",

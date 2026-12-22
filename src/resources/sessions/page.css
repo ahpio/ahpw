@@ -104,8 +104,51 @@
   max-width: 80%;
   margin-top: 0;
 }
+.web-turn__answer > .web-turn__attached {
+  justify-content: flex-start;
+  align-self: flex-start;
+  align-items: flex-start;
+  max-width: 80%;
+  margin-top: 0;
+}
 .web-turn__chip {
   display: inline-flex;
+}
+
+.web-turn__audio {
+  padding: 6px 10px;
+  border-radius: var(--oo-radius-md, 10px);
+  border: 1px solid var(--oo-color-border);
+  background: var(--oo-color-raised, rgba(127, 127, 127, 0.08));
+  max-width: 100%;
+}
+
+.web-turn__video-wrap {
+  display: inline-flex;
+  border-radius: var(--oo-radius-md, 10px);
+  overflow: hidden;
+  border: 1px solid var(--oo-color-border);
+  background: #000;
+  max-width: 340px;
+}
+
+.web-turn__video {
+  display: block;
+  max-width: 340px;
+  max-height: 260px;
+  width: 100%;
+  height: auto;
+}
+
+.web-turn__media-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--oo-radius-md, 8px);
+  border: 1px solid var(--oo-color-border);
+  color: var(--oo-color-muted);
+  font-size: 12px;
 }
 
 .web-turn__ended {

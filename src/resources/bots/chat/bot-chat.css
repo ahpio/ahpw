@@ -61,12 +61,20 @@
   font-size: var(--oo-font-size-sm);
 }
 
+.web-botchat__status[data-tone='input'] {
+  color: var(--oo-color-warning, #f59e0b);
+}
+
 .web-botchat__pulse {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--oo-color-accent);
   animation: web-botchat-pulse 1.2s ease-in-out infinite;
+}
+
+.web-botchat__status[data-tone='input'] .web-botchat__pulse {
+  background: var(--oo-color-warning, #f59e0b);
 }
 
 @keyframes web-botchat-pulse {

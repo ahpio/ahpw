@@ -15,6 +15,7 @@ import { connectorOff, deleteConnector, mayTurn, meOn, ownerWord, turnConnector,
 import { useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { rowOperations, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
+import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import { connectorRows, type ConnectorEntry, type ConnectorGrouping } from './rows.js';
 import { ACTIVE_CONNECTOR, connectorTab, CONNECTORS_GROUP } from './state.js';
@@ -56,21 +57,23 @@ export default function ConnectorsExplorer(): ReactElement {
       // A host that lists the connectors' operations names the row's acts; an older host gets ahpw's own.
       if (listed?.operations !== undefined) {
         return [
-          { title: t('connectors/actions/open'), onSelect: (picker) => { picker.closeMenu(); open(refKey(host, row.id)); } },
+          { title: t('connectors/actions/open'), icon: EMOJIcon.open, onSelect: (picker) => { picker.closeMenu(); open(refKey(host, row.id)); } },
           ...operationItems(scena, { host, channel: CONNECTORS.channel, target: row.id, held: row as unknown as Record<string, unknown> }, runnableBy(rowOperations(listed, row), grants[at] ?? null))
             .map((item) => ({ ...item, group: 'more' })),
         ];
       }
       return [
-        { title: t('connectors/actions/open'), onSelect: (picker) => { picker.closeMenu(); open(refKey(host, row.id)); } },
+        { title: t('connectors/actions/open'), icon: EMOJIcon.open, onSelect: (picker) => { picker.closeMenu(); open(refKey(host, row.id)); } },
         ...(mayTurn(held, row, grants[at] ?? null) ? [{
           title: t(connectorOff(row) ? 'connectors/actions/enable' : 'connectors/actions/disable'),
+          icon: connectorOff(row) ? EMOJIcon.run : EMOJIcon.clear,
           group: 'more',
           onSelect: (picker: { closeMenu: () => void }) => { picker.closeMenu(); void turnConnector(host, row); },
           ...tooltip(held.described[turnMethod(row)]),
         }] : []),
         {
           title: t('connectors/actions/delete'),
+          icon: EMOJIcon.trash,
           group: 'more',
           onSelect: (picker) => {
             picker.closeMenu();

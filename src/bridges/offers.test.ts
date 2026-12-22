@@ -59,3 +59,31 @@ test('whether the host keeps tags', () => {
   expect('tags' in offersOf({ 'ahpd.tags': ['a'] })).toBe(false);
   expect('tags' in offersOf({})).toBe(false);
 });
+
+test('advertised registerList channels preserve valid display placements and ignore unknown ones', () => {
+  const offers = offersOf({
+    'ahpd.channels': [
+      {
+        scheme: 'x-ahpd-contacts',
+        title: 'Contacts',
+        display: { layout: 'compact', placement: 'primary' },
+        kinds: { contact: { title: 'Contact', schema: {}, operations: [] } },
+      },
+      {
+        scheme: 'x-ahpd-flows',
+        title: 'Flows',
+        display: { layout: 'compact', placement: 'manage' },
+        kinds: { flow: { title: 'Flow', schema: {}, operations: [] } },
+      },
+      {
+        scheme: 'x-ahpd-other',
+        title: 'Other',
+        display: { layout: 'compact', placement: 'bogus' },
+        kinds: { other: { title: 'Other', schema: {}, operations: [] } },
+      },
+    ],
+  });
+  expect(offers.listChannels?.['x-ahpd-contacts']?.display?.placement).toBe('primary');
+  expect(offers.listChannels?.['x-ahpd-flows']?.display?.placement).toBe('manage');
+  expect(offers.listChannels?.['x-ahpd-other']?.display?.placement).toBeUndefined();
+});

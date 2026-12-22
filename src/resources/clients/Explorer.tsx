@@ -12,6 +12,7 @@ import { useServingHosts } from '../../bridges/served.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
+import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import { useNow } from '../sessions/clock.js';
 import { ACTIVE_CLIENT } from './state.js';
@@ -54,9 +55,9 @@ export default function ClientExplorer(): ReactElement {
         title: titleOf(facts),
         lines: [[multi ? hostName(host) : undefined, own ? t('clients/explorer/thisApp') : undefined, lineOf(facts, t('clients/facts/hostToken'))].filter((bit) => bit !== undefined && bit !== '').join(' \u{00B7} ')],
         menu: [
-          item(t('clients/actions/open'), () => open(refKey(host, id))),
+          item(t('clients/actions/open'), () => open(refKey(host, id)), { icon: EMOJIcon.open }),
           ...operationItems(scena, place, runnableBy(rowOperations(state, record), grants[at] ?? null)),
-          item(t('clients/actions/copyClientId'), () => void copyText(facts.clientId), { group: 'more' }),
+          item(t('clients/actions/copyClientId'), () => void copyText(facts.clientId), { icon: EMOJIcon.copy, group: 'more' }),
         ],
       };
     });

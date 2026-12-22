@@ -9,7 +9,9 @@
     "breadcrumb": "Breadcrumb",
     "host": "Host",
     "dangerZone": "Danger zone",
-    "cannotUndo": "This can't be undone."
+    "cannotUndo": "This can't be undone.",
+    "maximize": "Maximize",
+    "restore": "Restore"
   },
   "auth": {
     "subtitle": "Sign in with your access token.",

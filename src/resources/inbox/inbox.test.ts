@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { offersOf } from '../../bridges/offers.js';
+import { pluginListReducer, rowScopeOperations, subtitleOfRow, titleOfRow } from '../lists/lists.js';
+import { INBOX_SCHEME, MESSAGES_SCHEME, conversationOfRow, threadReducer, type ThreadState } from './inbox.js';
+
+describe('advertised listChannels and dynamic plugin explorers', () => {
+  it('parses display, open, kinds, and operations from ahpd.channels', () => {
+    const offers = offersOf({
+      'ahpd.channels': [
+        {
+          scheme: INBOX_SCHEME,
+          name: 'conversation',
+          title: 'Conversations',
+          icon: 'inbox',
+          grant: 'conversation:get',
+          display: { layout: 'inbox', title: 'title', subtitle: 'lastMessageText', badge: 'mode', counter: 'unreadCount' },
+          open: { kind: 'session', field: 'sessionUri' },
+          kinds: {
+            bridged: {
+              title: 'Bridged conversation',
+              schema: { type: 'object', properties: { mode: { type: 'string', enum: ['waiting', 'person'], enumLabels: { waiting: 'Waiting', person: 'Assigned' } } } },
+              operations: [
+                { id: 'bridged/take', label: 'Take over', scopes: ['conversation'], grant: 'conversation:put' },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    const list = offers.listChannels?.[INBOX_SCHEME];
+    expect(list).toBeDefined();
+    expect(list?.display?.layout).toBe('inbox');
+    expect(list?.open).toEqual({ kind: 'session', field: 'sessionUri' });
+    expect(list?.kinds.bridged?.operations[0]?.id).toBe('bridged/take');
+
+    const reducer = pluginListReducer(INBOX_SCHEME);
+    const state = reducer({ records: [] }, {
+      type: `${INBOX_SCHEME}/added`,
+      id: 'conv-1',
+      kind: 'bridged',
+      operations: ['bridged/take'],
+      record: {
+        sessionUri: 'ahp-session:/1',
+        platform: 'whatsapp',
+        connectorId: 'wpb',
+        title: 'Maria Silva',
+        mode: 'waiting',
+        unreadCount: 2,
+        lastMessageText: 'Oi!',
+        window: { open: true },
+        capabilities: { reply: true, reactions: true, templates: true },
+      },
+    });
+    expect(state.records).toHaveLength(1);
+    const row = state.records[0]!;
+    expect(titleOfRow(row, list?.display)).toBe('Maria Silva');
+    expect(subtitleOfRow(row, list?.display, list?.kinds.bridged?.schema)).toEqual(['Waiting · Oi!']);
+    expect(rowScopeOperations(list, state, row).map((op) => op.id)).toEqual(['bridged/take']);
+    expect(conversationOfRow(row)).toMatchObject({ id: 'conv-1', title: 'Maria Silva', mode: 'waiting', unreadCount: 2 });
+  });
+
+  it('folds flat x-ahpd-messages updates for receipts, reactions, favorites, and pins', () => {
+    const initial: ThreadState = { conversation: null, messages: [], messageActions: [] };
+    const s1 = threadReducer(initial, {
+      type: `${MESSAGES_SCHEME}/conversationUpdated`,
+      conversation: { id: 'conv-1', sessionUri: 'ahp-session:/1', platform: 'whatsapp', connectorId: 'wpb', title: 'Maria', mode: 'waiting', unreadCount: 1 },
+    });
+    expect(s1.conversation?.title).toBe('Maria');
+
+    const s2 = threadReducer(s1, {
+      type: `${MESSAGES_SCHEME}/messageUpdated`,
+      message: {
+        id: 'm-1',
+        conversationId: 'conv-1',
+        externalId: 'wamid.1',
+        direction: 'inbound',
+        sender: 'contact:c-1',
+        text: 'Hello',
+        messageType: 'text',
+        status: 'delivered',
+        reactions: [{ emoji: '👍', by: ['user:ana'] }],
+        favorites: ['user:ana'],
+        pinned: true,
+        actions: ['conversation/reply', 'conversation/react', 'conversation/favorite', 'conversation/pin'],
+        timestamp: '2026-12-19T21:00:00.000Z',
+      },
+    });
+    expect(s2.messages).toHaveLength(1);
+    expect(s2.messages[0]?.pinned).toBe(true);
+    expect(s2.messages[0]?.favorites).toEqual(['user:ana']);
+    expect(s2.messages[0]?.reactions).toEqual([{ emoji: '👍', by: ['user:ana'] }]);
+  });
+});

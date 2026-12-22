@@ -6,6 +6,7 @@
 
 import { ahpdKey } from './ahpd-meta.js';
 import { grantCatalog, type GrantCatalog } from './grants.js';
+import type { Operation } from './operations-state.js';
 
 /** A resource scheme a plugin serves, such as `computer` or `bot`. */
 export interface Provider {
@@ -22,6 +23,56 @@ export interface Provider {
 export interface ChannelWords {
   title: string;
   description?: string;
+  icon?: string;
+}
+
+/** Where a dynamic plugin list's default navigation shortcut lives. */
+export type ListPlacement = 'primary' | 'secondary' | 'manage';
+
+/** Display hints advertised by a `registerList` channel. */
+export interface ListDisplayHint {
+  layout?: string;
+  title?: string;
+  subtitle?: string;
+  timestamp?: string;
+  badge?: string;
+  counter?: string;
+  icon?: string;
+  meta?: string[];
+  placement?: ListPlacement;
+}
+
+/** Open target advertised by a `registerList` channel. */
+export interface ListOpenHint {
+  kind: 'detail' | 'session';
+  field?: string;
+}
+
+/** One kind inside an advertised `registerList` channel. */
+export interface AdvertisedListKind {
+  title: string;
+  description?: string;
+  icon?: string;
+  schema: Record<string, unknown>;
+  operations: Operation[];
+}
+
+/** One `registerList` channel advertised on `ahpd.channels`. */
+export interface AdvertisedListChannel {
+  scheme: string;
+  name?: string;
+  title: string;
+  description?: string;
+  icon?: string;
+  grant?: string;
+  filters?: { field: string; type: string; channel?: string }[];
+  search?: string[];
+  sorts?: string[];
+  defaultSort?: string;
+  display?: ListDisplayHint;
+  open?: ListOpenHint;
+  kinds: Record<string, AdvertisedListKind>;
+  operations: Operation[];
 }
 
 export interface Offers {
@@ -31,6 +82,8 @@ export interface Offers {
   channels: string[];
   /** What the host says each channel is, by its scheme; a channel that says nothing is absent. */
   channelWords: Record<string, ChannelWords>;
+  /** Plugin list channels (`registerList` / `registerKind`) advertised with their schemas, operations, and display hints. */
+  listChannels?: Record<string, AdvertisedListChannel>;
   providers: Record<string, Provider>;
   /** The grant each channel's list asks, by its scheme; absent from a host that names none. */
   channelGrants?: Record<string, string>;
@@ -117,6 +170,107 @@ function channelGrantsOf(value: unknown): Record<string, string> {
   return grants;
 }
 
+/** Normalize an advertised operation into ahpw's `Operation` shape. */
+function operationOf(raw: unknown, fallbackKind: string): Operation | null {
+  const held = bag(raw);
+  if (held === null || typeof held.id !== 'string' || held.id === '') return null;
+  const kind = typeof held.kind === 'string' && held.kind !== '' ? held.kind : fallbackKind;
+  const scopes = Array.isArray(held.scopes) ? held.scopes.filter((one): one is string => typeof one === 'string') : [];
+  const grant = typeof held.grant === 'string' ? held.grant : '';
+  const status = held.status === 'running' || held.status === 'error' ? held.status : 'idle';
+  return {
+    id: held.id,
+    kind,
+    ...(typeof held.label === 'string' ? { label: held.label } : {}),
+    ...(typeof held.description === 'string' ? { description: held.description } : {}),
+    ...(typeof held.icon === 'string' ? { icon: held.icon } : {}),
+    ...(bag(held.input) === null ? {} : { input: bag(held.input)! }),
+    ...(typeof held.confirmation === 'string' ? { confirmation: held.confirmation } : {}),
+    scopes,
+    grant,
+    status,
+    ...(typeof held.error === 'string' ? { error: held.error } : {}),
+  };
+}
+
+/** Each `registerList` channel advertised on `ahpd.channels`, with its kinds, schemas, operations, and display hints. */
+function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
+  if (!Array.isArray(value)) return {};
+  const out: Record<string, AdvertisedListChannel> = {};
+  for (const one of value) {
+    const entry = bag(one);
+    if (entry === null || typeof entry.scheme !== 'string' || entry.scheme === '') continue;
+    const rawKinds = bag(entry.kinds);
+    if (rawKinds === null) continue;
+    const kinds: Record<string, AdvertisedListKind> = {};
+    for (const [kindName, rawKind] of Object.entries(rawKinds)) {
+      const k = bag(rawKind);
+      if (k === null) continue;
+      const ops = Array.isArray(k.operations)
+        ? k.operations.map((op) => operationOf(op, kindName)).filter((op): op is Operation => op !== null)
+        : [];
+      kinds[kindName] = {
+        title: typeof k.title === 'string' && k.title !== '' ? k.title : kindName,
+        ...(typeof k.description === 'string' && k.description !== '' ? { description: k.description } : {}),
+        ...(typeof k.icon === 'string' && k.icon !== '' ? { icon: k.icon } : {}),
+        schema: bag(k.schema) ?? {},
+        operations: ops,
+      };
+    }
+    const listOps = Array.isArray(entry.operations)
+      ? entry.operations.map((op) => operationOf(op, '')).filter((op): op is Operation => op !== null)
+      : [];
+    const display = bag(entry.display);
+    const open = bag(entry.open);
+    const filters = Array.isArray(entry.filters)
+      ? entry.filters
+          .map((f) => bag(f))
+          .filter((f): f is Record<string, unknown> => f !== null && typeof f.field === 'string' && typeof f.type === 'string')
+          .map((f) => ({
+            field: f.field as string,
+            type: f.type as string,
+            ...(typeof f.channel === 'string' ? { channel: f.channel } : {}),
+          }))
+      : undefined;
+    out[entry.scheme] = {
+      scheme: entry.scheme,
+      ...(typeof entry.name === 'string' ? { name: entry.name } : {}),
+      title: typeof entry.title === 'string' && entry.title !== '' ? entry.title : entry.scheme,
+      ...(typeof entry.description === 'string' && entry.description !== '' ? { description: entry.description } : {}),
+      ...(typeof entry.icon === 'string' && entry.icon !== '' ? { icon: entry.icon } : {}),
+      ...(typeof entry.grant === 'string' ? { grant: entry.grant } : {}),
+      ...(filters !== undefined && filters.length > 0 ? { filters } : {}),
+      ...(Array.isArray(entry.search) ? { search: entry.search.filter((s): s is string => typeof s === 'string') } : {}),
+      ...(Array.isArray(entry.sorts) ? { sorts: entry.sorts.filter((s): s is string => typeof s === 'string') } : {}),
+      ...(typeof entry.defaultSort === 'string' ? { defaultSort: entry.defaultSort } : {}),
+      ...(display === null ? {} : {
+        display: {
+          ...(typeof display.layout === 'string' ? { layout: display.layout } : {}),
+          ...(typeof display.title === 'string' ? { title: display.title } : {}),
+          ...(typeof display.subtitle === 'string' ? { subtitle: display.subtitle } : {}),
+          ...(typeof display.timestamp === 'string' ? { timestamp: display.timestamp } : {}),
+          ...(typeof display.badge === 'string' ? { badge: display.badge } : {}),
+          ...(typeof display.counter === 'string' ? { counter: display.counter } : {}),
+          ...(typeof display.icon === 'string' ? { icon: display.icon } : {}),
+          ...(Array.isArray(display.meta) ? { meta: display.meta.filter((m): m is string => typeof m === 'string') } : {}),
+          ...(display.placement === 'primary' || display.placement === 'secondary' || display.placement === 'manage'
+            ? { placement: display.placement }
+            : {}),
+        },
+      }),
+      ...(open !== null && (open.kind === 'detail' || open.kind === 'session') ? {
+        open: {
+          kind: open.kind,
+          ...(typeof open.field === 'string' ? { field: open.field } : {}),
+        },
+      } : {}),
+      kinds,
+      operations: listOps,
+    };
+  }
+  return out;
+}
+
 /** The offers in an `initialize` answer's `_meta`. */
 export function offersOf(meta: unknown): Offers {
   const providers: Record<string, Provider> = {};
@@ -127,12 +281,14 @@ export function offersOf(meta: unknown): Offers {
   const principal = ahpdKey(meta, 'principal');
   const channelGrants = channelGrantsOf(ahpdKey(meta, 'channels'));
   const methodGrants = methodGrantsOf(ahpdKey(meta, 'methods'));
+  const listChannels = listChannelsOf(ahpdKey(meta, 'channels'));
   const catalog = grantCatalog(meta);
   return {
     methods: namesOf(ahpdKey(meta, 'methods'), 'method'),
     described: descriptionsOf(ahpdKey(meta, 'methods')),
     channels: namesOf(ahpdKey(meta, 'channels'), 'scheme'),
     channelWords: channelWordsOf(ahpdKey(meta, 'channels')),
+    ...(Object.keys(listChannels).length === 0 ? {} : { listChannels }),
     providers,
     ...(Object.keys(channelGrants).length === 0 ? {} : { channelGrants }),
     ...(Object.keys(methodGrants).length === 0 ? {} : { methodGrants }),

@@ -18,10 +18,10 @@ export type FileUrl = { url: string } | { error: string } | { size: number } | n
 const megabytes = (bytes: number): string => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** Reads a file through the host into a blob URL, or says why it is not one. */
-const readFileUrl = async (host: string, uri: string): Promise<{ url: string } | { size: number }> => {
+const readFileUrl = async (host: string, uri: string, contentType?: string): Promise<{ url: string } | { size: number }> => {
   const size = await hostBridge(host).sizeOf(uri);
   if (size !== undefined && size > MAX_BYTES) return { size };
-  return { url: URL.createObjectURL(await hostBridge(host).readBlob(uri, mediaTypeOf(uri))) };
+  return { url: URL.createObjectURL(await hostBridge(host).readBlob(uri, contentType !== undefined && contentType !== '' ? contentType : mediaTypeOf(uri))) };
 };
 
 /**
@@ -37,11 +37,11 @@ export class FileUrls {
   peek(host: string, uri: string): FileUrl { return this.settled.get(`${host} ${uri}`) ?? null; }
 
   /** Read the file, or the read already made. */
-  get(host: string, uri: string): Promise<FileUrl> {
+  get(host: string, uri: string, contentType?: string): Promise<FileUrl> {
     const key = `${host} ${uri}`;
     let one = this.read.get(key);
     if (one === undefined) {
-      one = readFileUrl(host, uri).catch((error: unknown): FileUrl => ({ error: readFailure(error) }));
+      one = readFileUrl(host, uri, contentType).catch((error: unknown): FileUrl => ({ error: readFailure(error) }));
       one.then((value) => { this.settled.set(key, value); }, () => {});
       this.read.set(key, one);
     }
@@ -61,7 +61,7 @@ export class FileUrls {
  * the page closes. With `urls`, the page's reads are shared and kept until the
  * page releases them.
  */
-export function useFileUrl(host: string, uri: string | undefined, urls?: FileUrls): FileUrl {
+export function useFileUrl(host: string, uri: string | undefined, urls?: FileUrls, contentType?: string): FileUrl {
   const [state, setState] = useState<FileUrl>(() => (uri === undefined || urls === undefined ? null : urls.peek(host, uri)));
   useEffect(() => {
     if (uri === undefined) return;
@@ -69,12 +69,12 @@ export function useFileUrl(host: string, uri: string | undefined, urls?: FileUrl
     if (urls !== undefined) {
       const known = urls.peek(host, uri);
       setState(known);
-      if (known === null) void urls.get(host, uri).then((next) => { if (alive) setState(next); });
+      if (known === null) void urls.get(host, uri, contentType).then((next) => { if (alive) setState(next); });
       return () => { alive = false; };
     }
     let url: string | undefined;
     setState(null);
-    readFileUrl(host, uri)
+    readFileUrl(host, uri, contentType)
       .then((next) => {
         if ('url' in next) url = next.url;
         if (alive) setState(next);
@@ -85,7 +85,7 @@ export function useFileUrl(host: string, uri: string | undefined, urls?: FileUrl
       alive = false;
       if (url !== undefined) URL.revokeObjectURL(url);
     };
-  }, [host, uri, urls]);
+  }, [host, uri, urls, contentType]);
   return state;
 }
 
