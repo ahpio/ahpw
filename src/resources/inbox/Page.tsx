@@ -11,6 +11,7 @@ import { runnableBy, useOwnGrants } from '../../bridges/own-grants.js';
 import { failed } from '../../shell/notify/say.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
+import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
 import { operationItems, runOperation } from '../operations/run.js';
 import { FileUrls } from '../files/media.js';
@@ -262,14 +263,20 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         },
       } satisfies PickerAction] : []),
     ];
-    return [...plainOps, ...navItems, ...dangerOps];
+    const copyId: PickerAction = {
+      title: 'Copy ID',
+      icon: EMOJIcon.copy,
+      group: 'more',
+      onSelect: (picked) => {
+        picked.closeMenu();
+        void copyText(conv.id);
+      },
+    };
+    return [...plainOps, ...navItems, copyId, ...dangerOps];
   };
-
-  const hasHeaderMenu = operations.length > 0 || Boolean(conv.contactId) || Boolean(sessionUri);
 
   const openHeaderMenu = (event: MouseEvent<HTMLButtonElement>): void => {
     const items = buildHeaderMenuItems();
-    if (items.length === 0) return;
     const box = event.currentTarget.getBoundingClientRect();
     setHeaderMenu({ x: box.left, y: box.bottom, items });
   };
@@ -300,13 +307,11 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
               {conv.waitingTeam ? <span className="web-inbox-page__meta">{`Queue: ${conv.waitingTeam.replace(/^team:/, '#')}`}</span> : null}
             </div>
 
-            {hasHeaderMenu ? (
-              <div className="web-inbox-page__actions">
-                <Button variant="tool" title="Conversation actions" hasPopup="menu" onClick={openHeaderMenu}>
-                  {EMOJIcon.more}
-                </Button>
-              </div>
-            ) : null}
+            <div className="web-inbox-page__actions">
+              <Button variant="tool" title="Conversation actions" hasPopup="menu" onClick={openHeaderMenu}>
+                {EMOJIcon.more}
+              </Button>
+            </div>
           </header>
 
           <div className="web-inbox-page__messages-inner">
