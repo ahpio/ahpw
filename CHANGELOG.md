@@ -5,13 +5,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.12.0-rc.1] - 2026-12-19
+## [0.12.0] - 2026-12-23
 
-A candidate for ahpd 0.18.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and the 0.18 release candidates. Since 0.11.0 the docks take Settings and an item dragged out of a bar, the session header is two lines, ahpw has its own theme values, and an open terminal no longer keeps a page from loading.
+The web UI for ahpd 0.18.0. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and what needs ahpd 0.18 shows only on a host that offers it. Since 0.12.0-rc.1 it has an inbox for the conversations of `@ahpd/messaging`, explorers for the lists a plugin declares, and a bot chat that copies, scrolls and shows attachments as a session does. The release candidate below lists the rest.
+
+### Changed
+
+- **ahpw builds against `@ahpd/sdk` 0.18.0**, and its peer range takes 0.16, 0.17 and 0.18.
+- **A header's actions fold into a menu**, an action's icon is inferred from its name, and a chat's width is capped. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **A bot's reply no longer repeats its figure** beside each bubble, since the head shows it, and a compact chat keeps room under the last message. ([#212](https://github.com/ahpio/ahpw/pull/212))
 
 ### Added
 
-- **Copy a failure from its notice.** A failed notice has a copy icon beside the ×. It copies the title, the message and the details in one go, folded or not, to paste in a report.
+- **The conversations inbox.** On a host with `@ahpd/messaging`, the conversations from WhatsApp and other platforms are in one inbox, with an unread badge. A reply goes straight through the messaging plugin, and media shows inline. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **An inbox row shows who answers.** An idle bot conversation shows 👾 on the avatar's corner and an idle flow 🔀. The running icon shows only while the conversation's session is working. ([#213](https://github.com/ahpio/ahpw/pull/213))
+- **Copy ID** in the inbox row's menu and in a conversation's `...` menu. ([#211](https://github.com/ahpio/ahpw/pull/211))
+- **Explorers for a plugin's lists.** Each list a plugin declares gets its own explorer, in the place the list asks for. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **Chat bubbles, an emoji picker, an audio player and recorder, and one gallery** shared by the inbox, the bot chat and sessions. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **The bot chat copies, scrolls and shows attachments.** A copy button shows on a message and a reply, ↓ goes to the newest turn, and the files sent show under the message, with a message of attachments alone shown too. ([#212](https://github.com/ahpio/ahpw/pull/212))
+- **A modal can be maximized**, and a changeset form takes the modal's width. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **Copy a failure from its notice.** A failed notice has a copy icon beside the ×. It copies the title, the message and the details in one go, folded or not, to paste in a report. ([#209](https://github.com/ahpio/ahpw/pull/209))
+
+### Fixed
+
+- **The bot chat shows a back chat's pending approvals** and when the bot waits for input. ([#210](https://github.com/ahpio/ahpw/pull/210))
+- **A turn's attachments from an agent or a contact sit on the left**, with the other side's messages. ([#210](https://github.com/ahpio/ahpw/pull/210))
+
+## [0.12.0-rc.1] - 2026-12-19
+
+A candidate for ahpd 0.18.0-rc.1, on npm's `next` tag. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and the 0.18 release candidates. Since 0.11.0 the docks take Settings and an item dragged out of a bar, the session header is two lines, ahpw has its own theme values, and an open terminal no longer keeps a page from loading.
 
 ### Changed
 
@@ -599,7 +621,9 @@ The first release: a web UI for an [Agent Host Protocol](https://microsoft.githu
 - Page components load lazily, one chunk per page.
 - CI, an npm release with provenance, and screenshots.
 
-[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/ahpio/ahpw/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/ahpio/ahpw/compare/v0.12.0-rc.1...v0.12.0
+[0.12.0-rc.1]: https://github.com/ahpio/ahpw/compare/v0.11.0...v0.12.0-rc.1
 [0.11.0]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.3...v0.11.0
 [0.11.0-rc.3]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.2...v0.11.0-rc.3
 [0.11.0-rc.2]: https://github.com/ahpio/ahpw/compare/v0.11.0-rc.1...v0.11.0-rc.2
