@@ -7,6 +7,6 @@ Softov chose on 2026-12-23 to release ahpd 0.18.0 with no rc.2, and `@ahpd/web 0
 
 ## Remains before the tag
 
-1. ahpd `v0.18.0` approved on npm. Pass: `npm view @ahpd/sdk dist-tags` gives `latest: 0.18.0`.
-2. Set the dev dependency to `0.18.0`, keep the peer range `>=0.16.0 <0.19.0-0`, set `version` to `0.12.0`, add `0.18.0` to the `@ahpd/sdk` entry of `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, and refresh `pnpm-lock.yaml`. Pass: `tsc -b` is clean and the tests pass against the new sdk.
+1. ~~ahpd `v0.18.0` approved on npm.~~ Done on 2026-12-23. Pass: `npm view @ahpd/sdk dist-tags` gives `latest: 0.18.0`.
+2. ~~Set the dev dependency to `0.18.0`, keep the peer range `>=0.16.0 <0.19.0-0`, set `version` to `0.12.0`, add `0.18.0` to the `@ahpd/sdk` entry of `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, and refresh `pnpm-lock.yaml`.~~ Done: `tsc -b` is clean and the 226 test files (1496 tests) pass against the new sdk.
 3. Tag `v0.12.0`, on Softov's word, after this merges. Pass: `npm view @ahpd/web dist-tags` gives `latest: 0.12.0`.
