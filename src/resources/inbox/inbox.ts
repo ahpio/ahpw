@@ -8,6 +8,7 @@ import type { Dot } from '../../shell/explorer/ExplorerList.js';
 import type { SupportedMediaKind } from '../../ui/chat/ConversationComposer.js';
 import type { BubbleMedia } from '../../ui/chat/MessageBubble.js';
 import { pluginListReducer, type PluginListRow, type PluginListState } from '../lists/lists.js';
+import { EMOJIcon } from '../emojis.js';
 
 type Bag = Record<string, unknown>;
 
@@ -175,12 +176,25 @@ export function threadReducer(state: ThreadState, action: Bag): ThreadState {
   return state;
 }
 
-export function modeDot(mode: ConversationMode, unread: number): Dot {
+/**
+ * A conversation's dot. `running` is whether its AHP session is working now:
+ * a bot or flow conversation walks only then, and is otherwise drawn with
+ * its owner's figure (`modeBadge`), since owning it is not the same as busy.
+ */
+export function modeDot(mode: ConversationMode, unread: number, running = false): Dot {
   if (mode === 'waiting') return 'attention';
   if (unread > 0) return 'fresh';
   if (mode === 'person') return 'ok';
-  if (mode === 'flow' || mode === 'bot') return 'working';
+  if (mode === 'flow' || mode === 'bot') return running ? 'working' : 'quiet';
   return 'off';
+}
+
+/** The glyph drawn in place of the dot: a bot's or flow's figure while it owns the conversation and is not working. */
+export function modeBadge(mode: ConversationMode, unread: number, running = false): string | undefined {
+  if (unread > 0 || running) return undefined;
+  if (mode === 'bot') return EMOJIcon.bots;
+  if (mode === 'flow') return EMOJIcon.flows;
+  return undefined;
 }
 
 export function modeTone(mode: ConversationMode): 'default' | 'success' | 'warning' | 'danger' | 'info' {

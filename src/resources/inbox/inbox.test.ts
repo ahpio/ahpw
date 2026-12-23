@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { offersOf } from '../../bridges/offers.js';
 import { pluginListReducer, rowScopeOperations, subtitleOfRow, titleOfRow } from '../lists/lists.js';
-import { INBOX_SCHEME, MESSAGES_SCHEME, conversationOfRow, threadReducer, type ThreadState } from './inbox.js';
+import { INBOX_SCHEME, MESSAGES_SCHEME, conversationOfRow, modeBadge, modeDot, threadReducer, type ThreadState } from './inbox.js';
+import { EMOJIcon } from '../emojis.js';
 
 describe('advertised listChannels and dynamic plugin explorers', () => {
   it('parses display, open, kinds, and operations from ahpd.channels', () => {
@@ -89,5 +90,26 @@ describe('advertised listChannels and dynamic plugin explorers', () => {
     expect(s2.messages[0]?.pinned).toBe(true);
     expect(s2.messages[0]?.favorites).toEqual(['user:ana']);
     expect(s2.messages[0]?.reactions).toEqual([{ emoji: '👍', by: ['user:ana'] }]);
+  });
+});
+
+describe('conversation row mark', () => {
+  it('walks only while a bot or flow session is running', () => {
+    expect(modeDot('bot', 0, true)).toBe('working');
+    expect(modeDot('flow', 0, true)).toBe('working');
+    expect(modeDot('bot', 0, false)).toBe('quiet');
+    expect(modeBadge('bot', 0, true)).toBeUndefined();
+  });
+
+  it('draws the owner figure when a bot or flow owns it but is idle', () => {
+    expect(modeBadge('bot', 0, false)).toBe(EMOJIcon.bots);
+    expect(modeBadge('flow', 0, false)).toBe(EMOJIcon.flows);
+    expect(modeBadge('person', 0, false)).toBeUndefined();
+  });
+
+  it('keeps unread and waiting ahead of the owner figure', () => {
+    expect(modeDot('bot', 2, false)).toBe('fresh');
+    expect(modeBadge('bot', 2, false)).toBeUndefined();
+    expect(modeDot('waiting', 0, true)).toBe('attention');
   });
 });
