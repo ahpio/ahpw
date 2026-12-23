@@ -10,6 +10,7 @@ import { runnableBy, useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { useServingHosts } from '../../bridges/served.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
+import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
 import { operationItems } from '../operations/run.js';
 import { rowScopeOperations, shortTime } from '../lists/lists.js';
@@ -89,6 +90,7 @@ export default function InboxExplorer(): ReactElement {
         item('Open conversation', () => open(refKey(host, conv.id)), { icon: EMOJIcon.inbox }),
         ...(conv.sessionUri === undefined ? [] : [item('Open AHP session', () => void scena.commands.execute('ahp.openSession', { host, resource: conv.sessionUri }), { icon: EMOJIcon.sessions })]),
         ...operationItems(scena, place, ops),
+        item('Copy ID', () => void copyText(conv.id), { icon: EMOJIcon.copy, group: 'more' }),
       ];
       const windowBit = !conv.windowOpen ? 'Window expired' : windowRemainingText(conv);
       const metaLine = [
