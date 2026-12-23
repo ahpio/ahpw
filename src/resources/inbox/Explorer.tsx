@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
+import type { SessionSummary } from '@microsoft/agent-host-protocol';
 import { Alert, Note, Spinner } from '../../ui/index.js';
 import { useChannelOnEach } from '../../bridges/channel.js';
 import { ahpPaths } from '../../bridges/data.js';
@@ -12,16 +13,24 @@ import { embedMode } from '../../shell/embed/index.js';
 import { ExplorerList, type Row } from '../../shell/explorer/ExplorerList.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
+import { activityOf } from '../sessions/status.js';
 import { operationItems } from '../operations/run.js';
 import { rowScopeOperations, shortTime } from '../lists/lists.js';
 import {
   ACTIVE_CONVERSATION, INBOX_SCHEME, INBOX_URI, conversationOfRow, inboxReducer,
-  modeDot, modeLabel, platformLabel, windowRemainingText,
+  modeBadge, modeDot, modeLabel, platformLabel, windowRemainingText,
   type ConversationMode, type InboxState,
 } from './inbox.js';
 import './explorer.css';
 
 type FilterTab = 'all' | ConversationMode;
+
+/** Whether the AHP session at `uri`, in a host's session list, is working now. */
+function isRunning(sessions: readonly SessionSummary[] | undefined, uri: string | undefined): boolean {
+  if (uri === undefined || sessions === undefined) return false;
+  const found = sessions.find((one) => one.resource === uri);
+  return found !== undefined && activityOf(found.status) === 'running';
+}
 
 const TABS: { id: FilterTab; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -43,6 +52,8 @@ export default function InboxExplorer(): ReactElement {
   const { states, errors } = useChannelOnEach<InboxState>(hosts, INBOX_URI, inboxReducer);
   const offers = useEach<Offers>(hosts.map((host) => ahpPaths(host).offers));
   const grants = useOwnGrantsOnEach(hosts, offers);
+  // Each host's AHP sessions, so a bot or flow conversation walks only while its session is working.
+  const sessionLists = useEach<SessionSummary[]>(hosts.map((host) => ahpPaths(host).sessions));
   const active = useStore<{ host: string; id: string }>(ACTIVE_CONVERSATION);
 
   const items = useMemo(() => hosts
@@ -53,9 +64,10 @@ export default function InboxExplorer(): ReactElement {
       state: states[at],
       listMeta: offers[at]?.listChannels?.[INBOX_SCHEME],
       mine: grants[at] ?? null,
+      running: isRunning(sessionLists[at], conversationOfRow(row).sessionUri),
     })))
     .sort((a, b) => (b.conv.lastMessageAt ?? b.conv.updatedAt).localeCompare(a.conv.lastMessageAt ?? a.conv.updatedAt)),
-  [hosts, states, offers, grants]);
+  [hosts, states, offers, grants, sessionLists]);
 
   const counts = useMemo(() => {
     const map: Record<FilterTab, number> = { all: items.length, waiting: 0, person: 0, flow: 0, bot: 0, closed: 0 };
@@ -78,7 +90,8 @@ export default function InboxExplorer(): ReactElement {
 
   const rows = useMemo<Row[]>(() => items
     .filter((one) => tab === 'all' || one.conv.mode === tab)
-    .map(({ host, row, conv, state, listMeta, mine }) => {
+    .map(({ host, row, conv, state, listMeta, mine, running }) => {
+      const badge = modeBadge(conv.mode, conv.unreadCount, running);
       const ops = runnableBy(rowScopeOperations(listMeta, state, row), mine);
       const place = { host, channel: INBOX_URI, target: row.id, held: row.record };
       const item = (label: string, run: () => void, extra: Partial<PickerAction> = {}): PickerAction => ({
@@ -105,8 +118,9 @@ export default function InboxExplorer(): ReactElement {
       const time = shortTime(conv.lastMessageAt ?? conv.updatedAt);
       return {
         key: refKey(host, conv.id),
-        dot: modeDot(conv.mode, conv.unreadCount),
-        dotLabel: modeLabel(conv.mode),
+        dot: modeDot(conv.mode, conv.unreadCount, running),
+        ...(badge === undefined ? {} : { badge }),
+        dotLabel: running ? `${modeLabel(conv.mode)} \u{00B7} Working` : modeLabel(conv.mode),
         initials: conv.title,
         title: conv.unreadCount > 0 ? `${conv.title} (${String(conv.unreadCount)})` : conv.title,
         ...(time === undefined ? {} : { time }),

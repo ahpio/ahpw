@@ -25,6 +25,8 @@ export interface Row {
   emoji?: string;
   /** A name drawn as two letters in a circle of its colour, in the icon's place, before `emoji`; a `quiet` dot is not drawn on it, so it hides no letter. */
   initials?: string;
+  /** A glyph drawn on the icon's corner in place of the dot, such as a bot's figure for what a bot owns; `dotLabel` still names it. */
+  badge?: string;
   title: string;
   time?: string;
   lines: ReactNode[];
@@ -248,7 +250,10 @@ function RowMark({ row }: { row: Row }): ReactElement {
         : row.initials !== undefined
           ? <NameMark name={row.initials} size={20} />
           : <span className="web-row__emoji" aria-hidden="true">{row.emoji}</span>}
-      {row.bare === true || (icon === undefined && row.initials !== undefined && row.dot === 'quiet') ? null : dot}
+      {row.bare === true ? null
+        : row.badge !== undefined ? <span className="web-row__badge" title={row.dotLabel} aria-label={row.dotLabel}>{row.badge}</span>
+          : icon === undefined && row.initials !== undefined && row.dot === 'quiet' ? null
+            : dot}
     </span>
   );
 }
