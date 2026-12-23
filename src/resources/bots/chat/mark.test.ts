@@ -25,7 +25,7 @@ describe('chatItems', () => {
       { kind: 'systemNotification', content: { markdown: 'Backer was paused' } },
       { kind: 'markdown', id: 'm2', content: 'and one more' },
     ]), false)).toEqual([
-      { kind: 'said', text: 'the report, please' },
+      { kind: 'said', text: 'the report, please', attachments: [] },
       { kind: 'reply', texts: ['here are the files you asked for'], files: [{ uri: 'file:///out/sales-october.pdf', name: 'sales-october.pdf', contentType: 'application/pdf' }], asks: [] },
       { kind: 'notice', text: 'Backer was paused', tone: 'quiet' },
       { kind: 'reply', texts: ['and one more'], files: [], asks: [] },
@@ -41,19 +41,25 @@ describe('chatItems', () => {
       question,
       approval,
     ]), true)).toEqual([
-      { kind: 'said', text: 'ask me' },
+      { kind: 'said', text: 'ask me', attachments: [] },
       { kind: 'reply', texts: ['two things first'], files: [], asks: [question, approval] },
     ]);
   });
 
   it('says a finished turn had no reply, but not while it runs', () => {
-    expect(chatItems(turn('hi', []), false)).toEqual([{ kind: 'said', text: 'hi' }, { kind: 'noReply' }]);
-    expect(chatItems(turn('hi', []), true)).toEqual([{ kind: 'said', text: 'hi' }]);
+    expect(chatItems(turn('hi', []), false)).toEqual([{ kind: 'said', text: 'hi', attachments: [] }, { kind: 'noReply' }]);
+    expect(chatItems(turn('hi', []), true)).toEqual([{ kind: 'said', text: 'hi', attachments: [] }]);
+  });
+
+  it('shows a message that only carries a file, with the file', () => {
+    const file = { type: 'embeddedResource', data: 'AA==', contentType: 'image/png', label: 'shot.png' };
+    const sent = { id: 't1', message: { text: '', attachments: [file] }, responseParts: [] } as unknown as Turn;
+    expect(chatItems(sent, true)).toEqual([{ kind: 'said', text: '', attachments: [file] }]);
   });
 
   it('shows an error as a red notice', () => {
     expect(chatItems(turn('hi', [{ kind: 'error', error: { message: 'out of credit' } }]), false))
-      .toEqual([{ kind: 'said', text: 'hi' }, { kind: 'notice', text: 'out of credit', tone: 'danger' }]);
+      .toEqual([{ kind: 'said', text: 'hi', attachments: [] }, { kind: 'notice', text: 'out of credit', tone: 'danger' }]);
   });
 });
 

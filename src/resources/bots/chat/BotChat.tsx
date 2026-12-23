@@ -5,10 +5,12 @@ import { Markdown } from '../../../shell/markdown/Markdown.js';
 import type { ChatState, SessionState, SessionSummary } from '@microsoft/agent-host-protocol';
 import { hostBridge } from '../../../bridges/data.js';
 import { saveFile } from '../../../lib/save-file.js';
+import { CopyButton } from '../../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../../emojis.js';
 import { Composer } from '../../sessions/Composer.js';
 import { OlderTurns } from '../../sessions/OlderTurns.js';
 import { Part, type Send } from '../../sessions/Parts.js';
+import { SentAttachments } from '../../sessions/SentAttachments.js';
 import { activityLabel, activityOf } from '../../sessions/status.js';
 import { ChatContext } from '../../sessions/workspace.js';
 import { Bood } from '../Bood.js';
@@ -44,19 +46,34 @@ function Item({ host, mark, item, send, live, turnId }: { host: string; mark: Bo
   const { t } = useI18n();
   switch (item.kind) {
     case 'said':
-      return <div className="web-botchat__said">{item.text}</div>;
-    case 'reply':
+      return (
+        <>
+          {item.text === '' ? null : (
+            <div className="web-botchat__said">
+              {item.text}
+              <span className="web-botchat__copy"><CopyButton text={item.text} /></span>
+            </div>
+          )}
+          {item.attachments.length === 0 ? null : (
+            <div className="web-botchat__sent"><SentAttachments attachments={item.attachments} turn={turnId} /></div>
+          )}
+        </>
+      );
+    case 'reply': {
+      const said = item.texts.join('\n\n');
+      // No figure beside each bubble: the head already shows whose chat this is.
       return (
         <div className="web-botchat__reply">
-          <Bood body={mark.body} color={mark.color} width={28} still />
           <div className="web-botchat__bubble">
             <span className="web-botchat__name" style={{ color: colorOf(mark.color) }}>{mark.name}</span>
             {item.texts.map((text, at) => <div key={at} className="web-md"><Markdown text={text} /></div>)}
             {item.files.map((file) => <FileRow key={file.uri} host={host} file={file} />)}
             {item.asks.map((part, at) => <Part key={at} part={part} send={send} live={live} turnId={turnId} />)}
+            {said === '' ? null : <span className="web-botchat__copy"><CopyButton text={said} label={t('sessions/turn/copyReply')} /></span>}
           </div>
         </div>
       );
+    }
     case 'notice':
       return <p className="web-botchat__notice" data-tone={item.tone}>{item.text}</p>;
     case 'noReply':
@@ -89,6 +106,8 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
   const end = useRef<HTMLDivElement>(null);
   // Following the newest message, until a person scrolls up to read an older one.
   const following = useRef(true);
+  // Whether the person has scrolled up, which shows the button back to the newest message.
+  const [scrolledUp, setScrolledUp] = useState(false);
   const turns = chat.state?.turns ?? [];
   const active = chat.state?.activeTurn;
   const extraAsks = sessionAsks(session.state?.inputNeeded, active);
@@ -134,6 +153,7 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
       onScroll={(event) => {
         const box = event.currentTarget;
         following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+        setScrolledUp(!following.current);
       }}
       head={(
         <Row justify="spaceBetween" align="center" gap="var(--oo-spacing-sm)">
@@ -144,13 +164,33 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
           {tools}
         </Row>
       )}
-      below={working ? (
-        <p className="web-botchat__status" {...(needsInput ? { 'data-tone': 'input' } : {})}>
-          <span className="web-botchat__pulse" aria-hidden="true" />
-          {needsInput ? `${mark.name} \u{00B7} ${activityLabel('input')}` : t('bots/chat/working', { name: mark.name })}
-          {!needsInput && doing !== undefined && doing !== null && doing !== '' ? <Note inline>{` \u{00B7} ${doing}`}</Note> : null}
-        </p>
-      ) : null}
+      below={(
+        <>
+          {scrolledUp ? (
+            <div className="web-chat__to-end">
+              <Button
+                variant="tool"
+                shape="round"
+                size="md"
+                ariaLabel={t('sessions/chat/toEnd')}
+                title={t('sessions/chat/toEnd')}
+                onClick={() => {
+                  following.current = true;
+                  setScrolledUp(false);
+                  end.current?.scrollIntoView({ block: 'end' });
+                }}
+              >{EMOJIcon.toEnd}</Button>
+            </div>
+          ) : null}
+          {working ? (
+            <p className="web-botchat__status" {...(needsInput ? { 'data-tone': 'input' } : {})}>
+              <span className="web-botchat__pulse" aria-hidden="true" />
+              {needsInput ? `${mark.name} \u{00B7} ${activityLabel('input')}` : t('bots/chat/working', { name: mark.name })}
+              {!needsInput && doing !== undefined && doing !== null && doing !== '' ? <Note inline>{` \u{00B7} ${doing}`}</Note> : null}
+            </p>
+          ) : null}
+        </>
+      )}
       composer={chat.state === undefined || chatUri === undefined ? null : (
         <Composer
           host={host}
@@ -184,7 +224,6 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
           {active === undefined ? null : chatItems(active, true).map((item, at) => <Item key={`${active.id}:${at}`} host={host} mark={mark} item={item} send={send} live turnId={active.id} />)}
           {extraAsks.length === 0 ? null : (
             <div className="web-botchat__reply">
-              <Bood body={mark.body} color={mark.color} width={28} still />
               <div className="web-botchat__bubble">
                 <span className="web-botchat__name" style={{ color: colorOf(mark.color) }}>{mark.name}</span>
                 {extraAsks.map((ask) => (

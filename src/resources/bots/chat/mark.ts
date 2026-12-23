@@ -6,7 +6,7 @@
  * tools and thinking stay in its own work.
  */
 
-import type { ActiveTurn, ResponsePart, SessionInputRequest, Turn } from '@microsoft/agent-host-protocol';
+import type { ActiveTurn, MessageAttachment, ResponsePart, SessionInputRequest, Turn } from '@microsoft/agent-host-protocol';
 
 /** Who a chat is with, as the `_meta` of its session and its chat names the bot. */
 export interface BotMark {
@@ -54,7 +54,7 @@ export interface ChatFile {
 
 /** One thing the chat shows for a turn, in order. */
 export type ChatItem =
-  | { kind: 'said'; text: string }
+  | { kind: 'said'; text: string; attachments: readonly MessageAttachment[] }
   | { kind: 'reply'; texts: string[]; files: ChatFile[]; asks: ResponsePart[] }
   | { kind: 'notice'; text: string; tone: 'quiet' | 'danger' }
   | { kind: 'noReply' };
@@ -68,7 +68,8 @@ const fileName = (uri: string): string => decodeURIComponent(uri.replace(/[?#].*
  */
 export function chatItems(turn: Turn | ActiveTurn, live: boolean): ChatItem[] {
   const items: ChatItem[] = [];
-  if (turn.message.text !== '') items.push({ kind: 'said', text: turn.message.text });
+  const attachments = turn.message.attachments ?? [];
+  if (turn.message.text !== '' || attachments.length > 0) items.push({ kind: 'said', text: turn.message.text, attachments });
   let reply: Extract<ChatItem, { kind: 'reply' }> | null = null;
   const replyNow = (): Extract<ChatItem, { kind: 'reply' }> => {
     if (reply === null) {
