@@ -1,14 +1,13 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { isBeside, useMountSurface } from './beside.js';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Button, ChatView, ContextMenu, Note, Pill, RowButton, Spinner, Text } from '../../ui/index.js';
+import { Alert, Button, ChatView, Note, Pill, RowButton, Spinner, Text } from '../../ui/index.js';
 import {
   chatReducer,
   sessionReducer,
   type ActiveTurn,
   type ChatInputRequest,
   type ChatState,
-  type MessageAttachment,
   type SessionState,
   type SessionSummary,
   type StateAction,
@@ -45,16 +44,12 @@ import { marksRead, type ReadMark } from './read-marks.js';
 import { ARCHIVED_SESSION_OPEN } from './view-settings.js';
 import { plural } from '../../i18n/locales.js';
 import { factsOf, replyText, tokens, when, type TurnFacts } from './turn.js';
-import { attachmentIcon, attachmentLabel, hasPreview, previewOf, type AttachmentPreviewOf } from './attachments.js';
-import { AttachmentPreview } from './Attached.js';
 import { FileUrls } from '../files/media.js';
 import { Gallery } from './Gallery.js';
-import { pictureKey, pictureOf, picturesOf } from './pictures.js';
-import { mediaAttachmentOf } from './media-attachments.js';
-import { MediaAttachmentView } from './MediaAttachmentView.js';
-import { PicturesContext, Thumbnail, usePictures, type PicturesShared } from './Thumbnail.js';
-import { attachmentMenu, type MenuItem } from './picture-menu.js';
+import { picturesOf } from './pictures.js';
+import { PicturesContext, type PicturesShared } from './Thumbnail.js';
 import { EMOJIcon } from '../emojis.js';
+import { SentAttachments } from './SentAttachments.js';
 import { CopyButton } from '../../ui/control/CopyButton.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { BotChat } from '../bots/chat/BotChat.js';
@@ -133,52 +128,6 @@ function FromChip({ from, onSource }: { from: Source; onSource: (from: Source) =
       style={FROM_PLACE}
       {...(opens(from) ? { title: t(words.open), onClick: () => onSource(from) } : {})}
     />
-  );
-}
-
-/** What a message carried along with its text: a file opens where it is one, what the message holds opens a preview. */
-function SentAttachments({ attachments, turn }: { attachments: readonly MessageAttachment[]; turn: string }): ReactElement {
-  const scena = useScena();
-  const { t } = useI18n();
-  const pictures = usePictures();
-  const [preview, setPreview] = useState<AttachmentPreviewOf | null>(null);
-  // Every attachment's menu, a chip's as a thumbnail's: its file, its bytes, and where it was opened.
-  const [menu, setMenu] = useState<{ item: MenuItem; x: number; y: number } | null>(null);
-  const menuOf = (attachment: MessageAttachment, uri: string | undefined) => (event: MouseEvent): void => {
-    if (pictures === null) return;
-    event.preventDefault();
-    const held = attachment as { data?: unknown; contentType?: unknown; type?: unknown };
-    const data = held.type === 'embeddedResource' && typeof held.data === 'string' ? held.data : undefined;
-    const contentType = typeof held.contentType === 'string' ? held.contentType : 'application/octet-stream';
-    setMenu({ item: { label: attachmentLabel(attachment), contentType, picture: false, ...(uri === undefined ? {} : { uri }), ...(data === undefined ? {} : { data }) }, x: event.clientX, y: event.clientY });
-  };
-  return (
-    <div className="web-turn__attached">
-      {attachments.map((attachment, index) => {
-        // A picture is a thumbnail that opens the chat's gallery.
-        const picture = pictures === null ? undefined : pictureOf(attachment, pictureKey(turn, index));
-        if (picture !== undefined && pictures !== null) return <Thumbnail key={index} picture={picture} shared={pictures} />;
-        // Audio and video attachments render inline (AudioPlayer / HTML5 video) using the shared FileUrls cache.
-        const media = pictures === null ? undefined : mediaAttachmentOf(attachment, pictureKey(turn, index));
-        if (media !== undefined && pictures !== null) {
-          return <MediaAttachmentView key={index} media={media} shared={pictures} onContextMenu={menuOf(attachment, media.uri)} />;
-        }
-        const held = attachment as { uri?: unknown; displayKind?: unknown };
-        const uri = typeof held.uri === 'string' && held.displayKind !== 'directory' ? held.uri : undefined;
-        const label = attachmentLabel(attachment);
-        const lead = <span aria-hidden="true">{attachmentIcon(attachment)}</span>;
-        const chip = hasPreview(attachment)
-          ? <Pill label={label} lead={lead} title={t('sessions/attachments/see', { name: label })} onClick={() => setPreview(previewOf(attachment))} />
-          : uri === undefined
-            ? <Pill label={label} lead={lead} />
-            : <Pill label={label} lead={lead} title={t('sessions/attachments/open', { name: label })} onClick={() => void scena.commands.execute('ahp.openFile', { uri })} />;
-        return <span key={index} className="web-turn__chip" onContextMenu={menuOf(attachment, uri)}>{chip}</span>;
-      })}
-      {preview === null ? null : <AttachmentPreview preview={preview} onClose={() => setPreview(null)} />}
-      {menu === null || pictures === null ? null : (
-        <ContextMenu spec={{ items: attachmentMenu(scena, pictures.host, menu.item) }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />
-      )}
-    </div>
   );
 }
 
@@ -571,7 +520,12 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
       <SessionHostContext.Provider value={host}>
         <ChatContext.Provider value={chatUri ?? null}>
           <WorkspaceContext.Provider value={summary.workingDirectories?.[0] ?? null}>
-            <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} />
+            <PicturesContext.Provider value={shared}>
+              <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} />
+            </PicturesContext.Provider>
+            {gallery === null ? null : (
+              <Gallery pictures={pictures} at={pictures.findIndex((one) => one.key === gallery)} host={host} urls={urls} onClose={() => setGallery(null)} />
+            )}
           </WorkspaceContext.Provider>
         </ChatContext.Provider>
       </SessionHostContext.Provider>

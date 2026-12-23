@@ -48,7 +48,8 @@
 /* Compact: closer turns and a shorter head. */
 .oo-chat-view[data-compact='true'] > .oo-chat-view__turns {
   gap: var(--oo-spacing-sm);
-  padding-bottom: 0;
+  /* Room under the last message, so it does not touch what sits below the turns. */
+  padding-bottom: var(--oo-spacing-lg);
 }
 
 .oo-chat-view[data-compact='true'] .oo-chat-view__head {
