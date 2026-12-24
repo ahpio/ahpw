@@ -102,3 +102,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The session's other settings, as Sandbox, in a row of small pills under the box. */
+.web-composer__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.web-composer__value-icon {
+  color: var(--oo-color-muted);
+}

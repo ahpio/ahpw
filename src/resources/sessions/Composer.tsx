@@ -7,6 +7,7 @@ import type {
   BackgroundWork,
   Changeset,
   Customization,
+  JsonPrimitive,
   Message,
   MessageAttachment,
   PendingMessage,
@@ -42,7 +43,8 @@ import {
   type Option,
 } from './composer-commands.js';
 import { useChangeset } from '../changes/changeset.js';
-import { modelLabels, settingLabels } from './pill-labels.js';
+import { isApprovals, modelLabels, rowLabels, settingLabels } from './pill-labels.js';
+import { modelConfig, modelOptions, picksOfDraft, type ModelPicks } from './model-options.js';
 import { contextReadout, footerSide } from './footer.js';
 import { ContextRing } from './ContextRing.js';
 import type { UsageMeta } from '../../bridges/usage-meta.js';
@@ -84,12 +86,12 @@ export function fitToText(area: HTMLTextAreaElement | null): void {
   area.style.height = `${Math.min(area.scrollHeight, COMPOSER_MAX)}px`;
 }
 
-/** A user message, with the model, the custom agent and attachments when there are any. */
-export function messageOf(text: string, model: string | undefined, attachments: MessageAttachment[], agent?: string): Message {
+/** A user message, with the model and its options, the custom agent and attachments when there are any. */
+export function messageOf(text: string, model: string | undefined, attachments: MessageAttachment[], agent?: string, config?: Record<string, JsonPrimitive>): Message {
   return {
     text,
     origin: { kind: 'user' },
-    ...(model === undefined ? {} : { model: { id: model } }),
+    ...(model === undefined ? {} : { model: config === undefined ? { id: model } : { id: model, config } }),
     ...(agent === undefined ? {} : { agent: { uri: agent } }),
     ...(attachments.length === 0 ? {} : { attachments: withRanges(text, attachments) }),
   } as Message;
@@ -156,6 +158,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   const [caret, setCaret] = useState<number | null>(null);
   const [model, setModel] = useState<string | undefined>(() => draft?.model?.id ?? lastModel);
   const [customAgent, setCustomAgent] = useState<string | undefined>(() => draft?.agent?.uri ?? lastAgent);
+  // The person's picks for each model's own options, kept per model so a glance at another model loses nothing.
+  const [modelPicks, setModelPicks] = useState<ModelPicks>(() => picksOfDraft(draft?.model));
   const agentsOfSession = useMemo(() => customAgents(customizations), [customizations]);
   const [attachments, setAttachments] = useState<MessageAttachment[]>(() => draft?.attachments ?? []);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -194,16 +198,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
 
   useEffect(() => fitToText(area.current), [text]);
 
-  // The draft goes to the host once typing rests, so a reload or another client finds it.
+  // Whether the person changed the draft since it was last cleared, so a mount alone does not save it.
   const typed = useRef(false);
-  useEffect(() => {
-    if (!typed.current) return;
-    const timer = window.setTimeout(() => {
-      const next = text.trim() === '' && attachments.length === 0 ? undefined : messageOf(text, model, attachments, customAgent);
-      hostBridge(host).dispatch(chatUri, { type: 'chat/draftChanged', draft: next } as StateAction);
-    }, DRAFT_DELAY);
-    return () => window.clearTimeout(timer);
-  }, [text, model, attachments, customAgent, chatUri]);
 
   const focusCaret = useCallback((position: number) => {
     setCaret(position);
@@ -295,9 +291,27 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   });
 
   // The settings the host lets change mid-session, read fresh whenever a command asks.
-  const options: Option[] = useMemo(() => Object.entries(config?.schema.properties ?? {})
+  const sessionOptions: Option[] = useMemo(() => Object.entries(config?.schema.properties ?? {})
     .filter(([, schema]) => schema.sessionMutable === true && schema.readOnly !== true)
     .map(([key, schema]) => ({ key, schema, value: config?.values[key] })), [config]);
+  // The chosen model's own options, as effort, after the session's; a key the session already draws is not drawn twice.
+  const modelSchema = model === undefined ? undefined : agent?.models.find((one) => one.id === model)?.configSchema;
+  const picks = model === undefined ? undefined : modelPicks[model];
+  const options: Option[] = useMemo(() => [
+    ...sessionOptions,
+    ...modelOptions(modelSchema, picks, new Set(sessionOptions.filter(showsPill).map((one) => one.key))),
+  ], [sessionOptions, modelSchema, picks]);
+  const modelSelection = useMemo(() => modelConfig(options, picks), [options, picks]);
+
+  // The draft goes to the host once typing rests, so a reload or another client finds it.
+  useEffect(() => {
+    if (!typed.current) return;
+    const timer = window.setTimeout(() => {
+      const next = text.trim() === '' && attachments.length === 0 ? undefined : messageOf(text, model, attachments, customAgent, modelSelection);
+      hostBridge(host).dispatch(chatUri, { type: 'chat/draftChanged', draft: next } as StateAction);
+    }, DRAFT_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [text, model, attachments, customAgent, modelSelection, chatUri]);
 
   const stop = useCallback((): void => {
     if (activeId === undefined) return;
@@ -329,6 +343,13 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     provider: () => summary.provider,
     options: () => options,
     setOption: (key, value) => {
+      // A model's own option rides on the next message; nothing is dispatched until a turn carries it.
+      if (model !== undefined && options.some((one) => one.model === true && one.key === key)) {
+        const id = model;
+        typed.current = true;
+        setModelPicks((held) => ({ ...held, [id]: { ...held[id], [key]: value as JsonPrimitive } }));
+        return;
+      }
       hostBridge(host).dispatch(summary.resource, { type: 'session/configChanged', config: { [key]: value } } as StateAction);
     },
     running: () => active !== undefined,
@@ -415,7 +436,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   function submit(kind: 'send' | 'steer'): void {
     const said = text.trim();
     if (said === '' || blocked) return;
-    const message = messageOf(said, model, attachments, customAgent);
+    const message = messageOf(said, model, attachments, customAgent, modelSelection);
     if (active === undefined) {
       send({ type: 'chat/turnStarted', turnId: newId(), startedAt: new Date().toISOString(), message } as StateAction);
     } else if (kind === 'steer' || steers) {
@@ -476,6 +497,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   const readout = contextReadout(agent?.models.find((one) => one.id === model), lastUsage, usage?.context);
   const opensUsage = onUsage !== undefined && usage !== undefined && hasUsage(usage);
   const pills = options.filter(showsPill);
+  // In the box: Approvals on the left, the model's side on the right. Every other session setting, as Sandbox, on the row under it.
+  const below = pills.filter((option) => footerSide(option) === 'left' && !isApprovals(option));
   const settingPill = (option: Option): ReactElement => (
     <Pill
       key={option.key}
@@ -549,7 +572,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
         left={(
           <>
             <AgentPicker agents={agentsOfSession} chosen={customAgent} open={() => openCommand(CUSTOM_AGENT_COMMAND)} />
-            {pills.filter((option) => footerSide(option) === 'left').map(settingPill)}
+            {pills.filter((option) => footerSide(option) === 'left' && isApprovals(option)).map(settingPill)}
           </>
         )}
         right={(
@@ -612,6 +635,24 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
           }}
         />
       </MessageBox>
+
+      {below.length === 0 ? null : (
+        <div className="web-composer__values">
+          {below.map((option) => {
+            const labels = rowLabels(option);
+            return (
+              <Pill
+                key={option.key}
+                label={labels.label}
+                lead={<span className="web-composer__value-icon" aria-hidden="true">{labels.icon}</span>}
+                title={option.schema.description ?? option.schema.title}
+                {...(option.schema.type === 'boolean' ? { on: (option.value ?? option.schema.default) === true } : {})}
+                {...(pickable(option.schema) ? { menu: true, onClick: () => openCommand(optionCommandId(option.key)) } : {})}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 });

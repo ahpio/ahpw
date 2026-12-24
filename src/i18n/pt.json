@@ -1789,7 +1789,8 @@
         "other": "{count} itens"
       },
       "on": "ligado",
-      "off": "desligado"
+      "off": "desligado",
+      "notSet": "não definido"
     },
     "commands": {
       "model": "Modelo",
