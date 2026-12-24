@@ -13,4 +13,12 @@ describe('messageOf', () => {
   it('leaves the agent out for the harness default', () => {
     expect(messageOf('hi', 'sonnet', [])).toEqual({ text: 'hi', origin: { kind: 'user' }, model: { id: 'sonnet' } });
   });
+
+  it('carries the model\'s own options when there are any', () => {
+    expect(messageOf('hi', 'opus', [], undefined, { thinkingLevel: 'high' })).toEqual({ text: 'hi', origin: { kind: 'user' }, model: { id: 'opus', config: { thinkingLevel: 'high' } } });
+  });
+
+  it('sends no options without a model', () => {
+    expect(messageOf('hi', undefined, [], undefined, { thinkingLevel: 'high' })).toEqual({ text: 'hi', origin: { kind: 'user' } });
+  });
 });

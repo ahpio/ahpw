@@ -1789,7 +1789,8 @@
         "other": "{count} items"
       },
       "on": "on",
-      "off": "off"
+      "off": "off",
+      "notSet": "not set"
     },
     "commands": {
       "model": "Model",

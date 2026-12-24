@@ -118,6 +118,7 @@ export const EMOJIcon = {
   // composer pills, in a narrow box
   approvals: mono('⛨'),
   model: '✦',
+  sandbox: '▣',
 
   // what a tool call does
   read: '≡',

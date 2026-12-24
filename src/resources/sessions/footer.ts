@@ -6,11 +6,12 @@ import { tokens } from './turn.js';
 
 /**
  * Which side of the footer a setting sits on: one that holds for a chat, as
- * effort, beside the model on the right; one for the whole session, as
- * approvals, on the left. AHP 1.0.0 does not type `scope`; ahpd's backends send it.
+ * effort, or one of the model's own options, beside the model on the right;
+ * one for the whole session, as approvals, on the left. AHP 1.0.0 does not
+ * type `scope`; ahpd's backends send it.
  */
 export function footerSide(option: Option): 'left' | 'right' {
-  return (option.schema as { scope?: unknown }).scope === 'chat' ? 'right' : 'left';
+  return option.model === true || (option.schema as { scope?: unknown }).scope === 'chat' ? 'right' : 'left';
 }
 
 /**

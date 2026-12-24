@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMOJIcon } from '../emojis.js';
-import { isApprovals, modelLabels, settingIcon, settingLabels } from './pill-labels.js';
+import { isApprovals, modelLabels, rowLabels, settingIcon, settingLabels } from './pill-labels.js';
 
 describe('settingLabels', () => {
   it('reads a choice wide, narrower, and as its icon', () => {
@@ -20,6 +20,8 @@ describe('settingLabels', () => {
 describe('settingIcon', () => {
   it('gives effort its glyph and any other setting the settings glyph', () => {
     expect(settingIcon('effortLevel')).toBe(EMOJIcon.thinking);
+    expect(settingIcon('thinkingLevel')).toBe(EMOJIcon.thinking);
+    expect(settingIcon('sandboxEnabled')).toBe(EMOJIcon.sandbox);
     expect(settingIcon('isolation')).toBe(EMOJIcon.settings);
   });
 });
@@ -34,5 +36,22 @@ describe('isApprovals', () => {
 describe('modelLabels', () => {
   it('reads the model wide, narrower, and as the model glyph', () => {
     expect(modelLabels('Opus')).toEqual({ label: 'Model: Opus', short: 'Opus', icon: EMOJIcon.model });
+  });
+});
+
+describe('rowLabels', () => {
+  const sandbox = (value: unknown, fallback?: unknown) => ({
+    key: 'sandboxEnabled',
+    schema: { type: 'string' as const, title: 'Sandbox', enum: ['on', 'off'], enumLabels: ['On', 'Off'], ...(fallback === undefined ? {} : { default: fallback }) },
+    value,
+  });
+
+  it('says a setting with no value and no default is not set', () => {
+    expect(rowLabels(sandbox(undefined))).toEqual({ label: 'Sandbox: not set', short: 'not set', icon: EMOJIcon.sandbox });
+  });
+
+  it('reads a held value or the default as the footer does', () => {
+    expect(rowLabels(sandbox('on')).label).toBe('Sandbox: On');
+    expect(rowLabels(sandbox(undefined, 'off')).label).toBe('Sandbox: Off');
   });
 });

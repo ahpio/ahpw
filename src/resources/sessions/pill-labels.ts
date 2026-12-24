@@ -12,19 +12,35 @@ export interface PillLabels {
 /** The key ahpd's backends send Approvals under. */
 export const APPROVALS_KEY = 'permissionMode';
 
+/** The key ahpd's backends send Sandbox under. */
+export const SANDBOX_KEY = 'sandboxEnabled';
+
 /** Whether a setting is Approvals, which the new session box draws after the agent picker. */
 export const isApprovals = (option: Option): boolean => option.key === APPROVALS_KEY;
 
 /** The icon a setting's pill keeps in a narrow box. */
 export function settingIcon(key: string): string {
   if (key === APPROVALS_KEY) return EMOJIcon.approvals;
-  if (key === 'effortLevel') return EMOJIcon.thinking;
+  if (key === 'effortLevel' || key === 'thinkingLevel') return EMOJIcon.thinking;
+  if (key === SANDBOX_KEY) return EMOJIcon.sandbox;
   return EMOJIcon.settings;
 }
 
 /** A setting's pill: "Approvals: Ask Before Edits", "Ask Before Edits", its icon. */
 export function settingLabels(option: Option): PillLabels {
   const value = optionLabel(option);
+  return { label: translate('sessions/pills/setting', { name: option.schema.title || option.key, value }), short: value, icon: settingIcon(option.key) };
+}
+
+/**
+ * A setting's pill on the row under the composer box: "Sandbox: on", or
+ * "Sandbox: not set" where neither the session nor the schema holds a value,
+ * since "default" there would read as a value the host chose.
+ */
+export function rowLabels(option: Option): PillLabels {
+  const unset = option.schema.type !== 'boolean' && option.value === undefined && option.schema.default === undefined;
+  if (!unset) return settingLabels(option);
+  const value = translate('sessions/values/notSet');
   return { label: translate('sessions/pills/setting', { name: option.schema.title || option.key, value }), short: value, icon: settingIcon(option.key) };
 }
 

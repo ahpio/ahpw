@@ -37,6 +37,8 @@ export interface Option {
   key: string;
   schema: SessionConfigPropertySchema;
   value: unknown;
+  /** One of the chosen model's own options, whose pick rides on the message's `model.config` rather than the session's config. */
+  model?: boolean;
 }
 
 /** What a composer lets its commands read and do. */

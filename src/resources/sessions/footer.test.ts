@@ -11,6 +11,10 @@ describe('footerSide', () => {
     expect(footerSide(setting('session'))).toBe('left');
     expect(footerSide(setting())).toBe('left');
   });
+
+  it('puts a model\'s own option right, beside the model', () => {
+    expect(footerSide({ ...setting('session'), model: true })).toBe('right');
+  });
 });
 
 describe('contextReadout', () => {
