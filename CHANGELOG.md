@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **ahpw builds against `@softov/scena` 0.10.6**, whose tab groups remember which tab was active before: when the active tab is dragged to a new group, closed or moved, its group shows the tab you had before, not its first tab. ([#216](https://github.com/ahpio/ahpw/pull/216))
+
 ## [0.12.0] - 2026-12-23
 
 The web UI for ahpd 0.18.0. It installs beside `@ahpd/sdk` 0.16, 0.17 and 0.18, and what needs ahpd 0.18 shows only on a host that offers it. Since 0.12.0-rc.1 it has an inbox for the conversations of `@ahpd/messaging`, explorers for the lists a plugin declares, and a bot chat that copies, scrolls and shows attachments as a session does. The release candidate below lists the rest.
