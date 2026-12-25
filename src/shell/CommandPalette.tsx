@@ -14,6 +14,19 @@ export const PALETTE_SLOT = 'ahp:palette';
 /** The overlay mount the palette lives in while it is open. */
 export const PALETTE_KEY = 'command-palette';
 
+/**
+ * The groups, in the order the palette lists them: what a person came to do
+ * first — their sessions, what runs on its own, then the agents and the rest of
+ * the host — and the window's own commands after them. A group named by none of
+ * these follows, in the order its commands were registered.
+ */
+const PALETTE_GROUPS: readonly string[] = [
+  'Sessions', 'Session', 'Automations', 'Bots', 'Agents', 'Agent', 'Inbox', 'Terminal', 'Files',
+  'Computers', 'Clients', 'Users', 'Teams', 'Connectors', 'Plugins', 'Policies', 'Tunnels',
+  'Host', 'Usage', 'Notifications', 'Settings', 'account', 'Interface', 'View',
+  'page', 'chrome', 'host', 'app', 'inline',
+];
+
 /** The list the next palette opens on, when a command asks for one; the command list otherwise. */
 let opening: ListSpec | null = null;
 
@@ -22,7 +35,8 @@ let restart: ((list: ListSpec | null) => void) | null = null;
 
 /** The palette's first frame: `list`, or the commands. */
 function firstFrame(list: ListSpec | null): ListSpec {
-  return list === null ? { query: { slot: PALETTE_SLOT }, footerHints: true } : { ...list, footerHints: true };
+  if (list !== null) return { ...list, footerHints: true };
+  return { query: { slot: PALETTE_SLOT }, groupOrder: [...PALETTE_GROUPS], footerHints: true };
 }
 
 /**

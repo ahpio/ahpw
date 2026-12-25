@@ -143,7 +143,7 @@ export function markBarSpot(doc: Document, spot: BarSpot | null): void {
 }
 
 /** Whether an item of the activity bar sits in its bottom group, as `RailLayout` places it. */
-function inBottom(scena: Scena, rail: SurfaceLayoutState | undefined, key: string): boolean {
+export function inBottom(scena: Scena, rail: SurfaceLayoutState | undefined, key: string): boolean {
   if (rail?.rail?.bottom?.includes(key) === true) return true;
   if (rail?.rail?.top?.includes(key) === true) return false;
   return scena.surfaces.listAt(RAIL).find((m) => m.key === key)?.component.pos === 'bottom';

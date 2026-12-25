@@ -11,7 +11,7 @@ import { TUNNELS_SERVED } from '../resources/tunnels/state.js';
 import { USERS_SERVED } from '../resources/users/state.js';
 import { TEAMS_SERVED } from '../resources/teams/state.js';
 import { openPalette } from './CommandPalette.js';
-import { localeList, themeList } from './commands.js';
+import { LANGUAGE_KEYS, THEME_KEYS, localeList, themeList } from './commands.js';
 import { listThemes, THEME_ID_PATH } from '@softov/scena/styles';
 import { serveAsTool } from '../resources/agent-tools/registry.js';
 import { AREAS, applyLayout, layoutMenu, MODE_IDS, VIEWS, type LayoutArgs } from './layout-menu.js';
@@ -124,6 +124,7 @@ export function registerManage(scena: Scena, embedded: boolean): Disposable {
       icon: EMOJIcon.language,
       category: APP_GROUP,
       slots: [MANAGE_SLOT],
+      keys: LANGUAGE_KEYS,
       run: (ctx) => {
         ctx.host?.closeMenu();
         openPalette(ctx.scena, localeList());
@@ -149,6 +150,8 @@ export function registerManage(scena: Scena, embedded: boolean): Disposable {
       icon: EMOJIcon.theme,
       category: APP_GROUP,
       slots: [MANAGE_SLOT],
+      // Beside the layout's own modes, which this menu sits with: ctrl+k d, f, z, w and s.
+      keys: THEME_KEYS,
       run: (ctx, args) => {
         ctx.host?.closeMenu();
         const theme = (args as { theme?: string } | undefined)?.theme;

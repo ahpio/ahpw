@@ -29,6 +29,10 @@ function subList(scena: Scena, host: HostCtx | undefined, list: ListSpec): void 
 }
 
 /** Every registered language, the chosen one ticked. */
+/** The shortcuts of the two the gear's App group and the layout menu share. */
+export const THEME_KEYS = 'ctrl+k t';
+export const LANGUAGE_KEYS = 'ctrl+k l';
+
 export function localeList(): ListSpec {
   const current = getLocale();
   return {

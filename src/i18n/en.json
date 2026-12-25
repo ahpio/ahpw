@@ -96,9 +96,18 @@
       "stack": "Stack",
       "single": "Single"
     },
+    "arrange": {
+      "dockBar": "Dock the activity bar",
+      "resetBar": "Reset the activity bar",
+      "resetAll": "Reset the interface",
+      "resetAllTitle": "Reset the interface?",
+      "resetAllBody": "The layout, the tabs, the docks and the activity bar go back to how they started, and the page loads again. What you signed in with and what you pinned stay.",
+      "group": "Arrange"
+    },
     "layout": {
       "title": "Customize layout",
       "view": "Main layout",
+      "chosen": "Theme and language",
       "modes": {
         "title": "Modes",
         "default": "Default",
