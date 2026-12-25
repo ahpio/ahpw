@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { EMOJIcon } from '../../resources/emojis.js';
 import { Button } from '../control/Button.js';
 import { AudioVisualizer } from './AudioVisualizer.js';
 import './AudioRecorder.css';
@@ -144,8 +145,8 @@ export function AudioRecorder({
       <div className="web-audio-recorder__wave">
         <AudioVisualizer stream={stream} />
       </div>
-      <Button size="sm" title="Cancel recording" onClick={cancel}>🗑 Cancel</Button>
-      <Button size="sm" variant="primary" title="Finish recording" onClick={stopAndKeep}>✓ Attach audio</Button>
+      <Button variant="tool" tone="red" shape="round" size="md" title="Cancel recording" ariaLabel="Cancel recording" onClick={cancel}>{EMOJIcon.trash}</Button>
+      <Button variant="filled" shape="round" size="md" title="Finish recording" ariaLabel="Finish recording" onClick={stopAndKeep}>{'\u{25B6}'}</Button>
     </div>
   );
 }

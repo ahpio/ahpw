@@ -76,6 +76,15 @@ button.oo-btn[data-variant='tool'][data-active='true'] {
   color: var(--oo-color-text);
 }
 
+/* ahpw extension: a red tool, such as a cancel that throws work away: red border and label, no fill, also on hover. */
+button.oo-btn[data-variant='tool'][data-tone='red'] {
+  --button-color: var(--oo-color-danger);
+  --button-color-hover: var(--oo-color-danger);
+  --button-border: var(--oo-color-danger);
+  --button-background-hover: none;
+  --button-background-active: none;
+}
+
 /* ahpw extension: filled with the primary colour, for the main action of a control, such as send. */
 button.oo-btn[data-variant='filled'] {
   --button-border-width: 0;
