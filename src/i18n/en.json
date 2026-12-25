@@ -1935,7 +1935,9 @@
       "from": "From",
       "automation": "An automation run",
       "cached": "{count} cached",
-      "clients": "Clients · {count}"
+      "clients": "Clients · {count}",
+      "canUse": "Can use",
+      "showView": "Show this beside the session"
     },
     "grouping": {
       "none": "No groups",
@@ -2283,10 +2285,6 @@
       "failed": "{count} failed",
       "denied": "{count} denied",
       "more": "{count} more",
-      "mcp": "MCP servers · {count}",
-      "noMcp": "No MCP servers.",
-      "skills": "Skills · {count}",
-      "noSkills": "No skills.",
       "showCalls": "Show the calls to {name}"
     },
     "filter": {
@@ -2372,14 +2370,13 @@
       "others": {
         "one": "{count} other client in this session",
         "other": "{count} other clients in this session"
-      },
-      "said": "Client: {state}",
-      "held": "Session: {state}"
+      }
     },
     "tooling": {
       "tools": "Tools",
       "servers": "MCP servers",
       "plugins": "Plugins",
+      "skills": "Skills",
       "host": "Host",
       "claudeCli": "Claude CLI",
       "pluginNote": "plugin",
@@ -2390,6 +2387,7 @@
       "noTools": "This session has no tools.",
       "noServers": "This session has no MCP servers.",
       "noPlugins": "This session has no plugins.",
+      "noSkills": "This session has no skills.",
       "noMatch": "Nothing matches.",
       "always": "Always available",
       "fromClient": "From this client",

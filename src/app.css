@@ -6,3 +6,135 @@
   color: var(--oo-color-muted);
   background: var(--oo-color-canvas);
 }
+
+body {
+    background: var(--oo-color-surface);
+}
+
+:root {
+  --oo-tabbar-bg: var(--oo-color-surface);
+  --tab-height: 32px;
+  --tab-radius: 8px;
+  --tab-curve: 7px;
+  --tab-active-bg: var(--oo-color-canvas);
+  --tab-shadow: var(--oo-color-border);
+  --tab-border-width: 1px;
+  --sidebar-radius: 8px;
+  --sidebar-border: var(--oo-color-border);
+}
+
+.oo-surface[data-surface="sidebar-left"],
+.oo-surface[data-surface="sidebar-right"] {
+  background-color: var(--oo-color-surface);
+}
+.oo-shell__center {
+  background-color: var(--oo-color-canvas);  
+}
+
+/* Tab bar containers */
+.tab-bar,
+.oo-bar[data-orientation="top"] {
+  isolation: isolate;
+  background-color: var(--oo-tabbar-bg);
+  border-bottom: none;
+
+  /* Horizontal divider */
+  box-shadow: inset 0 -1px 0 var(--tab-shadow);
+}
+
+/* Tab items */
+
+.tab-bar__tab,
+.oo-bar[data-orientation="top"] .oo-bar__entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  box-sizing: border-box;
+  height: var(--tab-height);
+  padding: 0 12px;
+
+  background: transparent;
+  border: var(--tab-border-width) solid transparent;
+  border-bottom: none;
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+}
+
+/* Active tab */
+
+.tab-bar__tab[data-active="true"],
+.oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"] {
+  z-index: 2;
+
+  background: var(--tab-active-bg);
+  border-color: var(--tab-shadow);
+  border-bottom: none;
+
+  box-shadow: none;
+  filter: none;
+}
+
+/* Inverted bottom corners */
+
+.tab-bar__tab[data-active="true"]::before,
+.tab-bar__tab[data-active="true"]::after,
+.oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"]::before,
+.oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+
+  width: var(--tab-curve);
+  height: var(--tab-curve);
+
+  pointer-events: none;
+}
+
+/* Left inverted corner */
+
+.tab-bar__tab[data-active="true"]::before,
+.oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"]::before {
+  right: 100%;
+
+  background: radial-gradient(
+    circle at top left,
+    transparent calc(var(--tab-curve) - var(--tab-border-width)),
+    var(--tab-shadow) calc(var(--tab-curve) - var(--tab-border-width)),
+    var(--tab-shadow) var(--tab-curve),
+    var(--tab-active-bg) var(--tab-curve)
+  );
+}
+
+/* Right inverted corner */
+
+.tab-bar__tab[data-active="true"]::after,
+.oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"]::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at top right,
+    transparent calc(var(--tab-curve) - var(--tab-border-width)),
+    var(--tab-shadow) calc(var(--tab-curve) - var(--tab-border-width)),
+    var(--tab-shadow) var(--tab-curve),
+    var(--tab-active-bg) var(--tab-curve)
+  );
+}
+
+.oo-surface[data-surface-role='panel'], .oo-surface[data-surface-role='rail'] {
+  background-color: var(--oo-color-canvas);
+}
+
+.oo-surface[data-surface="activitybar"] {  
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.oo-surface[data-surface="sidebar:left"][data-presentation="docked"] {
+  box-sizing: border-box;
+  border-top: 1px solid var(--sidebar-border);
+  border-right: 1px solid var(--sidebar-border);
+  border-radius: var(--sidebar-radius) var(--sidebar-radius) 0 0;
+}
+
+.oo-stack-container-header {
+  border-bottom: none;
+}

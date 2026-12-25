@@ -1935,7 +1935,9 @@
       "from": "Origen",
       "automation": "Una ejecución de automatización",
       "cached": "{count} en caché",
-      "clients": "Clientes · {count}"
+      "clients": "Clientes · {count}",
+      "canUse": "Puede usar",
+      "showView": "Mostrarlo junto a la sesión"
     },
     "grouping": {
       "none": "Sin grupos",
@@ -2283,10 +2285,6 @@
       "failed": "{count} fallidas",
       "denied": "{count} denegadas",
       "more": "{count} más",
-      "mcp": "Servidores MCP · {count}",
-      "noMcp": "Sin servidores MCP.",
-      "skills": "Skills · {count}",
-      "noSkills": "Sin skills.",
       "showCalls": "Mostrar las llamadas a {name}"
     },
     "filter": {
@@ -2372,14 +2370,13 @@
       "others": {
         "one": "{count} cliente más en esta sesión",
         "other": "{count} clientes más en esta sesión"
-      },
-      "said": "Cliente: {state}",
-      "held": "Sesión: {state}"
+      }
     },
     "tooling": {
       "tools": "Herramientas",
       "servers": "Servidores MCP",
       "plugins": "Plugins",
+      "skills": "Habilidades",
       "host": "Host",
       "claudeCli": "Claude CLI",
       "pluginNote": "plugin",
@@ -2390,6 +2387,7 @@
       "noTools": "Esta sesión no tiene herramientas.",
       "noServers": "Esta sesión no tiene servidores MCP.",
       "noPlugins": "Esta sesión no tiene plugins.",
+      "noSkills": "Esta sesión no tiene habilidades.",
       "noMatch": "No hay coincidencias.",
       "always": "Siempre disponible",
       "fromClient": "De este cliente",

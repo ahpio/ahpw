@@ -167,6 +167,8 @@ export const EMOJIcon = {
   mcpServer: mono('🔌'),
   /** The tools a session's agent can call. */
   tools: mono('🛠'),
+  /** A skill: the Markdown an agent reads to learn a task. */
+  skill: mono('🎓'),
   /** The host's connectors; the same plug an agent's MCP server shows. */
   connectors: mono('🔌'),
   receive: mono('📥'),

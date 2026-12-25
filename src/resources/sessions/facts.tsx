@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import type { ChatState, Customization, SessionActiveClient, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
 import { useI18n, useScena } from '@softov/scena/react';
-import { Badge, Button, type DetailItem, Note, StatusDot } from '../../ui/index.js';
+import { Badge, Button, type DetailItem, Note, Row, StatusDot } from '../../ui/index.js';
 import type { Scena } from '@softov/scena/types';
 import { hostBridge, type HostFacts } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
@@ -11,6 +11,8 @@ import { CopyButton } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { HostTag } from '../../shell/explorer/HostLines.js';
 import { foldTerminal, inFolder } from '../terminals/terminal.js';
+import { counted } from '../agents/words.js';
+import { customizationKinds } from '../agents/kinds.js';
 import { clientName, clientPlugins } from './tooling.js';
 import { tokens, totalsOf, when } from './turn.js';
 import './facts.css';
@@ -30,40 +32,40 @@ function FolderTerminal({ host, uri, folder }: { host: string; uri: string; fold
 }
 
 /**
- * The session's clients: each one's name, id and what it gives the agent;
- * this window's marked. Under each, the plugins it announced with its
- * decision, and the session's when the two differ.
+ * A count that opens the view it counts, in the sidebar or wherever that view
+ * was put: what the session can use is listed there, with its switches, and
+ * said here only in how many.
+ */
+function ViewCount({ view, text }: { view: string; text: string }): ReactElement {
+  const scena = useScena();
+  const { t } = useI18n();
+  return (
+    <Button variant="link" title={t('sessions/details/showView')} onClick={() => void scena.commands.execute(`ahp.view.${view}`)}>
+      {text}
+    </Button>
+  );
+}
+
+/**
+ * The session's clients: each one's name, id and, as counts that open the
+ * Tools and Plugins views, what it gives the agent; this window's marked.
  */
 function ClientList({ clients, own, items }: { clients: readonly SessionActiveClient[]; own: string | undefined; items: readonly Customization[] | undefined }): ReactElement {
   const { t } = useI18n();
   return (
     <span className="web-details__clients">
-      {clients.map((client) => {
-        const plugins = clientPlugins(client, items);
-        return (
-          <span key={client.clientId} className="web-details__entry">
-            <span className="web-details__client">
-              <StatusDot tone="success" />
-              <strong>{clientName(client)}</strong>
-              {client.clientId === own ? <Badge text={t('sessions/clients/thisWindow')} tone="info" /> : null}
-              <CopiedId id={client.clientId} />
-              <span className="web-details__muted">{[plural('sessions/clients/tools', client.tools.length), plural('sessions/clients/plugins', plugins.length)].join(' \u{00B7} ')}</span>
-            </span>
-            {plugins.length === 0 ? null : (
-              <span className="web-details__plugins">
-                {plugins.map((plugin) => (
-                  <span key={plugin.uri} className="web-details__plugin" data-differs={plugin.held === undefined ? undefined : 'true'}>
-                    <span className="web-details__name" title={plugin.uri}>{plugin.name}</span>
-                    {plugin.held === undefined
-                      ? <span className="web-details__muted">{plugin.said}</span>
-                      : <span className="web-details__muted">{[t('sessions/clients/said', { state: plugin.said }), t('sessions/clients/held', { state: plugin.held })].join(' \u{00B7} ')}</span>}
-                  </span>
-                ))}
-              </span>
-            )}
+      {clients.map((client) => (
+        <span key={client.clientId} className="web-details__entry">
+          <span className="web-details__client">
+            <StatusDot tone="success" />
+            <strong>{clientName(client)}</strong>
+            {client.clientId === own ? <Badge text={t('sessions/clients/thisWindow')} tone="info" /> : null}
+            <CopiedId id={client.clientId} />
+            <ViewCount view="session:tools" text={plural('sessions/clients/tools', client.tools.length)} />
+            <ViewCount view="session:plugins" text={plural('sessions/clients/plugins', clientPlugins(client, items).length)} />
           </span>
-        );
-      })}
+        </span>
+      ))}
     </span>
   );
 }
@@ -151,12 +153,25 @@ export function sessionFacts(scena: Scena, t: (key: string, values?: Record<stri
     facts.push({
       label: t('sessions/details/changes'),
       value: (
-        <span>
+        <Button variant="link" title={t('sessions/details/showView')} onClick={() => void scena.commands.execute('ahp.view.changes:explorer')}>
           <span className="web-diff--add">+{changes.additions ?? 0}</span>{' '}
           <Note inline tone="danger">-{changes.deletions ?? 0}</Note>
           {changes.files === undefined ? '' : ` ${plural('sessions/details/inFiles', changes.files)}`}
-        </span>
+        </Button>
       ),
+    });
+  }
+  // What the session can use, as counts that open the view that lists each:
+  // the views hold the switches and the detail, so the facts hold neither.
+  const kinds = customizationKinds(session?.customizations);
+  const held = (kind: string): number => kinds.find((one) => one.kind === kind)?.count ?? 0;
+  const counts: Array<[string, string]> = [['session:mcp', 'mcpServer'], ['session:skills', 'skill']];
+  const shown = counts.filter(([, kind]) => held(kind) > 0);
+  if (shown.length > 0) {
+    facts.push({
+      label: t('sessions/details/canUse'),
+      value: <Row wrap gap="var(--oo-spacing-sm)">{shown.map(([view, kind]) => <ViewCount key={kind} view={view} text={counted(held(kind), kind)} />)}</Row>,
+      span: true,
     });
   }
   if (origin !== undefined && String(origin.kind) === 'automation') facts.push({ label: t('sessions/details/from'), value: t('sessions/details/automation') });

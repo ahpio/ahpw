@@ -62,7 +62,7 @@ export function SessionInfo({ host, summary, session, chat, chatUri, onTool }: {
   return (
     <div className="web-head-info__panel">
       <DetailList items={sessionFacts(scena, t, { host, summary, session, chat, chatUri, hostFacts, title: false, figures: false })} columns={2} />
-      <Summary figures={figures} summary={summary} session={session} more={more} onTool={onTool} />
+      <Summary figures={figures} summary={summary} more={more} onTool={onTool} />
     </div>
   );
 }

@@ -20,3 +20,19 @@
   display: inline-block;
   width: 0.5rem;
 }
+
+/* The Skills view holds the agent page's own kind panel: it takes the height the
+   container gives, so the list scrolls in itself, and the whole view scrolls where
+   the container gives none. The panel insets its list and its item by the page's
+   gutter, which only a page sets, so the view sets it to the one its own head keeps. */
+.web-tooling--kinds {
+  --oo-page-gutter: var(--oo-spacing-md);
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding-inline: 0;
+}
+
+.web-tooling--kinds > :not(.web-custom-kinds) {
+  padding-inline: var(--oo-spacing-md);
+}
