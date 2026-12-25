@@ -7,6 +7,12 @@
   gap: var(--oo-spacing-xs);
 }
 
+/* ahpw extension: the keyboard's focus in the accent, as scena's Chip draws it, in place of the browser's black ring. */
+.oo-btn:focus-visible {
+  outline: 1px solid var(--oo-color-accent);
+  outline-offset: 1px;
+}
+
 /* ahpw extension: a button that reads as a link, in the text around it. */
 button.oo-btn[data-variant='link'] {
   --button-border-width: 0;
