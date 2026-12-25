@@ -1,4 +1,6 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { Button } from '../control/Button.js';
+import { TextField } from '../control/TextField.js';
 import './EmojiPicker.css';
 
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🔥', '🎉', '🙏', '👀'] as const;
@@ -109,6 +111,8 @@ export function EmojiPicker({
 }): ReactElement {
   const [search, setSearch] = useState('');
   const [activeCat, setActiveCat] = useState<string>('all');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.querySelector('input')?.focus(); }, []);
 
   const categories = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -120,19 +124,16 @@ export function EmojiPicker({
   }, [search, activeCat]);
 
   return (
-    <div className="web-emoji-picker" role="dialog" aria-label="Emoji picker" onClick={(e) => e.stopPropagation()}>
+    <div ref={box} className="web-emoji-picker" role="dialog" aria-label="Emoji picker" onClick={(e) => e.stopPropagation()}>
       <div className="web-emoji-picker__head">
-        <input
-          type="text"
-          className="web-emoji-picker__search"
-          placeholder="Filter category (smile, heart, hand, food…)"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          autoFocus
-        />
-        <button type="button" className="web-emoji-picker__close" aria-label="Close emoji picker" onClick={onClose}>
-          ✕
-        </button>
+        <div className="web-emoji-picker__search">
+          <TextField
+            placeholder="Filter category (smile, heart, hand, food…)"
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
+        <Button variant="tool" shape="icon" size="md" title="Close emoji picker" ariaLabel="Close emoji picker" onClick={onClose}>✕</Button>
       </div>
       <div className="web-emoji-picker__tabs" role="tablist">
         <button

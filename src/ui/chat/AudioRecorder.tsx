@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { Button } from '../control/Button.js';
 import { AudioVisualizer } from './AudioVisualizer.js';
 import './AudioRecorder.css';
 
@@ -143,12 +144,8 @@ export function AudioRecorder({
       <div className="web-audio-recorder__wave">
         <AudioVisualizer stream={stream} />
       </div>
-      <button type="button" className="web-audio-recorder__btn" title="Cancel recording" onClick={cancel}>
-        🗑 Cancel
-      </button>
-      <button type="button" className="web-audio-recorder__btn web-audio-recorder__btn--primary" title="Finish recording" onClick={stopAndKeep}>
-        ✓ Attach audio
-      </button>
+      <Button size="sm" title="Cancel recording" onClick={cancel}>🗑 Cancel</Button>
+      <Button size="sm" variant="primary" title="Finish recording" onClick={stopAndKeep}>✓ Attach audio</Button>
     </div>
   );
 }

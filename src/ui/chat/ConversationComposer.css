@@ -22,8 +22,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 5px 10px;
-  border-left: 3px solid var(--oo-accent, #60a5fa);
-  background: var(--oo-surface-raised, rgba(127, 127, 127, 0.08));
+  border-left: 3px solid var(--oo-color-accent);
+  background: var(--oo-color-hover);
   border-radius: 6px;
   font-size: 12px;
 }
@@ -34,7 +34,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--oo-border, rgba(127, 127, 127, 0.16));
+  border-bottom: 1px solid var(--oo-color-border);
 }
 
 .web-conv-composer__thumb {
@@ -57,40 +57,9 @@
   position: relative;
 }
 
-.web-conv-composer__tool {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--oo-muted, inherit);
-  font-size: 15px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.web-conv-composer__tool:hover:not(:disabled) {
-  background: var(--oo-surface-raised, rgba(127, 127, 127, 0.14));
-  color: inherit;
-}
-
-.web-conv-composer__tool:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.web-conv-composer__emoji-pop {
-  position: absolute;
-  bottom: 36px;
-  left: 0;
-  z-index: 80;
-}
-
 .web-conv-composer__hint {
   font-size: 11px;
-  color: var(--oo-muted, inherit);
+  color: var(--oo-color-muted);
   padding: 0 4px;
 }
 
@@ -101,7 +70,7 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: color-mix(in srgb, var(--oo-color-warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--oo-color-warning) 35%, transparent);
   font-size: 12px;
 }

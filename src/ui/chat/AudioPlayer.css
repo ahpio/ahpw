@@ -16,8 +16,8 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 1px solid var(--oo-border, rgba(127, 127, 127, 0.3));
-  background: var(--oo-canvas, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--oo-color-border);
+  background: var(--oo-color-canvas);
   color: inherit;
   cursor: pointer;
   display: inline-flex;
@@ -28,7 +28,7 @@
 }
 
 .web-audio-player__play:hover {
-  background: var(--oo-surface-raised, rgba(127, 127, 127, 0.2));
+  background: var(--oo-color-hover);
 }
 
 .web-audio-player__track {
@@ -58,13 +58,13 @@
   flex: 1;
   min-width: 2px;
   border-radius: 999px;
-  background: var(--oo-border, rgba(127, 127, 127, 0.35));
+  background: var(--oo-color-border);
   opacity: 0.55;
   transition: background 75ms ease, opacity 75ms ease;
 }
 
 .web-audio-player__bar--played {
-  background: var(--oo-accent, #60a5fa);
+  background: var(--oo-color-accent);
   opacity: 0.95;
 }
 
@@ -72,9 +72,9 @@
   flex-shrink: 0;
   padding: 2px 5px;
   border-radius: 4px;
-  border: 1px solid var(--oo-border, rgba(127, 127, 127, 0.3));
+  border: 1px solid var(--oo-color-border);
   background: transparent;
-  color: var(--oo-muted, inherit);
+  color: var(--oo-color-muted);
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
@@ -84,12 +84,12 @@
   display: flex;
   justify-content: space-between;
   font-size: 10px;
-  color: var(--oo-muted, inherit);
+  color: var(--oo-color-muted);
 }
 
 .web-audio-player__name {
   font-size: 11px;
-  color: var(--oo-muted, inherit);
+  color: var(--oo-color-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

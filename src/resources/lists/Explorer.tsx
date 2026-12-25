@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
-import { Alert, Note, Spinner } from '../../ui/index.js';
+import { Alert, Chip, ChoicePicker, Note, Spinner } from '../../ui/index.js';
 import { useChannelOnEach } from '../../bridges/channel.js';
 import { ahpPaths } from '../../bridges/data.js';
 import { refKey, refOf, useEach, useHostNames, useShownHosts } from '../../bridges/hosts.js';
@@ -162,54 +162,45 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
             if (f.type === 'boolean') {
               const activeBool = current === 'true';
               return (
-                <button
+                <Chip
                   key={f.field}
-                  type="button"
-                  className="web-plugin-list__chip"
-                  aria-pressed={activeBool}
+                  label={label}
+                  state={activeBool ? 'on' : 'off'}
                   onClick={() => setFilterValues((prev) => ({ ...prev, [f.field]: activeBool ? '' : 'true' }))}
-                >
-                  {label}
-                </button>
+                />
               );
             }
             const enumVals = Array.isArray(def?.enum) ? def.enum.filter((one): one is string => typeof one === 'string') : [];
             const enumLabels = typeof def?.enumLabels === 'object' && def.enumLabels !== null ? def.enumLabels as Record<string, string> : {};
             if (f.type === 'enum' && enumVals.length > 0) {
               return (
-                <select
+                <ChoicePicker
                   key={f.field}
-                  className="web-plugin-list__select"
-                  aria-label={label}
+                  variant="select"
+                  ariaLabel={label}
                   value={current}
-                  onChange={(ev) => setFilterValues((prev) => ({ ...prev, [f.field]: ev.target.value }))}
-                >
-                  <option value="">{`All ${label.toLowerCase()}`}</option>
-                  {enumVals.map((val) => (
-                    <option key={val} value={val}>{enumLabels[val] ?? val}</option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '', label: `All ${label.toLowerCase()}` },
+                    ...enumVals.map((val) => ({ value: val, label: enumLabels[val] ?? val })),
+                  ]}
+                  onChange={(next) => setFilterValues((prev) => ({ ...prev, [f.field]: next }))}
+                />
               );
             }
             return null;
           })}
           {declaredSorts.length > 1 ? (
-            <select
-              className="web-plugin-list__select"
-              aria-label="Sort by"
+            <ChoicePicker
+              variant="select"
+              ariaLabel="Sort by"
               value={effectiveSort}
-              onChange={(ev) => setSortBy(ev.target.value)}
-            >
-              {declaredSorts.map((field) => {
+              options={declaredSorts.map((field) => {
                 const def = primarySchemaProps[field];
                 const label = typeof def?.title === 'string' && def.title !== '' ? def.title : field;
-                return (
-                  <option key={field} value={listMeta?.defaultSort === `-${field}` ? `-${field}` : field}>
-                    {`Sort: ${label}`}
-                  </option>
-                );
+                return { value: listMeta?.defaultSort === `-${field}` ? `-${field}` : field, label: `Sort: ${label}` };
               })}
-            </select>
+              onChange={setSortBy}
+            />
           ) : null}
         </div>
       ) : null}

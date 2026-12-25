@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
 import type { SessionSummary } from '@microsoft/agent-host-protocol';
-import { Alert, Note, Spinner } from '../../ui/index.js';
+import { Alert, Chip, Note, Spinner } from '../../ui/index.js';
 import { useChannelOnEach } from '../../bridges/channel.js';
 import { ahpPaths } from '../../bridges/data.js';
 import { refKey, refOf, useEach, useHostNames, useShownHosts } from '../../bridges/hosts.js';
@@ -148,16 +148,12 @@ export default function InboxExplorer(): ReactElement {
     <div className="web-inbox-explorer">
       <div className="web-inbox-explorer__tabs" role="tablist" aria-label="Filter conversations by mode">
         {TABS.map((one) => (
-          <button
+          <Chip
             key={one.id}
-            type="button"
-            className="web-inbox-explorer__tab"
-            aria-pressed={tab === one.id}
+            label={counts[one.id] > 0 ? `${one.label} ${String(counts[one.id])}` : one.label}
+            state={tab === one.id ? 'on' : 'off'}
             onClick={() => setTab(one.id)}
-          >
-            <span>{one.label}</span>
-            {counts[one.id] > 0 ? <span className="web-inbox-explorer__count">{counts[one.id]}</span> : null}
-          </button>
+          />
         ))}
       </div>
       <div className="web-inbox-explorer__list">

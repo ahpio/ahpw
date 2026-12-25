@@ -387,18 +387,19 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         </div>
 
         {showScrollDown ? (
-          <button
-            type="button"
-            className="web-inbox-page__to-end"
-            title="Scroll to latest"
-            aria-label="Scroll to latest"
-            onClick={() => {
-              setShowScrollDown(false);
-              endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-            }}
-          >
-            ↓
-          </button>
+          <div className="web-inbox-page__to-end">
+            <Button
+              variant="tool"
+              shape="round"
+              size="md"
+              title="Scroll to latest"
+              ariaLabel="Scroll to latest"
+              onClick={() => {
+                setShowScrollDown(false);
+                endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+              }}
+            >{EMOJIcon.toEnd}</Button>
+          </div>
         ) : null}
       </div>
 
