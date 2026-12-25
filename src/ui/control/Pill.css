@@ -137,3 +137,14 @@
 .oo-pill[data-on='true'] .oo-pill__remove:focus-visible {
   opacity: 1;
 }
+
+/* The keyboard's focus in the accent, as scena's Chip draws it: around the whole pill, also when the focus is on its open or remove button. */
+button.oo-pill:focus-visible,
+.oo-pill:has(> button:focus-visible) {
+  outline: 1px solid var(--oo-color-accent);
+  outline-offset: 1px;
+}
+
+.oo-pill > button:focus-visible {
+  outline: none;
+}
