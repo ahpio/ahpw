@@ -21,7 +21,7 @@ export const PALETTE_KEY = 'command-palette';
  * these follows, in the order its commands were registered.
  */
 const PALETTE_GROUPS: readonly string[] = [
-  'Sessions', 'Session', 'Automations', 'Bots', 'Agents', 'Agent', 'Inbox', 'Terminal', 'Files',
+  'Sessions', 'Session', 'Automations', 'Bots', 'Agents', 'Agent', 'Inbox', 'Terminals', 'Files',
   'Computers', 'Clients', 'Users', 'Teams', 'Connectors', 'Plugins', 'Policies', 'Tunnels',
   'Host', 'Usage', 'Notifications', 'Settings', 'account', 'Interface', 'View',
   'page', 'chrome', 'host', 'app', 'inline',

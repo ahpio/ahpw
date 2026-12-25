@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **The palette lists the open terminals with the command that starts one**, under one Terminals heading, where the open ones sat alone at the end of the list. ([#226](https://github.com/ahpio/ahpw/pull/226))
 - **Every command in the palette, and a session's menu, shows an icon**: a page's own emoji for what shows it, `+` for what makes one, and the pencil, tick, box, link and bin a session's row menu acts by, in place of the bullet each drew. ([#225](https://github.com/ahpio/ahpw/pull/225))
 - **The activity bar goes into docks, or back to how it started**: Customize layout has an Arrange group, which puts the bar's two ends in a dock each, puts either the bar or the whole interface — its layout, tabs, docks and bar — back as it was, and lists Theme and Language with the shortcuts they were given, `Ctrl+K T` and `Ctrl+K L`. The command palette lists your sessions and what runs on its own before the window's own commands. ([#224](https://github.com/ahpio/ahpw/pull/224))
 - **A session's row tells the rest while the pointer rests on it**: a card beside the list with its title, what runs it and when it started and last changed, then its folder, its branch, what it changed and its pull requests, all from the summary the list already holds. ([#223](https://github.com/ahpio/ahpw/pull/223))

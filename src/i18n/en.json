@@ -690,8 +690,7 @@
     "exited": "{holder}, exited",
     "exitedWith": "{holder}, exited with {code}",
     "rows": {
-      "title": "Terminal: {title}",
-      "group": "Terminals"
+      "title": "Terminal: {title}"
     },
     "noTerminal": "No terminal selected.",
     "notReadable": "Couldn't open this terminal",
