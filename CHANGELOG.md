@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **ahpw builds against the newest CodeMirror, React, Vite and cofold packages**, and on mermaid 13.0.0 rather than its alpha. Its tests run on vitest 5, whose jsdom carries the fix of a parse5 advisory, so the undici and parse5 overrides are gone. ([#222](https://github.com/ahpio/ahpw/pull/222))
 - **The inbox chat uses ahpw's own menu, chips and buttons, in the theme's colours**: a message's actions open the shared context menu with the quick reactions on top, the inbox tabs and a list's filters are chips and pickers, and the chat's colours follow light and dark themes. ([#218](https://github.com/ahpio/ahpw/pull/218))
 - **The composers' rows stand 4px apart, and the inbox composer's buttons are circles like the chat's**; folded, the chat composer shows the agent's icon. ([#220](https://github.com/ahpio/ahpw/pull/220))
 
