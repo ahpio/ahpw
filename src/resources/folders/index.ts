@@ -60,6 +60,7 @@ export function registerFolders(scena: Scena): Disposable {
       id: 'ahp.showFolders',
       title: () => translate('folders/commands/show'),
       keywords: [english('folders/commands/show')],
+      icon: EMOJIcon.folder,
       category: 'Files',
       slots: [PALETTE_SLOT],
       run: (ctx) => ctx.commands.execute('sidebar.activate', { section: FOLDERS_SECTION }),

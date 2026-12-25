@@ -33,18 +33,20 @@ export function sessionActs(host: string, session: SessionSummary, { pinned, pin
     { title: translate(pinned ? 'sessions/explorer/unpin' : 'sessions/explorer/pin'), icon: EMOJIcon.pin, onSelect: (menu) => { menu.closeMenu(); pin(); } },
     {
       title: translate('sessions/explorer/rename'),
+      icon: EMOJIcon.edit,
       onSelect: (menu) => {
         menu.closeMenu();
         const title = window.prompt(translate('sessions/explorer/renamePrompt'), session.title)?.trim();
         if (title !== undefined && title !== '' && title !== session.title) say({ type: 'session/titleChanged', title } as StateAction);
       },
     },
-    { title: translate(read ? 'sessions/explorer/markUnread' : 'sessions/explorer/markRead'), onSelect: (menu) => { menu.closeMenu(); say({ type: 'session/isReadChanged', isRead: !read } as StateAction); } },
-    { title: translate(archived ? 'sessions/explorer/unarchive' : 'sessions/explorer/archive'), onSelect: (menu) => { menu.closeMenu(); say({ type: 'session/isArchivedChanged', isArchived: !archived } as StateAction); } },
-    { title: translate('sessions/explorer/copyLink'), group: 'more', onSelect: (menu) => { menu.closeMenu(); void copyText(session.resource); } },
+    { title: translate(read ? 'sessions/explorer/markUnread' : 'sessions/explorer/markRead'), icon: read ? EMOJIcon.dot : EMOJIcon.check, onSelect: (menu) => { menu.closeMenu(); say({ type: 'session/isReadChanged', isRead: !read } as StateAction); } },
+    { title: translate(archived ? 'sessions/explorer/unarchive' : 'sessions/explorer/archive'), icon: archived ? EMOJIcon.reopen : EMOJIcon.archive, onSelect: (menu) => { menu.closeMenu(); say({ type: 'session/isArchivedChanged', isArchived: !archived } as StateAction); } },
+    { title: translate('sessions/explorer/copyLink'), group: 'more', icon: EMOJIcon.link, onSelect: (menu) => { menu.closeMenu(); void copyText(session.resource); } },
     {
       title: translate('sessions/explorer/delete'),
       group: 'more',
+      icon: EMOJIcon.trash,
       color: 'red',
       onSelect: (menu) => {
         menu.closeMenu();
@@ -78,18 +80,20 @@ export function chatActs(host: string, chat: NestedChat, onDeleted?: () => void)
   return [
     {
       title: translate('sessions/explorer/rename'),
+      icon: EMOJIcon.edit,
       onSelect: (menu) => {
         menu.closeMenu();
         const title = window.prompt(translate('sessions/explorer/renamePrompt'), chat.title)?.trim();
         if (title !== undefined && title !== '' && title !== chat.title) say({ type: 'session/titleChanged', title } as StateAction);
       },
     },
-    { title: translate(read ? 'sessions/explorer/markUnread' : 'sessions/explorer/markRead'), onSelect: (menu) => { menu.closeMenu(); say({ type: 'chat/isReadChanged', isRead: !read } as StateAction); } },
-    { title: translate(archived ? 'sessions/explorer/unarchive' : 'sessions/explorer/archive'), onSelect: (menu) => { menu.closeMenu(); say({ type: 'chat/isArchivedChanged', isArchived: !archived } as StateAction); } },
-    { title: translate('sessions/explorer/copyLink'), group: 'more', onSelect: (menu) => { menu.closeMenu(); void copyText(chat.resource); } },
+    { title: translate(read ? 'sessions/explorer/markUnread' : 'sessions/explorer/markRead'), icon: read ? EMOJIcon.dot : EMOJIcon.check, onSelect: (menu) => { menu.closeMenu(); say({ type: 'chat/isReadChanged', isRead: !read } as StateAction); } },
+    { title: translate(archived ? 'sessions/explorer/unarchive' : 'sessions/explorer/archive'), icon: archived ? EMOJIcon.reopen : EMOJIcon.archive, onSelect: (menu) => { menu.closeMenu(); say({ type: 'chat/isArchivedChanged', isArchived: !archived } as StateAction); } },
+    { title: translate('sessions/explorer/copyLink'), group: 'more', icon: EMOJIcon.link, onSelect: (menu) => { menu.closeMenu(); void copyText(chat.resource); } },
     {
       title: translate('sessions/explorer/delete'),
       group: 'more',
+      icon: EMOJIcon.trash,
       color: 'red',
       onSelect: (menu) => {
         menu.closeMenu();

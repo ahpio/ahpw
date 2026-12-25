@@ -98,6 +98,10 @@ export const EMOJIcon = {
   share: '⤴',
   external: '↗',
 
+  // notifications
+  bell: mono('🔔'),
+  bellOff: mono('🔕'),
+
   // status and feedback
   check: '✓',
   reopen: '↺',

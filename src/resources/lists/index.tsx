@@ -111,6 +111,7 @@ export function registerPluginLists(scena: Scena): Disposable {
       scena.commands.register({
         id: newCmd,
         title: () => `New ${meta.title}`,
+        icon: '+',
         category: meta.title,
         slots: [PALETTE_SLOT],
         run: (ctx) => {
@@ -136,6 +137,7 @@ export function registerPluginLists(scena: Scena): Disposable {
       scena.commands.register({
         id: showCmd,
         title: () => `Show ${meta.title}`,
+        icon: icon,
         category: meta.title,
         slots: [PALETTE_SLOT],
         run: (ctx) => ctx.commands.execute('sidebar.activate', { section }),

@@ -63,6 +63,7 @@ export function registerUsage(scena: Scena): Disposable {
       id: 'ahp.showUsage',
       title: () => translate('usage/commands/show'),
       keywords: [english('usage/commands/show')],
+      icon: EMOJIcon.usage,
       category: 'Usage',
       slots: [PALETTE_SLOT],
       when: () => scena.store.get<boolean>(USAGE_SERVED) === true,

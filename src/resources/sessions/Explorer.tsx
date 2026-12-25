@@ -24,6 +24,7 @@ import { useAgentIconSrc } from '../agents/icons.js';
 import { canNest, newNestedSession } from './new-nested.js';
 import { sessionKey } from './focus.js';
 import '../files/diff-page.css';
+import { EMOJIcon } from '../emojis.js';
 
 const sameDay = dateFormat({ hour: '2-digit', minute: '2-digit' });
 const otherDay = dateFormat({ month: 'short', day: 'numeric' });
@@ -43,7 +44,7 @@ const baseOf = (uri: string): string => folderLabel(uri).replace(/\/+$/, '').spl
 /** What the menu of a session on the host `host` offers: *Open*, then the session's acts. */
 function menuOf(host: string, session: SessionSummary, open: () => void, pinned: boolean, pin: () => void, nest?: () => void): PickerAction[] {
   return [
-    { title: translate('sessions/explorer/open'), onSelect: (menu) => { menu.closeMenu(); open(); } },
+    { title: translate('sessions/explorer/open'), icon: EMOJIcon.open, onSelect: (menu) => { menu.closeMenu(); open(); } },
     ...sessionActs(host, session, { pinned, pin, ...(nest === undefined ? {} : { nest }) }),
   ];
 }
@@ -106,7 +107,7 @@ export default function SessionExplorer(): ReactElement {
   };
   /** What a nested row's menu offers: open the session on that chat, then the chat's own acts. */
   const chatMenu = (key: string, host: string, chat: NestedChat): PickerAction[] => [
-    { title: t('sessions/explorer/open'), onSelect: (menu) => { menu.closeMenu(); open(key); } },
+    { title: t('sessions/explorer/open'), icon: EMOJIcon.open, onSelect: (menu) => { menu.closeMenu(); open(key); } },
     ...chatActs(host, chat),
   ];
   // Each session's row, by its summary object, so a change to one session builds one row again and

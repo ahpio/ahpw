@@ -76,6 +76,7 @@ export function registerPanel(scena: Scena): Disposable {
       id: 'panel.toggle',
       title: () => translate('shell/panel/commands/toggle'),
       keywords: [english('shell/panel/commands/toggle')],
+      icon: EMOJIcon.panelBottom,
       category: 'View',
       slots: [PALETTE_SLOT],
       keys: ['ctrl+`', 'ctrl+j'],
@@ -89,6 +90,7 @@ export function registerPanel(scena: Scena): Disposable {
       id: 'panel.showLog',
       title: () => translate('shell/panel/commands/showLog'),
       keywords: [english('shell/panel/commands/showLog')],
+      icon: EMOJIcon.log,
       category: 'View',
       slots: [PALETTE_SLOT],
       run: () => {

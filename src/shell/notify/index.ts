@@ -16,6 +16,7 @@ import { done, failed } from './say.js';
 import { createEmbedChannel } from './embed-channel.js';
 import { embedder } from '../embed/index.js';
 import { registerProgress } from './progress.js';
+import { EMOJIcon } from '../../resources/emojis.js';
 
 /**
  * The notification registry, its toaster and alert channel, the confirm dialog,
@@ -49,6 +50,7 @@ export function registerNotifications(scena: Scena): Disposable {
       id: 'notifications.enableAlerts',
       title: () => translate('shell/notify/commands/enableAlerts'),
       keywords: [english('shell/notify/commands/enableAlerts')],
+      icon: EMOJIcon.bell,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       when: () => embedder?.notifications === undefined,
@@ -82,6 +84,7 @@ export function registerNotifications(scena: Scena): Disposable {
       id: 'notifications.enablePush',
       title: () => translate('shell/notify/commands/enablePush'),
       keywords: [english('shell/notify/commands/enablePush')],
+      icon: EMOJIcon.bell,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       when: () => pushSupported() && !pushOn() && servesPush(scena.store.get<Offers>(ahpPaths(windowHost()).offers)),
@@ -108,6 +111,7 @@ export function registerNotifications(scena: Scena): Disposable {
       id: 'notifications.disablePush',
       title: () => translate('shell/notify/commands/disablePush'),
       keywords: [english('shell/notify/commands/disablePush')],
+      icon: EMOJIcon.bellOff,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       when: () => pushSupported() && pushOn(),
@@ -125,6 +129,7 @@ export function registerNotifications(scena: Scena): Disposable {
       // Named by the value it sets, as `notifications.confirmStyle` is.
       title: () => (audience() === 'person' ? translate('shell/notify/commands/pushDevice') : translate('shell/notify/commands/pushPerson')),
       keywords: [english('shell/notify/commands/pushDevice'), english('shell/notify/commands/pushPerson')],
+      icon: EMOJIcon.users,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       when: () => pushSupported() && pushOn(),
@@ -140,6 +145,7 @@ export function registerNotifications(scena: Scena): Disposable {
       id: 'notifications.confirmStyle',
       title: () => (confirmStyle() === 'native' ? translate('shell/notify/commands/confirmModal') : translate('shell/notify/commands/confirmNative')),
       keywords: [english('shell/notify/commands/confirmModal'), english('shell/notify/commands/confirmNative')],
+      icon: EMOJIcon.settings,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       run: () => setConfirmStyle(confirmStyle() === 'native' ? 'modal' : 'native'),
@@ -148,6 +154,7 @@ export function registerNotifications(scena: Scena): Disposable {
       id: 'notifications.dismissAll',
       title: () => translate('shell/notify/commands/dismissAll'),
       keywords: [english('shell/notify/commands/dismissAll')],
+      icon: EMOJIcon.clear,
       category: 'Notifications',
       slots: [PALETTE_SLOT],
       run: () => {
