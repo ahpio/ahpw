@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useState, type MouseEvent, type ReactElement } from 'react';
+import type { PickerAction } from '@softov/scena/types';
+import { ContextMenu } from '@softov/scena/ui';
 import { NameMark } from '../../shell/NameMark.js';
+import { Button } from '../control/Button.js';
 import { copyText } from '../control/CopyButton.js';
 import { AudioPlayer } from './AudioPlayer.js';
 import { EmojiPicker, QuickReactionBar } from './EmojiPicker.js';
@@ -65,7 +68,8 @@ function receiptInfo(status: string | undefined): { glyph: string; label: string
 /**
  * Reusable doop-style chat bubble:
  * - Avatar + author display name OUTSIDE the bubble.
- * - Hover trigger + click/context-click opens a floating action menu + quick reaction pill + expandable emoji picker.
+ * - Hover trigger + click/context-click opens the shared `ContextMenu`: the quick reactions on top, the actions below,
+ *   and the full emoji picker in the same popup when asked for.
  * - Renders images (with lightbox), waveform audio player, video, and downloadable documents.
  */
 export function MessageBubble({
@@ -89,31 +93,8 @@ export function MessageBubble({
   onReact,
   onOpenImage,
 }: MessageBubbleProps): ReactElement {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onOutside = (ev: MouseEvent): void => {
-      if (wrapRef.current && !wrapRef.current.contains(ev.target as Node)) {
-        setMenuOpen(false);
-        setPickerOpen(false);
-      }
-    };
-    const onKey = (ev: KeyboardEvent): void => {
-      if (ev.key === 'Escape') {
-        setMenuOpen(false);
-        setPickerOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onOutside);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onOutside);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
+  const [menu, setMenu] = useState<{ x: number; y: number; picker: boolean } | null>(null);
+  const openAt = (x: number, y: number): void => setMenu({ x, y, picker: false });
 
   const outbound = direction === 'outbound';
   const receipt = outbound ? receiptInfo(status) : null;
@@ -137,6 +118,14 @@ export function MessageBubble({
       : []),
   ];
   const hasMenu = canReact || menuItems.length > 0;
+  const react = canReact ? onReact : undefined;
+  const menuActions: PickerAction[] = menuItems.map((item) => ({
+    title: item.label,
+    icon: item.icon,
+    ...(item.active ? { active: true } : {}),
+    ...(item.danger ? { group: 'more' } : {}),
+    onSelect: () => item.onSelect(),
+  }));
 
   return (
     <article
@@ -150,35 +139,37 @@ export function MessageBubble({
         </div>
       ) : null}
 
-      <div ref={wrapRef} className="web-bubble-body-wrap">
+      <div className="web-bubble-body-wrap">
         <div
           className={`web-bubble ${pinned ? 'web-bubble--pinned' : ''}`}
-          onClick={() => {
-            if (!hasMenu) return;
-            setMenuOpen((open) => !open);
-            setPickerOpen(false);
+          onClick={(ev) => {
+            if (hasMenu) openAt(ev.clientX, ev.clientY);
           }}
           onContextMenu={(ev) => {
             if (!hasMenu) return;
             ev.preventDefault();
-            setMenuOpen(true);
-            setPickerOpen(false);
+            openAt(ev.clientX, ev.clientY);
           }}
         >
           {hasMenu ? (
-            <button
-              type="button"
-              className={`web-bubble__trigger ${menuOpen ? 'web-bubble__trigger--open' : ''}`}
-              aria-label="Message actions"
-              title="Message actions"
-              onClick={(ev) => {
-                ev.stopPropagation();
-                setMenuOpen((open) => !open);
-                setPickerOpen(false);
-              }}
-            >
-              {menuOpen ? '▴' : '▾'}
-            </button>
+            <span className={`web-bubble__trigger ${menu !== null ? 'web-bubble__trigger--open' : ''}`}>
+              <Button
+                variant="tool"
+                shape="round"
+                size="sm"
+                title="Message actions"
+                ariaLabel="Message actions"
+                hasPopup="menu"
+                expanded={menu !== null}
+                onClick={(ev: MouseEvent<HTMLButtonElement>) => {
+                  ev.stopPropagation();
+                  const box = ev.currentTarget.getBoundingClientRect();
+                  openAt(box.left, box.bottom);
+                }}
+              >
+                {'\u{25BE}'}
+              </Button>
+            </span>
           ) : null}
 
           {quote ? (
@@ -230,57 +221,53 @@ export function MessageBubble({
 
           <div className="web-bubble__foot">
             {pinned ? <span title="Pinned">📌</span> : null}
-            {favorited ? <span title="Favorited" style={{ color: 'var(--oo-warning, #f59e0b)' }}>★</span> : null}
+            {favorited ? <span title="Favorited" className="web-bubble__favorite">★</span> : null}
             <span>{timestamp}</span>
             {receipt ? <span className={receipt.cls} title={receipt.label}>{receipt.glyph}</span> : null}
           </div>
         </div>
 
-        {menuOpen ? (
-          <div className="web-bubble__popover" onClick={(ev) => ev.stopPropagation()}>
-            {canReact && onReact !== undefined ? (
-              pickerOpen ? (
+        {menu === null ? null : menu.picker && react !== undefined ? (
+          <ContextMenu
+            key="picker"
+            spec={{}}
+            x={menu.x}
+            y={menu.y}
+            onClose={() => setMenu(null)}
+            inline={{
+              component: (
                 <EmojiPicker
-                  onClose={() => setPickerOpen(false)}
+                  onClose={() => setMenu(null)}
                   onSelect={(emoji) => {
-                    onReact(emoji);
-                    setPickerOpen(false);
-                    setMenuOpen(false);
+                    react(emoji);
+                    setMenu(null);
                   }}
                 />
-              ) : (
-                <QuickReactionBar
-                  onSelect={(emoji) => {
-                    onReact(emoji);
-                    setMenuOpen(false);
-                  }}
-                  onMore={() => setPickerOpen(true)}
-                />
-              )
-            ) : null}
-
-            {!pickerOpen && menuItems.length > 0 ? (
-              <div className="web-bubble__menu" role="menu">
-                {menuItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="menuitem"
-                    className={`web-bubble__menu-item ${item.active ? 'web-bubble__menu-item--active' : ''} ${item.danger ? 'web-bubble__menu-item--danger' : ''}`}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setPickerOpen(false);
-                      item.onSelect();
+              ),
+            }}
+          />
+        ) : (
+          <ContextMenu
+            key="menu"
+            spec={{
+              items: menuActions,
+              ...(react === undefined ? {} : {
+                customHeader: (host) => (
+                  <QuickReactionBar
+                    onSelect={(emoji) => {
+                      host.closeMenu();
+                      react(emoji);
                     }}
-                  >
-                    <span>{item.icon}</span>
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+                    onMore={() => setMenu({ ...menu, picker: true })}
+                  />
+                ),
+              }),
+            }}
+            x={menu.x}
+            y={menu.y}
+            onClose={() => setMenu(null)}
+          />
+        )}
 
         {reactions.length > 0 ? (
           <div className="web-bubble__reactions">

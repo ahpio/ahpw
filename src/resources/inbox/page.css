@@ -38,7 +38,7 @@
 
 .web-inbox-page__meta {
   font-size: 12px;
-  color: var(--oo-muted, inherit);
+  color: var(--oo-color-muted);
 }
 
 .web-inbox-page__actions {
@@ -87,16 +87,9 @@
   bottom: 34px;
   left: 50%;
   transform: translateX(-50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid var(--oo-border, rgba(127, 127, 127, 0.35));
-  background: var(--oo-panel, var(--oo-surface, #1e1e2e));
-  color: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   z-index: 10;
+}
+
+.web-inbox-page__to-end > .oo-btn {
+  background: var(--oo-color-canvas);
 }

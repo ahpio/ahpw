@@ -1,3 +1,4 @@
+import { ContextMenu } from '@softov/scena/ui';
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactElement } from 'react';
 import { Button } from '../control/Button.js';
 import { MessageBox, MessageText } from '../forms/MessageBox.js';
@@ -73,7 +74,7 @@ export function ConversationComposer({
   const [draft, setDraft] = useState('');
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
   const [recording, setRecording] = useState(false);
-  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiAt, setEmojiAt] = useState<{ x: number; y: number } | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const textRef = useRef<HTMLTextAreaElement | null>(null);
@@ -154,7 +155,7 @@ export function ConversationComposer({
 
   const insertEmoji = (emoji: string): void => {
     setDraft((prev) => `${prev}${emoji}`);
-    setEmojiOpen(false);
+    setEmojiAt(null);
     textRef.current?.focus();
   };
 
@@ -192,9 +193,7 @@ export function ConversationComposer({
       {replyingTo ? (
         <div className="web-conv-composer__reply">
           <span>{`Replying to ${replyingTo.author}: "${replyingTo.text.slice(0, 80)}"`}</span>
-          <button type="button" className="web-conv-composer__tool" aria-label="Cancel reply" onClick={onClearReply}>
-            ✕
-          </button>
+          <Button variant="tool" shape="icon" size="md" title="Cancel reply" ariaLabel="Cancel reply" onClick={() => onClearReply?.()}>✕</Button>
         </div>
       ) : null}
 
@@ -234,9 +233,7 @@ export function ConversationComposer({
                   <div>{`${(attachment.size / 1024).toFixed(1)} KB`}</div>
                 </div>
               ) : null}
-              <button type="button" className="web-conv-composer__tool" title="Remove attachment" aria-label="Remove attachment" onClick={clearAttachment}>
-                ✕
-              </button>
+              <Button variant="tool" shape="icon" size="md" title="Remove attachment" ariaLabel="Remove attachment" onClick={clearAttachment}>✕</Button>
             </div>
           )}
           left={(
@@ -254,57 +251,57 @@ export function ConversationComposer({
                       ev.target.value = '';
                     }}
                   />
-                  <button
-                    type="button"
-                    className="web-conv-composer__tool"
+                  <Button
+                    variant="tool"
+                    shape="icon"
+                    size="md"
                     title="Attach file or image"
-                    aria-label="Attach file or image"
+                    ariaLabel="Attach file or image"
                     disabled={disabled || sending}
                     onClick={() => fileRef.current?.click()}
-                  >
-                    📎
-                  </button>
+                  >📎</Button>
                 </>
               ) : null}
-              <button
-                type="button"
-                className="web-conv-composer__tool"
+              <Button
+                variant="tool"
+                shape="icon"
+                size="md"
                 title="Insert emoji"
-                aria-label="Insert emoji"
+                ariaLabel="Insert emoji"
                 disabled={disabled || sending}
-                onClick={() => setEmojiOpen((open) => !open)}
-              >
-                ☺
-              </button>
+                onClick={(ev) => { const box = ev.currentTarget.getBoundingClientRect(); setEmojiAt({ x: box.left, y: box.top }); }}
+              >☺</Button>
               {canRecordAudio ? (
-                <button
-                  type="button"
-                  className="web-conv-composer__tool"
+                <Button
+                  variant="tool"
+                  shape="icon"
+                  size="md"
                   title="Record voice message"
-                  aria-label="Record voice message"
+                  ariaLabel="Record voice message"
                   disabled={disabled || sending}
-                  onClick={() => { setEmojiOpen(false); setRecording(true); }}
-                >
-                  🎤
-                </button>
+                  onClick={() => { setEmojiAt(null); setRecording(true); }}
+                >🎤</Button>
               ) : null}
               {canTemplate ? (
-                <button
-                  type="button"
-                  className="web-conv-composer__tool"
+                <Button
+                  variant="tool"
+                  shape="icon"
+                  size="md"
                   title="Send template"
-                  aria-label="Send template"
+                  ariaLabel="Send template"
                   disabled={disabled || sending}
                   onClick={onOpenTemplate}
-                >
-                  📄
-                </button>
+                >📄</Button>
               ) : null}
-              {emojiOpen ? (
-                <div className="web-conv-composer__emoji-pop">
-                  <EmojiPicker onSelect={insertEmoji} onClose={() => setEmojiOpen(false)} />
-                </div>
-              ) : null}
+              {emojiAt === null ? null : (
+                <ContextMenu
+                  spec={{}}
+                  x={emojiAt.x}
+                  y={emojiAt.y}
+                  onClose={() => setEmojiAt(null)}
+                  inline={{ component: <EmojiPicker onSelect={insertEmoji} onClose={() => setEmojiAt(null)} /> }}
+                />
+              )}
             </div>
           )}
           end={(
