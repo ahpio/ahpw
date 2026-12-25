@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **A session's skills are a view beside it**, as its tools, MCP servers and plugins are: the agent page's own list, grouped by where each skill comes from, searched, and a click on one shows its Markdown. ([#227](https://github.com/ahpio/ahpw/pull/227))
 - **The palette lists the open terminals with the command that starts one**, under one Terminals heading, where the open ones sat alone at the end of the list. ([#226](https://github.com/ahpio/ahpw/pull/226))
 - **Every command in the palette, and a session's menu, shows an icon**: a page's own emoji for what shows it, `+` for what makes one, and the pencil, tick, box, link and bin a session's row menu acts by, in place of the bullet each drew. ([#225](https://github.com/ahpio/ahpw/pull/225))
 - **The activity bar goes into docks, or back to how it started**: Customize layout has an Arrange group, which puts the bar's two ends in a dock each, puts either the bar or the whole interface — its layout, tabs, docks and bar — back as it was, and lists Theme and Language with the shortcuts they were given, `Ctrl+K T` and `Ctrl+K L`. The command palette lists your sessions and what runs on its own before the window's own commands. ([#224](https://github.com/ahpio/ahpw/pull/224))
@@ -15,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Session info counts what the session can use and opens the view that lists it**: the MCP servers card and each client's plugin list are gone, since the sidebar holds those with their switches; the clients' tools and plugins, the MCP servers, the skills and the changes are counts that open their view. ([#227](https://github.com/ahpio/ahpw/pull/227))
 - **ahpw builds against the newest CodeMirror, React, Vite and cofold packages**, and on mermaid 13.0.0 rather than its alpha. Its tests run on vitest 5, whose jsdom carries the fix of a parse5 advisory, so the undici and parse5 overrides are gone. ([#222](https://github.com/ahpio/ahpw/pull/222))
 - **The inbox chat uses ahpw's own menu, chips and buttons, in the theme's colours**: a message's actions open the shared context menu with the quick reactions on top, the inbox tabs and a list's filters are chips and pickers, and the chat's colours follow light and dark themes. ([#218](https://github.com/ahpio/ahpw/pull/218))
 - **The composers' rows stand 4px apart, and the inbox composer's buttons are circles like the chat's**; folded, the chat composer shows the agent's icon. ([#220](https://github.com/ahpio/ahpw/pull/220))

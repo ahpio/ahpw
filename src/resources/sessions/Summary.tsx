@@ -1,19 +1,13 @@
-import { useMemo, type ReactElement } from 'react';
-import type { SessionState, SessionSummary } from '@microsoft/agent-host-protocol';
+import type { ReactElement } from 'react';
+import type { SessionSummary } from '@microsoft/agent-host-protocol';
 import { useI18n } from '@softov/scena/react';
 import { Card, Column, Grid, Progress, RowButton, Text } from '../../ui/index.js';
 import { elapsed } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
-import { DividedRows } from '../../ui/layout/DividedRows.js';
 import { KpiCard, KpiCard2, type KpiProps } from '../../ui/display/Kpi.js';
-import { StatusRow } from '../../ui/display/StatusRow.js';
-import { customizationKinds } from '../agents/kinds.js';
 import { EMOJIcon } from '../emojis.js';
 import { TOOLS_SHOWN, type SessionFigures } from './figures.js';
 import { tokens } from './turn.js';
-
-/** How many skill names the Skills card lists before it counts the rest. */
-const SKILLS_SHOWN = 5;
 
 /** Which of the two KPI cards the Summary draws, while both are compared. */
 const KPI_CARD: 1 | 2 = 2;
@@ -34,14 +28,12 @@ function toolValue(t: (key: string, values?: Record<string, unknown>) => string,
 
 /**
  * A session's Summary: four KPIs (tokens, working time, turns and steps), then
- * cards for the newest turns, the tools, the MCP servers and the skills. A
- * click on a tool calls `onTool` with its name.
+ * cards for the newest turns and the tools called. What the session can use is
+ * the sidebar's, which the facts above link to. A click on a tool calls
+ * `onTool` with its name.
  */
-export function Summary({ figures, summary, session, more, onTool }: { figures: SessionFigures; summary: SessionSummary; session: SessionState | undefined; more?: boolean; onTool: (name: string) => void }): ReactElement {
+export function Summary({ figures, summary, more, onTool }: { figures: SessionFigures; summary: SessionSummary; more?: boolean; onTool: (name: string) => void }): ReactElement {
   const { t } = useI18n();
-  const kinds = useMemo(() => customizationKinds(session?.customizations), [session?.customizations]);
-  const servers = kinds.find((one) => one.kind === 'mcpServer')?.groups.flatMap((group) => group.items) ?? [];
-  const skills = kinds.find((one) => one.kind === 'skill')?.groups.flatMap((group) => group.items) ?? [];
   const widest = Math.max(1, ...figures.perTurn.map((line) => line.prompt));
   const mostCalls = Math.max(1, ...figures.tools.map((line) => line.calls));
   const tools = figures.tools.slice(0, TOOLS_SHOWN);
@@ -90,23 +82,6 @@ export function Summary({ figures, summary, session, more, onTool }: { figures: 
               ))}
               {figures.tools.length > TOOLS_SHOWN ? <Text text={t('sessions/info/more', { count: figures.tools.length - TOOLS_SHOWN })} variant="caption" muted /> : null}
             </Column>
-          )}
-        </Card>
-        <Card title={t('sessions/info/mcp', { count: servers.length })}>
-          {servers.length === 0 ? <Text text={t('sessions/info/noMcp')} muted /> : (
-            <DividedRows>
-              {servers.map((server) => <StatusRow key={server.key} name={server.name} {...(server.state === undefined ? {} : { tone: server.state.tone, detail: server.state.text })} />)}
-            </DividedRows>
-          )}
-        </Card>
-        <Card title={t('sessions/info/skills', { count: skills.length })}>
-          {skills.length === 0 ? <Text text={t('sessions/info/noSkills')} muted /> : (
-            <DividedRows>
-              {[
-                ...skills.slice(0, SKILLS_SHOWN).map((skill) => <StatusRow key={skill.key} name={skill.name} />),
-                ...(skills.length > SKILLS_SHOWN ? [<Text key="more" text={t('sessions/info/more', { count: skills.length - SKILLS_SHOWN })} variant="caption" muted />] : []),
-              ]}
-            </DividedRows>
           )}
         </Card>
       </Grid>
