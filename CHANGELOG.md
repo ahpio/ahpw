@@ -5,8 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **The inbox chat uses ahpw's own menu, chips and buttons, in the theme's colours**: a message's actions open the shared context menu with the quick reactions on top, the inbox tabs and a list's filters are chips and pickers, and the chat's colours follow light and dark themes. ([#218](https://github.com/ahpio/ahpw/pull/218))
+- **The composers' rows stand 4px apart, and the inbox composer's buttons are circles like the chat's**; folded, the chat composer shows the agent's icon. ([#220](https://github.com/ahpio/ahpw/pull/220))
+
 ### Fixed
 
+- **ahpw builds against `@softov/scena` 0.10.7**: a right click in a menu stays in it, where it opened the menu of the panel behind. ([#221](https://github.com/ahpio/ahpw/pull/221))
+- **A button's and a pill's keyboard focus is drawn in the accent**, not the browser's black ring. ([#219](https://github.com/ahpio/ahpw/pull/219))
 - **ahpw builds against `@softov/scena` 0.10.6**, whose tab groups remember which tab was active before: when the active tab is dragged to a new group, closed or moved, its group shows the tab you had before, not its first tab. ([#216](https://github.com/ahpio/ahpw/pull/216))
 
 ## [0.12.0] - 2026-12-23
