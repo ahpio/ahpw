@@ -262,6 +262,7 @@ export function registerSessions(scena: Scena): Disposable {
       id: 'ahp.showSessions',
       title: () => translate('sessions/commands/showSessions'),
       keywords: [english('sessions/commands/showSessions')],
+      icon: EMOJIcon.sessions,
       category: 'Sessions',
       slots: [PALETTE_SLOT],
       run: (ctx) => ctx.commands.execute('sidebar.activate', { section: SESSIONS_SECTION }),
@@ -270,6 +271,7 @@ export function registerSessions(scena: Scena): Disposable {
       id: 'ahp.newNestedSession',
       title: () => translate('sessions/explorer/newNested'),
       keywords: [english('sessions/explorer/newNested')],
+      icon: '+',
       category: 'Sessions',
       slots: [PALETTE_SLOT],
       // A browser keeps Ctrl+T for a new tab, so Alt+T is there too, as Ctrl+N and Alt+N are for a new session.
@@ -289,6 +291,7 @@ export function registerSessions(scena: Scena): Disposable {
       id: 'ahp.newSession',
       title: () => translate('sessions/commands/newSession'),
       keywords: [english('sessions/commands/newSession')],
+      icon: '+',
       category: 'Sessions',
       slots: [PALETTE_SLOT],
       // A browser keeps Ctrl+N for a new window, so Alt+N is there too.

@@ -5,6 +5,7 @@ import { english } from '../i18n/locales.js';
 import { PALETTE_SLOT, openPalette } from './CommandPalette.js';
 import { holderOf } from './containers.js';
 import { containerKey, hostOf } from '@softov/scena/ui';
+import { EMOJIcon } from '../resources/emojis.js';
 
 function toggle(scena: Scena, surface: SurfaceName): void {
   const current = scena.layout.get().surfaces[surface];
@@ -114,6 +115,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'sidebar.toggleLeft',
       title: () => translate('shell/commands/toggleLeft'),
       keywords: [english('shell/commands/toggleLeft')],
+      icon: EMOJIcon.panelLeft,
       category: 'View',
       slots: [PALETTE_SLOT],
       keys: 'ctrl+b',
@@ -123,6 +125,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'sidebar.toggleRight',
       title: () => translate('shell/commands/toggleRight'),
       keywords: [english('shell/commands/toggleRight')],
+      icon: EMOJIcon.panelRight,
       category: 'View',
       slots: [PALETTE_SLOT],
       keys: 'ctrl+alt+b',
@@ -132,6 +135,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'view.toggleActivityBar',
       title: () => translate('shell/commands/toggleActivityBar'),
       keywords: [english('shell/commands/toggleActivityBar')],
+      icon: '☰',
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => toggle(ctx.scena, 'activitybar'),
@@ -196,6 +200,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'view.toggleStatusBar',
       title: () => translate('shell/commands/toggleStatusBar'),
       keywords: [english('shell/commands/toggleStatusBar')],
+      icon: '▂',
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => toggle(ctx.scena, 'statusbar'),
@@ -204,6 +209,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'view.toggleTitleBar',
       title: () => translate('shell/commands/toggleTitleBar'),
       keywords: [english('shell/commands/toggleTitleBar')],
+      icon: '▔',
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => toggle(ctx.scena, 'titlebar'),
@@ -214,6 +220,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'workbench.selectLocale',
       title: () => translate('shell/commands/selectLocale'),
       keywords: [english('shell/commands/selectLocale'), 'language', 'locale'],
+      icon: EMOJIcon.language,
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => subList(ctx.scena, ctx.host, localeList()),
@@ -223,6 +230,7 @@ export function registerShellCommands(scena: Scena): Disposable {
       id: 'workbench.selectTheme',
       title: () => translate('shell/commands/selectTheme'),
       keywords: [english('shell/commands/selectTheme'), 'theme', 'color'],
+      icon: EMOJIcon.theme,
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => subList(ctx.scena, ctx.host, themeList(ctx.scena)),

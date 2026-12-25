@@ -29,6 +29,7 @@ export function registerProfilePage(scena: Scena): Disposable {
       id: 'ahp.openProfile',
       title: () => translate('profile/commands/open'),
       keywords: [english('profile/commands/open')],
+      icon: EMOJIcon.users,
       category: 'Users',
       slots: [PALETTE_SLOT],
       when: () => signedIn().length > 0,

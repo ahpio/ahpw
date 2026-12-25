@@ -108,6 +108,7 @@ export function registerInbox(scena: Scena): Disposable {
     scena.commands.register({
       id: 'ahp.showInbox',
       title: () => 'Show Inbox',
+      icon: EMOJIcon.inbox,
       category: 'Inbox',
       slots: [PALETTE_SLOT],
       when: () => scena.store.get<boolean>(INBOX_SERVED) === true,

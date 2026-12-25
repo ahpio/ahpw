@@ -78,6 +78,7 @@ export function registerAutomations(scena: Scena): Disposable {
       id: 'ahp.newAutomation',
       title: () => translate('automations/commands/new'),
       keywords: [english('automations/commands/new')],
+      icon: '+',
       category: 'Automations',
       slots: [PALETTE_SLOT],
       run: (ctx, args) => {
@@ -93,6 +94,7 @@ export function registerAutomations(scena: Scena): Disposable {
       id: 'ahp.showAutomations',
       title: () => translate('automations/commands/show'),
       keywords: [english('automations/commands/show')],
+      icon: EMOJIcon.automations,
       category: 'Automations',
       slots: [PALETTE_SLOT],
       run: (ctx) => ctx.commands.execute('sidebar.activate', { section: AUTOMATIONS_SECTION }),

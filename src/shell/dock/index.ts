@@ -7,6 +7,7 @@ import { readDocks } from './docks.js';
 import { resetActions } from './moves.js';
 import { registerBarShortcuts } from './bar.js';
 import { navAllToBar } from './nav.js';
+import { EMOJIcon } from '../../resources/emojis.js';
 
 /**
  * The dock layer over every page, with the bots of the shown hosts and the
@@ -31,6 +32,7 @@ export function registerDock(scena: Scena): Disposable {
       id: `dock.show.${one.id}`,
       title: () => translate('shell/dock/show', { name: translate(`shell/dock/${one.id}`) }),
       keywords: [english(`shell/dock/${one.id}`), english('shell/dock/showKeyword')],
+      icon: EMOJIcon.layoutGroups,
       category: 'View',
       slots: [PALETTE_SLOT],
       run: (ctx) => one.shown.set(ctx.store, 'shown'),
@@ -39,6 +41,7 @@ export function registerDock(scena: Scena): Disposable {
       id: 'dock.resetActions',
       title: () => translate('shell/dock/reset'),
       keywords: [english('shell/dock/reset')],
+      icon: EMOJIcon.reopen,
       category: 'View',
       slots: [PALETTE_SLOT],
       // The activity items in the docks go back to the activity bar too.

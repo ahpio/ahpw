@@ -61,6 +61,7 @@ export function registerClients(scena: Scena): Disposable {
       id: 'ahp.showClients',
       title: () => translate('clients/commands/show'),
       keywords: [english('clients/commands/show')],
+      icon: EMOJIcon.clients,
       category: 'Clients',
       slots: [PALETTE_SLOT],
       when: () => scena.store.get<boolean>(CLIENTS_SERVED) === true,

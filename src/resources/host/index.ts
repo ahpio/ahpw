@@ -66,6 +66,7 @@ export function registerHost(scena: Scena): Disposable {
       id: 'ahp.openHostInfo',
       title: () => translate('host/commands/info'),
       keywords: [english('host/commands/info')],
+      icon: EMOJIcon.host,
       category: 'Host',
       slots: [PALETTE_SLOT],
       run: (ctx, args) => {
@@ -80,6 +81,7 @@ export function registerHost(scena: Scena): Disposable {
       id: RESTART_HOST,
       title: () => translate('host/commands/restart'),
       keywords: [english('host/commands/restart')],
+      icon: EMOJIcon.reload,
       category: 'Host',
       slots: [PALETTE_SLOT],
       when: () => scena.store.get<boolean>(HOST_RESTART) === true,
@@ -99,6 +101,7 @@ export function registerHost(scena: Scena): Disposable {
       id: UPDATE_HOST,
       title: () => translate('host/commands/update'),
       keywords: [english('host/commands/update')],
+      icon: EMOJIcon.download,
       category: 'Host',
       slots: [PALETTE_SLOT],
       when: () => (embedMode() === 'multi' ? shownHosts(scena.store) : [windowHost()])
@@ -137,6 +140,7 @@ export function registerHost(scena: Scena): Disposable {
       id: 'ahp.openSettings',
       title: () => translate('host/commands/settings'),
       keywords: [english('host/commands/settings')],
+      icon: EMOJIcon.settings,
       category: 'Host',
       slots: [PALETTE_SLOT],
       run: (ctx, args) => {
@@ -151,6 +155,7 @@ export function registerHost(scena: Scena): Disposable {
       id: 'ahp.openInterfaceSettings',
       title: () => translate('host/commands/interface'),
       keywords: [english('host/commands/interface'), 'ui', 'theme', 'language'],
+      icon: EMOJIcon.interface,
       category: 'Interface',
       slots: [PALETTE_SLOT],
       run: (ctx, args) => {
