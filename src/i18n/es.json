@@ -1948,6 +1948,9 @@
       "others": "Otras sesiones",
       "thenNone": "Ninguno"
     },
+    "card": {
+      "branch": "Rama"
+    },
     "explorer": {
       "title": "Sesiones",
       "open": "Abrir",

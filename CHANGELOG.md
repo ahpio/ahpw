@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **A session's row tells the rest while the pointer rests on it**: a card beside the list with its title, what runs it and when it started and last changed, then its folder, its branch, what it changed and its pull requests, all from the summary the list already holds. ([#223](https://github.com/ahpio/ahpw/pull/223))
 - **A session's other chats are listed under it**, as VS Code's sessions list draws them: a row one step in for each nested session, opening the session on that chat, with its own menu to rename, mark read, archive, copy its link or delete it. The `+` on a session's row, its `...` menu and `Ctrl+T` start one, on an agent that holds more than one chat. ([#223](https://github.com/ahpio/ahpw/pull/223))
 
 ### Changed

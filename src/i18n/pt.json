@@ -1948,6 +1948,9 @@
       "others": "Outras sessões",
       "thenNone": "Nenhum"
     },
+    "card": {
+      "branch": "Branch"
+    },
     "explorer": {
       "title": "Sessões",
       "open": "Abrir",

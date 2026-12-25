@@ -19,6 +19,8 @@ import { arrangeTwo, groupOf, type Group, type Grouping } from './grouping.js';
 import { chatActs, sessionActs } from './acts.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { chatOfRowKey, chatRowKey, mainChat, nestedChats, type NestedChat } from './nested.js';
+import { SessionCard } from './Card.js';
+import { useAgentIconSrc } from '../agents/icons.js';
 import { canNest, newNestedSession } from './new-nested.js';
 import { sessionKey } from './focus.js';
 import '../files/diff-page.css';
@@ -74,6 +76,7 @@ export default function SessionExplorer(): ReactElement {
   const connections = useEach<Connection>(hosts.map((host) => ahpPaths(host).connection));
   const lists = useEach<SessionSummary[]>(hosts.map((host) => ahpPaths(host).sessions));
   const agentLists = useEach<AgentInfo[]>(hosts.map((host) => ahpPaths(host).agents));
+  const agentIconOf = useAgentIconSrc(hosts);
   const active = useStore<ActiveSession>(ACTIVE_SESSION);
   const archived = useStore<boolean>(SESSIONS_ARCHIVED) === true;
   const grouping = useStore<Grouping | null>(SESSIONS_GROUPING) ?? 'none';
@@ -112,7 +115,7 @@ export default function SessionExplorer(): ReactElement {
   const built = useRef<{ inputs: readonly unknown[]; rows: WeakMap<SessionSummary, Row[]> }>({ inputs: [], rows: new WeakMap() });
   const rows = useMemo<Row[]>(
     () => {
-      const inputs = [hosts, agentLists, archived, show, agent, grouping, thenBy, sorting, pins, hostName, t, multi, new Date().toDateString()];
+      const inputs = [hosts, agentLists, agentIconOf, archived, show, agent, grouping, thenBy, sorting, pins, hostName, t, multi, new Date().toDateString()];
       if (inputs.length !== built.current.inputs.length || inputs.some((one, at) => one !== built.current.inputs[at])) built.current = { inputs, rows: new WeakMap() };
       const cache = built.current.rows;
       const agentName = (host: string, provider: string): string => agentLists[hosts.indexOf(host)]?.find((candidate) => candidate.provider === provider)?.displayName ?? provider;
@@ -145,6 +148,7 @@ export default function SessionExplorer(): ReactElement {
         const activity = activityOf(one.status);
         const unread = activity === 'idle' && !isRead(one.status);
         const agent = agentName(host, one.provider);
+        const agentIcon = agentIconOf(host, one.provider);
         const folder = one.workingDirectories?.[0];
         // In a window with every host, each row says its host first.
         const second = [multi && grouping !== 'host' ? hostName(host) : undefined, agent, folder === undefined ? undefined : baseOf(folder)].filter((bit) => bit !== undefined).join(' \u{00B7} ');
@@ -166,6 +170,7 @@ export default function SessionExplorer(): ReactElement {
           time: changedAt(one.modifiedAt),
           lines: [second, counts, doing].filter((line) => line !== undefined),
           menu: menuOf(host, one, () => open(refKey(host, one.resource)), isPinned(entry), () => togglePin(scena.store, refKey(host, one.resource)), nest),
+          card: () => <SessionCard summary={one} agent={agent} title={one.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />,
           strong: unread,
           ...(nest === undefined ? {} : { action: { icon: '+', label: t('sessions/explorer/newNested'), quiet: true, run: nest } }),
           ...(inGroup === undefined ? {} : { group: inGroup }),
@@ -189,6 +194,11 @@ export default function SessionExplorer(): ReactElement {
               ? []
               : [<><span className="web-diff--add">+{counts?.additions ?? 0}</span> <Note inline tone="danger">-{counts?.deletions ?? 0}</Note>{counts?.files === undefined ? '' : ` \u{00B7} ${plural('sessions/explorer/files', counts.files)}`}</>],
             menu: chatMenu(chatRowKey(host, one.resource, chat.resource), host, chat),
+            // The chat's own title and changes, on the session the chat is in.
+            card: () => {
+              const { changes: _whole, ...rest } = one;
+              return <SessionCard summary={{ ...rest, ...(chat.changes === undefined ? {} : { changes: chat.changes }) }} agent={agent} title={chat.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />;
+            },
             strong: fresh,
             ...(inGroup === undefined ? {} : { group: inGroup }),
             ...(sub === undefined ? {} : { subgroup: sub }),

@@ -17,5 +17,6 @@
 
 /* The pill's card on hover, raised over the composer. */
 .web-pr-pill { display: inline-flex; }
-.web-pr-hover { width: 420px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--oo-color-border); border-radius: 8px; background: var(--oo-color-raised, var(--oo-color-surface)); box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+/* The card's own width; its frame is the shared hover card's. */
+.web-pr-hover { width: 420px; }
 .web-pr-card__state > span { color: var(--oo-color-text); }
