@@ -50,3 +50,33 @@ describe('ExplorerList rows', () => {
     expect(markup(false)).not.toContain('draggable');
   });
 });
+
+describe('ExplorerList nesting', () => {
+  const nest = (rows: Row[]): string =>
+    renderToStaticMarkup(createElement(ScenaProvider, {
+      scena: createScena(),
+      children: createElement(ExplorerList, { label: 'Sessions', rows, selected: null, onOpen: () => {} }),
+    }));
+
+  const parent = row('h|s1', 'A session', 'Recent');
+  const child = { ...row('h|s1|c2', 'A nested chat', 'Recent'), parent: 'h|s1' };
+
+  it('draw a child one step in, with no caret of its own', () => {
+    const html = nest([parent, child]);
+    expect(html).toContain('A nested chat');
+    expect(html).toContain('data-child="true"');
+    // Only the child is drawn in; its parent stands where every other row does.
+    expect(html.match(/data-child="true"/g)).toHaveLength(1);
+  });
+
+  it('count only the rows of a group, not the children under them', () => {
+    expect(nest([parent, child])).toContain('>1</span>');
+  });
+
+  it('draw a child whose parent is not shown as a row of its own', () => {
+    const html = nest([child]);
+    expect(html).toContain('A nested chat');
+    expect(html).not.toContain('data-child');
+    expect(html).toContain('>1</span>');
+  });
+});

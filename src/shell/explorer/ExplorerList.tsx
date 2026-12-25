@@ -39,12 +39,20 @@ export interface Row {
   group?: { key: string; label: string; icons?: readonly Icon[] };
   /** A group inside `group`, drawn as an indented heading; its key is unique across the list. */
   subgroup?: { key: string; label: string };
-  /** An icon button on the row, beside its time. */
-  action?: { icon: string; label: string; run: () => void };
+  /** An icon button on the row, beside its time; `quiet` shows it only while the row is hovered or has the focus. */
+  action?: { icon: string; label: string; run: () => void; quiet?: boolean };
   /** Draws the row's icon with no dot on its corner, for a row that has no state to show, such as a plugin not installed. */
   bare?: boolean;
   /** A text button on the row, beside its title, such as Install; `busy` draws it disabled while its work runs. */
   button?: { label: string; run: () => void; busy?: boolean };
+  /**
+   * The key of the row this one nests under, such as a session's chat under
+   * the session. A child is given right after its parent, in the parent's own
+   * group, and is drawn one step in from it, without a caret of its own, and
+   * does not count towards the group's count. A child whose parent is not
+   * shown, as a filter can leave it, stands on its own line like any row.
+   */
+  parent?: string;
 }
 
 /**
@@ -64,6 +72,9 @@ interface Menu {
   y: number;
   items: PickerAction[];
 }
+
+/** Whether a row is drawn under another: its parent is one of the rows shown. */
+const nested = (row: Row, keys: ReadonlySet<string>): boolean => row.parent !== undefined && keys.has(row.parent);
 
 /**
  * A sidebar list: a filter, and rows that open on click and offer a menu on
@@ -101,6 +112,8 @@ export function ExplorerList({ label, rows, searchRows, selected, onOpen, onRowD
   });
   const needle = filter.trim().toLowerCase();
   const shown = shownRows(rows, searchRows, needle);
+  // What is shown, to tell a row nested under another from one standing on its own.
+  const keys = new Set(shown.map((row) => row.key));
 
   // The latest callbacks, read when a row calls, so the rows keep one `acts`.
   const latest = useRef({ onOpen, onRowDragStart, onRowDragEnd });
@@ -119,12 +132,13 @@ export function ExplorerList({ label, rows, searchRows, selected, onOpen, onRowD
           {shown.map((row, index) => {
             const group = row.group;
             const opens = group !== undefined && shown[index - 1]?.group?.key !== group.key;
-            const count = opens ? shown.filter((one) => one.group?.key === group.key).length : 0;
+            const count = opens ? shown.filter((one) => one.group?.key === group.key && !nested(one, keys)).length : 0;
             const sub = row.subgroup;
             const subOpens = sub !== undefined && (opens || shown[index - 1]?.subgroup?.key !== sub.key);
-            const subCount = subOpens ? shown.filter((one) => one.subgroup?.key === sub.key).length : 0;
+            const subCount = subOpens ? shown.filter((one) => one.subgroup?.key === sub.key && !nested(one, keys)).length : 0;
             const groupHidden = group !== undefined && folded.has(group.key);
             const hidden = groupHidden || (sub !== undefined && folded.has(sub.key));
+            const child = nested(row, keys);
             return (
               <Fragment key={row.key}>
                 {opens ? (
@@ -145,7 +159,7 @@ export function ExplorerList({ label, rows, searchRows, selected, onOpen, onRowD
                   </li>
                 ) : null}
                 {hidden ? null : (
-                  <ListRow row={row} selected={row.key === selected} drags={onRowDragStart !== undefined} acts={acts} />
+                  <ListRow row={row} selected={row.key === selected} drags={onRowDragStart !== undefined} acts={acts} child={child} />
                 )}
               </Fragment>
             );
@@ -171,7 +185,7 @@ interface RowActs {
  * it unselects, not the whole list. A row redraws when its `Row` object
  * changes, so a caller that builds its rows in a `useMemo` keeps the rest.
  */
-const ListRow = memo(function ListRow({ row, selected, drags, acts }: { row: Row; selected: boolean; drags: boolean; acts: RowActs }): ReactElement {
+const ListRow = memo(function ListRow({ row, selected, drags, acts, child }: { row: Row; selected: boolean; drags: boolean; acts: RowActs; child?: boolean }): ReactElement {
   return (
     <li
       role="option"
@@ -179,6 +193,7 @@ const ListRow = memo(function ListRow({ row, selected, drags, acts }: { row: Row
       tabIndex={0}
       className="web-row"
       title={row.tip}
+      data-child={child === true ? 'true' : undefined}
       data-selected={selected ? 'true' : 'false'}
       onClick={() => acts.open(row.key)}
       {...(drags ? { draggable: true, onDragStart: (event: DragEvent<HTMLElement>) => acts.dragStart(event, row), onDragEnd: (event: DragEvent<HTMLElement>) => acts.dragEnd(event, row) } : {})}
@@ -221,12 +236,14 @@ const ListRow = memo(function ListRow({ row, selected, drags, acts }: { row: Row
             </Button>
           )}
           {row.action === undefined ? null : (
-            <Button variant="subtle" size="xs" tone="accent" title={row.action.label} ariaLabel={row.action.label} onClick={(event) => {
+            <span className="web-row__act" data-quiet={row.action.quiet === true ? 'true' : undefined}>
+              <Button variant="subtle" size="xs" tone="accent" title={row.action.label} ariaLabel={row.action.label} onClick={(event) => {
                 event.stopPropagation();
                 row.action?.run();
               }} onKeyDown={(event) => event.stopPropagation()}>
-              {row.action.icon}
-            </Button>
+                {row.action.icon}
+              </Button>
+            </span>
           )}
         </span>
         {row.lines.map((line, index) => <span key={index} className="web-row__line">{line}</span>)}

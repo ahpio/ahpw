@@ -106,6 +106,8 @@ export interface HostFacts {
 export const titlePath = (host: string, resource: string): BindingPath => `${hostBase(host)}/titles/${encodeURIComponent(resource)}` as BindingPath;
 /** One session's summary, the object of the host's list; written only when that session changes, so a page that shows one session reads this, not the list. */
 export const summaryPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/summaries/${encodeURIComponent(resource)}` as BindingPath;
+/** The chat a session's page shows, while a person or a command has picked one; the page falls back to the session's default chat. */
+export const chatPickPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/chatPicks/${encodeURIComponent(resource)}` as BindingPath;
 /** Why a followed channel could not be read, or null. */
 export const channelErrorPath = (host: string, uri: string): BindingPath => `${hostBase(host)}/channelErrors/${encodeURIComponent(uri)}` as BindingPath;
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Button, ContextMenu, Note } from '../../ui/index.js';
 import type { PickerAction } from '@softov/scena/types';
-import type { ChatState, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
+import type { AgentInfo, ChatState, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
 import { ahpPaths, hostBridge, type HostFacts } from '../../bridges/data.js';
 import { plural } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
@@ -13,6 +13,7 @@ import { claimedTerminals, subagentChats, subagentsOf } from './header.js';
 import { canvasName, canvasUriOf, useCanvasAutoOpen, useChatCanvases } from '../canvases/canvases.js';
 import { refKey } from '../../bridges/hosts.js';
 import { sessionActs } from './acts.js';
+import { canNest, newNestedSession } from './new-nested.js';
 import { sessionKey } from './focus.js';
 import { SESSIONS_PINS, togglePin } from './pins.js';
 import { otherClients } from './tooling.js';
@@ -128,11 +129,14 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
   const views = t('sessions/header/views');
   const reads = t('sessions/header/reads');
   const pinKey = refKey(host, summary.resource);
+  const agents = useStore<AgentInfo[]>(ahpPaths(host).agents);
   const pinned = (useStore<string[]>(SESSIONS_PINS) ?? []).includes(pinKey);
+  const nests = canNest(agents, summary.provider);
   const acts = sessionActs(host, summary, {
     pinned,
     pin: () => togglePin(scena.store, pinKey),
     onDeleted: () => scena.surfaces.close(sessionKey(host, summary.resource)),
+    ...(nests ? { nest: () => void newNestedSession(scena, host, summary.resource) } : {}),
   }).map((act): PickerAction => ({ ...act, group: 'Session' }));
   const viewMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, [
     ...viewEntries(scena).map((one): PickerAction => ({ title: one.title, icon: one.icon, group: views, onSelect: (picked) => { picked.closeMenu(); run(`ahp.view.${one.key}`); } })),

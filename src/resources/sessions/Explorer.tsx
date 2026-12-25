@@ -5,7 +5,7 @@ import { endOpenDrag, startOpenDrag, useI18n, useScena, useStore } from '@softov
 import { Alert, Note, Spinner } from '../../ui/index.js';
 import type { PickerAction } from '@softov/scena/types';
 import type { AgentInfo, SessionSummary } from '@microsoft/agent-host-protocol';
-import { ahpPaths, titlePath, type Connection } from '../../bridges/data.js';
+import { ahpPaths, chatPickPath, summaryPath, titlePath, type Connection } from '../../bridges/data.js';
 import { refKey, refOf, useEach, useHostNames, useShownHosts } from '../../bridges/hosts.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { folderLabel } from '../../bridges/words.js';
@@ -16,7 +16,10 @@ import { SESSIONS_PINS, togglePin } from './pins.js';
 import { plural, dateFormat } from '../../i18n/locales.js';
 import { activityLabel, activityOf, isPutAway, isRead, shows, type Activity, type SessionShow } from './status.js';
 import { arrangeTwo, groupOf, type Group, type Grouping } from './grouping.js';
-import { sessionActs } from './acts.js';
+import { chatActs, sessionActs } from './acts.js';
+import { copyText } from '../../ui/control/CopyButton.js';
+import { chatOfRowKey, chatRowKey, mainChat, nestedChats, type NestedChat } from './nested.js';
+import { canNest, newNestedSession } from './new-nested.js';
 import { sessionKey } from './focus.js';
 import '../files/diff-page.css';
 
@@ -36,16 +39,18 @@ const DOT: Record<Activity, Dot> = { input: 'attention', running: 'working', err
 const baseOf = (uri: string): string => folderLabel(uri).replace(/\/+$/, '').split('/').pop() ?? uri;
 
 /** What the menu of a session on the host `host` offers: *Open*, then the session's acts. */
-function menuOf(host: string, session: SessionSummary, open: () => void, pinned: boolean, pin: () => void): PickerAction[] {
+function menuOf(host: string, session: SessionSummary, open: () => void, pinned: boolean, pin: () => void, nest?: () => void): PickerAction[] {
   return [
     { title: translate('sessions/explorer/open'), onSelect: (menu) => { menu.closeMenu(); open(); } },
-    ...sessionActs(host, session, { pinned, pin }),
+    ...sessionActs(host, session, { pinned, pin, ...(nest === undefined ? {} : { nest }) }),
   ];
 }
 
 /** What a session row's drag carries: the session's page, as a surface opens it. */
 function rowDrag(key: string) {
-  const { host, id } = refOf(key);
+  // A nested row carries its session, as the page it opens shows the session with that chat on it.
+  const nested = chatOfRowKey(key);
+  const { host, id } = nested === null ? refOf(key) : { host: nested.host, id: nested.session };
   return {
     key: sessionKey(host, id),
     resource: { component: 'SessionPage', host, resource: id },
@@ -77,21 +82,43 @@ export default function SessionExplorer(): ReactElement {
   const show = useStore<SessionShow | null>(SESSIONS_SHOW) ?? 'all';
   const agent = useStore<string | null>(SESSIONS_AGENT) ?? null;
   const pins = useStore<string[]>(SESSIONS_PINS);
+  // The open session's chat, so a nested row is the selected one while the page shows its chat.
+  const openSummary = useStore<SessionSummary>(active === undefined ? undefined : summaryPath(active.host, active.resource));
+  const openChat = useStore<string | null>(active === undefined ? undefined : chatPickPath(active.host, active.resource));
+  const selected = active === undefined
+    ? null
+    : openChat != null && openChat !== mainChat(openSummary?.chats, openSummary?.defaultChat)?.resource
+      ? chatRowKey(active.host, active.resource, openChat)
+      : refKey(active.host, active.resource);
 
   const open = (key: string): void => {
+    // A nested row's key names a chat of a session; a session's names the session.
+    const nested = chatOfRowKey(key);
+    if (nested !== null) {
+      void scena.commands.execute('ahp.openSession', { host: nested.host, resource: nested.session, chat: nested.chat });
+      return;
+    }
     const { host, id } = refOf(key);
     void scena.commands.execute('ahp.openSession', { host, resource: id });
   };
+  /** What a nested row's menu offers: open the session on that chat, then the chat's own acts. */
+  const chatMenu = (key: string, host: string, chat: NestedChat): PickerAction[] => [
+    { title: t('sessions/explorer/open'), onSelect: (menu) => { menu.closeMenu(); open(key); } },
+    ...chatActs(host, chat),
+  ];
   // Each session's row, by its summary object, so a change to one session builds one row again and
   // the list keeps the others' objects, which ExplorerList's rows compare. Anything else a row reads
   // starts a new cache.
-  const built = useRef<{ inputs: readonly unknown[]; rows: WeakMap<SessionSummary, Row> }>({ inputs: [], rows: new WeakMap() });
+  const built = useRef<{ inputs: readonly unknown[]; rows: WeakMap<SessionSummary, Row[]> }>({ inputs: [], rows: new WeakMap() });
   const rows = useMemo<Row[]>(
     () => {
       const inputs = [hosts, agentLists, archived, show, agent, grouping, thenBy, sorting, pins, hostName, t, multi, new Date().toDateString()];
       if (inputs.length !== built.current.inputs.length || inputs.some((one, at) => one !== built.current.inputs[at])) built.current = { inputs, rows: new WeakMap() };
       const cache = built.current.rows;
       const agentName = (host: string, provider: string): string => agentLists[hosts.indexOf(host)]?.find((candidate) => candidate.provider === provider)?.displayName ?? provider;
+      // A nested session can only be started in a session whose agent holds more than one chat.
+      const nestIn = (host: string, provider: string, resource: string): (() => void) | undefined =>
+        (canNest(agentLists[hosts.indexOf(host)], provider) ? () => void newNestedSession(scena, host, resource) : undefined);
       const entries = hosts.flatMap((host, at) => (lists[at] ?? []).map((session): Entry => ({ host, session })));
       const kept = sortSessions(entries.filter((one) => (archived || !isPutAway(one.session.status)) && shows(one.session.status, show) && (agent === null || one.session.provider === agent)), (one) => one.session, sorting);
       const pinned = new Set(pins ?? []);
@@ -109,11 +136,12 @@ export default function SessionExplorer(): ReactElement {
         const group = first(entry);
         const inner = second?.(entry);
         return { entry, group, sub: group === undefined || inner === undefined ? undefined : { key: `${group.key}/${inner.key}`, label: inner.label } };
-      })].map(({ entry, group: inGroup, sub }): Row => {
+      })].flatMap(({ entry, group: inGroup, sub }): Row[] => {
         const { host, session: one } = entry;
         // A time grouping can move a session that did not change, so its headings are checked too.
         const kept = cache.get(one);
-        if (kept !== undefined && kept.group?.key === inGroup?.key && kept.subgroup?.key === sub?.key) return kept;
+        if (kept?.[0] !== undefined && kept[0].group?.key === inGroup?.key && kept[0].subgroup?.key === sub?.key) return kept;
+        const nest = nestIn(host, one.provider, one.resource);
         const activity = activityOf(one.status);
         const unread = activity === 'idle' && !isRead(one.status);
         const agent = agentName(host, one.provider);
@@ -137,13 +165,38 @@ export default function SessionExplorer(): ReactElement {
           title: one.title === '' ? t('sessions/untitled') : one.title,
           time: changedAt(one.modifiedAt),
           lines: [second, counts, doing].filter((line) => line !== undefined),
-          menu: menuOf(host, one, () => open(refKey(host, one.resource)), isPinned(entry), () => togglePin(scena.store, refKey(host, one.resource))),
+          menu: menuOf(host, one, () => open(refKey(host, one.resource)), isPinned(entry), () => togglePin(scena.store, refKey(host, one.resource)), nest),
           strong: unread,
+          ...(nest === undefined ? {} : { action: { icon: '+', label: t('sessions/explorer/newNested'), quiet: true, run: nest } }),
           ...(inGroup === undefined ? {} : { group: inGroup }),
           ...(sub === undefined ? {} : { subgroup: sub }),
         };
-        cache.set(one, row);
-        return row;
+        // The session's other chats, each a row nested under it, in the catalog's order, under the same headings.
+        const nested = nestedChats(one.chats, one.defaultChat).map((chat): Row => {
+          // A host that sends no status for a chat says nothing about it, which is not the same as read and idle.
+          const told = chat.status !== undefined;
+          const doing = activityOf(chat.status ?? 0);
+          const fresh = told && doing === 'idle' && !isRead(chat.status!);
+          const counts = chat.changes;
+          const sum = counts === undefined ? 0 : (counts.additions ?? 0) + (counts.deletions ?? 0);
+          return {
+            key: chatRowKey(host, one.resource, chat.resource),
+            parent: row.key,
+            dot: !told ? 'quiet' : fresh ? 'fresh' : DOT[doing],
+            dotLabel: !told ? t('sessions/explorer/nested') : fresh ? t('sessions/status/unread') : activityLabel(doing),
+            title: chat.title === '' ? t('sessions/untitled') : chat.title,
+            lines: sum === 0
+              ? []
+              : [<><span className="web-diff--add">+{counts?.additions ?? 0}</span> <Note inline tone="danger">-{counts?.deletions ?? 0}</Note>{counts?.files === undefined ? '' : ` \u{00B7} ${plural('sessions/explorer/files', counts.files)}`}</>],
+            menu: chatMenu(chatRowKey(host, one.resource, chat.resource), host, chat),
+            strong: fresh,
+            ...(inGroup === undefined ? {} : { group: inGroup }),
+            ...(sub === undefined ? {} : { subgroup: sub }),
+          };
+        });
+        const made = [row, ...nested];
+        cache.set(one, made);
+        return made;
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,7 +216,7 @@ export default function SessionExplorer(): ReactElement {
     <ExplorerList
       label={t('sessions/explorer/title')}
       rows={rows}
-      selected={active === undefined ? null : refKey(active.host, active.resource)}
+      selected={selected}
       onOpen={open}
       // A row drags onto a surface, where the session opens or its tab moves, or onto a composer as a reference.
       onRowDragStart={(event, row) => startOpenDrag(event.dataTransfer, rowDrag(row.key))}

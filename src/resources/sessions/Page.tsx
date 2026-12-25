@@ -13,7 +13,7 @@ import {
   type StateAction,
   type Turn,
 } from '@microsoft/agent-host-protocol';
-import { ahpPaths, hostBridge, summaryPath } from '../../bridges/data.js';
+import { ahpPaths, chatPickPath, hostBridge, summaryPath } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
 import { unlistedSummary } from './unlisted.js';
 import { AGENTS, agentsReducer, servesAgents, type AgentRow } from '../../bridges/agents.js';
@@ -265,8 +265,13 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   // A session the host does not list yet, as one made with no message, is read from its own state; the list has it from its first turn.
   const summary = listed ?? (resource === undefined || session.state === undefined ? undefined : unlistedSummary(resource, session.state));
   // The chat the page shows: the one picked in the header while the session still has it, else the default.
-  const [picked, setPicked] = useState<string | undefined>(undefined);
-  const chosen = picked !== undefined && (session.state?.chats ?? []).some((one) => one.resource === picked) ? picked : undefined;
+  // The pick is in the store, under the session, so opening a nested chat from the sessions list reaches a page that is open already.
+  const pickPath = resource === undefined ? undefined : chatPickPath(host, resource);
+  const picked = useStore<string | null>(pickPath);
+  const setPicked = useCallback((uri: string | undefined): void => {
+    if (pickPath !== undefined) scena.store.set(pickPath, uri ?? null);
+  }, [scena, pickPath]);
+  const chosen = picked != null && (session.state?.chats ?? []).some((one) => one.resource === picked) ? picked : undefined;
   const chatUri = chosen ?? session.state?.defaultChat ?? summary?.defaultChat;
   // The Raw view; the page opens on the chat.
   const [raw, setRaw] = useState(false);
