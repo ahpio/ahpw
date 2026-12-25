@@ -12,6 +12,7 @@ export { ChoicePicker, type ChoiceOption, type ChoicePickerProps } from './contr
 export { FormRow } from './forms/FormRow.js';
 export { DangerZone, type DangerZoneProps } from './forms/DangerZone.js';
 export { Modal, type ModalProps } from './overlay/Modal.js';
+export { HoverCard, useHoverCard, HOVER_OPEN_MS, HOVER_CLOSE_MS, type HoverPlace } from './overlay/HoverCard.js';
 export { MessageBox, MessageText, type MessageBoxProps } from './forms/MessageBox.js';
 export { Pill, TextPill, type PillProps, type TextPillProps } from './control/Pill.js';
 export { RowButton, type RowButtonProps } from './control/RowButton.js';

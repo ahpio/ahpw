@@ -1948,6 +1948,9 @@
       "others": "Other sessions",
       "thenNone": "None"
     },
+    "card": {
+      "branch": "Branch"
+    },
     "explorer": {
       "title": "Sessions",
       "open": "Open",
@@ -1961,6 +1964,7 @@
       "delete": "Delete",
       "deleteTitle": "Delete \"{title}\"?",
       "deleteBody": "Its whole history will be deleted too.",
+      "deleteNestedBody": "The nested session and its turns go from the host. It cannot be undone.",
       "deleteFailed": "Couldn't delete the session",
       "files": {
         "one": "{count} file",
@@ -1988,7 +1992,10 @@
       "unpin": "Unpin",
       "show": "Show sessions",
       "noneShown": "No sessions match. Try another option in Show sessions or Agent.",
-      "agent": "Agent"
+      "agent": "Agent",
+      "nested": "Nested session",
+      "newNested": "New nested session",
+      "newNestedFailed": "Couldn't start the nested session"
     },
     "footer": {
       "window": "The model's context window: {window} tokens",

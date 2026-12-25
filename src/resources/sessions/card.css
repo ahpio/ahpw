@@ -1,0 +1,67 @@
+/* What a session's row shows while the pointer rests on it. */
+
+.web-session-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-sm);
+  max-width: 420px;
+  padding: var(--oo-spacing-xs) 0;
+  font-size: var(--oo-font-size-sm);
+}
+
+.web-session-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.web-session-card__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Under the title: what runs the session, then when it started and last changed. */
+
+.web-session-card__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--oo-spacing-xs);
+  color: var(--oo-color-muted);
+}
+
+.web-session-card__agent-icon {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+}
+
+.web-session-card__when::before {
+  content: '\00B7';
+  padding-right: var(--oo-spacing-xs);
+}
+
+/* Each pull request on its own line, its icon in its state's colour. */
+
+.web-session-card__prs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-xs);
+  margin: 0;
+  padding: var(--oo-spacing-sm) 0 0;
+  border-top: 1px solid var(--oo-color-border);
+  list-style: none;
+}
+
+.web-session-card__prs > li {
+  display: flex;
+  align-items: center;
+  gap: var(--oo-spacing-sm);
+  min-width: 0;
+}
+
+.web-session-card__prs .oo-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

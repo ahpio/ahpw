@@ -1948,6 +1948,9 @@
       "others": "Outras sessões",
       "thenNone": "Nenhum"
     },
+    "card": {
+      "branch": "Branch"
+    },
     "explorer": {
       "title": "Sessões",
       "open": "Abrir",
@@ -1961,6 +1964,7 @@
       "delete": "Excluir",
       "deleteTitle": "Excluir \"{title}\"?",
       "deleteBody": "Todo o histórico dela também será excluído.",
+      "deleteNestedBody": "A sessão aninhada e seus turnos saem do host. Não dá para desfazer.",
       "deleteFailed": "Não foi possível excluir a sessão",
       "files": {
         "one": "{count} arquivo",
@@ -1988,7 +1992,10 @@
       "unpin": "Desafixar",
       "show": "Mostrar sessões",
       "noneShown": "Nenhuma sessão corresponde. Tente outra opção em Mostrar sessões ou Agente.",
-      "agent": "Agente"
+      "agent": "Agente",
+      "nested": "Sessão aninhada",
+      "newNested": "Nova sessão aninhada",
+      "newNestedFailed": "Não foi possível iniciar a sessão aninhada"
     },
     "footer": {
       "window": "Janela de contexto do modelo: {window} tokens",

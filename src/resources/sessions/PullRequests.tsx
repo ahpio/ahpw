@@ -1,17 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { useI18n } from '@softov/scena/react';
-import { Alert, Badge, Button, DetailList, Icon, Link, Pill, Popup } from '../../ui/index.js';
+import { Alert, Badge, Button, DetailList, HoverCard, Icon, Link, Pill, useHoverCard } from '../../ui/index.js';
 import { plural } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
 import { KIND_COLOR, PullRequestIcon } from './pull-request-icons.js';
 import { chipState, hasDetails, kindOf, plainDescription, pullRequestFacts, pullRequestName, repositoryUrl, type PullRequest } from './pull-requests.js';
 import './pull-requests.css';
-
-/** How long the pointer rests on the pill before its card opens, and how long the card waits after the pointer leaves. */
-const HOVER_OPEN_MS = 400;
-const HOVER_CLOSE_MS = 200;
-/** The space between the pill and its card. */
-const HOVER_GAP = 6;
 
 /**
  * The composer pill of a session's pull requests: the number of one, or the
@@ -24,19 +18,14 @@ export function PullRequestPill({ pullRequests, onOpen }: { pullRequests: readon
   const kind = one === undefined ? state : kindOf(one);
   const hovers = one !== undefined && hasDetails(one);
   const anchor = useRef<HTMLSpanElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [at, setAt] = useState<{ x: number; y: number } | undefined>(undefined);
-  const later = (run: () => void, ms: number): void => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(run, ms);
-  };
+  const card = useHoverCard<{ x: number; y: number }>();
   // Over the whole composer the pill sits in, so the card hides none of what is being written.
-  const show = (): void => later(() => {
+  const show = (): void => card.show(() => {
     const pill = anchor.current?.getBoundingClientRect();
     const over = anchor.current?.closest('.web-composer')?.getBoundingClientRect() ?? pill;
-    if (pill !== undefined && over !== undefined) setAt({ x: pill.left, y: over.top });
-  }, HOVER_OPEN_MS);
-  const hide = (): void => later(() => setAt(undefined), HOVER_CLOSE_MS);
+    return pill === undefined || over === undefined ? undefined : { x: pill.left, y: over.top };
+  });
+  const hide = card.hide;
   return (
     <span
       ref={anchor}
@@ -51,36 +40,16 @@ export function PullRequestPill({ pullRequests, onOpen }: { pullRequests: readon
           ? <Icon name={EMOJIcon.pullRequest} size={12} />
           : <PullRequestIcon kind={kind} size={12} />}
         menu
-        onClick={() => { clearTimeout(timer.current); setAt(undefined); onOpen(); }}
+        onClick={() => { card.close(); onOpen(); }}
       />
-      {hovers && at !== undefined
-        ? <HoverCard pullRequest={one} under={at} onEnter={() => clearTimeout(timer.current)} onLeave={hide} onClose={() => setAt(undefined)} />
+      {hovers && card.at !== undefined
+        ? (
+          <HoverCard x={card.at.x} y={card.at.y} place="above" className="web-pr-hover" onEnter={card.hold} onLeave={hide} onClose={card.close}>
+            <PullRequestCard pullRequest={one} />
+          </HoverCard>
+        )
         : null}
     </span>
-  );
-}
-
-/** The card above a point, moved up by its own height once it has one. */
-function HoverCard({ pullRequest, under, onEnter, onLeave, onClose }: {
-  pullRequest: PullRequest;
-  under: { x: number; y: number };
-  onEnter: () => void;
-  onLeave: () => void;
-  onClose: () => void;
-}): ReactElement {
-  const box = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
-  // The popup's own height, its padding and border with it, which is what has to clear the pill.
-  useLayoutEffect(() => {
-    const popup = box.current?.closest<HTMLElement>('.web-pr-hover') ?? box.current;
-    setHeight(popup?.offsetHeight ?? 0);
-  }, [pullRequest]);
-  return (
-    <Popup x={under.x} y={Math.max(0, under.y - height - HOVER_GAP)} onClose={onClose} className="web-pr-hover">
-      <div ref={box} onMouseEnter={onEnter} onMouseLeave={onLeave}>
-        <PullRequestCard pullRequest={pullRequest} />
-      </div>
-    </Popup>
   );
 }
 

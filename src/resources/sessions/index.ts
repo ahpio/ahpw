@@ -4,8 +4,9 @@ import type { BindingPath, Disposable, ListSpec, Scena } from '@softov/scena/typ
 import { combineDisposables, isOverlaid, resolveSurfacePresentation, translate, type ModusClass } from '@softov/scena';
 import { bound, english } from '../../i18n/locales.js';
 import { PRESENTATION } from '../../shell/presentation.js';
-import type { SessionSummary } from '@microsoft/agent-host-protocol';
-import { hostBridge, titlePath, windowHost } from '../../bridges/data.js';
+import type { AgentInfo, SessionSummary } from '@microsoft/agent-host-protocol';
+import { ahpPaths, chatPickPath, hostBridge, summaryPath, titlePath, windowHost } from '../../bridges/data.js';
+import { canNest, newNestedSession } from './new-nested.js';
 import { HOST_FILTER_ACTION, shownHosts } from '../../bridges/hosts.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { ACTIVE_SESSION, SESSIONS_AGENT, SESSIONS_ARCHIVED, SESSIONS_GROUPING, SESSIONS_RELOADING, SESSIONS_SHOW, SESSIONS_SORTED, SESSIONS_SORTING, SESSIONS_THEN_BY, type ActiveSession } from './state.js';
@@ -46,13 +47,15 @@ export interface OpenSessionArgs {
   host?: string;
   /** `right` opens it in the right sidebar, beside the focused session; by default, where `ui.sessionOpens` says. An open session is focused where it is. */
   place?: 'main' | 'right';
+  /** One of the session's chats to show, such as a nested session the list opened; by default the session's own default chat. */
+  chat?: string;
 }
 
 serveAsTool({
   id: 'ahp.openSession',
   order: 1,
   text: 'Open a session.',
-  input: () => ({ type: 'object', properties: { resource: { type: 'string', description: 'Session URI' }, place: { type: 'string', enum: ['main', 'right'] }, host: { type: 'string', description: 'Host id; this session\'s by default' } }, required: ['resource'] }),
+  input: () => ({ type: 'object', properties: { resource: { type: 'string', description: 'Session URI' }, chat: { type: 'string', description: 'Chat URI in that session; its default chat otherwise' }, place: { type: 'string', enum: ['main', 'right'] }, host: { type: 'string', description: 'Host id; this session\'s by default' } }, required: ['resource'] }),
 });
 serveAsTool({
   id: 'ahp.newSession',
@@ -68,6 +71,18 @@ const GROUPING_SLOT = 'sessions:grouping';
 const SORTING_SLOT = 'sessions:sorting';
 /** The menu of the list's Show button: every session, unread, read, or at work. */
 const SHOW_SLOT = 'sessions:show';
+
+/**
+ * Whether a nested session can be started in `target`: the session is known
+ * and its agent holds more than one chat. The palette and the shortcut both
+ * ask, so neither offers what the host would refuse.
+ */
+function nestable(scena: Scena, target: ActiveSession | undefined): boolean {
+  if (target === undefined) return false;
+  const summary = scena.store.get<SessionSummary>(summaryPath(target.host, target.resource));
+  if (summary === undefined) return false;
+  return canNest(scena.store.get<AgentInfo[]>(ahpPaths(target.host).agents), summary.provider);
+}
 
 /** The groupings as a palette list. */
 function groupingList(): ListSpec {
@@ -252,6 +267,25 @@ export function registerSessions(scena: Scena): Disposable {
       run: (ctx) => ctx.commands.execute('sidebar.activate', { section: SESSIONS_SECTION }),
     }),
     scena.commands.register({
+      id: 'ahp.newNestedSession',
+      title: () => translate('sessions/explorer/newNested'),
+      keywords: [english('sessions/explorer/newNested')],
+      category: 'Sessions',
+      slots: [PALETTE_SLOT],
+      // A browser keeps Ctrl+T for a new tab, so Alt+T is there too, as Ctrl+N and Alt+N are for a new session.
+      keys: ['ctrl+t', 'alt+t'],
+      // Without a session named, the one whose tab was focused last, as the session views follow.
+      when: () => nestable(scena, scena.store.get<ActiveSession>(ACTIVE_SESSION)),
+      run: (ctx, args) => {
+        const asked = args as { host?: string; resource?: string } | undefined;
+        const target = asked?.resource === undefined
+          ? ctx.store.get<ActiveSession>(ACTIVE_SESSION)
+          : { host: asked.host ?? windowHost(), resource: asked.resource };
+        if (target === undefined || !nestable(ctx.scena, target)) return;
+        return newNestedSession(ctx.scena, target.host, target.resource);
+      },
+    }),
+    scena.commands.register({
       id: 'ahp.newSession',
       title: () => translate('sessions/commands/newSession'),
       keywords: [english('sessions/commands/newSession')],
@@ -288,8 +322,10 @@ export function registerSessions(scena: Scena): Disposable {
       run: (ctx, args) => {
         const target = args as OpenSessionArgs | undefined;
         if (target?.resource === undefined) return;
-        const { resource, host = windowHost() } = target;
+        const { resource, host = windowHost(), chat } = target;
         const key = sessionKey(host, resource);
+        // The page reads its chat from the store, so a session open already shows the chat this asked for.
+        if (chat !== undefined) ctx.store.set(chatPickPath(host, resource), chat);
         // Open already: focus it where it is, wherever a person moved it.
         const at = ctx.surfaces.listSurfaces().find((surface) => ctx.surfaces.listAt(surface).some((mount) => mount.key === key));
         if (at !== undefined) {

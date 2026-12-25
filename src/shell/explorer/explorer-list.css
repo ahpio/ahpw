@@ -71,6 +71,13 @@
   cursor: pointer;
 }
 
+/* A row nested under another, such as a session's chat: one step in from it,
+   with no caret, so the nesting shows in the indent alone. */
+
+.web-row[data-child='true'] {
+  padding-left: calc(var(--oo-spacing-md) - 2px + var(--oo-spacing-lg));
+}
+
 .web-row:hover {
   background: color-mix(in srgb, var(--oo-color-accent) 6%, transparent);
 }
@@ -169,4 +176,17 @@
   margin: 0;
   opacity: 1;
   box-shadow: 0 0 0 2px var(--oo-color-surface);
+}
+
+/* A quiet row action, such as the + that starts a nested session: there while
+   the row is hovered or holds the focus, and always there for a keyboard. */
+
+.web-row__act[data-quiet='true'] {
+  opacity: 0;
+}
+
+.web-row:hover .web-row__act[data-quiet='true'],
+.web-row:focus-within .web-row__act[data-quiet='true'],
+.web-row__act[data-quiet='true']:focus-within {
+  opacity: 1;
 }

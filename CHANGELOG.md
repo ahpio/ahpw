@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **A session's row tells the rest while the pointer rests on it**: a card beside the list with its title, what runs it and when it started and last changed, then its folder, its branch, what it changed and its pull requests, all from the summary the list already holds. ([#223](https://github.com/ahpio/ahpw/pull/223))
+- **A session's other chats are listed under it**, as VS Code's sessions list draws them: a row one step in for each nested session, opening the session on that chat, with its own menu to rename, mark read, archive, copy its link or delete it. The `+` on a session's row, its `...` menu and `Ctrl+T` start one, on an agent that holds more than one chat. ([#223](https://github.com/ahpio/ahpw/pull/223))
+
 ### Changed
 
 - **ahpw builds against the newest CodeMirror, React, Vite and cofold packages**, and on mermaid 13.0.0 rather than its alpha. Its tests run on vitest 5, whose jsdom carries the fix of a parse5 advisory, so the undici and parse5 overrides are gone. ([#222](https://github.com/ahpio/ahpw/pull/222))

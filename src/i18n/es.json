@@ -1948,6 +1948,9 @@
       "others": "Otras sesiones",
       "thenNone": "Ninguno"
     },
+    "card": {
+      "branch": "Rama"
+    },
     "explorer": {
       "title": "Sesiones",
       "open": "Abrir",
@@ -1961,6 +1964,7 @@
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar \"{title}\"?",
       "deleteBody": "Todo su historial también se eliminará.",
+      "deleteNestedBody": "La sesión anidada y sus turnos se van del host. No se puede deshacer.",
       "deleteFailed": "No se pudo eliminar la sesión",
       "files": {
         "one": "{count} archivo",
@@ -1988,7 +1992,10 @@
       "unpin": "Desfijar",
       "show": "Mostrar sesiones",
       "noneShown": "No hay sesiones que coincidan. Prueba otra opción en Mostrar sesiones o Agente.",
-      "agent": "Agente"
+      "agent": "Agente",
+      "nested": "Sesión anidada",
+      "newNested": "Nueva sesión anidada",
+      "newNestedFailed": "No se pudo iniciar la sesión anidada"
     },
     "footer": {
       "window": "Ventana de contexto del modelo: {window} tokens",
