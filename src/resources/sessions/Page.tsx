@@ -606,7 +606,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
           blocked={off !== undefined}
           {...(off === undefined || provider === undefined ? {} : {
             notice: (
-              <Alert className="web-composer__notice" tone={off === 'paused' ? 'warning' : 'info'}>
+              <Alert tone={off === 'paused' ? 'warning' : 'info'}>
                 {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
                 {' '}
                 <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>

@@ -37,6 +37,12 @@
   border-bottom: 1px solid var(--oo-color-border);
 }
 
+/* A voice note waiting to be sent takes the row's whole width, up to its remove button. */
+.web-conv-composer__attachment > .web-audio-player {
+  flex: 1;
+  max-width: none;
+}
+
 .web-conv-composer__thumb {
   width: 56px;
   height: 56px;

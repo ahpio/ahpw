@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { PlusIcon } from '../../ui/display/PlusIcon.js';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Button, ContextMenu, Modal, Note, Pill } from '../../ui/index.js';
 import type { BindingPath, PickerAction } from '@softov/scena/types';
@@ -140,9 +141,7 @@ export function AddButton({ host, path, onOpenChange, openNow = false, onOpened 
         onMouseDown={(event) => { if (menu !== null) event.nativeEvent.stopPropagation(); }}
         onClick={() => void toggle()}
       >
-        <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+        <PlusIcon />
       </Button>
       {menu === null ? null : <ContextMenu spec={{ items: menu.items }} x={menu.rect.left} y={menu.y} onClose={close} />}
     </span>

@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { PlusIcon } from '../../ui/display/PlusIcon.js';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Button, MessageBox, MessageText, Pill, RowButton, useChatPicker } from '../../ui/index.js';
 import type { HostCtx, PickerAction } from '@softov/scena/types';
@@ -481,11 +482,12 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
         {notice}
         <MessageBox folded ring={ringOf(summary.status)}>
           <Button variant="tool" shape="round" size="xs" ariaLabel={t('sessions/context/title')} title={t('sessions/context/title')} onClick={() => fold(false, true)}>
-            <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <PlusIcon />
           </Button>
-          <RowButton muted={said === ''} title={t('sessions/composer/unfold')} onClick={() => fold(false)}>
+          <RowButton muted={said === ''} center title={t('sessions/composer/unfold')} onClick={() => fold(false)}>
+            {agentImage === undefined
+              ? <span className="web-composer__agent-icon" aria-hidden="true">{EMOJIcon.agents}</span>
+              : <img className="web-composer__agent-icon" src={agentImage} alt="" />}
             {said === '' ? `${agentName} \u{00B7} ${modelName ?? t('sessions/values/default')}` : said}
           </RowButton>
           {waiting === 0 ? null : <Pill label={plural('sessions/composer/waiting', waiting)} />}

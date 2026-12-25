@@ -1,11 +1,15 @@
 import { ContextMenu } from '@softov/scena/ui';
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactElement } from 'react';
 import { Button } from '../control/Button.js';
+import { EMOJIcon } from '../../resources/emojis.js';
 import { MessageBox, MessageText } from '../forms/MessageBox.js';
 import { AudioPlayer } from './AudioPlayer.js';
 import { AudioRecorder, type RecordedAudio } from './AudioRecorder.js';
 import { EmojiPicker } from './EmojiPicker.js';
 import './ConversationComposer.css';
+
+/** The composer's tools (attach, emoji, record, template): small circles, a little larger than `xs`. */
+const TOOL_BOX = { '--button-box': '22px' } as CSSProperties;
 
 export type SupportedMediaKind = 'image' | 'audio' | 'video' | 'document';
 
@@ -233,7 +237,7 @@ export function ConversationComposer({
                   <div>{`${(attachment.size / 1024).toFixed(1)} KB`}</div>
                 </div>
               ) : null}
-              <Button variant="tool" shape="icon" size="md" title="Remove attachment" ariaLabel="Remove attachment" onClick={clearAttachment}>✕</Button>
+              <Button variant="tool" shape="round" size="md" title="Remove attachment" ariaLabel="Remove attachment" onClick={clearAttachment}>✕</Button>
             </div>
           )}
           left={(
@@ -253,8 +257,9 @@ export function ConversationComposer({
                   />
                   <Button
                     variant="tool"
-                    shape="icon"
-                    size="md"
+                    shape="round"
+                    size="xs"
+                    style={TOOL_BOX}
                     title="Attach file or image"
                     ariaLabel="Attach file or image"
                     disabled={disabled || sending}
@@ -264,8 +269,9 @@ export function ConversationComposer({
               ) : null}
               <Button
                 variant="tool"
-                shape="icon"
-                size="md"
+                shape="round"
+                size="xs"
+                style={TOOL_BOX}
                 title="Insert emoji"
                 ariaLabel="Insert emoji"
                 disabled={disabled || sending}
@@ -274,8 +280,9 @@ export function ConversationComposer({
               {canRecordAudio ? (
                 <Button
                   variant="tool"
-                  shape="icon"
-                  size="md"
+                  shape="round"
+                  size="xs"
+                  style={TOOL_BOX}
                   title="Record voice message"
                   ariaLabel="Record voice message"
                   disabled={disabled || sending}
@@ -285,8 +292,9 @@ export function ConversationComposer({
               {canTemplate ? (
                 <Button
                   variant="tool"
-                  shape="icon"
-                  size="md"
+                  shape="round"
+                  size="xs"
+                  style={TOOL_BOX}
                   title="Send template"
                   ariaLabel="Send template"
                   disabled={disabled || sending}
@@ -306,11 +314,15 @@ export function ConversationComposer({
           )}
           end={(
             <Button
-              label={sending ? 'Sending…' : 'Send ↗'}
-              variant="primary"
+              variant="filled"
+              shape="round"
+              size="md"
+              title={sending ? 'Sending…' : 'Send'}
+              ariaLabel="Send"
+              busy={sending}
               disabled={disabled || sending || (draft.trim() === '' && attachment === null)}
               onClick={() => void submit()}
-            />
+            >{EMOJIcon.send}</Button>
           )}
         >
           <MessageText
