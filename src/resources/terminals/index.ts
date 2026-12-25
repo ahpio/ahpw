@@ -7,7 +7,7 @@ import { confirm, failed } from '../../shell/notify/index.js';
 import { openPalette, PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { onPanel, onPanelTab, openInPanel, PANEL, redrawPanel, STRIP_SLOT } from '../../shell/panel/index.js';
-import { TERMINAL_ICON } from './rows.js';
+import { TERMINAL_GROUP, TERMINAL_ICON } from './rows.js';
 import { clientClaim, newTerminalUri } from './terminal.js';
 import { EMOJIcon } from '../emojis.js';
 import { folderName } from '../../bridges/words.js';
@@ -203,7 +203,7 @@ export function registerTerminals(scena: Scena): Disposable {
       id: 'ahp.newTerminal',
       title: () => translate('terminals/commands/new'),
       keywords: [english('terminals/commands/new')],
-      category: 'Terminal',
+      category: TERMINAL_GROUP,
       icon: '+',
       slots: [PALETTE_SLOT, STRIP_SLOT],
       when: onPanel,

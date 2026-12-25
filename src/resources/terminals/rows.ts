@@ -10,6 +10,14 @@ import { EMOJIcon } from '../emojis.js';
 /** The icon terminals show on their tabs and rows. */
 export const TERMINAL_ICON = EMOJIcon.terminal;
 
+/**
+ * The palette's group for terminals: the open ones and the command that starts
+ * one, which sit under the same heading. It is the `category` of
+ * `ahp.newTerminal` as well, since ActionList groups a row by its category or
+ * its group and prints the name as it stands, as every other group's does.
+ */
+export const TERMINAL_GROUP = 'Terminals';
+
 /** Who holds a terminal, in words. */
 export function holderText(info: TerminalInfo, clientId: string | null): string {
   const holder = holderOf(info.claim, clientId);
@@ -43,7 +51,7 @@ function terminalItemsOf(scena: Scena, id: string, words: string, multi: boolean
       // With every host, each row says its host first.
       description: [multi ? hostNameOf(scena.store, id) : undefined, terminalDetail(info, host?.clientId ?? null)].filter((bit) => bit !== undefined).join(' \u{00B7} '),
       icon: TERMINAL_ICON,
-      group: translate('terminals/rows/group'),
+      group: TERMINAL_GROUP,
       onSelect: (menu) => {
         menu.closeMenu();
         void scena.commands.execute('ahp.openTerminal', { host: id, uri: info.resource });
