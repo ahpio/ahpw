@@ -4,6 +4,7 @@ import { EMOJIcon } from '../resources/emojis.js';
 import { english } from '../i18n/locales.js';
 import { PALETTE_SLOT, openPalette } from './CommandPalette.js';
 import { MAIN_LAYOUTS } from './view/layouts.js';
+import { LANGUAGE_KEYS, THEME_KEYS, localeList, themeList } from './commands.js';
 
 // Ported from scena's playground (packages/playground/src/layout-modes.ts):
 // the main layouts, the modes and the zones, as one menu. The playground lists
@@ -34,6 +35,13 @@ const ZONES: Array<{ surface: SurfaceName; icon: string; command?: string; keys?
   { surface: 'sidebar:right', icon: EMOJIcon.panelRight, command: 'sidebar.toggleRight', keys: 'ctrl+alt+b' },
   { surface: 'panel:bottom', icon: EMOJIcon.panelBottom, command: 'panel.toggle', keys: 'ctrl+j' },
   { surface: 'statusbar', icon: '▂' },
+];
+
+/** The commands of arrange.ts, as the menu lists them. */
+const ARRANGE: Array<{ command: string; text: string; icon: string }> = [
+  { command: 'workbench.dockActivityBar', text: 'shell/arrange/dockBar', icon: EMOJIcon.layoutGroups },
+  { command: 'workbench.resetActivityBar', text: 'shell/arrange/resetBar', icon: '☰' },
+  { command: 'workbench.resetInterface', text: 'shell/arrange/resetAll', icon: '↺' },
 ];
 
 function visible(scena: Scena, surface: SurfaceName): boolean {
@@ -110,7 +118,37 @@ export function layoutMenu(scena: Scena): ListSpec {
       again(host);
     },
   }));
-  return { title: translate('shell/layout/title'), items: [...zones, ...views, ...modes] };
+  // What the gear's App group also offers, listed here with the shortcut each
+  // was given, so the layout menu names every way the window is chosen.
+  const chosen: PickerAction[] = [
+    {
+      title: translate('shell/manage/theme'),
+      icon: EMOJIcon.theme,
+      keys: THEME_KEYS,
+      group: translate('shell/layout/chosen'),
+      onSelect: (host) => host.pushList(themeList(scena)),
+    },
+    {
+      title: translate('shell/manage/language'),
+      icon: EMOJIcon.language,
+      keys: LANGUAGE_KEYS,
+      group: translate('shell/layout/chosen'),
+      onSelect: (host) => host.pushList(localeList()),
+    },
+  ];
+  // Putting the bar into docks, or either of them back as it started. The
+  // commands hold the work, so the menu only runs them.
+  const arrange: PickerAction[] = ARRANGE.map((one): PickerAction => ({
+    title: translate(one.text),
+    icon: one.icon,
+    group: translate('shell/arrange/group'),
+    onSelect: async (host) => {
+      // The interface's reset asks first and then loads the page, so the menu closes.
+      host.closeMenu();
+      await scena.commands.execute(one.command);
+    },
+  }));
+  return { title: translate('shell/layout/title'), items: [...zones, ...views, ...modes, ...chosen, ...arrange] };
 }
 
 /** The layout menu: a command in the palette (its title bar button is the shell's), and the modes' own shortcuts. */

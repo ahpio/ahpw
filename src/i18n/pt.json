@@ -96,9 +96,18 @@
       "stack": "Empilhado",
       "single": "Único"
     },
+    "arrange": {
+      "dockBar": "Acoplar a barra de atividades",
+      "resetBar": "Redefinir a barra de atividades",
+      "resetAll": "Redefinir a interface",
+      "resetAllTitle": "Redefinir a interface?",
+      "resetAllBody": "O layout, as abas, os acoples e a barra de atividades voltam ao começo, e a página carrega de novo. O que você usou para entrar e o que fixou continuam.",
+      "group": "Organizar"
+    },
     "layout": {
       "title": "Personalizar layout",
       "view": "Layout principal",
+      "chosen": "Tema e idioma",
       "modes": {
         "title": "Modos",
         "default": "Padrão",

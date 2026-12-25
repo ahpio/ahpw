@@ -96,9 +96,18 @@
       "stack": "Apilado",
       "single": "Único"
     },
+    "arrange": {
+      "dockBar": "Acoplar la barra de actividad",
+      "resetBar": "Restablecer la barra de actividad",
+      "resetAll": "Restablecer la interfaz",
+      "resetAllTitle": "¿Restablecer la interfaz?",
+      "resetAllBody": "El diseño, las pestañas, los acoples y la barra de actividad vuelven a como empezaron, y la página se carga de nuevo. Tu sesión y lo que fijaste se mantienen.",
+      "group": "Organizar"
+    },
     "layout": {
       "title": "Personalizar diseño",
       "view": "Diseño principal",
+      "chosen": "Tema e idioma",
       "modes": {
         "title": "Modos",
         "default": "Predeterminado",

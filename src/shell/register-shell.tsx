@@ -56,6 +56,7 @@ import { copyFromWindows } from '../ui/control/CopyButton.js';
 import { registerShellCommands } from './commands.js';
 import { registerBarCommands } from './bars.js';
 import { registerLayoutMenu } from './layout-menu.js';
+import { registerArrange } from './arrange.js';
 import { MANAGE_SLOT, registerManage } from './manage.js';
 import type { BindingPath } from '@softov/scena/types';
 import { THEME_ID_KEY, THEME_MODE_KEY } from '../lib/theme-keys.js';
@@ -137,6 +138,7 @@ export function registerShell(scena: Scena): Disposable {
     registerShellCommands(scena),
     registerBarCommands(scena),
     registerLayoutMenu(scena),
+    registerArrange(scena),
     registerManage(scena, embedded !== undefined),
     attachKeys(scena),
     // A copy made in a tab dragged out into its own window goes through that window.
