@@ -4,7 +4,6 @@
 }
 
 .web-file__people,
-.web-file__state,
 .web-file__mode {
   flex: none;
 }
@@ -41,10 +40,6 @@
   color: var(--oo-color-primary);
 }
 
-.web-file__state {
-  color: var(--oo-color-muted);
-}
-
 .web-file__mode {
   display: inline-flex;
   border: 1px solid var(--oo-color-border);
@@ -55,12 +50,6 @@
 /* The header's items sit on its middle, the copy button with them, though the path may wrap. */
 .web-file__head > * {
   align-self: center;
-}
-
-.web-file__state {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
 }
 
 /* The people on the file, each a round button over the last one's edge. */

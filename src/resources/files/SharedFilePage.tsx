@@ -151,6 +151,8 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
 
   const shared = doc.current;
   const unsent = shared?.unsent === true && mode === 'manual';
+  /** Whether the host is writing what live save sent it, which the live icon says. */
+  const writing = mode === 'live' && shared?.saving === true;
   useCloseGuard(() => (unsent ? t('files/unsaved') : null));
   useEffect(() => { onDirty?.(unsent); }, [unsent, onDirty]);
 
@@ -362,24 +364,32 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
         })}
       </span>
       {locked ? (
-        <>
-          <Button variant="filled" shape="icon" title={t('files/shared/edit')} ariaLabel={t('files/shared/edit')} onClick={() => setLocked(false)}>{EMOJIcon.edit}</Button>
-        </>
+        <Button variant="tool" shape="icon" tone="blue" title={t('files/shared/edit')} ariaLabel={t('files/shared/edit')} onClick={() => setLocked(false)}>{EMOJIcon.edit}</Button>
       ) : (
         <>
           <Button variant="subtle" shape="icon" disabled={unsent} title={unsent ? t('files/shared/saveFirst') : t('files/shared/stopEditing')} ariaLabel={t('files/shared/stopEditing')} onClick={() => setLocked(true)}>{EMOJIcon.lock}</Button>
-          {mode === 'live' ? (
-            <span className="web-file__state" data-busy={shared?.saving === true ? 'true' : 'false'} title={shared?.saving === true ? t('files/shared/saving') : t('files/shared/saved')}>
-              {shared?.saving === true ? '◌' : EMOJIcon.check}
-            </span>
-          ) : null}
+          {/*
+            The two save modes, and the state of the one in use: live shows the
+            circle while the host writes, manual shows the disk while there are
+            edits to send, and a click on it saves them. So there is no save
+            button and no state beside the pair.
+          */}
           <span className="web-file__mode" role="group" aria-label={t('host/settings/ui/fileSaveMode/title')}>
-            <Button variant="subtle" shape="icon" pressed={mode === 'live'} title={t('files/shared/liveSave')} ariaLabel={t('files/shared/liveSave')} onClick={() => setMode('live')}>{EMOJIcon.liveSave}</Button>
-            <Button variant="subtle" shape="icon" pressed={mode === 'manual'} title={t('files/shared/manualSave')} ariaLabel={t('files/shared/manualSave')} onClick={() => setMode('manual')}>{EMOJIcon.manualSave}</Button>
+            <Button
+              variant="subtle" shape="icon" pressed={mode === 'live'}
+              title={writing ? t('files/shared/saving') : t('files/shared/liveSave')} ariaLabel={t('files/shared/liveSave')}
+              onClick={() => setMode('live')}
+            >
+              {writing ? EMOJIcon.pending : EMOJIcon.liveSave}
+            </Button>
+            <Button
+              variant="subtle" shape="icon" pressed={mode === 'manual'} {...(unsent ? { tone: 'blue' as const } : {})}
+              title={unsent ? t('files/shared/saveNow') : t('files/shared/manualSave')} ariaLabel={unsent ? t('files/shared/saveNow') : t('files/shared/manualSave')}
+              onClick={() => (mode === 'manual' ? shared?.save() : setMode('manual'))}
+            >
+              {unsent ? EMOJIcon.save : EMOJIcon.manualSave}
+            </Button>
           </span>
-          {mode === 'manual' ? (
-            <Button variant="filled" shape="icon" disabled={!unsent} title={t('files/shared/saveNow')} ariaLabel={t('files/shared/saveNow')} onClick={() => shared?.save()}>{EMOJIcon.save}</Button>
-          ) : null}
         </>
       )}
       {preview === undefined ? null : (

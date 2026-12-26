@@ -85,6 +85,15 @@ button.oo-btn[data-variant='tool'][data-tone='red'] {
   --button-background-active: none;
 }
 
+/* ahpw extension: a blue tool, such as the edit a file's header opens with: blue border and label, no fill, also on hover. */
+button.oo-btn[data-variant='tool'][data-tone='blue'] {
+  --button-color: var(--oo-color-blue);
+  --button-color-hover: var(--oo-color-blue);
+  --button-border: var(--oo-color-blue);
+  --button-background-hover: none;
+  --button-background-active: none;
+}
+
 /* ahpw extension: filled with the primary colour, for the main action of a control, such as send. */
 button.oo-btn[data-variant='filled'] {
   --button-border-width: 0;
