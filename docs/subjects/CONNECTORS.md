@@ -44,7 +44,7 @@ The models the connector serves, as the host last read them from the provider. E
 
 ### Settings
 
-The same form as a new connector, with the adapter and id fixed. **Save** sends your changes, **Reset** goes back to what the host holds. A secret the host already holds reads "Saved. Type a new value to replace it."
+The same form as a new connector, with the adapter and id fixed. **Save** sends your changes, **Reset** goes back to what the host holds. A secret the host already holds is tagged **Saved** and reads "•••••••• saved in vault"; one it does not hold is tagged **Not set**. Type a new value to replace a saved secret, and leave it empty to keep it. The json and yaml views show a saved secret as the name the host keeps it under, such as `token: { $secret: connector/<id>/token }`, never its value. Leave that line as it is to keep the secret, or write a new value in its place. Take the line out and the host forgets the secret on save. A line that names another secret of the vault is refused, since a connector may only hold its own.
 
 ## Make one
 

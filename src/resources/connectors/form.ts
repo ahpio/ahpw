@@ -1,13 +1,24 @@
 /**
  * What the connector form draws and sends. The top is ahpw's own: the
  * adapter, the id, the title and the owner. Below it, the adapter's own
- * schema, as the host lists it. scena's `SchemaForm` knows no `secret`, so
- * a secret field is drawn as a password, empty: the host never lists a secret
- * back, and an empty one sent as `""` keeps what it stores.
+ * schema, as the host lists it.
+ *
+ * The host never lists a secret back: it lists `{ "$secret": "<name>" }`, the
+ * vault name, in its place. The form holds that reference as it came, so the
+ * json and yaml views show it, and the fields view draws the field as saved.
+ * On a put, by the host's own rule:
+ *
+ * - the field's own reference, left as it is, goes as `""`, which keeps the
+ *   secret; the host refuses a put that names a reference;
+ * - `""` keeps the secret too;
+ * - text is a new secret, which replaces the saved one;
+ * - a field left out, or `null`, drops the secret from the record and the vault;
+ * - a reference to any other secret is refused here, before the put, since a
+ *   client may not point a field at another vault secret.
  */
 
 import type { EnumOption, JsonSchemaObject } from '../../ui/index.js';
-import { isSecret, isSecretRef, type AdapterRow, type Capability, type ConnectorOwner, type SignInRow } from '../../bridges/connectors.js';
+import { isSecret, isSecretRef, sameSecretRef, type AdapterRow, type Capability, type ConnectorOwner, type SignInRow } from '../../bridges/connectors.js';
 import { EVERY, grantParts } from '../../bridges/grants.js';
 import { membershipParts } from '../users/memberships.js';
 
@@ -246,12 +257,23 @@ export function signedInOf(config: Bag, signIn: SignInRow): { account?: string }
 }
 
 /**
- * An adapter's schema as the form draws it: each secret a password, and, where the
- * connector holds one, a description that says it is kept. The hidden fields are
- * left out, and are not required. The schema's own description is left out too,
- * since the section's heading names the form.
+ * The `format` a secret field is drawn with, which `SecretInput` draws: a
+ * password, and whether the vault holds one. Without that renderer scena
+ * would draw it as plain text, so a form that uses `adapterSchema` passes it.
  */
-export function adapterSchema(schema: Bag, held: Bag, keptWord: string, hidden: string[] = []): JsonSchemaObject {
+export const SECRET_FORMAT = 'secret';
+
+/** The key a drawn secret field names the reference it holds under, when the connector holds one. */
+export const SECRET_HELD = 'x-secretHeld';
+
+/**
+ * An adapter's schema as the form draws it: each secret in `SECRET_FORMAT`,
+ * with its own description, and, where the connector holds one, the reference
+ * it holds under `SECRET_HELD`. The hidden fields are left out, and are not
+ * required. The schema's own description is left out too, since the
+ * section's heading names the form.
+ */
+export function adapterSchema(schema: Bag, held: Bag, hidden: string[] = []): JsonSchemaObject {
   const secrets = secretFields(schema);
   const top: Bag = { ...schema };
   delete top.description;
@@ -259,26 +281,43 @@ export function adapterSchema(schema: Bag, held: Bag, keptWord: string, hidden: 
   const properties = { ...bagOf(schema.properties) };
   for (const name of secrets) {
     const field = bagOf(properties[name]);
-    properties[name] = { ...field, format: 'password', ...(isSecretRef(held[name]) ? { description: keptWord } : {}) };
+    const kept = held[name];
+    properties[name] = { ...field, format: SECRET_FORMAT, ...(isSecretRef(kept) ? { [SECRET_HELD]: kept.$secret } : {}) };
   }
   for (const name of hidden) delete properties[name];
   const required = Array.isArray(schema.required) ? schema.required.filter((name) => !hidden.includes(name as string)) : undefined;
   return { ...top, properties, ...(required === undefined ? {} : { required }) } as JsonSchemaObject;
 }
 
-/** A held config as the form shows it: each kept secret empty, since the host never lists its value. */
-export function configForForm(config: Bag): Bag {
-  return Object.fromEntries(Object.entries(config).map(([field, value]) => [field, isSecretRef(value) ? '' : value]));
+/**
+ * The secret fields whose value is a reference other than the one `held`
+ * keeps there, with the name each one names. A put is not sent while there
+ * is one: a client may not point a field at another vault secret.
+ */
+export function foreignSecrets(config: Bag, held: Bag, schema: Bag): { field: string; name: string }[] {
+  return secretFields(schema).flatMap((field) => {
+    const value = config[field];
+    return isSecretRef(value) && !sameSecretRef(value, held[field]) ? [{ field, name: value.$secret }] : [];
+  });
 }
 
 /**
- * The config a put sends. A secret left empty goes as `""`, which keeps the
- * one the host stores; left out, the host would drop it.
+ * The config a put sends, from the form's value and the config `held` as the
+ * host listed it. A secret that still holds its own reference goes as `""`,
+ * which keeps it. A held secret left out goes out, and the host drops it. A
+ * secret nothing holds goes as `""` when it is left out, which the host
+ * treats as unset. Text goes as it is. Check `foreignSecrets` first: a
+ * reference to another secret goes as it is, and the host refuses it.
  */
-export function configForPut(config: Bag, schema: Bag): Bag {
+export function configForPut(config: Bag, schema: Bag, held: Bag = {}): Bag {
   const out: Bag = { ...config };
   for (const name of secretFields(schema)) {
-    if (out[name] === undefined || out[name] === null) out[name] = '';
+    const value = out[name];
+    if (sameSecretRef(value, held[name])) out[name] = '';
+    else if (value === undefined || value === null) {
+      if (isSecretRef(held[name])) delete out[name];
+      else out[name] = '';
+    }
   }
   return out;
 }
@@ -287,8 +326,8 @@ export function configForPut(config: Bag, schema: Bag): Bag {
  * The config a sign-in sends: a put's, without the field the sign-in fills,
  * since the host fills it from the provider.
  */
-export function configForSignIn(config: Bag, schema: Bag, field: string): Bag {
-  const out = configForPut(config, schema);
+export function configForSignIn(config: Bag, schema: Bag, field: string, held: Bag = {}): Bag {
+  const out = configForPut(config, schema, held);
   delete out[field];
   return out;
 }

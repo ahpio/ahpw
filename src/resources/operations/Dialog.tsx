@@ -3,7 +3,8 @@ import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Button, Column, Modal, Note, Row, SchemaForm } from '../../ui/index.js';
 import { askFirst, invokeOperation, labelOf, startingInput } from '../../bridges/operations.js';
 import { hostSaid } from '../../bridges/said.js';
-import { adapterSchema, configForForm, configForPut } from '../connectors/form.js';
+import { adapterSchema, configForPut, foreignSecrets } from '../connectors/form.js';
+import { SECRET_RENDERERS } from '../connectors/SecretInput.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
 import { SETTINGS_VIEWS } from '../editor/yamlView.js';
 import { OPERATION_DIALOG, openMade, refusedTitle, type OpenDialog } from './run.js';
@@ -23,19 +24,22 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
   const { t } = useI18n();
   const input = open.operation.input ?? {};
   const held = heldFor(input, open.held ?? {});
-  const schema = adapterSchema(input, held, t('operations/kept'));
-  const [value, setValue] = useState<Bag>(() => startingInput(input, configForForm(held)));
+  const schema = adapterSchema(input, held);
+  // A kept secret stays its `{ $secret }` reference, which the fields view draws as saved.
+  const [value, setValue] = useState<Bag>(() => startingInput(input, held));
   const [jsonValid, setJsonValid] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const label = labelOf(open.operation);
+  // A secret field that names another vault secret: the form does not send it.
+  const foreign = foreignSecrets(value, held, input);
 
   const send = async (): Promise<void> => {
     if (!(await askFirst(open.operation))) return;
     setBusy(true);
     setFailure(null);
     try {
-      const answer = await invokeOperation(open.host, open.channel, open.operation, open.target, configForPut(value, input));
+      const answer = await invokeOperation(open.host, open.channel, open.operation, open.target, configForPut(value, input, held));
       onClose();
       openMade(scena, open, answer);
     } catch (error) {
@@ -49,11 +53,12 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
     <Modal open maximizable width={576} title={label} onClose={onClose}>
       <Column gap="var(--oo-spacing-sm)" align="stretch">
         {open.operation.description === undefined ? null : <Note>{open.operation.description}</Note>}
-        <SchemaForm schema={schema} value={value} onChange={setValue} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} />
+        <SchemaForm schema={schema} formatRenderers={SECRET_RENDERERS} value={value} onChange={setValue} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} />
+        {foreign.length === 0 ? null : <Alert tone="danger" title={t('connectors/form/secret/foreignTitle')} message={foreign.map((one) => t('connectors/form/secret/foreign', { field: one.field, name: one.name })).join(' ')} />}
         {failure === null ? null : <Alert tone="danger" title={refusedTitle(open.operation)} message={failure} />}
         <Row justify="end" gap="var(--oo-spacing-sm)">
           <Button label={t('operations/cancel')} variant="ghost" onClick={onClose} />
-          <Button label={label} variant="primary" disabled={busy || !jsonValid} {...(jsonValid ? {} : { title: t('host/settings/fixJson') })} onClick={() => void send()} />
+          <Button label={label} variant="primary" disabled={busy || !jsonValid || foreign.length > 0} {...(jsonValid ? {} : { title: t('host/settings/fixJson') })} onClick={() => void send()} />
         </Row>
       </Column>
     </Modal>

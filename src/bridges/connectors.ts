@@ -158,6 +158,15 @@ export function isSecretRef(value: unknown): value is { $secret: string } {
   return typeof value === 'object' && value !== null && typeof (value as { $secret?: unknown }).$secret === 'string';
 }
 
+/**
+ * Whether `sent` is the very reference `held` keeps: the same `{ "$secret" }`
+ * name. A form that shows a kept secret by its reference sends that one back
+ * as `""`, since a put that names a record's own secret is refused.
+ */
+export function sameSecretRef(sent: unknown, held: unknown): boolean {
+  return isSecretRef(sent) && isSecretRef(held) && sent.$secret === held.$secret;
+}
+
 /** What a put sends: the whole connector, every secret as its value or `""` to keep it. */
 export interface ConnectorWanted {
   id: string;

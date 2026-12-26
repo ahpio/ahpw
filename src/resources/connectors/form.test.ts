@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AdapterRow } from '../../bridges/connectors.js';
 import type { ListedUser } from '../../bridges/people.js';
-import { adapterGroups, adapterSchema, capabilityGroups, configForForm, configForPut, configForSignIn, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, tagsForPut, topSchema } from './form.js';
+import { adapterGroups, adapterSchema, capabilityGroups, configForPut, configForSignIn, foreignSecrets, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, SECRET_FORMAT, SECRET_HELD, tagsForPut, topSchema } from './form.js';
+import { yamlOf, yamlProblem } from '../editor/yamlView.js';
 
 const SCHEMA = { type: 'object', properties: { bot: { type: 'string' }, secret: { type: 'string', writeOnly: true } }, required: ['secret'] };
 const WEBHOOK: AdapterRow = { name: 'webhook', title: 'Webhook', description: 'Calls in.', schema: SCHEMA, capabilities: [], plugin: 'webhook' };
@@ -152,22 +153,67 @@ describe('holds', () => {
 });
 
 describe('secrets', () => {
-  it('finds writeOnly fields and draws them as passwords, saying a held one is kept', () => {
+  const OWN = { $secret: 'host:connector/hook/secret' };
+
+  it('finds writeOnly fields and draws them in the secret format, naming the reference a held one keeps', () => {
     expect(secretFields(SCHEMA)).toEqual(['secret']);
-    const drawn = adapterSchema(SCHEMA, { secret: { $secret: 'x' } }, 'Kept.');
-    expect(drawn.properties?.secret).toMatchObject({ format: 'password', description: 'Kept.' });
-    expect(adapterSchema(SCHEMA, {}, 'Kept.').properties?.secret?.description).toBeUndefined();
+    const drawn = adapterSchema(SCHEMA, { secret: OWN });
+    expect(drawn.properties?.secret).toMatchObject({ format: SECRET_FORMAT, [SECRET_HELD]: 'host:connector/hook/secret' });
+    expect(adapterSchema(SCHEMA, {}).properties?.secret).toEqual({ type: 'string', writeOnly: true, format: SECRET_FORMAT });
+  });
+
+  it('keeps a secret field\'s own description', () => {
+    const schema = { type: 'object', properties: { token: { type: 'string', secret: true, description: 'From the bot\'s settings.' } } };
+    expect(adapterSchema(schema, { token: OWN }).properties?.token?.description).toBe('From the bot\'s settings.');
   });
 
   it('leaves out the schema\'s own description, which the heading replaces', () => {
-    expect(adapterSchema({ ...SCHEMA, description: 'Calls in.' }, {}, 'Kept.').description).toBeUndefined();
-    expect(adapterSchema({ type: 'object', description: 'Calls in.', properties: { bot: { type: 'string' } } }, {}, 'Kept.')).toEqual({ type: 'object', properties: { bot: { type: 'string' } } });
+    expect(adapterSchema({ ...SCHEMA, description: 'Calls in.' }, {}).description).toBeUndefined();
+    expect(adapterSchema({ type: 'object', description: 'Calls in.', properties: { bot: { type: 'string' } } }, {})).toEqual({ type: 'object', properties: { bot: { type: 'string' } } });
   });
 
-  it('shows a held secret empty, and sends one left empty as ""', () => {
-    expect(configForForm({ bot: 'bot://a', secret: { $secret: 'x' } })).toEqual({ bot: 'bot://a', secret: '' });
-    expect(configForPut({ bot: 'bot://a' }, SCHEMA)).toEqual({ bot: 'bot://a', secret: '' });
+  it('round-trips a held reference through the yaml and json views', () => {
+    const held = { bot: 'bot://a', secret: OWN };
+    const yaml = yamlOf(held);
+    expect(yaml).toContain('$secret: host:connector/hook/secret');
+    const fromYaml = yamlProblem(yaml).parsed!;
+    expect(fromYaml).toEqual(held);
+    const fromJson = JSON.parse(JSON.stringify(held, null, 2)) as Record<string, unknown>;
+    expect(configForPut(fromYaml, SCHEMA, held)).toEqual({ bot: 'bot://a', secret: '' });
+    expect(configForPut(fromJson, SCHEMA, held)).toEqual({ bot: 'bot://a', secret: '' });
+  });
+
+  it('sends an unchanged reference and an empty field as "", which keeps the secret', () => {
+    expect(configForPut({ bot: 'bot://a', secret: OWN }, SCHEMA, { secret: OWN })).toEqual({ bot: 'bot://a', secret: '' });
+    expect(configForPut({ secret: '' }, SCHEMA, { secret: OWN })).toEqual({ secret: '' });
+  });
+
+  it('sends typed text as the new secret', () => {
+    expect(configForPut({ secret: 'new' }, SCHEMA, { secret: OWN })).toEqual({ secret: 'new' });
     expect(configForPut({ secret: 'new' }, SCHEMA)).toEqual({ secret: 'new' });
+  });
+
+  it('leaves out a held secret taken out of the form, so the host drops it', () => {
+    expect(configForPut({ bot: 'bot://a' }, SCHEMA, { secret: OWN })).toEqual({ bot: 'bot://a' });
+    expect(configForPut({ secret: null }, SCHEMA, { secret: OWN })).toEqual({});
+  });
+
+  it('sends a secret nothing holds as "" when it is left out', () => {
+    expect(configForPut({ bot: 'bot://a' }, SCHEMA)).toEqual({ bot: 'bot://a', secret: '' });
+  });
+
+  it('finds a reference to another vault secret, which the form does not send', () => {
+    const other = { $secret: 'host:connector/other/secret' };
+    expect(foreignSecrets({ secret: other }, { secret: OWN }, SCHEMA)).toEqual([{ field: 'secret', name: 'host:connector/other/secret' }]);
+    expect(foreignSecrets({ secret: other }, {}, SCHEMA)).toEqual([{ field: 'secret', name: 'host:connector/other/secret' }]);
+    expect(foreignSecrets({ secret: OWN }, { secret: OWN }, SCHEMA)).toEqual([]);
+    expect(foreignSecrets({ secret: 'new' }, { secret: OWN }, SCHEMA)).toEqual([]);
+  });
+
+  it('sends a sign-in\'s held secrets as "" too, without the field it fills', () => {
+    const schema = { type: 'object', properties: { token: { type: 'string', secret: true }, refresh: { type: 'string', secret: true } } };
+    const held = { token: { $secret: 'host:connector/t/token' }, refresh: { $secret: 'host:connector/t/refresh' } };
+    expect(configForSignIn(held, schema, 'token', held)).toEqual({ refresh: '' });
   });
 });
 
@@ -199,7 +245,7 @@ describe('the fields a sign-in fills', () => {
   });
 
   it('are left out of the drawn schema and its required list', () => {
-    const drawn = adapterSchema(DEVICE, {}, 'Kept', ['token', 'refresh', 'account']) as { properties: Record<string, unknown>; required: string[] };
+    const drawn = adapterSchema(DEVICE, {}, ['token', 'refresh', 'account']) as { properties: Record<string, unknown>; required: string[] };
     expect(Object.keys(drawn.properties)).toEqual(['region']);
     expect(drawn.required).toEqual(['region']);
   });

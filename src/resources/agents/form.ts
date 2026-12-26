@@ -9,7 +9,7 @@
 
 import type { EnumOption, JsonSchemaObject } from '../../ui/index.js';
 import type { EngineRow, AgentOwner, AgentRow, AgentWanted } from '../../bridges/agents.js';
-import { isSecret, isSecretRef } from '../../bridges/connectors.js';
+import { isSecret, isSecretRef, sameSecretRef } from '../../bridges/connectors.js';
 import type { Icon } from '../../bridges/icons.js';
 import { configForPut, tagsField, tagsForPut } from '../connectors/form.js';
 
@@ -183,7 +183,7 @@ function keepSecrets(form: Bag, held: Bag, schema: Bag): Bag {
     if (isSecretRef(value)) {
       if (sent === undefined || sent === null) {
         if (name in declared) out[name] = '';
-      } else if (isSecretRef(sent) && sent.$secret === value.$secret) {
+      } else if (sameSecretRef(sent, value)) {
         out[name] = '';
       }
     } else if (Array.isArray(value)) {
@@ -206,7 +206,7 @@ function keepSecrets(form: Bag, held: Bag, schema: Bag): Bag {
 function keepInList(sent: unknown[], held: unknown[], items: Bag): unknown[] {
   return sent.map((one, at) => {
     const was = held[at];
-    if (isSecretRef(was)) return isSecretRef(one) && one.$secret === was.$secret ? '' : one;
+    if (isSecretRef(was)) return sameSecretRef(one, was) ? '' : one;
     if (Array.isArray(was)) return Array.isArray(one) ? keepInList(one, was, bagOf(items.items)) : one;
     if (typeof was === 'object' && was !== null && typeof one === 'object' && one !== null && !Array.isArray(one)) return keepSecrets(one as Bag, was as Bag, items);
     return one;

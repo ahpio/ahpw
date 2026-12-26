@@ -3695,7 +3695,16 @@
       "noAdapters": "Este host no te muestra ningún adaptador. Para crear un conector se necesita el permiso connector:list.",
       "noPut": "Para crear un conector se necesita el permiso connector:put, que no tienes.",
       "settings": "Configuración",
-      "secretKept": "Guardado. Escribe un valor nuevo para reemplazarlo."
+      "secretKept": "Guardado. Escribe un valor nuevo para reemplazarlo.",
+      "secret": {
+        "saved": "Guardado",
+        "savedHint": "El almacén guarda este secreto. Escribe un valor nuevo para reemplazarlo, o déjalo vacío para conservarlo.",
+        "placeholder": "•••••••• guardado en el almacén",
+        "unset": "Sin definir",
+        "other": "Otro secreto: {name}",
+        "foreignTitle": "Un secreto apunta a otro secreto del almacén",
+        "foreign": "{field} apunta al secreto {name} del almacén, que no es el suyo. Deja su propia referencia, escribe un valor nuevo o déjalo vacío."
+      }
     },
     "signIn": {
       "orType": "Inicia sesión, o escribe la clave arriba.",
