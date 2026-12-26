@@ -2,12 +2,13 @@
 title: A session's subagents are a view of their own
 status: implemented
 implemented: 2026-12-26
-pr: 238
+pr: 238, 240
 ---
 
 # What was built
 
-Tasks 01, 02 and 03: the Subagents tab, the menu that opens it, and the count on a session's card.
+Tasks 01, 02 and 03 in PR 238: the Subagents tab, the menu that opens it, and the count on a session's card.
+Task 04 in PR 240: a subagent read beside its parent.
 
 | File | What it holds |
 | --- | --- |
@@ -17,6 +18,9 @@ Tasks 01, 02 and 03: the Subagents tab, the menu that opens it, and the count on
 | `src/resources/sessions/status.ts` | `ACTIVITY_COLOR`, the named colour of each tone a menu row takes |
 | `src/resources/sessions/SessionHeader.tsx` | The menu's first item, and a dot a row in its state's colour |
 | `src/resources/sessions/Card.tsx` | The subagents fact, after the changes |
+| `src/resources/sessions/focus.ts` | `sessionKey` with a chat, and `chatOfKey`, the chat a page was opened for |
+| `src/resources/sessions/index.ts` | `ahp.openSession` with `detach` and `title` |
+| `src/resources/sessions/Page.tsx` | A page opened for one chat reads it from its mount and keeps its pick |
 
 # What changed from the plan
 
@@ -27,8 +31,14 @@ Tasks 01, 02 and 03: the Subagents tab, the menu that opens it, and the count on
 - The card's count is tested in `subagents.test.ts`, not in a `card.test.ts` of its own, since it is a function of the catalogue alone.
 - `sessions/header/subagentRunning` is gone from the three locales: the dot says what the word did.
 
+- A detached page keys itself `session~<chat>:<host>:<resource>`, the chat escaped, so the key still reads as a host and a resource.
+- The detached page's pick is its own state, not the store, so the session's own page keeps the chat it was reading.
+- The row's second button, not a menu item, detaches the subagent, as task 04 proposed; two buttons cost one click, a menu two.
+- A detached page opens chats rather than swapping them, which Softov asked for on seeing it.
+- Its back arrow opens the session's own page, and a subagent picked on it opens a page of its own.
+- The menu keeps the word of a state beside the dot; the dot alone did not say enough.
+
 # What is still open
 
-- Task 04, a subagent beside its parent, is still `todo`; it keys a session page by its chat.
 - An opened row does not nest its subagent's own subagents yet.
 - The view does not search, since a session's subagents are few; the other four views do.
