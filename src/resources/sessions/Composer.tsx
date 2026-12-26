@@ -556,6 +556,9 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
         ring={ringOf(summary.status)}
 
         zone={drop.props}
+        aside={readout?.fraction === undefined ? undefined : (
+          <ContextRing fraction={readout.fraction} text={readout.text} {...(opensUsage ? { onOpen: onUsage } : {})} />
+        )}
         top={(
           <>
             <Attached
@@ -583,11 +586,9 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
               <Pill {...modelLabels(modelName ?? t('sessions/values/default'))} title={t('sessions/composer/modelHint')} menu onClick={() => openCommand('ahp.composer.model')} />
             )}
             {pills.filter((option) => footerSide(option) === 'right').map(settingPill)}
-            {readout?.fraction !== undefined ? (
-              <ContextRing fraction={readout.fraction} text={readout.text} {...(opensUsage ? { onOpen: onUsage } : {})} />
-            ) : opensUsage ? (
+            {readout?.fraction !== undefined || readout === null ? null : opensUsage ? (
               <Pill label={t('sessions/usage/title')} title={t('sessions/usage/open')} menu onClick={onUsage} />
-            ) : readout === null ? null : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
+            ) : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
           </>
         )}
         end={(
