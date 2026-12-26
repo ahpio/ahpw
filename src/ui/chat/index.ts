@@ -8,6 +8,7 @@ export {
   type SupportedMediaKind,
 } from './ConversationComposer.js';
 export { EmojiPicker, QUICK_REACTIONS, QuickReactionBar } from './EmojiPicker.js';
+export { ToEnd, type ToEndProps } from './ToEnd.js';
 export {
   MessageBubble,
   type BubbleActionItem,

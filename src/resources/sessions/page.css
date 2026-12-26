@@ -6,24 +6,6 @@
   display: contents;
 }
 
-/* Holds no room between the scroll and the composer; its button floats over the end of the turns. */
-
-.web-chat__to-end {
-  position: relative;
-  flex: none;
-  height: 0;
-}
-
-/* Over the end of the turns, in the canvas's colour so the text under it does not show through. */
-
-.web-chat__to-end > .oo-btn {
-  position: absolute;
-  z-index: 2;
-  right: var(--oo-chat-gutter);
-  bottom: var(--oo-spacing-md);
-  background: var(--oo-color-canvas);
-}
-
 .web-turn {
   display: flex;
   flex-direction: column;

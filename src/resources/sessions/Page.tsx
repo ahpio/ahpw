@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { isBeside, useMountSurface } from './beside.js';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Button, ChatView, Note, Pill, RowButton, Spinner, Text } from '../../ui/index.js';
+import { Alert, Button, ChatView, Note, Pill, RowButton, Spinner, Text, ToEnd } from '../../ui/index.js';
 import {
   chatReducer,
   sessionReducer,
@@ -570,20 +570,14 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
       below={(
         <>
           {below && !infoOpen && active === null ? (
-            <div className="web-chat__to-end">
-              <Button
-                variant="tool"
-                shape="round"
-                size="md"
-                ariaLabel={t('sessions/chat/toEnd')}
-                title={t('sessions/chat/toEnd')}
-                onClick={() => {
-                  following.current = true;
-                  setBelow(false);
-                  end.current?.scrollIntoView({ block: 'end' });
-                }}
-              >{EMOJIcon.toEnd}</Button>
-            </div>
+            <ToEnd
+              label={t('sessions/chat/toEnd')}
+              onClick={() => {
+                following.current = true;
+                setBelow(false);
+                end.current?.scrollIntoView({ block: 'end' });
+              }}
+            />
           ) : null}
           {usageView.dialog}
         </>

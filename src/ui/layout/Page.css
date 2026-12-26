@@ -9,6 +9,13 @@
   overflow-y: auto;
   height: 100%;
   box-sizing: border-box;
+  /* The bar stays out of the way until the pointer is over the page, as a chat's turns do. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.oo-page:hover {
+  scrollbar-color: var(--oo-color-border) transparent;
 }
 
 /*

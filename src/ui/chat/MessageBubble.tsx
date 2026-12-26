@@ -1,4 +1,4 @@
-import { useState, type MouseEvent, type ReactElement } from 'react';
+import { useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import type { PickerAction } from '@softov/scena/types';
 import { ContextMenu } from '@softov/scena/ui';
 import { NameMark } from '../../shell/NameMark.js';
@@ -38,6 +38,8 @@ export interface MessageBubbleProps {
   direction: 'inbound' | 'outbound';
   authorName: string;
   showAuthor?: boolean;
+  /** The author's figure beside their name, such as a bot's; a letter mark is drawn without one. */
+  avatar?: ReactNode;
   text: string;
   timestamp: string;
   status?: string;
@@ -77,6 +79,7 @@ export function MessageBubble({
   direction,
   authorName,
   showAuthor = true,
+  avatar,
   text,
   timestamp,
   status,
@@ -97,6 +100,8 @@ export function MessageBubble({
   const openAt = (x: number, y: number): void => setMenu({ x, y, picker: false });
 
   const outbound = direction === 'outbound';
+  // The author's own figure where there is one; a letter mark stands for whoever wrote in.
+  const mark = avatar ?? (direction === 'inbound' ? <NameMark name={authorName} size={26} /> : null);
   const receipt = outbound ? receiptInfo(status) : null;
   const resolvedSrc = mediaUrl ?? media?.url;
 
@@ -134,8 +139,9 @@ export function MessageBubble({
     >
       {showAuthor ? (
         <div className="web-bubble-author">
-          {!outbound ? <NameMark name={authorName} size={26} /> : null}
+          {outbound ? null : mark}
           <span>{authorName}</span>
+          {outbound ? mark : null}
         </div>
       ) : null}
 
