@@ -101,6 +101,36 @@
   display: none;
 }
 
+/* The views a connector's plugin draws, each in its own box, before its capabilities. */
+.web-connector__views {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-md);
+}
+
+.web-connector__view {
+  border: 1px solid var(--oo-color-border);
+  border-radius: var(--oo-radius-md, 6px);
+  overflow: hidden;
+}
+
+.web-connector__view-head {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--oo-spacing-sm);
+  padding: var(--oo-spacing-sm) var(--oo-spacing-md);
+  border-bottom: 1px solid var(--oo-color-border);
+}
+
+.web-connector__view-head .web-connector__capability-text {
+  white-space: normal;
+}
+
+.web-connector__view-body {
+  padding: var(--oo-spacing-sm) var(--oo-spacing-md);
+}
+
 /* A receiving connector's URL, to copy into the sender. */
 .web-connector__url {
   display: flex;

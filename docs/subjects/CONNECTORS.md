@@ -36,6 +36,8 @@ The head shows the adapter's icon, the title and the state, with **Delete**. A c
 
 The adapter's description comes first. The facts list the **Id**, **State**, **Adapter**, **Owner**, and the **Plugin** that offers the adapter, which opens it in [Plugins](PLUGINS.md). Once the host has checked the connector, **Last check** says what it found and when, and **Last failure** shows the last call that failed.
 
+**Views** comes next, when the adapter declares a view or its plugin sends one, such as a webhook's recent activity. Each view is drawn in its own box under its title. A view the plugin has not sent yet says so. A connector with no view has no **Views**.
+
 **Capabilities** lists what the adapter declares, grouped as **Receives**, **Commands**, **Actions**, **Interfaces** and **Models**. Click one to open it: its description, the URL that outside calls go to with a **Copy** button (for one that receives), and the values it takes, with the required ones marked.
 
 ### Models

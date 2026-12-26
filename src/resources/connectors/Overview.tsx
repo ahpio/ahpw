@@ -14,6 +14,7 @@ import { done } from '../../shell/notify/index.js';
 import { PluginViewPanel } from '../plugins/PluginViewPanel.js';
 import { meOn, ownerWord } from './actions.js';
 import { inputsOf } from './inputs.js';
+import { viewRows, type ViewRow } from './view-rows.js';
 import './overview.css';
 
 /** The capability types ahpd names, in the order their groups show, with each one's icon. Another type is shown by its name, last. */
@@ -43,17 +44,16 @@ function iconOf(type: string): string {
 /**
  * One capability as a row: its type's icon, its title over its description,
  * and its name. Open, the description wraps, and below it come the URL its
- * calls go to, when it receives, the values it takes, and the view it draws.
- * A row with a view starts open.
+ * calls go to, when it receives, and the values it takes.
  */
-function CapabilityRow({ capability, url, view }: { capability: Capability; url: string | undefined; view?: ReactElement | undefined }): ReactElement {
+function CapabilityRow({ capability, url }: { capability: Capability; url: string | undefined }): ReactElement {
   const { t } = useI18n();
   const inputs = inputsOf(capability.input);
   const copy = (text: string): void => {
     void copyText(text).then((copied) => { if (copied) done(t('connectors/page/copied')); });
   };
   return (
-    <details className="web-connector__capability" open={view !== undefined}>
+    <details className="web-connector__capability">
       <summary>
         <span className="web-connector__capability-icon" aria-hidden="true">{iconOf(capability.type)}</span>
         <span className="web-connector__capability-head">
@@ -73,17 +73,43 @@ function CapabilityRow({ capability, url, view }: { capability: Capability; url:
       {inputs.length === 0 ? null : (
         <ParamList label={t('connectors/page/input')} params={inputs.map((input) => ({ name: input.name, type: input.type, required: input.required, description: input.description }))} requiredLabel={t('connectors/page/required')} />
       )}
-      {view}
     </details>
   );
 }
 
 /**
- * What a connector is: the problems the host found on it, the view its plugin
- * draws for it, its adapter and the
- * plugin that offers it, whose it is, its state, and what its adapter declares
- * it does. An adapter no plugin
- * registers now is named by its name. Capabilities are grouped by type.
+ * One of the connector's views: the title of the capability that declares it
+ * over its description, and the view its plugin draws. A surface no capability
+ * declares is named by its surface. A view the plugin has not sent says so.
+ */
+function ViewBlock({ host, plugin, id, row }: { host: string; plugin: string | undefined; id: string; row: ViewRow }): ReactElement {
+  const { t } = useI18n();
+  return (
+    <section className="web-connector__view" aria-label={row.title ?? row.surface}>
+      <div className="web-connector__view-head">
+        <span className="web-connector__capability-icon" aria-hidden="true">{EMOJIcon.interface}</span>
+        <span className="web-connector__capability-head">
+          <span className="web-connector__capability-title">{row.title ?? row.surface}</span>
+          {row.description === undefined || row.description === '' ? null : <span className="web-connector__capability-text">{row.description}</span>}
+        </span>
+        <code className="web-connector__capability-name">{row.surface}</code>
+      </div>
+      <div className="web-connector__view-body">
+        {row.view === undefined || plugin === undefined
+          ? <Note>{t('connectors/page/viewNotSent')}</Note>
+          : <PluginViewPanel host={host} plugin={plugin} at={row.surface === 'main' ? `connector:${id}` : `connector:${id}:${row.surface}`} view={row.view} />}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * What a connector is: the problems the host found on it, its adapter and the
+ * plugin that offers it, whose it is, its state, the views its plugin draws
+ * for it, and what its adapter declares it does. The views come before the
+ * capabilities, and a connector with no view has no views section. An
+ * adapter no plugin registers now is named by its name. Capabilities are
+ * grouped by type.
  */
 export function Overview({ host, row, adapter }: { host: string; row: ConnectorRow; adapter: AdapterRow | undefined }): ReactElement {
   const scena = useScena();
@@ -108,16 +134,21 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
   ];
   const capabilities = adapter?.capabilities ?? [];
   const root = httpRoot(host);
-  // The record's main view draws inside the capability that declares it.
-  const mainView = plugin === undefined || row.views?.main === undefined
-    ? undefined
-    : <PluginViewPanel host={host} plugin={plugin} at={`connector:${row.id}`} view={row.views.main} />;
+  const views = viewRows(capabilities, row.views);
 
   return (
     <Blocks>
       {adapter === undefined || adapter.description === '' ? null : <p>{adapter.description}</p>}
       <AlertList alerts={row.alerts ?? []} />
       <DetailList items={facts} columns={2} />
+      {views.length === 0 ? null : (
+        <>
+          <Text variant="h3" text={t('connectors/page/views', { count: views.length })} />
+          <div className="web-connector__views">
+            {views.map((one) => <ViewBlock key={one.surface} host={host} plugin={plugin} id={row.id} row={one} />)}
+          </div>
+        </>
+      )}
       <Text variant="h3" text={t('connectors/page/capabilities', { count: capabilities.length })} />
       {capabilities.length === 0 ? <Note>{t('connectors/page/noCapabilities')}</Note> : (
         byType(capabilities).map((group) => (
@@ -133,7 +164,6 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
                   key={`${one.type}:${one.name}`}
                   capability={one}
                   url={root === undefined ? undefined : receiveUrl(root, one, row.id)}
-                  view={one.type === 'view' && one.name === 'main' ? mainView : undefined}
                 />
               ))}
             </div>

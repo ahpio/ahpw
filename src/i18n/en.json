@@ -3734,6 +3734,8 @@
       "id": "ID",
       "capabilities": "Capabilities ({count})",
       "noCapabilities": "Its adapter doesn't declare any capabilities.",
+      "views": "Views ({count})",
+      "viewNotSent": "Its plugin hasn't sent this view.",
       "input": "Input",
       "required": "Required",
       "url": "URL",

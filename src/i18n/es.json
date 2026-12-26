@@ -3734,6 +3734,8 @@
       "id": "ID",
       "capabilities": "Capacidades ({count})",
       "noCapabilities": "Su adaptador no declara ninguna capacidad.",
+      "views": "Vistas ({count})",
+      "viewNotSent": "Su plugin no ha enviado esta vista.",
       "input": "Entrada",
       "required": "Obligatorio",
       "url": "URL",
