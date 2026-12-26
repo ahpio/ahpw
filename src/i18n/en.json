@@ -2032,7 +2032,8 @@
       "thenNone": "None"
     },
     "card": {
-      "branch": "Branch"
+      "branch": "Branch",
+      "subagentsRunning": "{running} of {total} running"
     },
     "explorer": {
       "title": "Sessions",
@@ -2277,7 +2278,6 @@
       "chatN": "Chat {n}",
       "subagentTag": "subagent",
       "subagentN": "Subagent {n}",
-      "subagentRunning": "running",
       "backToChat": "Back to the chat",
       "view": "Views and display options",
       "views": "Views",
@@ -2503,7 +2503,22 @@
           "workspace": "Turn off in this folder",
           "global": "Turn off everywhere"
         }
-      }
+      },
+      "subagents": "Subagents",
+      "noSubagents": "This session has no subagents."
+    },
+    "subagents": {
+      "doing": "Doing",
+      "since": "Running for",
+      "turns": "Turns",
+      "working": "Working",
+      "tokens": "Tokens",
+      "open": "Show this subagent",
+      "fold": "Hide what it is doing",
+      "unfold": "Show what it is doing",
+      "reading": "Reading what it is doing…",
+      "noChat": "Its chat is no longer there.",
+      "activity": "Open agent activity"
     },
     "agentTools": {
       "modes": {

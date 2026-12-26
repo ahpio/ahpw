@@ -3,7 +3,7 @@
  */
 
 import type { ActiveTurn, BackgroundWork, ChatSummary, TerminalInfo, ToolCallState, Turn } from '@microsoft/agent-host-protocol';
-import { activityOf } from './status.js';
+import { activityOf, type Activity } from './status.js';
 import { outcomeOf } from './tool.js';
 
 /** The terminals a session holds by its claim; the ones only in its folder are found by their directory. */
@@ -11,14 +11,34 @@ export function claimedTerminals(terminals: readonly TerminalInfo[], session: st
   return terminals.filter((info) => String(info.claim.kind) === 'session' && (info.claim as { session?: string }).session === session).map((info) => info.resource);
 }
 
+/**
+ * What reading a catalogue of chats needs of one. `SessionSummary.chats` and
+ * `SessionState.chats` carry different shapes of the same catalogue, so this
+ * takes what both have; a host that sends no status leaves it unknown, which
+ * reads as idle.
+ */
+export interface CatalogChat {
+  resource: string;
+  title: string;
+  origin?: { kind?: unknown } | undefined;
+  interactivity?: unknown;
+  status?: number | undefined;
+}
+
 /** The session's chats a tool call spawned, as their origin says, less the ones the host keeps hidden. */
-export function subagentChats(chats: readonly ChatSummary[]): ChatSummary[] {
+export function subagentChats<T extends CatalogChat>(chats: readonly T[]): T[] {
   return chats.filter((one) => String(one.origin?.kind) === 'tool' && String(one.interactivity ?? 'full') !== 'hidden');
 }
 
+/** How many subagents a catalogue holds, and how many of those are still at work; a session's row counts them from its summary alone. */
+export function subagentCount(chats: readonly CatalogChat[] | undefined): { total: number; running: number } {
+  const spawned = subagentChats(chats ?? []);
+  return { total: spawned.length, running: spawned.filter(chatRunning).length };
+}
+
 /** Whether a chat is still at work: running, or waiting for an answer. */
-export function chatRunning(chat: ChatSummary): boolean {
-  const activity = activityOf(chat.status);
+export function chatRunning(chat: CatalogChat): boolean {
+  const activity = activityOf(chat.status ?? 0);
   return activity === 'running' || activity === 'input';
 }
 
@@ -35,12 +55,17 @@ export function linkOf(call: ToolCallState): string | undefined {
   return typeof meta === 'string' && meta !== '' ? meta : undefined;
 }
 
-/** One subagent: the chat its work is in, what it is called, and whether it still runs. */
+/** One subagent: the chat its work is in, what it is called, the state that chat is in, and whether it still runs. */
 export interface Subagent {
   chat: string;
   title: string;
+  /** The state of its chat, as the sessions list reads a status; a subagent only a call names is read from the call. */
+  state: Activity;
   running: boolean;
 }
+
+/** A chat at rest that a call or a background row says is at work still reads as running. */
+const lift = (state: Activity, running: boolean): Activity => (running && state === 'idle' ? 'running' : state);
 
 const RUNNING = ['preparing', 'running', 'approval', 'sign-in', 'review'];
 
@@ -65,18 +90,20 @@ export function subagentsOf(turns: readonly Turn[], active: ActiveTurn | undefin
     const chat = linkOf(call);
     if (chat === undefined) continue;
     const held = found.get(chat);
-    const running = live && RUNNING.includes(outcomeOf(call));
-    found.set(chat, { chat, title: held?.title ?? call.displayName ?? call.toolName, running: (held?.running ?? false) || running });
+    const running = (held?.running ?? false) || (live && RUNNING.includes(outcomeOf(call)));
+    found.set(chat, { chat, title: held?.title ?? call.displayName ?? call.toolName, state: lift(held?.state ?? 'idle', running), running });
   }
   for (const one of subagentChats(chats)) {
     const held = found.get(one.resource);
-    found.set(one.resource, { chat: one.resource, title: one.title === '' ? held?.title ?? '' : one.title, running: (held?.running ?? false) || chatRunning(one) });
+    const running = (held?.running ?? false) || chatRunning(one);
+    found.set(one.resource, { chat: one.resource, title: one.title === '' ? held?.title ?? '' : one.title, state: lift(activityOf(one.status ?? 0), running), running });
   }
   for (const row of work ?? []) {
     const chat = String(row.kind) === 'subagent' && 'chat' in row && typeof row.chat === 'string' && row.chat !== '' ? row.chat : undefined;
     if (chat === undefined) continue;
-    const title = found.get(chat)?.title ?? '';
-    found.set(chat, { chat, title: title === '' ? row.label : title, running: true });
+    const held = found.get(chat);
+    const title = held?.title ?? '';
+    found.set(chat, { chat, title: title === '' ? row.label : title, state: lift(held?.state ?? 'idle', true), running: true });
   }
   return [...found.values()];
 }

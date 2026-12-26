@@ -2032,7 +2032,8 @@
       "thenNone": "Ninguno"
     },
     "card": {
-      "branch": "Rama"
+      "branch": "Rama",
+      "subagentsRunning": "{running} de {total} en curso"
     },
     "explorer": {
       "title": "Sesiones",
@@ -2277,7 +2278,6 @@
       "chatN": "Chat {n}",
       "subagentTag": "subagente",
       "subagentN": "Subagente {n}",
-      "subagentRunning": "en curso",
       "backToChat": "Volver al chat",
       "view": "Vistas y opciones de visualización",
       "views": "Vistas",
@@ -2503,7 +2503,22 @@
           "workspace": "Desactivar en esta carpeta",
           "global": "Desactivar en todas partes"
         }
-      }
+      },
+      "subagents": "Subagentes",
+      "noSubagents": "Esta sesión no tiene subagentes."
+    },
+    "subagents": {
+      "doing": "Haciendo",
+      "since": "Lleva",
+      "turns": "Turnos",
+      "working": "Trabajando",
+      "tokens": "Tokens",
+      "open": "Mostrar este subagente",
+      "fold": "Ocultar lo que hace",
+      "unfold": "Mostrar lo que hace",
+      "reading": "Leyendo lo que hace…",
+      "noChat": "Su chat ya no está.",
+      "activity": "Abrir la actividad del agente"
     },
     "agentTools": {
       "modes": {

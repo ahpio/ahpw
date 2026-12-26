@@ -77,7 +77,7 @@ The header has tools for the session:
 | --- | --- |
 | Changes | How many files changed, and the lines added and removed; opens [Changes](CHANGES.md) in the right sidebar |
 | Terminals | How many terminals it has; opens one, or the session details |
-| Subagents | A menu of the subagents it started |
+| Subagents | How many it started, and how many still run; its menu opens the view or one subagent's chat. See [Subagents](#subagents) |
 | Canvases | A menu of the chat's canvases; see [Canvases](#canvases) |
 | Chats | Switches between the session's chats, when it has more than one |
 | **Display** | Picks the view (formatted, raw or JSON), which steps to show, and **Hide calls** |
@@ -89,6 +89,14 @@ An agent can make a canvas, a web page that an extension on the host serves. The
 With **Open canvases automatically** on, a canvas opens as soon as the agent adds it to the chat you are looking at. A canvas you close stays closed until you pick it again. When its extension stops, the canvas stays in the menu and its tab says it is not available, then loads again when the extension is back. The tab closes when the canvas leaves the chat.
 
 The extension serves the page on the host's own machine, at `127.0.0.1`, so only a browser on that machine can load it. Chrome may ask to let the page reach devices on your local network first.
+
+### Subagents
+
+An agent can hand work to a subagent, which works in a chat of its own. The subagents button counts them and says how many still run. Its menu opens with **Open agent activity**, which shows the **Subagents** view in the right sidebar; under that, one row a subagent, each with a dot in the colour of its state.
+
+The view lists the same subagents, with the state of each, what it is doing and what it changed. Click a row for the step its subagent is on now, how long it has run, and its turns, working time and tokens, read while the row is open. The button at the end of a row shows the chat itself: here when it belongs to this session, else as its own session.
+
+A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it.
 
 Tool calls that wait on you show **Approve** and **Deny**, or **Accept result** and **Reject**. A question from the agent shows its choices, with **Back**, **Next**, **Answer** and **Decline**.
 

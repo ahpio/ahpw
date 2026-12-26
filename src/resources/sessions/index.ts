@@ -379,16 +379,18 @@ export function registerSessionFiles(scena: Scena): Disposable {
   );
 }
 
-/** The focused session's tools, MCP servers, plugins and skills: tabs in the right sidebar before Files, placed with Session Info. */
+/** The focused session's tools, MCP servers, plugins, skills and subagents: tabs in the right sidebar before Files, placed with Session Info. */
 export function registerSessionTooling(scena: Scena): Disposable {
   return combineDisposables(
     scena.components.register({ component: 'SessionTools', category: 'page', renderer: { kind: 'react', load: () => import('./ToolsView.js') } }),
     scena.components.register({ component: 'SessionMcpServers', category: 'page', renderer: { kind: 'react', load: () => import('./McpView.js') } }),
     scena.components.register({ component: 'SessionPlugins', category: 'page', renderer: { kind: 'react', load: () => import('./PluginsView.js') } }),
     scena.components.register({ component: 'SessionSkills', category: 'page', renderer: { kind: 'react', load: () => import('./SkillsView.js') } }),
+    scena.components.register({ component: 'SessionSubagents', category: 'page', renderer: { kind: 'react', load: () => import('./SubagentsView.js') } }),
     mountRight(scena, { key: 'session:tools', resource: { component: 'SessionTools' }, props: { title: { t: 'sessions/tooling/tools' } } }, EMOJIcon.tools),
     mountRight(scena, { key: 'session:mcp', resource: { component: 'SessionMcpServers' }, props: { title: { t: 'sessions/tooling/servers' } } }, EMOJIcon.mcpServer),
     mountRight(scena, { key: 'session:plugins', resource: { component: 'SessionPlugins' }, props: { title: { t: 'sessions/tooling/plugins' } } }, EMOJIcon.plugin),
     mountRight(scena, { key: 'session:skills', resource: { component: 'SessionSkills' }, props: { title: { t: 'sessions/tooling/skills' } } }, EMOJIcon.skill),
+    mountRight(scena, { key: 'session:subagents', resource: { component: 'SessionSubagents' }, props: { title: { t: 'sessions/tooling/subagents' } } }, EMOJIcon.subagent),
   );
 }

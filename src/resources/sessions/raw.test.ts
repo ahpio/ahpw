@@ -48,7 +48,7 @@ test('subagents are the chats a tool call spawned, not hidden ones, each found f
   expect(subagentChats(chats).map((one) => one.resource)).toEqual(['c://worker']);
   expect([...subagentCalls([], undefined, chats, 'c://main')]).toEqual([['t3', 'c://worker']]);
   expect(subagentCalls([], undefined, chats, 'c://fork').size).toBe(0);
-  expect(subagentsOf([], undefined, chats)).toEqual([{ chat: 'c://worker', title: 'Worker', running: true }]);
+  expect(subagentsOf([], undefined, chats)).toEqual([{ chat: 'c://worker', title: 'Worker', state: 'running', running: true }]);
 });
 
 test('a bot chat\'s calls to its back session are one subagent, linked by their content or their _meta, running while a call runs in the turn in flight', () => {
@@ -56,8 +56,8 @@ test('a bot chat\'s calls to its back session are one subagent, linked by their 
   const woke = (id: string, status: string, link: Record<string, unknown>) => tool(id, 'subagent', status, { displayName: 'Worked', ...link });
   const ended = [turn('a', [woke('w1', 'completed', { content: [{ type: 'subagent', resource: back, title: 'Worked' }] })]), turn('b', [woke('w2', 'completed', { _meta: { toolKind: 'subagent', subagentChatUri: back } })])];
   const active = turn('c', [woke('w3', 'running', { _meta: { toolKind: 'subagent', subagentChatUri: back } }), tool('x', 'Bash', 'running')]) as unknown as ActiveTurn;
-  expect(subagentsOf(ended, undefined, [])).toEqual([{ chat: back, title: 'Worked', running: false }]);
-  expect(subagentsOf(ended, active, [])).toEqual([{ chat: back, title: 'Worked', running: true }]);
+  expect(subagentsOf(ended, undefined, [])).toEqual([{ chat: back, title: 'Worked', state: 'idle', running: false }]);
+  expect(subagentsOf(ended, active, [])).toEqual([{ chat: back, title: 'Worked', state: 'running', running: true }]);
   expect([...subagentCalls(ended, active, [], 'c://bot')]).toEqual([['w1', back], ['w2', back], ['w3', back]]);
 });
 
@@ -66,12 +66,12 @@ test('a background subagent row runs while the host lists it, keeps the title it
   const started = '2026-11-04T08:00:00Z';
   // A row alone is a subagent, titled by its label.
   expect(subagentsOf([], undefined, [], rows({ id: 'subagent:a', kind: 'subagent', label: 'Explore', startedAt: started, chat: 'c://a' })))
-    .toEqual([{ chat: 'c://a', title: 'Explore', running: true }]);
+    .toEqual([{ chat: 'c://a', title: 'Explore', state: 'running', running: true }]);
   // A row beside the call that spawned it is one subagent: the call's title, running while the row is listed.
   const spawned = [turn('a', [tool('t1', 'Task', 'completed', { displayName: 'Look around', content: [{ type: 'subagent', resource: 'c://a', title: 'Look around' }] })])];
   expect(subagentsOf(spawned, undefined, [], rows({ id: 'subagent:a', kind: 'subagent', label: 'Explore', startedAt: started, chat: 'c://a' })))
-    .toEqual([{ chat: 'c://a', title: 'Look around', running: true }]);
-  expect(subagentsOf(spawned, undefined, [], [])).toEqual([{ chat: 'c://a', title: 'Look around', running: false }]);
+    .toEqual([{ chat: 'c://a', title: 'Look around', state: 'running', running: true }]);
+  expect(subagentsOf(spawned, undefined, [], [])).toEqual([{ chat: 'c://a', title: 'Look around', state: 'idle', running: false }]);
   // A shell row, a kind ahpw does not know, and a row without a chat add nothing.
   expect(subagentsOf([], undefined, [], rows(
     { id: 'shell:x', kind: 'shell', label: 'Dev server', startedAt: started, command: 'pnpm dev' },
