@@ -67,11 +67,34 @@ export function hideableItems(scena: Scena): string[] {
     .map((one) => one.key);
 }
 
+/**
+ * What the bar shows while the wizard is open, and the watch that holds it.
+ *
+ * An item mounts when what it lists arrives, so the host's own items land
+ * after the wizard started. The watch hides each one as it mounts, or the
+ * empty window fills itself while a person is still answering.
+ */
+let showing: readonly string[] | undefined;
+let watching: Disposable | undefined;
+
+/** Writes `showing` to the bar: everything else a person may hide is hidden. */
+function applyShowing(scena: Scena): void {
+  const rail = scena.layout.get().surfaces[RAIL];
+  const hidden = hideableItems(scena).filter((key) => !(showing ?? []).includes(key));
+  scena.layout.setSurface(RAIL, { ...rail, visible: true, rail: { ...rail?.rail, hidden } });
+}
+
 /** Shows `keys` in the activity bar and hides every other item a person may hide. */
 export function showOnly(scena: Scena, keys: readonly string[]): void {
-  const rail = scena.layout.get().surfaces[RAIL];
-  const hidden = hideableItems(scena).filter((key) => !keys.includes(key));
-  scena.layout.setSurface(RAIL, { ...rail, visible: true, rail: { ...rail?.rail, hidden } });
+  showing = keys;
+  applyShowing(scena);
+}
+
+/** Stops holding the bar to what the wizard shows, and forgets it. */
+function stopShowing(): void {
+  watching?.dispose();
+  watching = undefined;
+  showing = undefined;
 }
 
 /** The window the wizard asks in: the bar holds the gear alone, and nothing else is open. */
@@ -84,6 +107,7 @@ export function emptyWindow(scena: Scena): void {
 
 /** The window as ahpw starts it, for a skip and for anything that goes wrong. */
 export function fullWindow(scena: Scena): void {
+  stopShowing();
   resetActivityBar(scena);
   for (const [surface, visible] of AROUND) {
     scena.layout.setSurface(surface, { ...scena.layout.get().surfaces[surface], visible });
@@ -93,6 +117,10 @@ export function fullWindow(scena: Scena): void {
 /** Empties the window and opens the wizard on it. */
 export function startSetup(scena: Scena): void {
   emptyWindow(scena);
+  watching?.dispose();
+  watching = scena.events.on('scena:mount:opened', () => {
+    if (showing !== undefined) applyShowing(scena);
+  });
   scena.surfaces.open({
     surface: 'main',
     key: SETUP_TAB,
@@ -103,6 +131,7 @@ export function startSetup(scena: Scena): void {
 
 /** Closes the wizard, wherever it was dragged to. */
 function closeSetup(scena: Scena): void {
+  stopShowing();
   scena.surfaces.close(SETUP_TAB);
 }
 

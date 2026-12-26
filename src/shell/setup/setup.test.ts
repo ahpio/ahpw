@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScena } from '@softov/scena/core';
-import { emptyWindow, forgetSetUp, fullWindow, hideableItems, markSetUp, showOnly, wasSetUp } from './setup.js';
+import { emptyWindow, forgetSetUp, fullWindow, hideableItems, markSetUp, showOnly, skipSetup, startSetup, wasSetUp } from './setup.js';
 
 const held = new Map<string, string>();
 beforeEach(() => {
@@ -59,6 +59,16 @@ describe('the window the wizard asks in', () => {
     expect(hidden(scena)).toEqual(['sessions:nav', 'folders:nav']);
     expect(shown(scena, 'sidebar:left')).toBe(false);
     expect(shown(scena, 'sidebar:right')).toBe(false);
+  });
+
+  it('hides an item that mounts while the wizard is open, such as the host\'s own', () => {
+    const scena = window_();
+    startSetup(scena);
+    scena.surfaces.mount({ surface: 'activitybar', key: 'plugins:nav', resource: { component: 'ActivityBarItem', label: 'Plugins', section: 'ahp:plugins' } });
+    expect(hidden(scena)).toContain('plugins:nav');
+    skipSetup(scena);
+    scena.surfaces.mount({ surface: 'activitybar', key: 'usage:nav', resource: { component: 'ActivityBarItem', label: 'Usage', section: 'ahp:usage' } });
+    expect(hidden(scena)).toEqual([]);
   });
 
   it('comes back whole on a skip, with nothing hidden', () => {
