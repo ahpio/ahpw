@@ -560,7 +560,18 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
               </div>
               {tools}
               <div className="web-session-head__line">
-                <HeaderLine summary={summary} chat={chat.state} activity={activity} doing={doing} open={infoOpen} onToggle={() => toggleInfo(!infoOpen)} />
+                <HeaderLine
+                  host={host}
+                  summary={summary}
+                  chat={chat.state}
+                  model={chat.state?.turns.at(-1)?.message.model?.id}
+                  lastUsage={chat.state?.turns.at(-1)?.usage}
+                  usage={usage}
+                  activity={activity}
+                  doing={doing}
+                  open={infoOpen}
+                  onToggle={() => toggleInfo(!infoOpen)}
+                />
               </div>
             </div>
           </div>
@@ -595,7 +606,6 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
           lastAgent={(chat.state.activeTurn ?? chat.state.turns.at(-1))?.message.agent?.uri}
           lastUsage={chat.state.turns.at(-1)?.usage}
           usage={usage}
-          {...(openUsage === undefined ? {} : { onUsage: openUsage })}
           config={session.state?.config}
           customizations={session.state?.customizations}
           changesets={session.state?.changesets}
@@ -622,7 +632,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
       {session.error === null ? null : <Alert tone="danger" title={t('sessions/chat/sessionUnreadable')} message={session.error} />}
       {chat.error === null ? null : <Alert tone="danger" title={t('sessions/chat/chatUnreadable')} message={chat.error} />}
       {chatUri !== undefined && chat.state === undefined && chat.error === null ? <Spinner label={t('sessions/chat/reading')} /> : null}
-      {infoOpen ? <SessionInfo host={host} summary={summary} session={session.state} chat={chat.state} chatUri={chatUri} onTool={showTool} /> : (
+      {infoOpen ? <SessionInfo host={host} summary={summary} session={session.state} chat={chat.state} chatUri={chatUri} usage={usage} onTool={showTool} /> : (
         <>
           {chatUri === undefined || chat.state?.turnsNextCursor === undefined ? null : (
             <OlderTurns host={host} chatUri={chatUri} cursor={chat.state.turnsNextCursor} {...(active === null ? {} : { note: t('sessions/filter/older') })} />

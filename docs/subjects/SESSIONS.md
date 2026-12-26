@@ -129,9 +129,9 @@ The **+** button is **Add context**:
 
 The menu also lists the files this session changed. You can drop a file from the explorer or from your computer onto the box, or paste one. Hold Shift while you drop a host file to also write its `@` path.
 
-The box keeps your draft on the host. Under it, the model pill, the setting pills and the context readout show what the next turn uses.
+The box keeps your draft on the host. Under it, the model pill, the setting pills and the model's context window show what the next turn uses.
 
-The context readout opens the session's Usage panel, and so does **Usage** in the header's menu. The panel shows over the page, titled with the session's name: what fills the context window, and the plan usage when the host reports it.
+How full the window is belongs to the session, not to the box: the ring on the line under the session's title shows it, and its tooltip is the count, as `24k / 600k`. Click that line to open the session's info, where what fills the window and the plan usage are read in full, over the turns. **Usage** in the header's menu shows the same two over the page, titled with the session's name.
 
 ## Details
 

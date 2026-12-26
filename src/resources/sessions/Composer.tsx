@@ -47,9 +47,7 @@ import { useChangeset } from '../changes/changeset.js';
 import { isApprovals, modelLabels, rowLabels, settingLabels } from './pill-labels.js';
 import { modelConfig, modelOptions, picksOfDraft, type ModelPicks } from './model-options.js';
 import { contextReadout, footerSide } from './footer.js';
-import { ContextRing } from './ContextRing.js';
 import type { UsageMeta } from '../../bridges/usage-meta.js';
-import { hasUsage } from './Usage.js';
 import { firstScope, scopesOf } from '../changes/words.js';
 import { EMOJIcon } from '../emojis.js';
 import { attachmentPath, fromFiles, resourceAttachment, sameAttachment, withRanges, withToken } from './attachments.js';
@@ -106,7 +104,7 @@ const FOLDED_KEY = 'ahpw.composerFolded';
  * and send, queue, steer and stop. Folded, it is one line: the `+`, the
  * draft's first line or the agent and model, what waits, and send or stop.
  */
-export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering: steeringProp, draft, lastModel, lastAgent, lastUsage, usage, onUsage, config, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
+export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering: steeringProp, draft, lastModel, lastAgent, lastUsage, usage, config, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
   /** The session's host. */
   host: string;
   chatUri: string;
@@ -122,8 +120,6 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   lastUsage: UsageInfo | undefined;
   /** What the session says of its usage, which the readout reads first. */
   usage?: UsageMeta;
-  /** Opens the session's Usage view; the readout is its button. */
-  onUsage?: () => void;
   config: SessionConfigState | undefined;
   /** The session's changesets: Add context lists the files of the first, the one the Changes pane opens on. */
   changesets: readonly Changeset[] | undefined;
@@ -497,7 +493,6 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     );
   }
   const readout = contextReadout(agent?.models.find((one) => one.id === model), lastUsage, usage?.context);
-  const opensUsage = onUsage !== undefined && usage !== undefined && hasUsage(usage);
   const pills = options.filter(showsPill);
   // In the box: Approvals on the left, the model's side on the right. Every other session setting, as Sandbox, on the row under it.
   const below = pills.filter((option) => footerSide(option) === 'left' && !isApprovals(option));
@@ -583,11 +578,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
               <Pill {...modelLabels(modelName ?? t('sessions/values/default'))} title={t('sessions/composer/modelHint')} menu onClick={() => openCommand('ahp.composer.model')} />
             )}
             {pills.filter((option) => footerSide(option) === 'right').map(settingPill)}
-            {readout?.fraction !== undefined ? (
-              <ContextRing fraction={readout.fraction} text={readout.text} {...(opensUsage ? { onOpen: onUsage } : {})} />
-            ) : opensUsage ? (
-              <Pill label={t('sessions/usage/title')} title={t('sessions/usage/open')} menu onClick={onUsage} />
-            ) : readout === null ? null : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
+            {/* How full the window is belongs to the session's own facts, under its title; this is the model's window. */}
+            {readout === null ? null : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
           </>
         )}
         end={(
