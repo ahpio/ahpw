@@ -14,4 +14,6 @@ The forms can read `secret` first and `writeOnly` second, mask the input, and sh
 The connector form and the operation form now do this.
 They keep the `{ "$secret" }` reference in the form's value, so the json and yaml views show it.
 The fields view draws a saved secret as an empty password with a **Saved** tag, and an unset one with a **Not set** tag.
-The agent form still shows a kept secret empty where its schema offers no reference shape.
+The agent form does too, at any depth: in a map's entries and a list's items, whatever shapes its schema offers.
+A view shows what the host sent, never a blanked value (Softov, 2026-12-26).
+A held secret left out of a form is dropped by the host, as [the decision](../decisions/a-secret-taken-out-of-a-form-is-dropped-by-the-host.md) says.
