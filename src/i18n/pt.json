@@ -3695,7 +3695,15 @@
       "noAdapters": "Este host não lista nenhum adaptador para você. Criar um conector requer a permissão connector:list.",
       "noPut": "Criar um conector requer a permissão connector:put, que você não tem.",
       "settings": "Configurações",
-      "secretKept": "Salvo. Digite um novo valor para substituí-lo."
+      "secret": {
+        "saved": "Salvo",
+        "savedHint": "O cofre guarda este segredo. Digite um novo valor para substituí-lo, ou deixe vazio para mantê-lo.",
+        "placeholder": "•••••••• salvo no cofre",
+        "unset": "Não definido",
+        "other": "Outro segredo: {name}",
+        "foreignTitle": "Um segredo aponta para outro segredo do cofre",
+        "foreign": "{field} aponta para o segredo {name} do cofre, que não é o seu. Deixe a própria referência, digite um novo valor ou deixe vazio."
+      }
     },
     "signIn": {
       "orType": "Entre, ou digite a chave acima.",

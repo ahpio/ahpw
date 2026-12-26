@@ -16,7 +16,8 @@ import { EMOJIcon } from '../emojis.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { meOn } from './actions.js';
 import { AdapterPicker } from './AdapterPicker.js';
-import { adapterSchema, configForForm, configForPut, configForSignIn, ID_PATTERN, idFor, ownerChoices, signInFills, tagsForPut, topSchema, type TopValues } from './form.js';
+import { adapterSchema, configForPut, configForSignIn, foreignSecrets, ID_PATTERN, idFor, ownerChoices, signInFills, tagsForPut, topSchema, type TopValues } from './form.js';
+import { SECRET_RENDERERS } from './SecretInput.js';
 import { SignInStep } from './SignInStep.js';
 import { newConnectorTab } from './state.js';
 import './sign-in-step.css';
@@ -63,7 +64,8 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     owner: connector?.owner ?? me ?? 'host',
     tags: connector?.tags ?? [],
   }), [connector, me]);
-  const heldConfig = useMemo<Bag>(() => configForForm(connector?.config ?? {}), [connector]);
+  // The config as the host lists it, each kept secret as its `{ $secret }` reference.
+  const heldConfig = useMemo<Bag>(() => connector?.config ?? {}, [connector]);
   const [top, setTop] = useState<TopValues>(heldTop);
   const [config, setConfig] = useState<Bag>(heldConfig);
   const [busy, setBusy] = useState(false);
@@ -115,7 +117,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     tags: t('connectors/form/tags'),
     tagsHint: t('connectors/form/tagsHint'),
   }, offers.tags === true);
-  const fields: JsonSchemaObject | undefined = adapter === undefined ? undefined : adapterSchema(adapter.schema, connector?.config ?? {}, t('connectors/form/secretKept'), hidden);
+  const fields: JsonSchemaObject | undefined = adapter === undefined ? undefined : adapterSchema(adapter.schema, heldConfig, hidden);
 
   // Without connector:list the host lists no adapters, so a new connector has nothing to be made from.
   if (adaptersRead.error !== null && !editing) return <PageAlert tone="warning" title={t('connectors/form/noAdapters')} message={adaptersRead.error} />;
@@ -125,7 +127,10 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
   if (!editing && owners.length === 0) return <Note>{t('connectors/form/noPut')}</Note>;
 
   const dirty = JSON.stringify(top) !== JSON.stringify(heldTop) || JSON.stringify(config) !== JSON.stringify(heldConfig);
-  const ready = adapter !== undefined && ID_PATTERN.test(top.id) && top.owner !== '';
+  // A secret field that names another vault secret: the form does not send it.
+  const foreign = adapter === undefined ? [] : foreignSecrets(config, heldConfig, adapter.schema);
+  const foreignWords = foreign.map((one) => t('connectors/form/secret/foreign', { field: one.field, name: one.name })).join(' ');
+  const ready = adapter !== undefined && ID_PATTERN.test(top.id) && top.owner !== '' && foreign.length === 0;
   const wantedWith = (sent: Bag): ConnectorWanted => ({
     id: top.id,
     adapter: top.adapter,
@@ -145,7 +150,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
     if (adapter === undefined) return;
     setBusy(true);
     setFailure(null);
-    putConnector(host, wantedWith(configForPut(config, adapter.schema))).then(
+    putConnector(host, wantedWith(configForPut(config, adapter.schema, heldConfig))).then(
       (row) => { setBusy(false); afterPut(row); },
       (caught: unknown) => { setBusy(false); setFailure(hostSaid(caught)); },
     );
@@ -164,7 +169,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
       {!editing && adapter === undefined ? null : <SchemaForm schema={head} value={top as unknown as Bag} baseline={(editing ? heldTop : top) as unknown as Bag} onChange={changeTop} jsonTextRoot={false} />}
       {fields === undefined ? null : (
         <Group title={t('connectors/form/settings')} icon={EMOJIcon.settings}>
-          <SchemaForm key={top.adapter} schema={fields} views={SETTINGS_VIEWS} value={config} baseline={heldConfig} onChange={(next) => { setConfig(next); setSaved(false); }} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
+          <SchemaForm key={top.adapter} schema={fields} formatRenderers={SECRET_RENDERERS} views={SETTINGS_VIEWS} value={config} baseline={heldConfig} onChange={(next) => { setConfig(next); setSaved(false); }} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
           {adapter!.signIn === undefined ? null : (
             <SignInStep
               key={`${top.adapter}:sign-in`}
@@ -172,7 +177,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
               signIn={adapter!.signIn}
               {...(connector === undefined ? {} : { held: connector })}
               provider={adapter!.title}
-              wanted={wantedWith(configForSignIn(config, adapter!.schema, adapter!.signIn.field))}
+              wanted={wantedWith(configForSignIn(config, adapter!.schema, adapter!.signIn.field, heldConfig))}
               disabled={!ready || busy}
               byHand={byHand}
               onByHand={(on) => setByHandOf(on ? top.adapter : null)}
@@ -182,6 +187,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
           )}
         </Group>
       )}
+      {foreign.length === 0 ? null : <Alert tone="danger" title={t('connectors/form/secret/foreignTitle')} message={foreignWords} />}
       {failure === null ? null : <Alert tone="danger" title={t('connectors/form/failed')} message={failure} />}
       <PageActions>
         <Button label={t(editing ? 'connectors/form/save' : 'connectors/form/create')} variant="primary" disabled={!ready || busy || !jsonValid || (editing && !dirty)} {...(jsonValid ? {} : { title: t('host/settings/fixJson') })} onClick={save} />

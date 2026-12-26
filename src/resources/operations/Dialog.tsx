@@ -3,7 +3,8 @@ import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Button, Column, Modal, Note, Row, SchemaForm } from '../../ui/index.js';
 import { askFirst, invokeOperation, labelOf, startingInput } from '../../bridges/operations.js';
 import { hostSaid } from '../../bridges/said.js';
-import { adapterSchema, configForForm, configForPut } from '../connectors/form.js';
+import { adapterSchema, configForPut } from '../connectors/form.js';
+import { SECRET_RENDERERS } from '../connectors/SecretInput.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
 import { SETTINGS_VIEWS } from '../editor/yamlView.js';
 import { OPERATION_DIALOG, openMade, refusedTitle, type OpenDialog } from './run.js';
@@ -23,8 +24,10 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
   const { t } = useI18n();
   const input = open.operation.input ?? {};
   const held = heldFor(input, open.held ?? {});
-  const schema = adapterSchema(input, held, t('operations/kept'));
-  const [value, setValue] = useState<Bag>(() => startingInput(input, configForForm(held)));
+  // The host decides which other secrets a field may name: a list's kind may allow one it is bound to.
+  const schema = adapterSchema(input, held, [], false);
+  // A kept secret stays its `{ $secret }` reference, which the fields view draws as saved.
+  const [value, setValue] = useState<Bag>(() => startingInput(input, held));
   const [jsonValid, setJsonValid] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -35,7 +38,7 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
     setBusy(true);
     setFailure(null);
     try {
-      const answer = await invokeOperation(open.host, open.channel, open.operation, open.target, configForPut(value, input));
+      const answer = await invokeOperation(open.host, open.channel, open.operation, open.target, configForPut(value, input, held));
       onClose();
       openMade(scena, open, answer);
     } catch (error) {
@@ -49,7 +52,7 @@ function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => voi
     <Modal open maximizable width={576} title={label} onClose={onClose}>
       <Column gap="var(--oo-spacing-sm)" align="stretch">
         {open.operation.description === undefined ? null : <Note>{open.operation.description}</Note>}
-        <SchemaForm schema={schema} value={value} onChange={setValue} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} />
+        <SchemaForm schema={schema} formatRenderers={SECRET_RENDERERS} value={value} onChange={setValue} views={SETTINGS_VIEWS} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} />
         {failure === null ? null : <Alert tone="danger" title={refusedTitle(open.operation)} message={failure} />}
         <Row justify="end" gap="var(--oo-spacing-sm)">
           <Button label={t('operations/cancel')} variant="ghost" onClick={onClose} />

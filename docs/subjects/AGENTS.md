@@ -48,7 +48,7 @@ The facts name the provider, engine, owner and plugin, the state (**Ready**, **I
 
 The top line says when the agent was last checked, or "Not checked yet". **Check** asks the host to check it now.
 
-Below is the agent's form, drawn from what its engine takes. **Save** sends it, **Reset** goes back to what the host holds. **Remove** deletes the record after you confirm: the host stops serving the agent and forgets its secrets, and you cannot undo it.
+Below is the agent's form, drawn from what its engine takes. **Save** sends it, **Reset** goes back to what the host holds. A secret the host keeps is tagged **Saved**, and the json and yaml views show it as the name the vault keeps it under, never its value. Type a new value to replace it, and leave it empty to keep it. **Remove** deletes the record after you confirm: the host stops serving the agent and forgets its secrets, and you cannot undo it.
 
 ## Install and sign in
 
