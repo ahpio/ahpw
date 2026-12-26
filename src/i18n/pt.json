@@ -1978,15 +1978,13 @@
       "noFolder": "Esta sessão não tem pasta."
     },
     "details": {
-      "tab": "Sessão",
-      "command": "Mostrar informações da sessão",
-      "empty": "Abra uma sessão para ver os detalhes.",
       "openTerminal": "Abrir o terminal",
       "terminal": "Terminal",
       "session": "Sessão",
       "sessionId": "ID da sessão",
       "chatId": "ID do chat",
       "agent": "Agente",
+      "openAgent": "Mostrar o agente",
       "model": "Modelo",
       "folder": "Pasta",
       "revealFolder": "Mostrar a pasta no explorador",
@@ -2001,10 +1999,6 @@
       "tokens": "Tokens",
       "toolCalls": "Chamadas de ferramentas",
       "changes": "Alterações",
-      "inFiles": {
-        "one": "em {count} arquivo",
-        "other": "em {count} arquivos"
-      },
       "from": "Origem",
       "automation": "Uma execução de automação",
       "cached": "{count} em cache",
@@ -2032,6 +2026,8 @@
       "thenNone": "Nenhum"
     },
     "card": {
+      "workspace": "Espaço de trabalho",
+      "worktree": "Worktree",
       "branch": "Branch",
       "subagentsRunning": "{running} de {total} em andamento"
     },
@@ -2514,6 +2510,8 @@
       "working": "Trabalhando",
       "tokens": "Tokens",
       "open": "Mostrar este subagente",
+      "beside": "Abrir ao lado da sessão",
+      "elsewhere": "em outra sessão",
       "fold": "Esconder o que faz",
       "unfold": "Mostrar o que faz",
       "reading": "Lendo o que faz…",

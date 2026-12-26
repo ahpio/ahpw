@@ -15,7 +15,8 @@ body {
   --oo-tabbar-bg: var(--oo-color-surface);
   --tab-height: 32px;
   --tab-radius: 8px;
-  --tab-curve: 9px;
+  /* --tab-radius: var(--oo-surface-radius); */
+  --tab-curve: var(--tab-radius);
   --tab-active-bg: var(--oo-color-canvas);
   /*
    * The tabs' line and curves want an opaque colour: a tab paints its own
@@ -27,7 +28,7 @@ body {
    */
   --tab-shadow: color-mix(in srgb, rgb(var(--oo-rgb-border)) calc(var(--oo-border-alpha) * 100%), var(--oo-tabbar-bg));
   --tab-border-width: 1px;
-  --sidebar-radius: 8px;
+  --sidebar-radius: var(--tab-radius);
   --sidebar-border: var(--oo-color-border);
 }
 
@@ -144,7 +145,7 @@ body {
   box-sizing: border-box;
   border-top: 1px solid var(--sidebar-border);
   border-right: 1px solid var(--sidebar-border);
-  border-bottom: 1px solid var(--oo-color-border);
+  border-bottom: 1px solid var(--sidebar-border);
   border-top-right-radius: var(--sidebar-radius);
   border-bottom-right-radius: var(--sidebar-radius);
 }

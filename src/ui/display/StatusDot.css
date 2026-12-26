@@ -46,6 +46,16 @@
   color: rgb(var(--oo-color, var(--oo-rgb-muted)));
 }
 
+/* ahpw extension: a state that is not happening - a session idle in the list, a
+   subagent at rest on its line - is fainter and a touch smaller than one that
+   is, so the eye lands on what is happening. Every list and every state line
+   takes this class, so a thing at rest reads the same wherever it is drawn. */
+.oo-status-dot.oo-status-dot--rest {
+  --oo-status-dot-size: 7.2px;
+  --oo-color: var(--oo-rgb-subtle);
+  opacity: 0.75;
+}
+
 /* ahpw extension: the accent, for something new to read. */
 .oo-status-dot[data-tone='accent'] { background: var(--oo-color-accent); }
 

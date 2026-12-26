@@ -60,9 +60,13 @@ function useSessionTerminals(host: string, session: string, folder: string | und
  * those, while on, shows its icon, which turns it off. The menu is apart
  * from the buttons, for a narrow header to place.
  */
-export function SessionHeaderTools({ host, summary, session, chat, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter }: {
+export function SessionHeaderTools({ host, summary, session, chat, home, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter, pageKey }: {
   host: string;
   summary: SessionSummary;
+  /** The session's own chat, where the page shows another: the subagents are the session's, so every page of it counts the same ones. */
+  home?: ChatState;
+  /** The mount key of the page these tools are on, which a page opened for one chat names that chat in. */
+  pageKey?: string;
   session: SessionState | undefined;
   chat: ChatState | undefined;
   chatUri: string | undefined;
@@ -89,7 +93,8 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
   const folder = summary.workingDirectories?.[0];
   const terminals = useSessionTerminals(host, summary.resource, folder);
   const chats = session?.chats ?? [];
-  const subagents = subagentsOf(chat?.turns ?? [], chat?.activeTurn, chats, chat?.backgroundWork);
+  const counted = home ?? chat;
+  const subagents = subagentsOf(counted?.turns ?? [], counted?.activeTurn, chats, counted?.backgroundWork);
   const running = subagents.filter((one) => one.running).length;
   // The switcher counts the session's own chats; a subagent's chat is reached from its button.
   const spawned = subagentChats(chats);
@@ -125,7 +130,8 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
       group: plural('sessions/header/subagents', subagents.length),
       icon: EMOJIcon.dot,
       color: ACTIVITY_COLOR[one.state],
-      tooltip: activityLabel(one.state),
+      // The dot carries the colour, the line under the title the word, so a menu says what it is doing without being read for colour alone.
+      ...(one.state === 'idle' ? {} : { description: activityLabel(one.state) }),
       active: one.chat === chatUri,
       onSelect: (picked) => { picked.closeMenu(); onSubagent(one.chat); },
     })),
@@ -147,7 +153,7 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
   const acts = sessionActs(host, summary, {
     pinned,
     pin: () => togglePin(scena.store, pinKey),
-    onDeleted: () => scena.surfaces.close(sessionKey(host, summary.resource)),
+    onDeleted: () => scena.surfaces.close(pageKey ?? sessionKey(host, summary.resource)),
     ...(nests ? { nest: () => void newNestedSession(scena, host, summary.resource) } : {}),
   }).map((act): PickerAction => ({ ...act, group: 'Session' }));
   const viewMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, [
@@ -181,7 +187,7 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
           </Button>
         )}
         {terminals.length === 0 ? null : (
-          <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 ? run('ahp.openTerminal', { uri: terminals[0] }) : run('ahp.showRight.session:details'))}>
+          <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 || info === undefined ? run('ahp.openTerminal', { uri: terminals[0] }) : info.open ? undefined : info.onToggle())}>
             {`${EMOJIcon.terminal} ${String(terminals.length)}`}
           </Button>
         )}

@@ -1,6 +1,6 @@
 ---
 title: A subagent opens beside its parent
-status: todo
+status: done
 depends: ["task-01-the-subagents-are-a-view-beside-the-session.md"]
 layer: "ahpw sessions"
 refs:

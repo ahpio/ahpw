@@ -49,13 +49,17 @@ export interface OpenSessionArgs {
   place?: 'main' | 'right';
   /** One of the session's chats to show, such as a nested session the list opened; by default the session's own default chat. */
   chat?: string;
+  /** With a `chat`, opens it as a page of its own, beside the session's, so the two are read together. */
+  detach?: boolean;
+  /** The tab's name, for a chat opened as a page of its own; the session's title otherwise. */
+  title?: string;
 }
 
 serveAsTool({
   id: 'ahp.openSession',
   order: 1,
   text: 'Open a session.',
-  input: () => ({ type: 'object', properties: { resource: { type: 'string', description: 'Session URI' }, chat: { type: 'string', description: 'Chat URI in that session; its default chat otherwise' }, place: { type: 'string', enum: ['main', 'right'] }, host: { type: 'string', description: 'Host id; this session\'s by default' } }, required: ['resource'] }),
+  input: () => ({ type: 'object', properties: { resource: { type: 'string', description: 'Session URI' }, chat: { type: 'string', description: 'Chat URI in that session; its default chat otherwise' }, detach: { type: 'boolean', description: 'With a chat, opens it as a page of its own beside the session\'s' }, title: { type: 'string', description: 'The tab\'s name, for a detached chat' }, place: { type: 'string', enum: ['main', 'right'] }, host: { type: 'string', description: 'Host id; this session\'s by default' } }, required: ['resource'] }),
 });
 serveAsTool({
   id: 'ahp.newSession',
@@ -253,11 +257,6 @@ export function registerSessions(scena: Scena): Disposable {
     }),
     // Nothing open in main: the start page, not an empty area.
     scena.surfaces.setEmpty('main', { component: 'StartPage' }),
-    scena.components.register({
-      component: 'SessionDetails',
-      category: 'page',
-      renderer: { kind: 'react', load: () => import('./Details.js') },
-    }),
     scena.commands.register({
       id: 'ahp.showSessions',
       title: () => translate('sessions/commands/showSessions'),
@@ -326,9 +325,11 @@ export function registerSessions(scena: Scena): Disposable {
         const target = args as OpenSessionArgs | undefined;
         if (target?.resource === undefined) return;
         const { resource, host = windowHost(), chat } = target;
-        const key = sessionKey(host, resource);
-        // The page reads its chat from the store, so a session open already shows the chat this asked for.
-        if (chat !== undefined) ctx.store.set(chatPickPath(host, resource), chat);
+        // A detached chat is a page of its own, keyed by that chat, which it reads from its mount rather than from the store.
+        const apart = target.detach === true && chat !== undefined && chat !== '' ? chat : undefined;
+        const key = sessionKey(host, resource, apart);
+        // The session's own page reads its chat from the store, so a session open already shows the chat this asked for.
+        if (chat !== undefined && apart === undefined) ctx.store.set(chatPickPath(host, resource), chat);
         // Open already: focus it where it is, wherever a person moved it.
         const at = ctx.surfaces.listSurfaces().find((surface) => ctx.surfaces.listAt(surface).some((mount) => mount.key === key));
         if (at !== undefined) {
@@ -339,24 +340,25 @@ export function registerSessions(scena: Scena): Disposable {
           return;
         }
         const place = target.place ?? (SESSION_OPENS.read(ctx.store) === 'right' ? 'right' : 'main');
-        const props = { title: { path: titlePath(host, resource) } };
+        // A detached page is named by what it holds, since the session's own title is on the session's own tab.
+        const named = apart === undefined || target.title === undefined || target.title === '' ? undefined : target.title;
+        const props = { title: named ?? { path: titlePath(host, resource) } };
+        const page = { component: 'SessionPage', host, resource, ...(apart === undefined ? {} : { chat: apart }) };
         if (place === 'right') {
           // Drawn beside the session in main; its tab takes the focus, so the session panels follow it.
-          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
+          ctx.surfaces.open({ surface: RIGHT_SIDEBAR, key, resource: page, props, policy: { places: PAGE_PLACES } });
           const right = ctx.scena.layout.get().surfaces[RIGHT_SIDEBAR];
           ctx.scena.layout.setSurface(RIGHT_SIDEBAR, { ...right, visible: true, activeContainerKey: key });
           hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
           return;
         }
         ctx.store.set(ACTIVE_SESSION, { host, resource } satisfies ActiveSession);
-        ctx.surfaces.open({ surface: 'main', key, resource: { component: 'SessionPage', host, resource }, props, policy: { places: PAGE_PLACES } });
+        ctx.surfaces.open({ surface: 'main', key, resource: page, props, policy: { places: PAGE_PLACES } });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large', 'sidebar:right');
       },
     }),
 
-    // mountRight takes the title as text, so the tab is named in the language the page opened in.
-    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' } }),
     scena.surfaces.mount({
       surface: SESSIONS_SECTION,
       key: 'sessions:explorer',

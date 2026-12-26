@@ -1978,15 +1978,13 @@
       "noFolder": "This session has no folder."
     },
     "details": {
-      "tab": "Session",
-      "command": "Show Session Info",
-      "empty": "Open a session to see its details.",
       "openTerminal": "Open the terminal",
       "terminal": "Terminal",
       "session": "Session",
       "sessionId": "Session ID",
       "chatId": "Chat ID",
       "agent": "Agent",
+      "openAgent": "Show the agent",
       "model": "Model",
       "folder": "Folder",
       "revealFolder": "Show the folder in the explorer",
@@ -2001,10 +1999,6 @@
       "tokens": "Tokens",
       "toolCalls": "Tool calls",
       "changes": "Changes",
-      "inFiles": {
-        "one": "in {count} file",
-        "other": "in {count} files"
-      },
       "from": "From",
       "automation": "An automation run",
       "cached": "{count} cached",
@@ -2032,6 +2026,8 @@
       "thenNone": "None"
     },
     "card": {
+      "workspace": "Workspace",
+      "worktree": "Worktree",
       "branch": "Branch",
       "subagentsRunning": "{running} of {total} running"
     },
@@ -2514,6 +2510,8 @@
       "working": "Working",
       "tokens": "Tokens",
       "open": "Show this subagent",
+      "beside": "Open beside the session",
+      "elsewhere": "in another session",
       "fold": "Hide what it is doing",
       "unfold": "Show what it is doing",
       "reading": "Reading what it is doing…",

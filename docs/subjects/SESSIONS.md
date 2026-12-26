@@ -4,7 +4,7 @@ A session is one agent working in one folder on the host. You start it with a me
 
 ## Where it is
 
-The **Sessions** icon at the top of the activity bar opens the session list in the left sidebar. A session opens as a tab in the main area, and its details show in the right sidebar on the **Session** tab.
+The **Sessions** icon at the top of the activity bar opens the session list in the left sidebar. A session opens as a tab in the main area, and its own facts are a click away, on the line under its title.
 
 <Shot id="sessions-list" alt="The session list in the left sidebar" />
 
@@ -22,6 +22,8 @@ Each row shows a dot for the state, the title, when it last changed, the agent a
 | Archived | It is archived |
 
 Pinned sessions sit at the top under **Pinned**, the rest under **Other sessions**.
+
+Rest the pointer on a row for its card: the title, what runs it and when it started and last changed, then its workspace, the worktree it works in when that is not the workspace itself, its branch, what it changed, its subagents and its pull requests.
 
 The buttons on the list header:
 
@@ -76,7 +78,7 @@ The header has tools for the session:
 | Tool | |
 | --- | --- |
 | Changes | How many files changed, and the lines added and removed; opens [Changes](CHANGES.md) in the right sidebar |
-| Terminals | How many terminals it has; opens one, or the session details |
+| Terminals | How many terminals it has; opens the one it has, or the session's facts, where they are listed |
 | Subagents | How many it started, and how many still run; its menu opens the view or one subagent's chat. See [Subagents](#subagents) |
 | Canvases | A menu of the chat's canvases; see [Canvases](#canvases) |
 | Chats | Switches between the session's chats, when it has more than one |
@@ -94,9 +96,15 @@ The extension serves the page on the host's own machine, at `127.0.0.1`, so only
 
 An agent can hand work to a subagent, which works in a chat of its own. The subagents button counts them and says how many still run. Its menu opens with **Open agent activity**, which shows the **Subagents** view in the right sidebar; under that, one row a subagent, each with a dot in the colour of its state.
 
-The view lists the same subagents, with the state of each, what it is doing and what it changed. Click a row for the step its subagent is on now, how long it has run, and its turns, working time and tokens, read while the row is open. The button at the end of a row shows the chat itself: here when it belongs to this session, else as its own session.
+The view lists the same subagents. Each row is the subagent's name over a line that reads like the line under a session's title: its state, how long it has run, what it is doing and what it changed. Everything on that line comes from what the session already holds, so a list of ten subagents costs nothing. Click a name for the rest - the step it is on now, its turns, its working time and its tokens - which is read from that subagent's chat while the row is open.
 
-A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it.
+Two buttons end a row. **Show this subagent** shows its chat on the session's page, in place of the chat you were reading; a subagent whose chat belongs to another session opens that session instead. **Open beside the session** gives it a page of its own, in the main area when the session is in the sidebar and in the sidebar when it is in the main area, so the two are read side by side. That page is named after the subagent, keeps its own chat, and leaves the session's page on the chat it was reading.
+
+A page opened beside the session never swaps what it shows, so the two stay side by side: the back arrow on it opens the session's own page, and a subagent picked from its menu opens as a page of its own. Each chat opens where the fewest of the session's chats are already, so the first lands beside the session and the second across from it; beyond two they are tabs, which **Open to the right** on a tab's own menu splits.
+
+A subagent whose chat belongs to another session, as one restarted from a session that ended does, says **in another session** on its line. It opens as that session rather than beside this one.
+
+A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it. The card reads what the window holds already and asks the host nothing, so it counts the subagents of a session whose page is open; a session nothing has opened says only what its summary carries.
 
 Tool calls that wait on you show **Approve** and **Deny**, or **Accept result** and **Reject**. A question from the agent shows its choices, with **Back**, **Next**, **Answer** and **Decline**.
 
@@ -143,7 +151,7 @@ How full the window is belongs to the session, not to the box: the ring on the l
 
 ## Details
 
-The **Session** tab in the right sidebar shows the session last focused in the main area or the right sidebar. It shows the agent, model, folder, terminals, project, and when it started and changed. It also shows turns, tokens, tool calls, changes, and the automation run it came from. Click the folder to show it in the explorer. **New terminal** there starts a terminal in the session's folder.
+Click the line under a session's title for its facts, in place of the turns; click it again for the turns. It shows the agent, with its own icon and a click that opens its page, then the model, the session and chat ids, the folder, the project, and when it started and last changed. Then what it can use, its clients, its terminals, and its figures: turns, working time, tokens and steps, with the context window and the plan usage in full. Click the folder to show it in the explorer, and **New terminal** to start one in it. What it changed is on the header's own button, which opens [Changes](CHANGES.md).
 
 ## Notifications
 

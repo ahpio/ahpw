@@ -25,7 +25,7 @@ import { Part, type Send } from './Parts.js';
 import { RawView } from './RawView.js';
 import { useAgentTools } from '../agent-tools/use-agent-tools.js';
 import { sessionOfChannel } from '../log/wire.js';
-import { subagentCalls } from './header.js';
+import { subagentCalls, subagentsOf } from './header.js';
 import { rawOf } from './raw.js';
 import { EMPTY_FILTER, filtering, matchTurn, STEP_TYPES, useKeptFilter, type StepFilter, type TurnMatch } from './filter.js';
 import { FilterBar } from '../../ui/data/FilterBar.js';
@@ -53,7 +53,7 @@ import { SentAttachments } from './SentAttachments.js';
 import { CopyButton } from '../../ui/control/CopyButton.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { BotChat } from '../bots/chat/BotChat.js';
-import { sessionKey } from './focus.js';
+import { besidePlace, sessionKey } from './focus.js';
 import { botMarkOf } from '../bots/chat/mark.js';
 import { askOf, opens, type Origins, type Source } from './origin.js';
 import { useNow } from './clock.js';
@@ -242,21 +242,22 @@ function useOpenQuestions(host: string, needed: SessionState['inputNeeded'], cha
  * session's unread mark alone; a drag of the tab changes it. The `beside` prop
  * holds until the tab's surface is found.
  */
-export default function SessionPage({ host, resource, beside: opened = false }: { host: string; resource?: string; beside?: boolean }): ReactElement {
+export default function SessionPage({ host, resource, chat, beside: opened = false }: { host: string; resource?: string; chat?: string; beside?: boolean }): ReactElement {
   const scena = useScena();
-  const beside = isBeside(useMountSurface(resource === undefined ? undefined : sessionKey(host, resource)), opened);
+  const key = resource === undefined ? undefined : sessionKey(host, resource, chat);
+  const beside = isBeside(useMountSurface(key), opened);
   const focus = (): void => {
-    if (resource === undefined) return;
-    scena.surfaces.focus(sessionKey(host, resource));
+    if (key === undefined) return;
+    scena.surfaces.focus(key);
   };
   return (
     <div className="web-session-page" onPointerDownCapture={focus}>
-      <SessionView host={host} beside={beside} {...(resource === undefined ? {} : { resource })} />
+      <SessionView host={host} beside={beside} {...(resource === undefined ? {} : { resource })} {...(chat === undefined ? {} : { apart: chat })} />
     </div>
   );
 }
 
-function SessionView({ host, resource, beside }: { host: string; resource?: string; beside: boolean }): ReactElement {
+function SessionView({ host, resource, apart, beside }: { host: string; resource?: string; apart?: string; beside: boolean }): ReactElement {
   const scena = useScena();
   const { t } = useI18n();
   // This session's summary only: the host's list changes whenever any session does.
@@ -266,10 +267,14 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   const summary = listed ?? (resource === undefined || session.state === undefined ? undefined : unlistedSummary(resource, session.state));
   // The chat the page shows: the one picked in the header while the session still has it, else the default.
   // The pick is in the store, under the session, so opening a nested chat from the sessions list reaches a page that is open already.
-  const pickPath = resource === undefined ? undefined : chatPickPath(host, resource);
-  const picked = useStore<string | null>(pickPath);
+  // A page opened for one chat of the session, as a subagent read beside its parent is, keeps its pick to itself, so the session's own page stays on the chat it was reading.
+  const pickPath = apart !== undefined || resource === undefined ? undefined : chatPickPath(host, resource);
+  const stored = useStore<string | null>(pickPath);
+  const [own, setOwn] = useState<string | null>(apart ?? null);
+  const picked = apart === undefined ? stored : own;
   const setPicked = useCallback((uri: string | undefined): void => {
-    if (pickPath !== undefined) scena.store.set(pickPath, uri ?? null);
+    if (pickPath === undefined) setOwn(uri ?? null);
+    else scena.store.set(pickPath, uri ?? null);
   }, [scena, pickPath]);
   const chosen = picked != null && (session.state?.chats ?? []).some((one) => one.resource === picked) ? picked : undefined;
   const chatUri = chosen ?? session.state?.defaultChat ?? summary?.defaultChat;
@@ -277,6 +282,9 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   const [raw, setRaw] = useState(false);
   const [callsHidden, setCallsHidden] = useState(false);
   const chat = useChannel<ChatState>(host, chatUri, chatReducer);
+  // A page opened for one chat of the session still counts the session's own subagents, which live in the session's own chat, so every page of a session says the same number.
+  const homeUri = session.state?.defaultChat ?? summary?.defaultChat;
+  const home = useChannel<ChatState>(host, apart === undefined || homeUri === chatUri ? undefined : homeUri, chatReducer);
   // The chat's pictures, each read once while the page is open, and the gallery they open.
   const turnsNow = chat.state?.turns;
   const activeNow = chat.state?.activeTurn;
@@ -313,7 +321,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
     });
   }, []);
   // The filter the chat and the Raw view share, `null` while closed, kept per session while the page is open.
-  const [filter, setFilter] = useKeptFilter(resource === undefined ? undefined : sessionKey(host, resource));
+  const [filter, setFilter] = useKeptFilter(resource === undefined ? undefined : sessionKey(host, resource, apart));
   const active = filtering(filter) ? filter : null;
   // Where the chat was read when a filter began to keep less, so clearing it comes back there.
   const readAt = useRef<{ top: number; following: boolean }>({ top: 0, following: true });
@@ -454,7 +462,7 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
   const wasArchived = useRef<boolean | undefined>(undefined);
   useEffect(() => {
     if (summary === undefined || resource === undefined) return;
-    if (closesOnArchive(wasArchived.current, archived, ARCHIVED_SESSION_OPEN.read(scena.store))) scena.surfaces.close(sessionKey(host, resource));
+    if (closesOnArchive(wasArchived.current, archived, ARCHIVED_SESSION_OPEN.read(scena.store))) scena.surfaces.close(sessionKey(host, resource, apart));
     wasArchived.current = archived;
   }, [archived, resource, summary === undefined]);
 
@@ -463,10 +471,29 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
     if (session.state === undefined && session.error === null) return <PageAlert tone="info" message={t('sessions/chat/loading')} />;
     return <PageAlert tone="warning" message={t('sessions/chat/gone')} />;
   }
+  /**
+   * A page opened for one chat never swaps what it shows: it was opened to be
+   * read beside another, so a chat picked on it opens as its own page. The
+   * session's own default chat is the session's own page, wherever that is.
+   */
+  const openApart = (uri: string | undefined): void => {
+    if (resource === undefined) return;
+    const home = uri === undefined || uri === (session.state?.defaultChat ?? summary?.defaultChat);
+    const title = subagentsOf(chat.state?.turns ?? [], chat.state?.activeTurn, session.state?.chats ?? [], chat.state?.backgroundWork).find((one) => one.chat === uri)?.title;
+    void scena.commands.execute('ahp.openSession', home ? { host, resource } : {
+      host,
+      resource,
+      chat: uri,
+      detach: true,
+      place: besidePlace(scena, host, resource),
+      ...(title === undefined || title === '' ? {} : { title }),
+    });
+  };
+  const pickChat = (uri: string | undefined): void => (apart === undefined ? setPicked(uri) : openApart(uri));
   // A subagent's chat opens here when it is this session's; another session's, as a bot's back session, opens that session.
   const openSubagent = (uri: string): void => {
     if ((session.state?.chats ?? []).some((one) => one.resource === uri)) {
-      setPicked(uri);
+      pickChat(uri);
       return;
     }
     const other = sessionOfChannel(uri);
@@ -484,8 +511,10 @@ function SessionView({ host, resource, beside }: { host: string; resource?: stri
       session={session.state}
       chat={chat.state}
       chatUri={chatUri}
-      onChat={setPicked}
+      onChat={pickChat}
       onSubagent={openSubagent}
+      pageKey={sessionKey(host, summary.resource, apart)}
+      {...(home.state === undefined ? {} : { home: home.state })}
       raw={raw}
       onRaw={setRaw}
       info={{ open: infoOpen, onToggle: () => toggleInfo(!infoOpen) }}

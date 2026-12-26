@@ -12,7 +12,8 @@
   flex-wrap: wrap;
   gap: var(--oo-spacing-md) var(--oo-spacing-lg, 24px);
   padding-bottom: var(--oo-spacing-md);
-  border-bottom: 1px solid var(--oo-color-border);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(to right, transparent, var(--oo-color-border), transparent) 1;
 }
 
 /* One part of the facts: its heading over its facts. */

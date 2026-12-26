@@ -171,7 +171,7 @@ export default function SessionExplorer(): ReactElement {
           time: changedAt(one.modifiedAt),
           lines: [second, counts, doing].filter((line) => line !== undefined),
           menu: menuOf(host, one, () => open(refKey(host, one.resource)), isPinned(entry), () => togglePin(scena.store, refKey(host, one.resource)), nest),
-          card: () => <SessionCard summary={one} agent={agent} title={one.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />,
+          card: () => <SessionCard summary={one} at={host} agent={agent} title={one.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />,
           strong: unread,
           ...(nest === undefined ? {} : { action: { icon: '+', label: t('sessions/explorer/newNested'), quiet: true, run: nest } }),
           ...(inGroup === undefined ? {} : { group: inGroup }),
@@ -198,7 +198,7 @@ export default function SessionExplorer(): ReactElement {
             // The chat's own title and changes, on the session the chat is in.
             card: () => {
               const { changes: _whole, ...rest } = one;
-              return <SessionCard summary={{ ...rest, ...(chat.changes === undefined ? {} : { changes: chat.changes }) }} agent={agent} title={chat.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />;
+              return <SessionCard summary={{ ...rest, ...(chat.changes === undefined ? {} : { changes: chat.changes }) }} at={host} agent={agent} title={chat.title} {...(agentIcon === undefined ? {} : { agentIcon })} {...(multi ? { host: hostName(host) } : {})} />;
             },
             strong: fresh,
             ...(inGroup === undefined ? {} : { group: inGroup }),
