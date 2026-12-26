@@ -5,7 +5,7 @@ import { chatChoice } from '../sessions/view-settings.js';
 export const CANVAS_OPENS = chatChoice('$/ahp/canvases/opens' as BindingPath, 'ahpw.canvasOpens', ['ask', 'main', 'right'], 'main');
 
 /** Whether a canvas opens by itself when it joins the chat on screen, as `ui.canvasAutoOpen` sets it. */
-export const CANVAS_AUTO_OPEN = chatChoice('$/ahp/canvases/autoOpen' as BindingPath, 'ahpw.canvasAutoOpen', ['enabled', 'disabled'], 'disabled');
+export const CANVAS_AUTO_OPEN = chatChoice('$/ahp/canvases/autoOpen' as BindingPath, 'ahpw.canvasAutoOpen', ['enabled', 'disabled'], 'enabled');
 
 /** Where a canvas tab opens: `main`, or the right sidebar. */
 export type CanvasPlace = 'main' | 'right';
