@@ -1984,6 +1984,7 @@
       "sessionId": "Session ID",
       "chatId": "Chat ID",
       "agent": "Agent",
+      "openAgent": "Show the agent",
       "model": "Model",
       "folder": "Folder",
       "revealFolder": "Show the folder in the explorer",

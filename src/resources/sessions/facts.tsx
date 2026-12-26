@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
-import type { ChatState, Customization, SessionActiveClient, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
-import { useI18n, useScena } from '@softov/scena/react';
+import type { AgentInfo, ChatState, Customization, SessionActiveClient, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
+import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Badge, Button, type DetailItem, Row, StatusDot } from '../../ui/index.js';
 import type { Scena } from '@softov/scena/types';
-import { hostBridge, type HostFacts } from '../../bridges/data.js';
+import { ahpPaths, hostBridge, type HostFacts } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
 import { elapsed, folderLabel } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
@@ -11,6 +11,7 @@ import { CopyButton } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { HostTag } from '../../shell/explorer/HostLines.js';
 import { foldTerminal, inFolder } from '../terminals/terminal.js';
+import { useAgentIconSrc } from '../agents/icons.js';
 import { counted } from '../agents/words.js';
 import { customizationKinds } from '../agents/kinds.js';
 import { EMOJIcon } from '../emojis.js';
@@ -28,6 +29,24 @@ function FolderTerminal({ host, uri, folder }: { host: string; uri: string; fold
   return (
     <Button variant="link" title={t('sessions/details/openTerminal')} onClick={() => void scena.commands.execute('ahp.openTerminal', { uri })}>
       {state?.title === '' || state?.title === undefined ? t('sessions/details/terminal') : state.title}
+    </Button>
+  );
+}
+
+/** The session's agent: its own icon, its name, and a click that opens its page. */
+function AgentLink({ host, provider }: { host: string; provider: string }): ReactElement {
+  const scena = useScena();
+  const { t } = useI18n();
+  const iconSrc = useAgentIconSrc([host]);
+  const src = iconSrc(host, provider);
+  const agents = useStore<AgentInfo[]>(ahpPaths(host).agents) ?? [];
+  const name = agents.find((one) => one.provider === provider)?.displayName ?? provider;
+  return (
+    <Button variant="link" title={t('sessions/details/openAgent')} onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider, title: name })}>
+      <span className="web-details__agent">
+        {src === undefined ? <span aria-hidden="true">{EMOJIcon.agents}</span> : <img src={src} width={14} height={14} alt="" />}
+        {name}
+      </span>
     </Button>
   );
 }
@@ -113,7 +132,7 @@ export function sessionFacts(scena: Scena, t: (key: string, values?: Record<stri
   // With every host, the host first: the rest is that host's.
   if (embedMode() === 'multi') facts.push({ label: t('common/host'), value: <HostTag host={host} />, span: true });
   if (of.title) facts.push({ label: t('sessions/details/session'), value: summary.title === '' ? t('sessions/untitled') : summary.title, span: true });
-  facts.push({ label: t('sessions/details/agent'), value: summary.provider });
+  facts.push({ label: t('sessions/details/agent'), value: <AgentLink host={host} provider={summary.provider} /> });
   if (totals.models.length > 0) facts.push({ label: t('sessions/details/model'), value: totals.models.join(', ') });
   facts.push({ label: t('sessions/details/sessionId'), value: <CopiedId id={summary.resource} />, span: true });
   if (chatUri !== undefined) facts.push({ label: t('sessions/details/chatId'), value: <CopiedId id={chatUri} />, span: true });

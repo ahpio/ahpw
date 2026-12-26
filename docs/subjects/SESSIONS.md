@@ -151,7 +151,7 @@ How full the window is belongs to the session, not to the box: the ring on the l
 
 ## Details
 
-Click the line under a session's title for its facts, in place of the turns; click it again for the turns. It shows the agent, model, session and chat ids, folder, project, and when it started and last changed. Then what it can use, its clients, its terminals, and its figures: turns, working time, tokens and steps, with the context window and the plan usage in full. Click the folder to show it in the explorer, and **New terminal** to start one in it. What it changed is on the header's own button, which opens [Changes](CHANGES.md).
+Click the line under a session's title for its facts, in place of the turns; click it again for the turns. It shows the agent, with its own icon and a click that opens its page, then the model, the session and chat ids, the folder, the project, and when it started and last changed. Then what it can use, its clients, its terminals, and its figures: turns, working time, tokens and steps, with the context window and the plan usage in full. Click the folder to show it in the explorer, and **New terminal** to start one in it. What it changed is on the header's own button, which opens [Changes](CHANGES.md).
 
 ## Notifications
 

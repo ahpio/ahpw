@@ -36,3 +36,14 @@
   align-items: flex-start;
   gap: 2px;
 }
+
+/* The agent's fact: its icon beside its name, both in the link that opens it. */
+.web-details__agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.web-details__agent > img {
+  border-radius: 3px;
+}

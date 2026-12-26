@@ -1984,6 +1984,7 @@
       "sessionId": "ID da sessão",
       "chatId": "ID do chat",
       "agent": "Agente",
+      "openAgent": "Mostrar o agente",
       "model": "Modelo",
       "folder": "Pasta",
       "revealFolder": "Mostrar a pasta no explorador",
