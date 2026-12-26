@@ -19,6 +19,8 @@ import { downloadFile } from '../folders/actions.js';
 import { failed } from '../../shell/notify/index.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { openSite } from '../../shell/sites/index.js';
+import { matchesModel } from '../agents/model-search.js';
+import { Note } from '../../ui/index.js';
 
 /** The slot the composer's `/` commands are offered in. */
 export const COMPOSER_SLOT = 'ahp:input/';
@@ -414,6 +416,32 @@ function artifactsCommand(scena: Scena, kind: 'artifacts' | 'references'): Dispo
   });
 }
 
+/** How many models a list holds before it says how to search it. */
+const MANY_MODELS = 12;
+
+/**
+ * The rows of the Model list: the agent's own default, then every model whose
+ * name or id holds `query`, by name.
+ *
+ * By name, since a host lists its models in its own order, and one that serves
+ * hundreds leaves a person reading for the one they already know.
+ */
+export function modelItems(
+  models: readonly ModelChoice[],
+  current: string | undefined,
+  query: string,
+  pick: (id: string | undefined) => (host: HostCtx) => void,
+): PickerAction[] {
+  const byDefault = { name: translate('sessions/commands/agentDefault'), id: '' };
+  return [
+    ...(matchesModel(byDefault, query) ? [{ title: byDefault.name, active: current === undefined, onSelect: pick(undefined) }] : []),
+    ...[...models]
+      .sort((one, two) => one.name.localeCompare(two.name))
+      .filter((model) => matchesModel(model, query))
+      .map((model) => ({ title: model.name, description: model.id, active: model.id === current, onSelect: pick(model.id) })),
+  ];
+}
+
 /** The commands every composer has: the model, the custom agent, stopping a turn, and a new session. */
 export function registerComposerCommands(scena: Scena): Disposable {
   return combineDisposables(
@@ -433,13 +461,15 @@ export function registerComposerCommands(scena: Scena): Disposable {
           api.setModel(id);
           host.closeMenu();
         };
+        const models = api.models();
         ctx.host?.pushList({
           title: translate('sessions/commands/model'),
           sentinel: '/model',
-          items: [
-            { title: translate('sessions/commands/agentDefault'), active: current === undefined, onSelect: pick(undefined) },
-            ...api.models().map((model) => ({ title: model.name, description: model.id, active: model.id === current, onSelect: pick(model.id) })),
-          ],
+          // Words after the sentinel, as `/model=opus`, narrow the list.
+          ...(models.length > MANY_MODELS
+            ? { customHeader: () => createElement(Note, { small: true, children: translate('sessions/commands/modelSearch', { count: models.length }) }) }
+            : {}),
+          provider: (host) => modelItems(models, current, host.query, pick),
         });
       },
     }),

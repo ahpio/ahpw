@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MessageAttachment } from '@microsoft/agent-host-protocol';
 import type { PickerAction } from '@softov/scena/types';
-import { artifactItems, artifactRows, contextItems, pullRequestItems, pullRequestRows, shellItems, shellRows, showsPill, typeTrigger, valueWords, type ChangedFile, type ComposerApi } from './composer-commands.js';
+import { artifactItems, artifactRows, contextItems, modelItems, pullRequestItems, pullRequestRows, shellItems, shellRows, showsPill, typeTrigger, valueWords, type ChangedFile, type ComposerApi } from './composer-commands.js';
 
 describe('valueWords', () => {
   it('reads plain values, lists and objects', () => {
@@ -20,6 +20,40 @@ describe('showsPill', () => {
     expect(showsPill({ key: 'permissions', schema: { type: 'object', title: 'Permissions' }, value: {} })).toBe(false);
     expect(showsPill({ key: 'permissions', schema: { type: 'object', title: 'Permissions' }, value: { allow: ['Read'] } })).toBe(true);
     expect(showsPill({ key: 'mode', schema: { type: 'string', title: 'Mode', enum: ['ask', 'auto'] }, value: undefined })).toBe(true);
+  });
+});
+
+describe('modelItems', () => {
+  const models = [
+    { id: 'pi/openai/gpt-6', name: 'openai/gpt-6' },
+    { id: 'pi/anthropic/claude-opus-5.6', name: 'anthropic/claude-opus-5.6' },
+    { id: 'pi/anthropic/claude-sonnet-5.6', name: 'anthropic/claude-sonnet-5.6' },
+  ];
+  const pick = () => () => undefined;
+  const rows = (query: string) => (modelItems(models, 'pi/openai/gpt-6', query, pick) as Extract<PickerAction, { title: string }>[]);
+
+  it('puts the agent\'s own default first and sorts the rest by name', () => {
+    expect(rows('').map((one) => one.title)).toEqual([
+      'Agent default',
+      'anthropic/claude-opus-5.6',
+      'anthropic/claude-sonnet-5.6',
+      'openai/gpt-6',
+    ]);
+  });
+
+  it('ticks the one the next message uses', () => {
+    expect(rows('').filter((one) => one.active).map((one) => one.title)).toEqual(['openai/gpt-6']);
+    expect((modelItems(models, undefined, '', pick) as Extract<PickerAction, { title: string }>[])[0]?.active).toBe(true);
+  });
+
+  it('keeps the models whose name or id holds the words, and drops the default with them', () => {
+    expect(rows('opus').map((one) => one.title)).toEqual(['anthropic/claude-opus-5.6']);
+    expect(rows('PI/ANTHROPIC').map((one) => one.title)).toEqual(['anthropic/claude-opus-5.6', 'anthropic/claude-sonnet-5.6']);
+    expect(rows('nothing')).toEqual([]);
+  });
+
+  it('finds the default by its own words', () => {
+    expect(rows('agent').map((one) => one.title)).toEqual(['Agent default']);
   });
 });
 

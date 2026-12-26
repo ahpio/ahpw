@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **The model list is by name, and says how to search itself**: `/model` in a session and in a new session lists the models in order rather than in the host's own, and on an agent that serves more than a dozen it says to type `=` and part of a name, such as `/model=opus`, which narrows the list as you type. ([#234](https://github.com/ahpio/ahpw/pull/234))
 - **The inbox reads like a session's chat**: the button back to the last message is the session's own, at the end of the turns rather than in the middle of the page, a bot that wrote stands by its message as its own figure, and the scroll bar shows while the pointer is over what scrolls. Every page's bar does the same, where it was always drawn. ([#232](https://github.com/ahpio/ahpw/pull/232))
 - **An agent's models table gives its room to the name and the id**: the limits and the policy take what they need, the two long columns take the rest, and either one's full text shows on hover where it still does not fit. ([#232](https://github.com/ahpio/ahpw/pull/232))
 - **A canvas opens as soon as the agent adds it to the chat you are looking at**, where it waited for a click. **Open canvases automatically** in the interface settings turns it off. ([#231](https://github.com/ahpio/ahpw/pull/231))

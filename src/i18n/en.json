@@ -1875,6 +1875,7 @@
     "commands": {
       "model": "Model",
       "modelHint": "The model for the next message",
+      "modelSearch": "Type = and part of a name to narrow these {count} models.",
       "agentDefault": "Agent default",
       "agent": "Agent",
       "agentHint": "The custom agent for the next message",
