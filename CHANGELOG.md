@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **A session's card names its workspace and its worktree**: where it showed one folder, it names the project's folder, and under it the worktree the session works in when that is another folder, as VS Code's own card does. ([#240](https://github.com/ahpio/ahpw/pull/240))
 - **A session's terminals are the last of its facts**, after the clients, since they are the one fact a person acts on rather than reads; the terminals and the clients each lead with their own icon. ([#237](https://github.com/ahpio/ahpw/pull/237))
 - **How full the context window is sits with the session's own facts**: the ring is on the line under the session's title, before the turns, where it stood in the composer beside Send as though it were a control. The session's info holds what fills the window and the plan usage in full, over the turns, where only the Usage panel had them. ([#236](https://github.com/ahpio/ahpw/pull/236))
 - **The model list is by name, and says how to search itself**: `/model` in a session and in a new session lists the models in order rather than in the host's own, and on an agent that serves more than a dozen it says to type `=` and part of a name, such as `/model=opus`, which narrows the list as you type. ([#234](https://github.com/ahpio/ahpw/pull/234))

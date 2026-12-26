@@ -30,6 +30,21 @@ function branchOf(meta: Record<string, unknown> | undefined): string | undefined
   return typeof name === 'string' && name !== '' ? name : undefined;
 }
 
+/** A folder URI without the trailing slash a host may or may not send. */
+const plain = (uri: string): string => (uri.endsWith('/') ? uri.slice(0, -1) : uri);
+
+/**
+ * Where a session works: the project it belongs to, and the folder it works
+ * in when that is another one, as a worktree of the project is. A session
+ * whose host names no project has its folder alone, which is what it is.
+ */
+export function placesOf(summary: Pick<SessionSummary, 'project' | 'workingDirectories'>): { workspace?: string; worktree?: string } {
+  const folder = summary.workingDirectories?.[0];
+  const project = summary.project?.uri;
+  if (project === undefined || folder === undefined) return folder === undefined ? (project === undefined ? {} : { workspace: project }) : { workspace: folder };
+  return plain(project) === plain(folder) ? { workspace: project } : { workspace: project, worktree: folder };
+}
+
 /**
  * The session's subagents, counted from what this window already holds: the
  * session's own channels while its page is open, else the catalogue its
@@ -70,7 +85,7 @@ export function SessionCard({ summary, agent, agentIcon, host, at, title }: {
   title: string;
 }): ReactElement {
   const { t } = useI18n();
-  const folder = summary.workingDirectories?.[0];
+  const places = placesOf(summary);
   const branch = branchOf(summary._meta);
   const changes = summary.changes;
   const pullRequests = pullRequestsOf(summary._meta);
@@ -78,9 +93,13 @@ export function SessionCard({ summary, agent, agentIcon, host, at, title }: {
   const started = when(summary.createdAt);
   const changed = when(summary.modifiedAt);
   const facts = [
-    ...(folder === undefined ? [] : [{
-      label: <><Icon name={EMOJIcon.folder} size={12} /> {t('sessions/details/folder')}</>,
-      value: folderLabel(folder),
+    ...(places.workspace === undefined ? [] : [{
+      label: <><Icon name={EMOJIcon.folder} size={12} /> {t(places.worktree === undefined ? 'sessions/details/folder' : 'sessions/card/workspace')}</>,
+      value: folderLabel(places.workspace),
+    }]),
+    ...(places.worktree === undefined ? [] : [{
+      label: <><Icon name={EMOJIcon.tree} size={12} /> {t('sessions/card/worktree')}</>,
+      value: folderLabel(places.worktree),
     }]),
     ...(branch === undefined ? [] : [{
       label: <><Icon name={EMOJIcon.pullRequest} size={12} /> {t('sessions/card/branch')}</>,

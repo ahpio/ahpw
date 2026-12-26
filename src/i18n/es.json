@@ -2032,6 +2032,8 @@
       "thenNone": "Ninguno"
     },
     "card": {
+      "workspace": "Espacio de trabajo",
+      "worktree": "Worktree",
       "branch": "Rama",
       "subagentsRunning": "{running} de {total} en curso"
     },

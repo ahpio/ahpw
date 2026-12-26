@@ -23,6 +23,8 @@ Each row shows a dot for the state, the title, when it last changed, the agent a
 
 Pinned sessions sit at the top under **Pinned**, the rest under **Other sessions**.
 
+Rest the pointer on a row for its card: the title, what runs it and when it started and last changed, then its workspace, the worktree it works in when that is not the workspace itself, its branch, what it changed, its subagents and its pull requests.
+
 The buttons on the list header:
 
 | Button | |
