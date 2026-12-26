@@ -27,3 +27,10 @@
   content: '\00B7';
   margin-inline: 0.5em;
 }
+
+/* The context ring stands on the line itself, and does not make it taller. */
+.web-head-line__part > [role='img'] {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-block: -3px;
+}

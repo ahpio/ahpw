@@ -6,6 +6,8 @@ import { elapsed } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
 import { KpiCard, KpiCard2, type KpiProps } from '../../ui/display/Kpi.js';
 import { EMOJIcon } from '../emojis.js';
+import type { UsageMeta } from '../../bridges/usage-meta.js';
+import { ContextPart, PlanPart, hasUsage } from './Usage.js';
 import { TOOLS_SHOWN, type SessionFigures } from './figures.js';
 import { tokens } from './turn.js';
 
@@ -27,12 +29,13 @@ function toolValue(t: (key: string, values?: Record<string, unknown>) => string,
 }
 
 /**
- * A session's Summary: four KPIs (tokens, working time, turns and steps), then
- * cards for the newest turns and the tools called. What the session can use is
- * the sidebar's, which the facts above link to. A click on a tool calls
- * `onTool` with its name.
+ * A session's Summary: four KPIs (tokens, working time, turns and steps), what
+ * fills its context window and what its plan has left, then cards for the
+ * newest turns and the tools called. What the session can use is the
+ * sidebar's, which the facts above link to. A click on a tool calls `onTool`
+ * with its name.
  */
-export function Summary({ figures, summary, more, onTool }: { figures: SessionFigures; summary: SessionSummary; more?: boolean; onTool: (name: string) => void }): ReactElement {
+export function Summary({ figures, summary, more, usage, onTool }: { figures: SessionFigures; summary: SessionSummary; more?: boolean; usage?: UsageMeta | undefined; onTool: (name: string) => void }): ReactElement {
   const { t } = useI18n();
   const widest = Math.max(1, ...figures.perTurn.map((line) => line.prompt));
   const mostCalls = Math.max(1, ...figures.tools.map((line) => line.calls));
@@ -58,6 +61,14 @@ export function Summary({ figures, summary, more, onTool }: { figures: SessionFi
           color="amber"
         />
       </Grid>
+      {usage === undefined || !hasUsage(usage) ? null : (
+        <Grid minColumnWidth="max(40%, 280px)" gap={12} align="start">
+          {usage.context === undefined ? null : <Card><ContextPart context={usage.context} /></Card>}
+          {usage.quotas === undefined && usage.account === undefined ? null : (
+            <Card><PlanPart quotas={usage.quotas} account={usage.account} /></Card>
+          )}
+        </Grid>
+      )}
       <Grid minColumnWidth="max(40%, 280px)" gap={12} align="start">
         <Card title={t('sessions/info/perTurn')}>
           <Column gap={10}>

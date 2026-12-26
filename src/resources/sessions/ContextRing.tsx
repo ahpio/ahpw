@@ -10,11 +10,14 @@ import { ringColor } from './footer.js';
  */
 export function ContextRing({ fraction, text, onOpen }: { fraction: number; text: string; onOpen?: () => void }): ReactElement {
   const { t } = useI18n();
+  // Without a way to open the usage it is the ring alone, so it may stand in a
+  // line that is itself a button, such as the one under a session's title.
+  const donut = <Donut size={16} thickness={3} slices={[{ value: fraction, color: ringColor(fraction) }, { value: 1 - fraction, color: 'transparent' }]} />;
   return (
-    <span aria-label={t('sessions/usage/ring', { text, percent: Math.round(fraction * 100) })} role="img">
-      <Button variant="ghost" size="sm" title={text} disabled={onOpen === undefined} {...(onOpen === undefined ? {} : { onClick: onOpen })}>
-        <Donut size={18} thickness={3} slices={[{ value: fraction, color: ringColor(fraction) }, { value: 1 - fraction, color: 'transparent' }]} />
-      </Button>
+    <span aria-label={t('sessions/usage/ring', { text, percent: Math.round(fraction * 100) })} role="img" title={text}>
+      {onOpen === undefined ? donut : (
+        <Button variant="ghost" size="sm" title={text} onClick={onOpen}>{donut}</Button>
+      )}
     </span>
   );
 }
