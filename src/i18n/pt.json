@@ -3555,6 +3555,11 @@
       "grantedNothing": "A entrada dele não lhe concede nada.",
       "callerGrants": "Um papel que o usa precisa ter"
     },
+    "view": {
+      "imageMissing": "Sem imagem",
+      "imageRefused": "Uma imagem que não pode ser exibida aqui: {url}",
+      "imageFailed": "A imagem não carregou: {url}"
+    },
     "facts": {
       "version": "Versão",
       "running": "Em execução",

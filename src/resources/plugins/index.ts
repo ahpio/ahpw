@@ -85,9 +85,11 @@ export function registerPlugins(scena: Scena): Disposable {
 
   return combineDisposables(
     // The view kinds scena's catalog does not register: a bar with its header
-    // and footer, a time in the reader's zone, and a label with its value. A
-    // plugin's view and a record's view draw all three.
+    // and footer, a time in the reader's zone, a label with its value, and a
+    // picture whose URL is checked before it is drawn. A plugin's view and a
+    // record's view draw all four.
     scena.components.register({ component: 'Progress', category: 'inline', renderer: { kind: 'react', load: () => import('./ViewProgress.js') } }),
+    scena.components.register({ component: 'ViewImage', category: 'inline', renderer: { kind: 'react', load: () => import('./ViewImage.js') } }),
     scena.components.register({ component: 'DateTime', category: 'inline', renderer: { kind: 'react', load: () => import('./DateTime.js') } }),
     scena.components.register({ component: 'KeyValue', category: 'inline', renderer: { kind: 'react', load: () => import('./KeyValue.js') } }),
     trackServed(scena, PLUGINS.scheme, PLUGINS_SERVED, []),

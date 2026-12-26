@@ -3555,6 +3555,11 @@
       "grantedNothing": "Su entrada no le concede nada.",
       "callerGrants": "Un rol que lo usa debe tener"
     },
+    "view": {
+      "imageMissing": "Sin imagen",
+      "imageRefused": "Una imagen que no se puede mostrar aquí: {url}",
+      "imageFailed": "La imagen no se cargó: {url}"
+    },
     "facts": {
       "version": "Versión",
       "running": "En ejecución",

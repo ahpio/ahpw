@@ -3555,6 +3555,11 @@
       "grantedNothing": "Its entry grants it nothing.",
       "callerGrants": "A role that uses it must hold"
     },
+    "view": {
+      "imageMissing": "No picture",
+      "imageRefused": "A picture that can't be drawn here: {url}",
+      "imageFailed": "The picture didn't load: {url}"
+    },
     "facts": {
       "version": "Version",
       "running": "Running",

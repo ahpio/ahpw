@@ -5,9 +5,29 @@ import type { PluginView, PluginViewComponent } from '../../bridges/plugins.js';
 /**
  * The kinds a view may use, as ahpd checks them; any other kind is not drawn.
  * `Progress`, `DateTime` and `KeyValue` are this app's, registered with the
- * plugins resource.
+ * plugins resource, and `Image` is drawn by this app's `ViewImage`.
  */
-export const VIEW_KINDS: ReadonlySet<string> = new Set(['Text', 'Link', 'Button', 'Card', 'Row', 'Column', 'List', 'Divider', 'Icon', 'Progress', 'DateTime', 'KeyValue']);
+export const VIEW_KINDS: ReadonlySet<string> = new Set(['Text', 'Link', 'Button', 'Card', 'Row', 'Column', 'List', 'Divider', 'Icon', 'Progress', 'DateTime', 'KeyValue', 'Image']);
+
+/** A `data:` URL an `Image` may draw, as ahpd checks it: a PNG, JPEG, GIF or WebP in base64, never an SVG. */
+const IMAGE_DATA_URL = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/**
+ * Whether an `Image` may draw this URL, as ahpd checks a literal one: an
+ * absolute http(s) URL with a host, or a raster `data:` URL in base64. A bound
+ * URL reaches the host unchecked, so the app checks it again before it draws it.
+ */
+export function isImageUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (IMAGE_DATA_URL.test(value)) return true;
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.host !== '';
+  }
+  catch {
+    return false;
+  }
+}
 
 /** The ids a component names below it: its child, its children, or the one a list repeats. */
 function below(one: PluginViewComponent): string[] {
@@ -33,10 +53,16 @@ function hasCycle(view: PluginView): boolean {
 }
 
 /**
- * A Button as scena's draws it: A2UI's `action` becomes the `onClick` that
- * scena turns into a `scena:action:event`, and its `child` the label it holds.
+ * A component as scena's draws it. A Button's A2UI `action` becomes the
+ * `onClick` that scena turns into a `scena:action:event`, and its `child` the
+ * label it holds. An Image becomes this app's `ViewImage` with only the props
+ * ahpd names, its `url`, `variant` and `label`, so a view cannot style the page.
  */
 function asScena(one: PluginViewComponent): PluginViewComponent {
+  if (one.component === 'Image') {
+    const { id, url, variant, label } = one;
+    return { id, component: 'ViewImage', url, ...(variant === undefined ? {} : { variant }), ...(label === undefined ? {} : { label }) };
+  }
   if (one.component !== 'Button') return one;
   const { action, child, ...rest } = one;
   return {

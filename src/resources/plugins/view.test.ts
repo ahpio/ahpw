@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginView } from '../../bridges/plugins.js';
-import { viewDataPath, viewMethods, viewNode } from './view.js';
+import { isImageUrl, viewDataPath, viewMethods, viewNode } from './view.js';
 
 /** The Dev Tunnel page, as ahpd's `tunnelView` sends it. */
 const TUNNEL: PluginView = {
@@ -111,5 +111,40 @@ describe('a view with a data model', () => {
   it('keeps its data where scena keeps a surface\'s, the mount key as one step', () => {
     expect(viewDataPath('view:local:connector:work')).toBe('$/surfaces/view:local:connector:work/data');
     expect(viewDataPath('view:wss://a/b:agent:x~y')).toBe('$/surfaces/view:wss:~1~1a~1b:agent:x~0y/data');
+  });
+});
+
+describe('an Image in a view', () => {
+  /** An account view, as a connector's plugin sends it: the picture and the name, read from the data model. */
+  const ACCOUNT: PluginView = {
+    root: 'row',
+    components: {
+      row: { id: 'row', component: 'Row', children: ['picture', 'name'] },
+      picture: { id: 'picture', component: 'Image', url: { path: '/picture' }, variant: 'avatar', label: { path: '/name' }, style: { position: 'fixed' }, src: 'https://other.example/x.png' },
+      name: { id: 'name', component: 'Text', text: { path: '/name' } },
+    },
+    dataModel: { picture: 'https://cdn.example/me.jpg', name: 'me' },
+  };
+
+  it('is drawn by ViewImage with only its url, its variant and its label', () => {
+    const node = viewNode(ACCOUNT, 's');
+    expect(node).toMatchObject({
+      component: 'Row',
+      children: [{ component: 'ViewImage', url: { path: '/picture' }, variant: 'avatar', label: { path: '/name' } }, { component: 'Text' }],
+    });
+    const picture = (node as { children: Record<string, unknown>[] }).children[0];
+    expect(picture).not.toHaveProperty('style');
+    expect(picture).not.toHaveProperty('src');
+  });
+
+  it('takes an absolute http(s) URL or a raster data: URL, as ahpd does', () => {
+    expect(isImageUrl('https://cdn.example/me.jpg')).toBe(true);
+    expect(isImageUrl('http://cdn.example/me.jpg')).toBe(true);
+    expect(isImageUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
+    expect(isImageUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false);
+    expect(isImageUrl('javascript:alert(1)')).toBe(false);
+    expect(isImageUrl('/me.jpg')).toBe(false);
+    expect(isImageUrl('https://')).toBe(false);
+    expect(isImageUrl(undefined)).toBe(false);
   });
 });
