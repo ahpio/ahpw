@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { ChatSummary } from '@microsoft/agent-host-protocol';
-import { subagentCount, subagentsOf, type Subagent } from './header.js';
+import { subagentsOf, type Subagent } from './header.js';
 import { changedLines, subagentRows } from './subagents.js';
 
 const chats = [
@@ -35,9 +35,10 @@ test('changed lines are left out while the host counts none', () => {
   expect(changedLines({ additions: 3 })).toEqual({ added: 3, removed: 0 });
 });
 
-test('a session counts its subagents from its own catalogue, the hidden ones left out', () => {
-  expect(subagentCount(chats)).toEqual({ total: 2, running: 1 });
-  expect(subagentCount(undefined)).toEqual({ total: 0, running: 0 });
-  // A host that sends no status leaves a chat unknown, which counts as at rest.
-  expect(subagentCount([{ resource: 'c://a', title: '', origin: { kind: 'tool' } }])).toEqual({ total: 1, running: 0 });
+test('the rows count what runs, the hidden chats left out, on a catalogue that sends no status too', () => {
+  const rows = subagentRows(subagentsOf([], undefined, chats), chats);
+  expect([rows.length, rows.filter((one) => one.running).length]).toEqual([2, 1]);
+  // A host that sends no status leaves a chat unknown, which reads as at rest.
+  const told = subagentsOf([], undefined, [{ resource: 'c://a', title: '', origin: { kind: 'tool' } }]);
+  expect(told).toEqual([{ chat: 'c://a', title: '', state: 'idle', running: false }]);
 });

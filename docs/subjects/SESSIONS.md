@@ -100,7 +100,7 @@ Two buttons end a row. **Show this subagent** shows its chat on the session's pa
 
 A page opened beside the session never swaps what it shows, so the two stay side by side: the back arrow on it opens the session's own page, and a subagent picked from its menu opens as a page of its own.
 
-A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it.
+A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it. The card reads what the window holds already and asks the host nothing, so it counts the subagents of a session whose page is open; a session nothing has opened says only what its summary carries.
 
 Tool calls that wait on you show **Approve** and **Deny**, or **Accept result** and **Reject**. A question from the agent shows its choices, with **Back**, **Next**, **Answer** and **Decline**.
 

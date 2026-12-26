@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
-import { useI18n } from '@softov/scena/react';
-import type { SessionSummary } from '@microsoft/agent-host-protocol';
+import { useI18n, useStore } from '@softov/scena/react';
+import type { ChatState, SessionState, SessionSummary } from '@microsoft/agent-host-protocol';
 import { DetailList, Icon, Link, Note } from '../../ui/index.js';
 import { folderLabel } from '../../bridges/words.js';
 import { dateFormat, plural } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
-import { subagentCount } from './header.js';
+import { channelPath, chatPickPath } from '../../bridges/data.js';
+import { subagentsOf } from './header.js';
 import { PullRequestIcon } from './pull-request-icons.js';
 import { kindOf as kind, pullRequestName, pullRequestsOf } from './pull-requests.js';
 import '../files/diff-page.css';
@@ -30,14 +31,35 @@ function branchOf(meta: Record<string, unknown> | undefined): string | undefined
 }
 
 /**
+ * The session's subagents, counted from what this window already holds: the
+ * session's own channels while its page is open, else the catalogue its
+ * summary carries. Both are in the store, so resting on a row asks the host
+ * nothing, which is what a card is for. A session nothing has opened says
+ * nothing: a host sends its summary without the chats a tool spawned.
+ */
+function useSubagents(at: string | undefined, summary: SessionSummary): { total: number; running: number } {
+  const session = useStore<SessionState>(at === undefined ? undefined : channelPath(at, summary.resource));
+  const picked = useStore<string | null>(at === undefined ? undefined : chatPickPath(at, summary.resource));
+  const chats = session?.chats ?? summary.chats ?? [];
+  const chosen = picked != null && chats.some((one) => one.resource === picked) ? picked : undefined;
+  const uri = chosen ?? session?.defaultChat ?? summary.defaultChat;
+  const chat = useStore<ChatState>(at === undefined || uri === undefined ? undefined : channelPath(at, uri));
+  const found = subagentsOf(chat?.turns ?? [], chat?.activeTurn, chats, chat?.backgroundWork);
+  return { total: found.length, running: found.filter((one) => one.running).length };
+}
+
+/**
  * What a session's row shows while the pointer rests on it, as VS Code's
  * sessions list does: its title, what runs it and where, then its folder, its
- * branch, what it changed, and its pull requests. Everything is read from the
- * summary the list already holds, so resting on a row asks the host nothing.
+ * branch, what it changed, its subagents and its pull requests. Everything is
+ * read from what this window holds already, so resting on a row asks the host
+ * nothing.
  * https://github.com/microsoft/vscode/blob/f5b2b95f/src/vs/workbench/contrib/chat/browser/chatSessions/chatSessionsView.ts
  */
-export function SessionCard({ summary, agent, agentIcon, host, title }: {
+export function SessionCard({ summary, agent, agentIcon, host, at, title }: {
   summary: SessionSummary;
+  /** The host the session is on, which names its channels in the store. */
+  at?: string;
   /** The agent's display name, which the row has resolved already. */
   agent: string;
   /** The agent's own icon, where it has one; the agents glyph otherwise. */
@@ -52,8 +74,7 @@ export function SessionCard({ summary, agent, agentIcon, host, title }: {
   const branch = branchOf(summary._meta);
   const changes = summary.changes;
   const pullRequests = pullRequestsOf(summary._meta);
-  // The catalogue the summary already carries says how many subagents the session holds, so the count asks the host nothing.
-  const subagents = subagentCount(summary.chats);
+  const subagents = useSubagents(at, summary);
   const started = when(summary.createdAt);
   const changed = when(summary.modifiedAt);
   const facts = [

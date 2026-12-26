@@ -2,7 +2,7 @@
  * What the session header counts: the session's terminals and its subagents.
  */
 
-import type { ActiveTurn, BackgroundWork, ChatSummary, TerminalInfo, ToolCallState, Turn } from '@microsoft/agent-host-protocol';
+import type { ActiveTurn, BackgroundWork, TerminalInfo, ToolCallState, Turn } from '@microsoft/agent-host-protocol';
 import { activityOf, type Activity } from './status.js';
 import { outcomeOf } from './tool.js';
 
@@ -28,12 +28,6 @@ export interface CatalogChat {
 /** The session's chats a tool call spawned, as their origin says, less the ones the host keeps hidden. */
 export function subagentChats<T extends CatalogChat>(chats: readonly T[]): T[] {
   return chats.filter((one) => String(one.origin?.kind) === 'tool' && String(one.interactivity ?? 'full') !== 'hidden');
-}
-
-/** How many subagents a catalogue holds, and how many of those are still at work; a session's row counts them from its summary alone. */
-export function subagentCount(chats: readonly CatalogChat[] | undefined): { total: number; running: number } {
-  const spawned = subagentChats(chats ?? []);
-  return { total: spawned.length, running: spawned.filter(chatRunning).length };
 }
 
 /** Whether a chat is still at work: running, or waiting for an answer. */
@@ -84,7 +78,7 @@ function callsOf(turns: readonly Turn[], active: ActiveTurn | undefined): { call
  * or while the chat's `backgroundWork` lists it. A row of another kind, or one
  * without a chat, is skipped.
  */
-export function subagentsOf(turns: readonly Turn[], active: ActiveTurn | undefined, chats: readonly ChatSummary[], work?: readonly BackgroundWork[]): Subagent[] {
+export function subagentsOf(turns: readonly Turn[], active: ActiveTurn | undefined, chats: readonly CatalogChat[], work?: readonly BackgroundWork[]): Subagent[] {
   const found = new Map<string, Subagent>();
   for (const { call, live } of callsOf(turns, active)) {
     const chat = linkOf(call);
@@ -112,7 +106,7 @@ export function subagentsOf(turns: readonly Turn[], active: ActiveTurn | undefin
  * The tool calls of `chat` that hand work to a subagent, each with the
  * subagent's chat: the call's own link, or the spawned chat whose origin names it.
  */
-export function subagentCalls(turns: readonly Turn[], active: ActiveTurn | undefined, chats: readonly ChatSummary[], chat: string | undefined): Map<string, string> {
+export function subagentCalls(turns: readonly Turn[], active: ActiveTurn | undefined, chats: readonly CatalogChat[], chat: string | undefined): Map<string, string> {
   const out = new Map<string, string>();
   for (const { call } of callsOf(turns, active)) {
     const linked = linkOf(call);
