@@ -1,6 +1,6 @@
 ---
 title: Done, and the ways back to the wizard
-status: todo
+status: done
 depends: ["task-03-the-five-screens-that-write-settings.md", "task-04-what-you-came-for-fills-the-window.md"]
 layer: "shell"
 refs:

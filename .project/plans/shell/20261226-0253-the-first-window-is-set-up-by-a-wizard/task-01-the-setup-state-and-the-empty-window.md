@@ -1,6 +1,6 @@
 ---
 title: The setup state, the command and the empty window
-status: todo
+status: done
 depends: []
 layer: "shell"
 refs:

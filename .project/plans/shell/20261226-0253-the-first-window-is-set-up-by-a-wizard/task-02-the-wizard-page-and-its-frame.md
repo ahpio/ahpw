@@ -1,6 +1,6 @@
 ---
 title: The wizard page and its frame
-status: todo
+status: done
 depends: ["task-01-the-setup-state-and-the-empty-window.md"]
 layer: "shell"
 refs:

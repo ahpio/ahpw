@@ -1,7 +1,7 @@
 ---
 title: The first window is set up by a wizard
 domain: shell
-status: planned
+status: implemented
 priority: medium
 created: 2026-12-26
 revalidated: 2026-12-26
@@ -87,11 +87,11 @@ sign-in -> registerShell -> setup mark absent -> empty window + wizard page -> a
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the setup state and the empty window](task-01-the-setup-state-and-the-empty-window.md) | todo | - |
-| [02 - the wizard page and its frame](task-02-the-wizard-page-and-its-frame.md) | todo | 01 |
-| [03 - the five screens that write settings](task-03-the-five-screens-that-write-settings.md) | todo | 02 |
-| [04 - what you came for fills the window](task-04-what-you-came-for-fills-the-window.md) | todo | 02 |
-| [05 - done, and the ways back to it](task-05-done-and-the-ways-back-to-it.md) | todo | 03, 04 |
+| [01 - the setup state and the empty window](task-01-the-setup-state-and-the-empty-window.md) | done | - |
+| [02 - the wizard page and its frame](task-02-the-wizard-page-and-its-frame.md) | done | 01 |
+| [03 - the five screens that write settings](task-03-the-five-screens-that-write-settings.md) | done | 02 |
+| [04 - what you came for fills the window](task-04-what-you-came-for-fills-the-window.md) | done | 02 |
+| [05 - done, and the ways back to it](task-05-done-and-the-ways-back-to-it.md) | done | 03, 04 |
 
 ## Risks and tradeoffs
 
@@ -102,8 +102,8 @@ sign-in -> registerShell -> setup mark absent -> empty window + wizard page -> a
 
 ## Resume state
 
-- **Done so far:** nothing. The plan was written on 2026-12-26 from the brief and Softov's answers of the same day.
-- **Next action:** [task-01-the-setup-state-and-the-empty-window.md](task-01-the-setup-state-and-the-empty-window.md).
+- **Done so far:** every task, in one branch, on 2026-12-26. See [implemented.md](implemented.md).
+- **Next action:** none. The work is in [#230](https://github.com/ahpio/ahpw/pull/230).
 - **Open questions:**
   1. What a second host in the same window meets - proposed: the full six questions, since its sections and agents differ.
   2. Does the wizard offer the hosts, the default agent and the folder later - proposed: not in this plan, as the brief defers them.
@@ -111,11 +111,14 @@ sign-in -> registerShell -> setup mark absent -> empty window + wizard page -> a
 
 ## Final verification checklist
 
-- [ ] A first load on a clean browser shows the wizard and an empty window.
-- [ ] Each answer changes the window while the wizard is on screen.
-- [ ] A skip, and a closed tab, leave today's full window.
-- [ ] A second load goes straight to the window.
-- [ ] `ahp.setup` and *Reset the interface* both reach the wizard again.
-- [ ] An embedded window never shows it.
-- [ ] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
-- [ ] `plans/index.md` updated.
+- [x] A first load on a clean browser shows the wizard and an empty window.
+- [x] Each answer changes the window while the wizard is on screen.
+- [x] A skip, and a closed tab, leave today's full window.
+- [x] A second load goes straight to the window.
+- [x] `ahp.setup` reaches the wizard again, in Softov's window.
+- [ ] *Reset the interface* reaches it again. The code path is there and untried.
+- [ ] An embedded window never shows it. The guard reads `embedder`, which no test covers.
+- [x] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- [x] `plans/index.md` updated.
+
+The first four are covered by `setup.test.ts`, over the mark, the empty window and the full one.

@@ -84,7 +84,7 @@ What exists today: [00-shell.md](shell/00-shell.md).
 | [20261205-0359 - Each sidebar's bar has a position and labels](shell/20261205-0359-each-sidebar-bar-has-a-position/plan.md) | built | what waits is in its [deferred.md](shell/20261205-0359-each-sidebar-bar-has-a-position/deferred.md) |
 | [20261205-0913 - The right sidebar's views are containers](shell/20261205-0913-the-right-sidebar-views-are-containers/plan.md) | built | what waits is in its [deferred.md](shell/20261205-0913-the-right-sidebar-views-are-containers/deferred.md) |
 | [20261205-1033 - The actions rest in the activity bar](shell/20261205-1033-the-actions-rest-in-the-activity-bar/plan.md) | built | what waits is in its [deferred.md](shell/20261205-1033-the-actions-rest-in-the-activity-bar/deferred.md) |
-| [20261226-0253 - The first window is set up by a wizard](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/plan.md) | planned | starts at [task 01](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/task-01-the-setup-state-and-the-empty-window.md) |
+| [20261226-0253 - The first window is set up by a wizard](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/plan.md) | implemented | [what was built](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/implemented.md), in [#230](https://github.com/ahpio/ahpw/pull/230) |
 
 ## sessions
 
