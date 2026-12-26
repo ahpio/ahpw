@@ -88,6 +88,21 @@ describe('ahp.openSession', () => {
     dispose();
   });
 
+  it('puts a second chat of the session opposite the first, so the two are read side by side', async () => {
+    const { scena, open, dispose } = setup();
+    const { besidePlace } = await import('./focus.js');
+    await open({ host: 'h', resource: 'ahp-session://a' });
+    // The first goes beside the session's own page, the second where the first is not.
+    expect(besidePlace(scena, 'h', 'ahp-session://a')).toBe('right');
+    await open({ host: 'h', resource: 'ahp-session://a', chat: 'c://one', detach: true, place: 'right', title: 'One' });
+    expect(besidePlace(scena, 'h', 'ahp-session://a')).toBe('main');
+    await open({ host: 'h', resource: 'ahp-session://a', chat: 'c://two', detach: true, place: 'main', title: 'Two' });
+    // Both stay open, each in its own place, with the session's own page still there.
+    expect(scena.surfaces.listAt('main').map((m) => m.key)).toEqual([sessionKey('h', 'ahp-session://a'), sessionKey('h', 'ahp-session://a', 'c://two')]);
+    expect(scena.surfaces.listAt(RIGHT_SIDEBAR).map((m) => m.key)).toEqual([sessionKey('h', 'ahp-session://a', 'c://one')]);
+    dispose();
+  });
+
   it('opens a closed session at the place again', async () => {
     const { scena, open, where, key, dispose } = setup();
     await open({ host: 'h', resource: 'ahp-session://a' });

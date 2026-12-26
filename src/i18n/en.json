@@ -2517,6 +2517,7 @@
       "tokens": "Tokens",
       "open": "Show this subagent",
       "beside": "Open beside the session",
+      "elsewhere": "in another session",
       "fold": "Hide what it is doing",
       "unfold": "Show what it is doing",
       "reading": "Reading what it is doing…",

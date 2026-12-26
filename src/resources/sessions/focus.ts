@@ -43,15 +43,24 @@ export function chatOfKey(key: string | undefined): string | undefined {
   return chat === '' ? undefined : chat;
 }
 
+/** How many pages of one chat of `resource` a surface holds, the session's own page left out. */
+function apartAt(scena: Scena, surface: string, resource: string): number {
+  return scena.surfaces.listAt(surface).filter((mount) => chatOfKey(mount.key) !== undefined && sessionOfKey(mount.key)?.resource === resource).length;
+}
+
 /**
- * Where a page opened for one chat goes: the place the session's own page is
- * not on, so the two are read side by side. A session that is open nowhere
- * sends its chats to the sidebar, beside where it opens itself.
+ * Where a page opened for one chat goes: the place that holds the fewest of
+ * the session's chats already, and of two that hold as many, the one the
+ * session's own page is not on. So the first chat opens beside the session,
+ * the second opposite the first, and the two are read side by side.
  */
 export function besidePlace(scena: Scena, host: string, resource: string): 'main' | 'right' {
   const key = sessionKey(host, resource);
-  const at = scena.surfaces.listSurfaces().find((surface) => scena.surfaces.listAt(surface).some((mount) => mount.key === key));
-  return at === RIGHT_SIDEBAR ? 'main' : 'right';
+  const home = scena.surfaces.listSurfaces().find((surface) => scena.surfaces.listAt(surface).some((mount) => mount.key === key));
+  const main = apartAt(scena, 'main', resource);
+  const right = apartAt(scena, RIGHT_SIDEBAR, resource);
+  if (main !== right) return main < right ? 'main' : 'right';
+  return home === RIGHT_SIDEBAR ? 'main' : 'right';
 }
 
 /**

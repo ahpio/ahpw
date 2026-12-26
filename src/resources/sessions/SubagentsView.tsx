@@ -49,6 +49,8 @@ function Detail({ host, chat, running }: { host: string; chat: string; running: 
  */
 function OneRow({ row, now, open, onOpen, onShow, onBeside, host }: { row: SubagentRow; now: number; open: boolean; onOpen: () => void; onShow: () => void; onBeside: (() => void) | undefined; host: string }): ReactElement {
   const { t } = useI18n();
+  // A chat this session does not hold is another session's, as a subagent restarted from an earlier one is; it opens there, not here.
+  const elsewhere = onBeside === undefined;
   const changed = changedLines(row.changes);
   // How long it has run, while it runs; how long its call took, once it is done.
   const ran = row.running && row.since !== undefined ? elapsed(now - row.since) : row.took === undefined ? undefined : elapsed(row.took);
@@ -58,6 +60,7 @@ function OneRow({ row, now, open, onOpen, onShow, onBeside, host }: { row: Subag
     ...(ran === undefined ? [] : [ran]),
     ...(note === '' ? [] : [note]),
     ...(changed === undefined ? [] : [`+${String(changed.added)} \u{2212}${String(changed.removed)}`]),
+    ...(elsewhere ? [t('sessions/subagents/elsewhere')] : []),
   ];
   return (
     <ItemRow

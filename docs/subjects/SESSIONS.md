@@ -100,7 +100,9 @@ The view lists the same subagents. Each row is the subagent's name over a line t
 
 Two buttons end a row. **Show this subagent** shows its chat on the session's page, in place of the chat you were reading; a subagent whose chat belongs to another session opens that session instead. **Open beside the session** gives it a page of its own, in the main area when the session is in the sidebar and in the sidebar when it is in the main area, so the two are read side by side. That page is named after the subagent, keeps its own chat, and leaves the session's page on the chat it was reading.
 
-A page opened beside the session never swaps what it shows, so the two stay side by side: the back arrow on it opens the session's own page, and a subagent picked from its menu opens as a page of its own.
+A page opened beside the session never swaps what it shows, so the two stay side by side: the back arrow on it opens the session's own page, and a subagent picked from its menu opens as a page of its own. Each chat opens where the fewest of the session's chats are already, so the first lands beside the session and the second across from it; beyond two they are tabs, which **Open to the right** on a tab's own menu splits.
+
+A subagent whose chat belongs to another session, as one restarted from a session that ended does, says **in another session** on its line. It opens as that session rather than beside this one.
 
 A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it. The card reads what the window holds already and asks the host nothing, so it counts the subagents of a session whose page is open; a session nothing has opened says only what its summary carries.
 

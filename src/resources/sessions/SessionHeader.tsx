@@ -60,9 +60,11 @@ function useSessionTerminals(host: string, session: string, folder: string | und
  * those, while on, shows its icon, which turns it off. The menu is apart
  * from the buttons, for a narrow header to place.
  */
-export function SessionHeaderTools({ host, summary, session, chat, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter, pageKey }: {
+export function SessionHeaderTools({ host, summary, session, chat, home, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter, pageKey }: {
   host: string;
   summary: SessionSummary;
+  /** The session's own chat, where the page shows another: the subagents are the session's, so every page of it counts the same ones. */
+  home?: ChatState;
   /** The mount key of the page these tools are on, which a page opened for one chat names that chat in. */
   pageKey?: string;
   session: SessionState | undefined;
@@ -91,7 +93,8 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
   const folder = summary.workingDirectories?.[0];
   const terminals = useSessionTerminals(host, summary.resource, folder);
   const chats = session?.chats ?? [];
-  const subagents = subagentsOf(chat?.turns ?? [], chat?.activeTurn, chats, chat?.backgroundWork);
+  const counted = home ?? chat;
+  const subagents = subagentsOf(counted?.turns ?? [], counted?.activeTurn, chats, counted?.backgroundWork);
   const running = subagents.filter((one) => one.running).length;
   // The switcher counts the session's own chats; a subagent's chat is reached from its button.
   const spawned = subagentChats(chats);

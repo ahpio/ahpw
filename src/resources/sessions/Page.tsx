@@ -282,6 +282,9 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
   const [raw, setRaw] = useState(false);
   const [callsHidden, setCallsHidden] = useState(false);
   const chat = useChannel<ChatState>(host, chatUri, chatReducer);
+  // A page opened for one chat of the session still counts the session's own subagents, which live in the session's own chat, so every page of a session says the same number.
+  const homeUri = session.state?.defaultChat ?? summary?.defaultChat;
+  const home = useChannel<ChatState>(host, apart === undefined || homeUri === chatUri ? undefined : homeUri, chatReducer);
   // The chat's pictures, each read once while the page is open, and the gallery they open.
   const turnsNow = chat.state?.turns;
   const activeNow = chat.state?.activeTurn;
@@ -511,6 +514,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
       onChat={pickChat}
       onSubagent={openSubagent}
       pageKey={sessionKey(host, summary.resource, apart)}
+      {...(home.state === undefined ? {} : { home: home.state })}
       raw={raw}
       onRaw={setRaw}
       info={{ open: infoOpen, onToggle: () => toggleInfo(!infoOpen) }}
