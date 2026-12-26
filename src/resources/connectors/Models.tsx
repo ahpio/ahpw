@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useI18n } from '@softov/scena/react';
-import { Alert, Button, Listable, Note, Row, Spinner, TextField } from '../../ui/index.js';
+import { Alert, Button, ItemRow, Listable, Note, Row, Spinner, TextField } from '../../ui/index.js';
 import { readConnectorModels, type ConnectorModels } from '../../bridges/connectors.js';
 import { hostSaid } from '../../bridges/said.js';
 import { getLocale } from '@softov/scena';
@@ -61,20 +61,39 @@ export function Models({ host, id }: { host: string; id: string }): ReactElement
           )}
           emptyState={<Note>{t('connectors/models/none')}</Note>}
           getRowStyle={(model) => (model.callable === false ? REFUSED : undefined)}
+          // Too narrow for a table, which is also how the list draws before it
+          // has measured itself: the name a caller sends over the provider's,
+          // with the context and the price at the end.
+          renderListRow={(model) => (
+            <ItemRow
+              title={<code>{model.model}</code>}
+              meta={<CopyButton text={model.model} label={t('connectors/models/copy')} />}
+              line={model.name ?? ''}
+              trail={(
+                <>
+                  {model.context_length === undefined ? null : tokens(model.context_length)}
+                  {priceLine(model, locale) ?? null}
+                </>
+              )}
+              {...(model.callable === false ? { hint: t('connectors/models/refused') } : {})}
+            />
+          )}
           columns={[
             {
               key: 'model',
               label: t('connectors/models/columns/model'),
               sortable: true,
+              width: 'minmax(0, 1fr)',
               titleProps: (model) => (model?.callable === false ? { title: t('connectors/models/refused') } : {}),
               render: (model) => <Row align="center" gap="var(--oo-spacing-xs)"><code>{model.model}</code><CopyButton text={model.model} label={t('connectors/models/copy')} /></Row>,
             },
-            { key: 'name', label: t('connectors/models/columns/name'), sortable: true, render: (model) => model.name ?? '' },
-            { key: 'context', label: t('connectors/models/columns/context'), align: 'right', render: (model) => (model.context_length === undefined ? '' : tokens(model.context_length)) },
+            { key: 'name', label: t('connectors/models/columns/name'), sortable: true, width: 'minmax(0, 1fr)', render: (model) => model.name ?? '' },
+            { key: 'context', label: t('connectors/models/columns/context'), align: 'right', width: 'max-content', render: (model) => (model.context_length === undefined ? '' : tokens(model.context_length)) },
             {
               key: 'price',
               label: t('connectors/models/columns/price'),
               align: 'right',
+              width: 'max-content',
               titleProps: (model) => (model === undefined ? { title: t('connectors/models/priceHint') } : {}),
               render: (model) => priceLine(model, locale) ?? '',
             },
