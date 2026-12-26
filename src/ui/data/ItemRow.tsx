@@ -24,6 +24,8 @@ export interface ItemRowProps {
   // A click on the text opens the item; with `expanded`, it folds `children`.
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
+  // Leaves the caret out of a row that folds (`false`), or draws it after the text (`end`); a row that folds leads with it by default.
+  caret?: boolean | 'end';
   // The item open now, or the one the keyboard is on.
   current?: boolean;
   // A tooltip over the text.
@@ -35,7 +37,7 @@ export interface ItemRowProps {
   style?: CSSProperties;
 }
 
-export function ItemRow({ lead, title, meta, line, text, trail, children, off, onClick, expanded, current, hint, inset, top, style }: ItemRowProps) {
+export function ItemRow({ lead, title, meta, line, text, trail, children, off, onClick, expanded, caret, current, hint, inset, top, style }: ItemRowProps) {
   const body = (
     <span className="oo-item-row__main">
       <span className="oo-item-row__l1">
@@ -53,7 +55,7 @@ export function ItemRow({ lead, title, meta, line, text, trail, children, off, o
         {onClick === undefined
           ? <span className="oo-item-row__body" title={hint}>{body}</span>
           : (
-            <RowButton {...(expanded === undefined ? {} : { expanded })} {...(current === undefined ? {} : { current })} {...(hint === undefined ? {} : { title: hint })} onClick={onClick}>
+            <RowButton {...(expanded === undefined ? {} : { expanded })} {...(caret === undefined ? {} : { caret })} {...(current === undefined ? {} : { current })} {...(hint === undefined ? {} : { title: hint })} onClick={onClick}>
               {body}
             </RowButton>
           )}

@@ -15,6 +15,13 @@
   text-overflow: ellipsis;
 }
 
+/* The state's dot, on the line itself, which keeps the line one line tall. */
+.web-head-line > .oo-status-dot {
+  vertical-align: middle;
+  margin-block: -2px;
+  margin-inline-end: 0.45em;
+}
+
 .web-head-line__state {
   color: var(--oo-color-text);
   font-weight: 500;

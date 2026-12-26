@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement } from 'react';
 import type { AgentInfo, ChatState, SessionState, SessionSummary, UsageInfo } from '@microsoft/agent-host-protocol';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { DetailList, RowButton, StatusDot, type StatusDotTone } from '../../ui/index.js';
+import { DetailList, RowButton } from '../../ui/index.js';
 import { ahpPaths, type HostFacts } from '../../bridges/data.js';
 import { elapsed } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
@@ -13,10 +13,9 @@ import { figuresOf } from './figures.js';
 import { Summary } from './Summary.js';
 import { tokens, when } from './turn.js';
 import { useNow } from './clock.js';
-import { ACTIVITY_TONE, activityLabel, type Activity } from './status.js';
+import { activityLabel, type Activity } from './status.js';
+import { StateLine } from './StateLine.js';
 import './header-info.css';
-
-const DOT: Record<Activity, StatusDotTone> = { input: 'warning', running: 'default', error: 'danger', idle: 'default' };
 
 /**
  * The line under a session's title. It leads with the session's state, its
@@ -48,14 +47,11 @@ export function HeaderLine({ host, summary, chat, model, lastUsage, usage, activ
   ];
   return (
     <RowButton fit muted small center caret={false} expanded={open} title={t(open ? 'sessions/info/hide' : 'sessions/info/show')} onClick={onToggle}>
-      <StatusDot tone={DOT[activity]} working={activity === 'running'} />
-      <span className="web-head-line">
-        <span className="web-head-line__state" data-tone={ACTIVITY_TONE[activity]}>{state}</span>
-        {readout?.fraction === undefined ? null : (
-          <span className="web-head-line__part"><ContextRing fraction={readout.fraction} text={readout.text} /></span>
-        )}
-        {parts.map((part, at) => <span key={at} className="web-head-line__part">{part}</span>)}
-      </span>
+      <StateLine
+        activity={activity}
+        state={state}
+        parts={[...(readout?.fraction === undefined ? [] : [<ContextRing key="ring" fraction={readout.fraction} text={readout.text} />]), ...parts]}
+      />
     </RowButton>
   );
 }

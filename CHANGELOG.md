@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **A subagent's row reads like the session's own head**: both draw the same line, the state as a dot that walks while it runs and a word in its colour, then how long it has run, what it is doing and what it changed, each from what the session already holds. The row has no caret and no dot of its own: its title folds what its chat says, which is the only part that is read. ([#240](https://github.com/ahpio/ahpw/pull/240))
 - **A session at rest has a quieter dot in the lists**: it is drawn in the subtle shade at nine tenths the size, so a session running, waiting, failed or unread is the one the eye lands on. ([#240](https://github.com/ahpio/ahpw/pull/240))
 - **A session's card names its workspace and its worktree**: where it showed one folder, it names the project's folder, and under it the worktree the session works in when that is another folder, as VS Code's own card does. ([#240](https://github.com/ahpio/ahpw/pull/240))
 - **A session's terminals are the last of its facts**, after the clients, since they are the one fact a person acts on rather than reads; the terminals and the clients each lead with their own icon. ([#237](https://github.com/ahpio/ahpw/pull/237))

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { chatReducer, type ChatState } from '@microsoft/agent-host-protocol';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Button, DetailList, ItemRow, Note, StatusDot } from '../../ui/index.js';
+import { Button, DetailList, ItemRow, Note } from '../../ui/index.js';
 import { chatPickPath } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
 import { elapsed } from '../../bridges/words.js';
@@ -12,7 +12,7 @@ import { useActiveSession } from './active.js';
 import { figuresOf } from './figures.js';
 import { besidePlace } from './focus.js';
 import { subagentsOf } from './header.js';
-import { ACTIVITY_TONE, activityLabel } from './status.js';
+import { StateLine } from './StateLine.js';
 import { changedLines, subagentRows, type SubagentRow } from './subagents.js';
 import { useNow } from './clock.js';
 import { tokens } from './turn.js';
@@ -42,21 +42,30 @@ function Detail({ host, chat, running }: { host: string; chat: string; running: 
   );
 }
 
-/** One subagent: its state as a dot, its name, what it is doing, and the two ways to open its chat. */
-function OneRow({ row, open, onOpen, onShow, onBeside, host }: { row: SubagentRow; open: boolean; onOpen: () => void; onShow: () => void; onBeside: (() => void) | undefined; host: string }): ReactElement {
+/**
+ * One subagent, drawn as the session's own head draws the session: its name,
+ * then the line of its state and the facts its call already carries. Nothing
+ * here is read from the subagent's own chat, so a list of ten costs nothing.
+ */
+function OneRow({ row, now, open, onOpen, onShow, onBeside, host }: { row: SubagentRow; now: number; open: boolean; onOpen: () => void; onShow: () => void; onBeside: (() => void) | undefined; host: string }): ReactElement {
   const { t } = useI18n();
   const changed = changedLines(row.changes);
-  const line = [
-    row.doing ?? (row.running ? '' : activityLabel(row.state)),
-    changed === undefined ? '' : `+${String(changed.added)} -${String(changed.removed)}`,
-  ].filter((part) => part !== '').join(' \u{00B7} ');
+  // How long it has run, while it runs; how long its call took, once it is done.
+  const ran = row.running && row.since !== undefined ? elapsed(now - row.since) : row.took === undefined ? undefined : elapsed(row.took);
+  // What its chat says it is doing, else the line of the call that spawned it.
+  const note = row.doing ?? row.note ?? '';
+  const parts = [
+    ...(ran === undefined ? [] : [ran]),
+    ...(note === '' ? [] : [note]),
+    ...(changed === undefined ? [] : [`+${String(changed.added)} \u{2212}${String(changed.removed)}`]),
+  ];
   return (
     <ItemRow
-      lead={<StatusDot tone={ACTIVITY_TONE[row.state]} working={row.state === 'running'} title={activityLabel(row.state)} />}
       title={row.title === '' ? t('sessions/header/subagentN', { n: row.at }) : row.title}
-      line={line}
+      line={<StateLine activity={row.state} parts={parts} />}
       hint={t(open ? 'sessions/subagents/fold' : 'sessions/subagents/unfold')}
       expanded={open}
+      caret={false}
       onClick={onOpen}
       trail={(
         <>
@@ -94,6 +103,7 @@ export default function SubagentsView(): ReactElement {
     [chat?.turns, chat?.activeTurn, chat?.backgroundWork, chats],
   );
   const [open, setOpen] = useState<string | null>(null);
+  const now = useNow(rows.some((one) => one.running));
   if (summary === undefined) return <Note inset>{t('sessions/tooling/noSession')}</Note>;
   const owned = (uri: string): boolean => chats.some((one) => one.resource === uri);
   const show = (uri: string): void => {
@@ -118,6 +128,7 @@ export default function SubagentsView(): ReactElement {
             <OneRow
               key={row.chat}
               row={row}
+              now={now}
               host={host}
               open={open === row.chat}
               onOpen={() => setOpen(open === row.chat ? null : row.chat)}
