@@ -60,9 +60,11 @@ function useSessionTerminals(host: string, session: string, folder: string | und
  * those, while on, shows its icon, which turns it off. The menu is apart
  * from the buttons, for a narrow header to place.
  */
-export function SessionHeaderTools({ host, summary, session, chat, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter }: {
+export function SessionHeaderTools({ host, summary, session, chat, chatUri, onChat, onSubagent, raw, onRaw, info, calls, bot, onUsage, filter, pageKey }: {
   host: string;
   summary: SessionSummary;
+  /** The mount key of the page these tools are on, which a page opened for one chat names that chat in. */
+  pageKey?: string;
   session: SessionState | undefined;
   chat: ChatState | undefined;
   chatUri: string | undefined;
@@ -147,7 +149,7 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
   const acts = sessionActs(host, summary, {
     pinned,
     pin: () => togglePin(scena.store, pinKey),
-    onDeleted: () => scena.surfaces.close(sessionKey(host, summary.resource)),
+    onDeleted: () => scena.surfaces.close(pageKey ?? sessionKey(host, summary.resource)),
     ...(nests ? { nest: () => void newNestedSession(scena, host, summary.resource) } : {}),
   }).map((act): PickerAction => ({ ...act, group: 'Session' }));
   const viewMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, [

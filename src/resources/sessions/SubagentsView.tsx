@@ -6,10 +6,12 @@ import { chatPickPath } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
 import { elapsed } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
+import { RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { sessionOfChannel } from '../log/wire.js';
 import { EMOJIcon } from '../emojis.js';
 import { useActiveSession } from './active.js';
 import { figuresOf } from './figures.js';
+import { sessionKey } from './focus.js';
 import { subagentsOf } from './header.js';
 import { ACTIVITY_TONE, activityLabel } from './status.js';
 import { changedLines, subagentRows, type SubagentRow } from './subagents.js';
@@ -41,8 +43,8 @@ function Detail({ host, chat, running }: { host: string; chat: string; running: 
   );
 }
 
-/** One subagent: its state as a dot, its name, what it is doing, and a button that opens its chat. */
-function OneRow({ row, open, onOpen, onShow, host }: { row: SubagentRow; open: boolean; onOpen: () => void; onShow: () => void; host: string }): ReactElement {
+/** One subagent: its state as a dot, its name, what it is doing, and the two ways to open its chat. */
+function OneRow({ row, open, onOpen, onShow, onBeside, host }: { row: SubagentRow; open: boolean; onOpen: () => void; onShow: () => void; onBeside: (() => void) | undefined; host: string }): ReactElement {
   const { t } = useI18n();
   const changed = changedLines(row.changes);
   const line = [
@@ -57,7 +59,12 @@ function OneRow({ row, open, onOpen, onShow, host }: { row: SubagentRow; open: b
       hint={t(open ? 'sessions/subagents/fold' : 'sessions/subagents/unfold')}
       expanded={open}
       onClick={onOpen}
-      trail={<Button variant="quiet" label={EMOJIcon.external} title={t('sessions/subagents/open')} ariaLabel={t('sessions/subagents/open')} onClick={onShow} />}
+      trail={(
+        <>
+          {onBeside === undefined ? null : <Button variant="quiet" label={EMOJIcon.panelRight} title={t('sessions/subagents/beside')} ariaLabel={t('sessions/subagents/beside')} onClick={onBeside} />}
+          <Button variant="quiet" label={EMOJIcon.external} title={t('sessions/subagents/open')} ariaLabel={t('sessions/subagents/open')} onClick={onShow} />
+        </>
+      )}
     >
       {open ? <Detail host={host} chat={row.chat} running={row.running} /> : null}
     </ItemRow>
@@ -68,8 +75,9 @@ function OneRow({ row, open, onOpen, onShow, host }: { row: SubagentRow; open: b
  * The focused session's subagents: one row a chat its calls hand work to, each
  * with the state of that chat, what it is doing and what it changed. A row
  * opens to the step its subagent is on now and what its turns add up to, read
- * from that chat while the row is open; the button at its end shows the chat
- * itself, here when it is this session's, else in its own session.
+ * from that chat while the row is open; the buttons at its end show the chat,
+ * here or as a page of its own beside the session's, where the two are read
+ * together. A chat of another session opens as that session.
  */
 export default function SubagentsView(): ReactElement {
   const scena = useScena();
@@ -88,12 +96,19 @@ export default function SubagentsView(): ReactElement {
   );
   const [open, setOpen] = useState<string | null>(null);
   if (summary === undefined) return <Note inset>{t('sessions/tooling/noSession')}</Note>;
+  const owned = (uri: string): boolean => chats.some((one) => one.resource === uri);
   const show = (uri: string): void => {
     // This session's own chat opens on the page; another session's opens as that session.
-    const own = chats.some((one) => one.resource === uri);
-    const other = own ? null : sessionOfChannel(uri);
-    if (own) void scena.commands.execute('ahp.openSession', { host, resource: summary.resource, chat: uri });
+    const other = owned(uri) ? null : sessionOfChannel(uri);
+    if (owned(uri)) void scena.commands.execute('ahp.openSession', { host, resource: summary.resource, chat: uri });
     else if (other !== null) void scena.commands.execute('ahp.openSession', { host, resource: other });
+  };
+  // Beside the session: a page of its own, in the place the session's page is not on, as Open to the side does.
+  const beside = (row: SubagentRow): void => {
+    const key = sessionKey(host, summary.resource);
+    const at = scena.surfaces.listSurfaces().find((surface) => scena.surfaces.listAt(surface).some((mount) => mount.key === key));
+    const title = row.title === '' ? t('sessions/header/subagentN', { n: row.at }) : row.title;
+    void scena.commands.execute('ahp.openSession', { host, resource: summary.resource, chat: row.chat, detach: true, title, place: at === RIGHT_SIDEBAR ? 'main' : 'right' });
   };
   const running = rows.filter((one) => one.running).length;
   return (
@@ -110,6 +125,7 @@ export default function SubagentsView(): ReactElement {
               open={open === row.chat}
               onOpen={() => setOpen(open === row.chat ? null : row.chat)}
               onShow={() => show(row.chat)}
+              onBeside={owned(row.chat) ? () => beside(row) : undefined}
             />
           ))}
         </>

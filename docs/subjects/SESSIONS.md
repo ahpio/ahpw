@@ -94,7 +94,9 @@ The extension serves the page on the host's own machine, at `127.0.0.1`, so only
 
 An agent can hand work to a subagent, which works in a chat of its own. The subagents button counts them and says how many still run. Its menu opens with **Open agent activity**, which shows the **Subagents** view in the right sidebar; under that, one row a subagent, each with a dot in the colour of its state.
 
-The view lists the same subagents, with the state of each, what it is doing and what it changed. Click a row for the step its subagent is on now, how long it has run, and its turns, working time and tokens, read while the row is open. The button at the end of a row shows the chat itself: here when it belongs to this session, else as its own session.
+The view lists the same subagents, with the state of each, what it is doing and what it changed. Click a row for the step its subagent is on now, how long it has run, and its turns, working time and tokens, read while the row is open.
+
+Two buttons end a row. **Show this subagent** shows its chat on the session's page, in place of the chat you were reading; a subagent whose chat belongs to another session opens that session instead. **Open beside the session** gives it a page of its own, in the main area when the session is in the sidebar and in the sidebar when it is in the main area, so the two are read side by side. That page is named after the subagent, keeps its own chat, and leaves the session's page on the chat it was reading.
 
 A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it.
 

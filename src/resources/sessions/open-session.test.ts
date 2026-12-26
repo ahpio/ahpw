@@ -4,6 +4,7 @@ import { registerSessions, type OpenSessionArgs } from './index.js';
 import { RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { SESSION_OPENS } from './view-settings.js';
 import { sessionKey } from './focus.js';
+import { chatPickPath } from '../../bridges/data.js';
 
 const held = new Map<string, string>();
 beforeEach(() => {
@@ -61,6 +62,29 @@ describe('ahp.openSession', () => {
     await open({ host: 'h', resource: 'ahp-session://a', place: 'main' });
     expect(where()).toBe(RIGHT_SIDEBAR);
     expect(scena.layout.get().surfaces[RIGHT_SIDEBAR]?.visible).toBe(true);
+    dispose();
+  });
+
+  it('opens a detached chat as a page of its own, beside the session\'s', async () => {
+    const { scena, open, where, key, dispose } = setup();
+    await open({ host: 'h', resource: 'ahp-session://a' });
+    await open({ host: 'h', resource: 'ahp-session://a', chat: 'ahp-chat://a/sub', detach: true, place: 'right', title: 'Explore' });
+    const apart = sessionKey('h', 'ahp-session://a', 'ahp-chat://a/sub');
+    const at = scena.surfaces.listSurfaces().find((s) => scena.surfaces.listAt(s).some((m) => m.key === apart));
+    expect(where()).toBe('main');
+    expect(at).toBe(RIGHT_SIDEBAR);
+    // The page names its chat, and the session's own page is left on the chat it was reading.
+    const mount = scena.surfaces.listAt(RIGHT_SIDEBAR).find((m) => m.key === apart);
+    expect((mount?.component as { chat?: string } | undefined)?.chat).toBe('ahp-chat://a/sub');
+    expect(scena.store.get(chatPickPath('h', 'ahp-session://a'))).toBeUndefined();
+    dispose();
+  });
+
+  it('shows a chat on the session\'s own page when it is not detached', async () => {
+    const { scena, open, dispose } = setup();
+    await open({ host: 'h', resource: 'ahp-session://a', chat: 'ahp-chat://a/sub' });
+    expect(scena.surfaces.listAt('main').map((m) => m.key)).toEqual([sessionKey('h', 'ahp-session://a')]);
+    expect(scena.store.get(chatPickPath('h', 'ahp-session://a'))).toBe('ahp-chat://a/sub');
     dispose();
   });
 

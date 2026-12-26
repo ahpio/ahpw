@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScena } from '@softov/scena/core';
-import { followFocus, sessionKey, sessionOfKey } from './focus.js';
+import { chatOfKey, followFocus, sessionKey, sessionOfKey } from './focus.js';
 import { ACTIVE_SESSION } from './state.js';
 
 type Scena = ReturnType<typeof createScena>;
@@ -77,5 +77,30 @@ describe('sessionOfKey', () => {
   it('answers null for no key', () => {
     expect(sessionOfKey(undefined)).toBeNull();
     expect(sessionOfKey('')).toBeNull();
+  });
+
+  it('reads the session of a page opened for one of its chats', () => {
+    const key = sessionKey('h1', 'ahp-session:/a', 'ahp-chat://h1/a/sub:1');
+    expect(key).not.toContain('ahp-chat://');
+    expect(sessionOfKey(key)).toEqual({ host: 'h1', resource: 'ahp-session:/a' });
+  });
+});
+
+describe('chatOfKey', () => {
+  it('reads the chat a page was opened for', () => {
+    expect(chatOfKey(sessionKey('h1', 'ahp-session:/a', 'ahp-chat://h1/a/sub:1'))).toBe('ahp-chat://h1/a/sub:1');
+  });
+
+  it('answers undefined for a page that shows the session\'s own chat', () => {
+    expect(chatOfKey(sessionKey('h1', 'ahp-session:/a'))).toBeUndefined();
+    expect(chatOfKey('bot:h1:nimbo')).toBeUndefined();
+    expect(chatOfKey(undefined)).toBeUndefined();
+  });
+
+  it('keys a page of one chat apart from the session\'s own page', () => {
+    expect(sessionKey('h1', 'ahp-session:/a', 'c://one')).not.toBe(sessionKey('h1', 'ahp-session:/a'));
+    expect(sessionKey('h1', 'ahp-session:/a', 'c://one')).not.toBe(sessionKey('h1', 'ahp-session:/a', 'c://two'));
+    // A chat that is not there is the session's own page.
+    expect(sessionKey('h1', 'ahp-session:/a', '')).toBe(sessionKey('h1', 'ahp-session:/a'));
   });
 });
