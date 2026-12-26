@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **One border colour in every theme**: a surface's box takes `--oo-surface-border`, which VS Modern sets a shade darker than `--oo-color-border`, so the box around the activity bar and the sidebar disagreed with every other line ahpw draws. ahpw now gives the two tokens one value. ([#239](https://github.com/ahpio/ahpw/pull/239))
 - **ahpw builds against `@softov/scena` 0.10.7**: a right click in a menu stays in it, where it opened the menu of the panel behind. ([#221](https://github.com/ahpio/ahpw/pull/221))
 - **A button's and a pill's keyboard focus is drawn in the accent**, not the browser's black ring. ([#219](https://github.com/ahpio/ahpw/pull/219))
 - **ahpw builds against `@softov/scena` 0.10.6**, whose tab groups remember which tab was active before: when the active tab is dragged to a new group, closed or moved, its group shows the tab you had before, not its first tab. ([#216](https://github.com/ahpio/ahpw/pull/216))

@@ -1,8 +1,17 @@
 /*
- * ahpw's own values over scena's default theme, loaded after scena's styles,
- * so a colour of the default theme changes here without a scena release.
- * The other themes keep scena's values.
+ * ahpw's own values over scena's themes, loaded after scena's styles, so a
+ * colour changes here without a scena release. Most of the file is the default
+ * theme's own; the first block holds what ahpw sets for every theme.
  */
+
+/* One border colour. A surface's box takes `--oo-surface-border`, which a theme
+   may set apart from `--oo-color-border`: VS Modern's is a shade darker, so the
+   box around the activity bar and the sidebar disagreed with every other line
+   ahpw draws. A theme writes its tokens as inline styles on the root, which
+   only `!important` wins over. */
+:root {
+  --oo-surface-border: var(--oo-color-border) !important;
+}
 
 /* A field, as an input, a text area or a select: a shade under the canvas in
    light and a shade over it in dark, so a place to type stands out from the page. */
