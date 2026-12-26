@@ -6,12 +6,11 @@ import { chatPickPath } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
 import { elapsed } from '../../bridges/words.js';
 import { plural } from '../../i18n/locales.js';
-import { RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { sessionOfChannel } from '../log/wire.js';
 import { EMOJIcon } from '../emojis.js';
 import { useActiveSession } from './active.js';
 import { figuresOf } from './figures.js';
-import { sessionKey } from './focus.js';
+import { besidePlace } from './focus.js';
 import { subagentsOf } from './header.js';
 import { ACTIVITY_TONE, activityLabel } from './status.js';
 import { changedLines, subagentRows, type SubagentRow } from './subagents.js';
@@ -105,10 +104,8 @@ export default function SubagentsView(): ReactElement {
   };
   // Beside the session: a page of its own, in the place the session's page is not on, as Open to the side does.
   const beside = (row: SubagentRow): void => {
-    const key = sessionKey(host, summary.resource);
-    const at = scena.surfaces.listSurfaces().find((surface) => scena.surfaces.listAt(surface).some((mount) => mount.key === key));
     const title = row.title === '' ? t('sessions/header/subagentN', { n: row.at }) : row.title;
-    void scena.commands.execute('ahp.openSession', { host, resource: summary.resource, chat: row.chat, detach: true, title, place: at === RIGHT_SIDEBAR ? 'main' : 'right' });
+    void scena.commands.execute('ahp.openSession', { host, resource: summary.resource, chat: row.chat, detach: true, title, place: besidePlace(scena, host, summary.resource) });
   };
   const running = rows.filter((one) => one.running).length;
   return (

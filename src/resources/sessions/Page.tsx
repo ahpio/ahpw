@@ -25,7 +25,7 @@ import { Part, type Send } from './Parts.js';
 import { RawView } from './RawView.js';
 import { useAgentTools } from '../agent-tools/use-agent-tools.js';
 import { sessionOfChannel } from '../log/wire.js';
-import { subagentCalls } from './header.js';
+import { subagentCalls, subagentsOf } from './header.js';
 import { rawOf } from './raw.js';
 import { EMPTY_FILTER, filtering, matchTurn, STEP_TYPES, useKeptFilter, type StepFilter, type TurnMatch } from './filter.js';
 import { FilterBar } from '../../ui/data/FilterBar.js';
@@ -53,7 +53,7 @@ import { SentAttachments } from './SentAttachments.js';
 import { CopyButton } from '../../ui/control/CopyButton.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { BotChat } from '../bots/chat/BotChat.js';
-import { sessionKey } from './focus.js';
+import { besidePlace, sessionKey } from './focus.js';
 import { botMarkOf } from '../bots/chat/mark.js';
 import { askOf, opens, type Origins, type Source } from './origin.js';
 import { useNow } from './clock.js';
@@ -468,10 +468,29 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
     if (session.state === undefined && session.error === null) return <PageAlert tone="info" message={t('sessions/chat/loading')} />;
     return <PageAlert tone="warning" message={t('sessions/chat/gone')} />;
   }
+  /**
+   * A page opened for one chat never swaps what it shows: it was opened to be
+   * read beside another, so a chat picked on it opens as its own page. The
+   * session's own default chat is the session's own page, wherever that is.
+   */
+  const openApart = (uri: string | undefined): void => {
+    if (resource === undefined) return;
+    const home = uri === undefined || uri === (session.state?.defaultChat ?? summary?.defaultChat);
+    const title = subagentsOf(chat.state?.turns ?? [], chat.state?.activeTurn, session.state?.chats ?? [], chat.state?.backgroundWork).find((one) => one.chat === uri)?.title;
+    void scena.commands.execute('ahp.openSession', home ? { host, resource } : {
+      host,
+      resource,
+      chat: uri,
+      detach: true,
+      place: besidePlace(scena, host, resource),
+      ...(title === undefined || title === '' ? {} : { title }),
+    });
+  };
+  const pickChat = (uri: string | undefined): void => (apart === undefined ? setPicked(uri) : openApart(uri));
   // A subagent's chat opens here when it is this session's; another session's, as a bot's back session, opens that session.
   const openSubagent = (uri: string): void => {
     if ((session.state?.chats ?? []).some((one) => one.resource === uri)) {
-      setPicked(uri);
+      pickChat(uri);
       return;
     }
     const other = sessionOfChannel(uri);
@@ -489,7 +508,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
       session={session.state}
       chat={chat.state}
       chatUri={chatUri}
-      onChat={setPicked}
+      onChat={pickChat}
       onSubagent={openSubagent}
       pageKey={sessionKey(host, summary.resource, apart)}
       raw={raw}

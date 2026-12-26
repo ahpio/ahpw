@@ -127,7 +127,8 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
       group: plural('sessions/header/subagents', subagents.length),
       icon: EMOJIcon.dot,
       color: ACTIVITY_COLOR[one.state],
-      tooltip: activityLabel(one.state),
+      // The dot carries the colour, the line under the title the word, so a menu says what it is doing without being read for colour alone.
+      ...(one.state === 'idle' ? {} : { description: activityLabel(one.state) }),
       active: one.chat === chatUri,
       onSelect: (picked) => { picked.closeMenu(); onSubagent(one.chat); },
     })),

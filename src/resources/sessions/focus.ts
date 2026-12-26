@@ -1,4 +1,5 @@
 import type { Disposable, Scena } from '@softov/scena/types';
+import { RIGHT_SIDEBAR } from '../../shell/right-sidebar.js';
 import { ACTIVE_SESSION, type ActiveSession } from './state.js';
 
 /** What a page opened for one chat of a session leads its key with. */
@@ -40,6 +41,17 @@ export function chatOfKey(key: string | undefined): string | undefined {
   if (key === undefined || !key.startsWith(APART) || sessionOfKey(key) === null) return undefined;
   const chat = decodeURIComponent(key.slice(APART.length, key.indexOf(':')));
   return chat === '' ? undefined : chat;
+}
+
+/**
+ * Where a page opened for one chat goes: the place the session's own page is
+ * not on, so the two are read side by side. A session that is open nowhere
+ * sends its chats to the sidebar, beside where it opens itself.
+ */
+export function besidePlace(scena: Scena, host: string, resource: string): 'main' | 'right' {
+  const key = sessionKey(host, resource);
+  const at = scena.surfaces.listSurfaces().find((surface) => scena.surfaces.listAt(surface).some((mount) => mount.key === key));
+  return at === RIGHT_SIDEBAR ? 'main' : 'right';
 }
 
 /**

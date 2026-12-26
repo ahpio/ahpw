@@ -98,6 +98,8 @@ The view lists the same subagents, with the state of each, what it is doing and 
 
 Two buttons end a row. **Show this subagent** shows its chat on the session's page, in place of the chat you were reading; a subagent whose chat belongs to another session opens that session instead. **Open beside the session** gives it a page of its own, in the main area when the session is in the sidebar and in the sidebar when it is in the main area, so the two are read side by side. That page is named after the subagent, keeps its own chat, and leaves the session's page on the chat it was reading.
 
+A page opened beside the session never swaps what it shows, so the two stay side by side: the back arrow on it opens the session's own page, and a subagent picked from its menu opens as a page of its own.
+
 A session's row in the list counts its subagents too, on the card that shows while the pointer rests on it.
 
 Tool calls that wait on you show **Approve** and **Deny**, or **Accept result** and **Reject**. A question from the agent shows its choices, with **Back**, **Next**, **Answer** and **Decline**.
