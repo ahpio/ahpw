@@ -5,6 +5,7 @@ import { DetailList, Icon, Link, Note } from '../../ui/index.js';
 import { folderLabel } from '../../bridges/words.js';
 import { dateFormat, plural } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
+import { subagentCount } from './header.js';
 import { PullRequestIcon } from './pull-request-icons.js';
 import { kindOf as kind, pullRequestName, pullRequestsOf } from './pull-requests.js';
 import '../files/diff-page.css';
@@ -51,6 +52,8 @@ export function SessionCard({ summary, agent, agentIcon, host, title }: {
   const branch = branchOf(summary._meta);
   const changes = summary.changes;
   const pullRequests = pullRequestsOf(summary._meta);
+  // The catalogue the summary already carries says how many subagents the session holds, so the count asks the host nothing.
+  const subagents = subagentCount(summary.chats);
   const started = when(summary.createdAt);
   const changed = when(summary.modifiedAt);
   const facts = [
@@ -72,6 +75,10 @@ export function SessionCard({ summary, agent, agentIcon, host, title }: {
           <Note inline tone="danger">{`-${changes.deletions ?? 0}`}</Note>
         </>
       ),
+    }]),
+    ...(subagents.total === 0 ? [] : [{
+      label: <><Icon name={EMOJIcon.subagent} size={12} /> {t('sessions/tooling/subagents')}</>,
+      value: subagents.running === 0 ? String(subagents.total) : t('sessions/card/subagentsRunning', { running: subagents.running, total: subagents.total }),
     }]),
   ];
   return (

@@ -17,6 +17,7 @@ import { canNest, newNestedSession } from './new-nested.js';
 import { sessionKey } from './focus.js';
 import { SESSIONS_PINS, togglePin } from './pins.js';
 import { otherClients } from './tooling.js';
+import { ACTIVITY_COLOR, activityLabel } from './status.js';
 import '../files/diff-page.css';
 import './session-head.css';
 
@@ -112,12 +113,23 @@ export function SessionHeaderTools({ host, summary, session, chat, chatUri, onCh
     active: one.resource === chatUri,
     onSelect: (picked) => { picked.closeMenu(); onChat(one.resource); },
   })));
-  const subagentMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, subagents.map((one, at) => ({
-    title: one.title === '' ? t('sessions/header/subagentN', { n: at + 1 }) : one.title,
-    ...(one.running ? { description: t('sessions/header/subagentRunning') } : {}),
-    active: one.chat === chatUri,
-    onSelect: (picked) => { picked.closeMenu(); onSubagent(one.chat); },
-  })));
+  // The view first, then one row a subagent, each with its state as a dot in the colour the sessions list gives it.
+  const subagentMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, [
+    {
+      title: t('sessions/subagents/activity'),
+      icon: EMOJIcon.subagent,
+      onSelect: (picked) => { picked.closeMenu(); run('ahp.view.session:subagents'); },
+    },
+    ...subagents.map((one, at): PickerAction => ({
+      title: one.title === '' ? t('sessions/header/subagentN', { n: at + 1 }) : one.title,
+      group: plural('sessions/header/subagents', subagents.length),
+      icon: EMOJIcon.dot,
+      color: ACTIVITY_COLOR[one.state],
+      tooltip: activityLabel(one.state),
+      active: one.chat === chatUri,
+      onSelect: (picked) => { picked.closeMenu(); onSubagent(one.chat); },
+    })),
+  ]);
   const canvasMenu = (event: MouseEvent<HTMLButtonElement>): void => show(event, canvases.map((one, at) => {
     const about = [one.state?.status, one.state !== undefined && canvasUriOf(one.state) === undefined ? t('canvases/unavailable') : undefined].filter((part) => part !== undefined && part !== '');
     return {

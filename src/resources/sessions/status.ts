@@ -1,4 +1,5 @@
 import { translate } from '@softov/scena';
+import type { ScenaColor } from '@softov/scena/sdk';
 
 /**
  * The session status bitset, read as one activity.
@@ -85,6 +86,14 @@ export const ACTIVITY_TONE: Record<Activity, 'warning' | 'info' | 'danger' | 'de
   running: 'info',
   error: 'danger',
   idle: 'default',
+};
+
+/** The named colour of each of those tones, for a menu row, which takes a colour rather than a tone. */
+export const ACTIVITY_COLOR: Record<Activity, ScenaColor> = {
+  input: 'amber',
+  running: 'blue',
+  error: 'red',
+  idle: 'muted',
 };
 
 /** The counts the Sessions icon carries: sessions idle and not read, and those with a turn running. Archived ones count only while at work. */
