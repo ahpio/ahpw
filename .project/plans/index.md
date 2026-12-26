@@ -61,6 +61,31 @@ What exists today: [00-plugins.md](plugins/00-plugins.md).
 | [08 - Agents from records, with Add agent and a Settings tab](plugins/08-agents-from-records/plan.md) | active | tasks 01 to 04 implemented 2026-10-24; task 05 implemented 2026-10-25 and merged in #5; waits for Softov's review |
 | [09 - A connector signs in from its form](plugins/09-a-connector-signs-in-from-its-form/plan.md) | active | checks by hand |
 
+## shell
+
+What exists today: [00-shell.md](shell/00-shell.md).
+
+| Plan | Status | Next |
+| --- | --- | --- |
+| [20261028-0951 - A Browser view in the right sidebar](shell/20261028-0951-a-browser-view/plan.md) | built | what waits is in its [deferred.md](shell/20261028-0951-a-browser-view/deferred.md) |
+| [20261031-0804 - A browser gets a push](shell/20261031-0804-a-browser-gets-a-push/plan.md) | built | - |
+| [20261103-0700 - The explorers copy a name and paths](shell/20261103-0700-explorers-copy-a-name-and-paths/plan.md) | built | - |
+| [20261115-0832 - People edit a file together](shell/20261115-0832-people-edit-a-file-together/plan.md) | built | - |
+| [20261115-1038 - Comments in a file](shell/20261115-1038-comments-in-a-file/plan.md) | built | - |
+| [20261115-1604 - The Markdown view is a live preview](shell/20261115-1604-the-markdown-view-is-a-live-preview/plan.md) | built | - |
+| [20261115-1841 - Long lines wrap, and HTML images draw](shell/20261115-1841-long-lines-wrap-and-html-images-draw/plan.md) | built | - |
+| [20261116-2200 - Bots and push devices are sent as commands](shell/20261116-2200-bots-and-push-send-commands/plan.md) | built | - |
+| [20261118-0318 - The sidebar and activity bar menus hold the layout rows](shell/20261118-0318-the-sidebar-and-rail-menus-hold-layout/plan.md) | built | - |
+| [20261121-1215 - Tabs are kept on every surface, and a window works](shell/20261121-1215-tabs-are-kept-on-every-surface/plan.md) | built | - |
+| [20261130-0215 - Removing an entry or opening a site asks first](shell/20261130-0215-removing-or-opening-a-site-asks-first/plan.md) | built | - |
+| [20261204-0956 - The sections become containers](shell/20261204-0956-sections-become-containers/plan.md) | built | - |
+| [20261205-0125 - Containers move to the right sidebar and the panel](shell/20261205-0125-containers-move-to-the-right-and-the-panel/plan.md) | built | - |
+| [20261205-0218 - Each view has its places](shell/20261205-0218-each-view-has-its-places/plan.md) | built | - |
+| [20261205-0359 - Each sidebar's bar has a position and labels](shell/20261205-0359-each-sidebar-bar-has-a-position/plan.md) | built | what waits is in its [deferred.md](shell/20261205-0359-each-sidebar-bar-has-a-position/deferred.md) |
+| [20261205-0913 - The right sidebar's views are containers](shell/20261205-0913-the-right-sidebar-views-are-containers/plan.md) | built | what waits is in its [deferred.md](shell/20261205-0913-the-right-sidebar-views-are-containers/deferred.md) |
+| [20261205-1033 - The actions rest in the activity bar](shell/20261205-1033-the-actions-rest-in-the-activity-bar/plan.md) | built | what waits is in its [deferred.md](shell/20261205-1033-the-actions-rest-in-the-activity-bar/deferred.md) |
+| [20261226-0253 - The first window is set up by a wizard](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/plan.md) | planned | starts at [task 01](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/task-01-the-setup-state-and-the-empty-window.md) |
+
 ## sessions
 
 What exists today: [00-sessions.md](sessions/00-sessions.md).
