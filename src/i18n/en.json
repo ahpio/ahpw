@@ -170,6 +170,12 @@
       "progress": {
         "openTerminal": "Open terminal",
         "working": "Working"
+      },
+      "wish": {
+        "title": "Allow what you asked for?",
+        "alerts": "You wanted alerts outside the window. Your browser has to allow them.",
+        "push": "You wanted push on this device. Your browser has to allow it.",
+        "allow": "Allow"
       }
     },
     "panel": {
@@ -317,6 +323,73 @@
         "forget": "Forget",
         "forgetTitle": "Forget {site}?",
         "forgetBody": "Links to this site ask again before they open."
+      }
+    },
+    "setup": {
+      "tab": "Set up ahpw",
+      "command": "Set up ahpw",
+      "steps": "Setup",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "skip": "Skip and show everything",
+      "words": {
+        "title": "Words and colours",
+        "line": "The language of the window, and how it looks.",
+        "language": "Language",
+        "theme": "Theme",
+        "mode": "Light or dark"
+      },
+      "aims": {
+        "title": "What did you come for?",
+        "line": "Pick as many as you like. The window shows the parts each one needs, and hides the rest.",
+        "sessions": "Run sessions with agents",
+        "sessionsHint": "The sessions list, the folders, and what a session changed.",
+        "inbox": "Watch the inbox",
+        "inboxHint": "The conversations the host carries.",
+        "automations": "Keep automations and bots",
+        "automationsHint": "What runs on its own, and the bots that watch it.",
+        "host": "Care for the host",
+        "hostHint": "Its agents, computers, plugins and connectors.",
+        "watch": "Read usage and policies",
+        "watchHint": "What was spent, and the rules that hold.",
+        "files": "Work in folders and terminals",
+        "filesHint": "The host's files, and the changes you make in them."
+      },
+      "sessions": {
+        "title": "Sessions",
+        "line": "How a chat reads, and where a session opens.",
+        "reads": "How a chat reads",
+        "opens": "Where a session opens"
+      },
+      "tools": {
+        "title": "The agent's tools",
+        "line": "ahpw can let the agent open a file, start a session or a terminal, and change this window.",
+        "off": "The agent cannot run any of them.",
+        "ask": "Each call waits for you.",
+        "notify": "Each call runs and tells you.",
+        "run": "Each call runs.",
+        "count": "One answer for all {count} of them. Each is changed on its own in the settings."
+      },
+      "notify": {
+        "title": "Word from the host",
+        "line": "What may reach you, and where it appears.",
+        "alerts": "Alerts outside the window",
+        "alertsHint": "Shown by the browser while you are away.",
+        "push": "Push to this device",
+        "pushHint": "Reaches you with the window closed, when the host offers it.",
+        "corner": "Where a notification appears",
+        "later": "Your browser is asked the first time something arrives, not now."
+      },
+      "layout": {
+        "title": "The main area",
+        "line": "How pages sit beside each other."
+      },
+      "done": {
+        "title": "Your window is ready",
+        "line": "This is what was set. Nothing is gone: what you did not pick is hidden, and the command palette still reaches it.",
+        "change": "Where to change it",
+        "changeHint": "Each of these is changed at any time, and Set up ahpw asks again from the palette."
       }
     }
   },
@@ -2823,6 +2896,18 @@
           "top-right": "Top right",
           "bottom-left": "Bottom left",
           "top-left": "Top left"
+        },
+        "wantsAlerts": {
+          "title": "Alerts outside the window",
+          "description": "Whether you want the browser to show alerts while you are away. It is asked for them the first time one would be sent.",
+          "yes": "Wanted",
+          "no": "Not wanted"
+        },
+        "wantsPush": {
+          "title": "Push to this device",
+          "description": "Whether you want push on this device. The browser is asked for it the first time something would be sent.",
+          "yes": "Wanted",
+          "no": "Not wanted"
         }
       },
       "tabs": {

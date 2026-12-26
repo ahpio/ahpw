@@ -170,6 +170,12 @@
       "progress": {
         "openTerminal": "Abrir terminal",
         "working": "Trabajando"
+      },
+      "wish": {
+        "title": "¿Permitir lo que pediste?",
+        "alerts": "Querías alertas fuera de la ventana. Tu navegador tiene que permitirlas.",
+        "push": "Querías push en este dispositivo. Tu navegador tiene que permitirlo.",
+        "allow": "Permitir"
       }
     },
     "panel": {
@@ -317,6 +323,73 @@
         "forget": "Olvidar",
         "forgetTitle": "¿Olvidar {site}?",
         "forgetBody": "Los enlaces a este sitio vuelven a preguntar antes de abrirse."
+      }
+    },
+    "setup": {
+      "tab": "Configurar ahpw",
+      "command": "Configurar ahpw",
+      "steps": "Configuración",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Terminar",
+      "skip": "Omitir y mostrar todo",
+      "words": {
+        "title": "Palabras y colores",
+        "line": "El idioma de la ventana, y su aspecto.",
+        "language": "Idioma",
+        "theme": "Tema",
+        "mode": "Claro u oscuro"
+      },
+      "aims": {
+        "title": "¿A qué viniste?",
+        "line": "Elige las que quieras. La ventana muestra lo que cada una necesita y oculta el resto.",
+        "sessions": "Ejecutar sesiones con agentes",
+        "sessionsHint": "La lista de sesiones, las carpetas y lo que una sesión cambió.",
+        "inbox": "Mirar la bandeja de entrada",
+        "inboxHint": "Las conversaciones que lleva el host.",
+        "automations": "Mantener automatizaciones y bots",
+        "automationsHint": "Lo que se ejecuta solo, y los bots que lo vigilan.",
+        "host": "Cuidar el host",
+        "hostHint": "Sus agentes, computadoras, complementos y conectores.",
+        "watch": "Leer uso y políticas",
+        "watchHint": "Lo que se gastó, y las reglas que rigen.",
+        "files": "Trabajar en carpetas y terminales",
+        "filesHint": "Los archivos del host, y los cambios que haces en ellos."
+      },
+      "sessions": {
+        "title": "Sesiones",
+        "line": "Cómo se lee un chat, y dónde se abre una sesión.",
+        "reads": "Cómo se lee un chat",
+        "opens": "Dónde se abre una sesión"
+      },
+      "tools": {
+        "title": "Las herramientas del agente",
+        "line": "ahpw puede dejar que el agente abra un archivo, inicie una sesión o una terminal, y cambie esta ventana.",
+        "off": "El agente no puede ejecutar ninguna.",
+        "ask": "Cada llamada te espera.",
+        "notify": "Cada llamada se ejecuta y te avisa.",
+        "run": "Cada llamada se ejecuta.",
+        "count": "Una respuesta para las {count}. Cada una se cambia por separado en la configuración."
+      },
+      "notify": {
+        "title": "Aviso del host",
+        "line": "Qué puede llegarte, y dónde aparece.",
+        "alerts": "Alertas fuera de la ventana",
+        "alertsHint": "Las muestra el navegador mientras no estás.",
+        "push": "Push a este dispositivo",
+        "pushHint": "Te llega con la ventana cerrada, cuando el host lo ofrece.",
+        "corner": "Dónde aparece una notificación",
+        "later": "El navegador pregunta la primera vez que llegue algo, no ahora."
+      },
+      "layout": {
+        "title": "El área principal",
+        "line": "Cómo se colocan las páginas una junto a otra."
+      },
+      "done": {
+        "title": "Tu ventana está lista",
+        "line": "Esto es lo que se configuró. Nada se perdió: lo que no elegiste está oculto, y la paleta de comandos lo alcanza igual.",
+        "change": "Dónde cambiarlo",
+        "changeHint": "Cada cosa se cambia cuando quieras, y Configurar ahpw vuelve a preguntar desde la paleta."
       }
     }
   },
@@ -2823,6 +2896,18 @@
           "top-right": "Superior derecha",
           "bottom-left": "Inferior izquierda",
           "top-left": "Superior izquierda"
+        },
+        "wantsAlerts": {
+          "title": "Alertas fuera de la ventana",
+          "description": "Si quieres que el navegador muestre alertas mientras no estás. Se le pide permiso la primera vez que haya una.",
+          "yes": "Sí",
+          "no": "No"
+        },
+        "wantsPush": {
+          "title": "Push a este dispositivo",
+          "description": "Si quieres push en este dispositivo. Se le pide permiso al navegador la primera vez que haya algo.",
+          "yes": "Sí",
+          "no": "No"
         }
       },
       "tabs": {

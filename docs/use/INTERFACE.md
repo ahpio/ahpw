@@ -2,6 +2,26 @@
 
 The interface settings choose the theme, the language, the main area's layout, where settings open and how questions are asked. The browser keeps them; the host keeps its own settings apart.
 
+## Setting up
+
+The first time you open ahpw on a host, it asks a few questions in an empty window and builds the window from your answers.
+
+| Step | |
+| --- | --- |
+| **Words and colours** | The language, the theme, and light or dark |
+| **What did you come for?** | Sessions, the inbox, automations, the host, usage, or folders and terminals. Pick as many as you like |
+| **Sessions** | How a chat reads, and whether a session opens in the main area or the sidebar |
+| **The agent's tools** | One answer for every command the agent may run in this window |
+| **Word from the host** | Whether you want alerts outside the window, push to this device, and which corner a notification appears in |
+| **The main area** | How pages sit beside each other |
+| **Your window is ready** | What was set, and where each of it is changed |
+
+Each answer applies as you make it, so the window fills as you go. What you did not pick is hidden in the activity bar, not taken away: the [command palette](PALETTE.md) and **Customize layout** still reach it.
+
+**Skip and show everything** leaves the window as ahpw ships it and does not ask again. **Set up ahpw** in the palette asks again at any time, and **Reset the interface** in the layout menu forgets that this host was ever set up.
+
+The wizard asks once per host, in this browser. A window embedded in another app never asks, since that app holds the layout.
+
 ## Manage menu
 
 The **Manage** gear at the bottom of the activity bar opens a menu.
@@ -63,6 +83,8 @@ Most notices close on their own after a while. A notice that waits on you, such 
 ### In the background
 
 The page can also send browser notifications while its tab is in the background. Run **Notify me when this tab is in the background** from the palette and allow it in the browser.
+
+If you asked for alerts in the setup wizard, ahpw keeps the answer and offers the browser's question the first time something worth an alert arrives, rather than asking before there is anything to show.
 
 It notifies only when a session needs you, when an action finishes and when the connection is lost, and only while the tab is hidden or the window has been out of focus for a minute. Click a notification to bring the window back.
 

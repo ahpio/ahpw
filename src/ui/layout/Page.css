@@ -21,8 +21,13 @@
   margin-inline: var(--oo-page-gutter);
 }
 
-/* A table's full width is the page's less both gutters, or its margins push it past the edge. */
-.oo-page > table {
+/*
+ * A child that asks for its own full width, such as a table or a divider,
+ * measures it against the page less both gutters: the gutters are margins, so
+ * a plain 100% pushes it past the surface's edge and scrolls the page sideways.
+ */
+.oo-page > table,
+.oo-page > .oo-divider--horizontal {
   width: calc(100% - 2 * var(--oo-page-gutter));
 }
 

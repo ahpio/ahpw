@@ -22,6 +22,8 @@ function keptSurface(surface: SurfaceName): boolean {
 function kept(mount: { key: string; surface: SurfaceName }): boolean {
   // A shortcut in the right sidebar's bar is the dock's to draw again.
   if (mount.key.startsWith('container:') || mount.key.startsWith('shortcut:') || isView(mount.key)) return false;
+  // The shell's own tabs, such as the setup wizard, are opened by the shell.
+  if (mount.key.startsWith('shell:')) return false;
   return keptSurface(mount.surface);
 }
 

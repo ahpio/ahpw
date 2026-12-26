@@ -1,6 +1,6 @@
 ---
 title: The five screens that write settings
-status: todo
+status: done
 depends: ["task-02-the-wizard-page-and-its-frame.md"]
 layer: "shell"
 refs:
