@@ -3695,7 +3695,6 @@
       "noAdapters": "This host doesn't list any adapters for you. Creating a connector needs the connector:list grant.",
       "noPut": "Creating a connector needs the connector:put grant, which you don't have.",
       "settings": "Settings",
-      "secretKept": "Saved. Type a new value to replace it.",
       "secret": {
         "saved": "Saved",
         "savedHint": "The vault holds this secret. Type a new value to replace it, or leave it empty to keep it.",

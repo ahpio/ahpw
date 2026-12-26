@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdapterRow } from '../../bridges/connectors.js';
 import type { ListedUser } from '../../bridges/people.js';
-import { adapterGroups, adapterSchema, capabilityGroups, configForPut, configForSignIn, foreignSecrets, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, SECRET_FORMAT, SECRET_HELD, tagsForPut, topSchema } from './form.js';
+import { adapterGroups, adapterSchema, capabilityGroups, configForPut, configForSignIn, foreignSecrets, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, SECRET_FORMAT, SECRET_HELD, SECRET_OTHERS, tagsForPut, topSchema } from './form.js';
 import { yamlOf, yamlProblem } from '../editor/yamlView.js';
 
 const SCHEMA = { type: 'object', properties: { bot: { type: 'string' }, secret: { type: 'string', writeOnly: true } }, required: ['secret'] };
@@ -159,7 +159,9 @@ describe('secrets', () => {
     expect(secretFields(SCHEMA)).toEqual(['secret']);
     const drawn = adapterSchema(SCHEMA, { secret: OWN });
     expect(drawn.properties?.secret).toMatchObject({ format: SECRET_FORMAT, [SECRET_HELD]: 'host:connector/hook/secret' });
-    expect(adapterSchema(SCHEMA, {}).properties?.secret).toEqual({ type: 'string', writeOnly: true, format: SECRET_FORMAT });
+    expect(adapterSchema(SCHEMA, {}).properties?.secret).toEqual({ type: 'string', writeOnly: true, format: SECRET_FORMAT, [SECRET_OTHERS]: 'refused' });
+    // An operation's form leaves to the host which other references a field may name.
+    expect(adapterSchema(SCHEMA, {}, [], false).properties?.secret).toEqual({ type: 'string', writeOnly: true, format: SECRET_FORMAT });
   });
 
   it('keeps a secret field\'s own description', () => {

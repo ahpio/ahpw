@@ -3,15 +3,17 @@
  * id, the owner, the description and the model. Below it, the engine's schema,
  * as the host lists it, in its own shape, each secret field a password. A
  * secret the host stores is never listed back, only its `{ $secret }`
- * reference. A field whose schema offers that shape shows the reference; any
- * other shows empty. Either one sent as `""` keeps the secret.
+ * reference. The form holds that reference as the host sent it, at any depth,
+ * so the json and yaml views show it and the fields view draws it as saved.
+ * The record's own reference, left as it is, is sent as `""`, which keeps the
+ * secret.
  */
 
 import type { EnumOption, JsonSchemaObject } from '../../ui/index.js';
 import type { EngineRow, AgentOwner, AgentRow, AgentWanted } from '../../bridges/agents.js';
 import { isSecret, isSecretRef, sameSecretRef } from '../../bridges/connectors.js';
 import type { Icon } from '../../bridges/icons.js';
-import { configForPut, tagsField, tagsForPut } from '../connectors/form.js';
+import { configForPut, SECRET_FORMAT, SECRET_HELD, tagsField, tagsForPut } from '../connectors/form.js';
 
 type Bag = Record<string, unknown>;
 
@@ -80,55 +82,97 @@ export function topOf(record: AgentRow | undefined, owner: string): AgentTop {
  */
 export const SECRET_NAME = '(?:^|_)(?:KEY|TOKEN|SECRET|PASSWORD|key|token|secret|password)$';
 
-/** A value schema with its text drawn as a password, a union's text branches included. */
-function asPassword(schema: Bag): Bag {
+/**
+ * A value schema with its text drawn in `format`, a union's text branches
+ * included; `held` names the reference a secret holds there, when one does.
+ */
+function asPassword(schema: Bag, format: string, held?: string): Bag {
   const out: Bag = { ...schema };
-  if (schema.type === 'string') out.format = 'password';
+  if (schema.type === 'string') {
+    out.format = format;
+    if (held !== undefined) out[SECRET_HELD] = held;
+  }
   for (const keyword of ['oneOf', 'anyOf'] as const) {
     const branches = schema[keyword];
-    if (Array.isArray(branches)) out[keyword] = branches.map((branch) => asPassword(bagOf(branch)));
+    if (Array.isArray(branches)) out[keyword] = branches.map((branch) => asPassword(bagOf(branch), format, held));
   }
   return out;
 }
 
 /**
- * A schema with each secret field, as `isSecret` says, at any depth, as a map's
- * values and as a list's items, drawn as a password, a union's text branches
- * included. Where `held` keeps a secret at that field, its description says it
- * is kept. A map whose values hold text draws the entries `SECRET_NAME`
- * matches as a password too.
+ * What a list's entries hold, as one entry: for each field, a reference where
+ * any entry holds one there, so a list's item schema draws that field as a
+ * secret. Which reference is each entry's own is not one name, so it is read
+ * as the field's shape only.
  */
-function passwords(schema: Bag, held: unknown, keptWord: string): Bag {
+function heldAcross(entries: unknown): unknown {
+  if (!Array.isArray(entries)) return undefined;
+  if (entries.some(isSecretRef)) return entries.find(isSecretRef);
+  const out: Bag = {};
+  for (const entry of entries) {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) continue;
+    for (const [name, value] of Object.entries(entry as Bag)) {
+      if (isSecretRef(value) && !isSecretRef(out[name])) out[name] = value;
+      else if (Array.isArray(value)) out[name] = heldAcross([...(Array.isArray(out[name]) ? (out[name] as unknown[]) : []), ...value]) ?? out[name];
+      else if (typeof value === 'object' && value !== null && out[name] === undefined) out[name] = value;
+    }
+  }
+  return out;
+}
+
+/** A pattern that matches one key and no other. */
+const exactly = (key: string): string => `^${key.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`;
+
+/**
+ * A schema with each secret field drawn in `SECRET_FORMAT`, so the fields view
+ * says whether the vault holds it, a union's text branches included. A field
+ * is a secret where `isSecret` says so, or where `held` keeps a `{ "$secret" }`
+ * there, which the host lists for a secret only: at any depth, as a map's
+ * entries and as a list's items. Where `named`, the field names the reference
+ * it holds under `SECRET_HELD`; a list's item is one schema for every entry,
+ * so it names none. A map whose values hold text draws the other entries
+ * `SECRET_NAME` matches as a password; the host keeps those as written.
+ */
+function passwords(schema: Bag, held: unknown, named = true): Bag {
   const out: Bag = { ...schema };
-  if (isSecret(schema)) {
-    Object.assign(out, asPassword(schema));
-    out.format = 'password';
-    if (isSecretRef(held)) out.description = keptWord;
+  if (isSecret(schema) || isSecretRef(held)) {
+    const name = named && isSecretRef(held) ? held.$secret : undefined;
+    Object.assign(out, asPassword(schema, SECRET_FORMAT, name));
+    // A secret with no branches and no type of its own is text, as the host takes it.
+    if (out.oneOf === undefined && out.anyOf === undefined && (out.type === undefined || out.type === 'string')) {
+      out.format = SECRET_FORMAT;
+      if (name !== undefined) out[SECRET_HELD] = name;
+    }
   }
   const items = schema.items;
-  if (typeof items === 'object' && items !== null && !Array.isArray(items)) out.items = passwords(items as Bag, undefined, keptWord);
+  if (typeof items === 'object' && items !== null && !Array.isArray(items)) out.items = passwords(items as Bag, heldAcross(held), false);
   const properties = bagOf(schema.properties);
   if (Object.keys(properties).length > 0) {
-    out.properties = Object.fromEntries(Object.entries(properties).map(([name, field]) => [name, passwords(bagOf(field), bagOf(held)[name], keptWord)]));
+    out.properties = Object.fromEntries(Object.entries(properties).map(([name, field]) => [name, passwords(bagOf(field), bagOf(held)[name], named)]));
   }
   const values = schema.additionalProperties;
   if (typeof values === 'object' && values !== null) {
-    const drawn = passwords(values as Bag, undefined, keptWord);
+    const drawn = passwords(values as Bag, undefined, false);
     out.additionalProperties = drawn;
-    const hidden = asPassword(drawn);
-    if (JSON.stringify(hidden) !== JSON.stringify(drawn)) out.patternProperties = { ...bagOf(schema.patternProperties), [SECRET_NAME]: hidden };
+    // Each entry the record keeps as a reference is drawn as the secret it is.
+    const kept = Object.entries(bagOf(held)).filter(([name, value]) => !(name in properties) && isSecretRef(value));
+    const patterns: Bag = Object.fromEntries(kept.map(([name, value]) => [exactly(name), passwords(values as Bag, value, named)]));
+    const hidden = asPassword(drawn, 'password');
+    const others = drawn.format !== SECRET_FORMAT && JSON.stringify(hidden) !== JSON.stringify(drawn) ? { [SECRET_NAME]: hidden } : {};
+    if (kept.length > 0 || Object.keys(others).length > 0) out.patternProperties = { ...patterns, ...bagOf(schema.patternProperties), ...others };
   }
   return out;
 }
 
 /**
  * The engine's schema as the form draws it: as the host lists it, with each
- * secret field a password. A `hostOnly` field is left out of a record the
- * host does not own. The schema's own description is left out, since the
- * section's heading names the form.
+ * secret field in `SECRET_FORMAT`, which `SECRET_RENDERERS` draws. A
+ * `hostOnly` field is left out of a record the host does not own. The
+ * schema's own description is left out, since the section's heading names
+ * the form.
  */
-export function engineSchema(engine: EngineRow, held: Bag, owner: string, keptWord: string): JsonSchemaObject {
-  const drawn: Bag = { ...passwords(engine.schema, held, keptWord) };
+export function engineSchema(engine: EngineRow, held: Bag, owner: string): JsonSchemaObject {
+  const drawn: Bag = { ...passwords(engine.schema, held) };
   delete drawn.description;
   if (owner === 'host' || (engine.hostOnly ?? []).length === 0) return drawn as JsonSchemaObject;
   const properties = { ...bagOf(drawn.properties) };
@@ -136,32 +180,14 @@ export function engineSchema(engine: EngineRow, held: Bag, owner: string, keptWo
   return { ...drawn, properties } as JsonSchemaObject;
 }
 
-/** Whether a schema node offers a `{ "$secret" }` reference as one of its shapes. */
-function offersSecretRef(schema: Bag): boolean {
-  const branches = [schema.oneOf, schema.anyOf].flatMap((one) => (Array.isArray(one) ? one : []));
-  return branches.some((branch) => Object.hasOwn(bagOf(bagOf(branch).properties), '$secret'));
-}
-
-/** The schema of the field `name` of an object schema: its own property, else the schema of any other key. */
-function fieldSchema(schema: Bag, name: string): Bag {
-  const properties = bagOf(schema.properties);
-  return Object.hasOwn(properties, name) ? bagOf(properties[name]) : bagOf(schema.additionalProperties);
-}
-
 /**
- * A held config as the form shows it, read against the engine's `schema`: the
- * same shape, with each kept secret as its reference where the schema offers a
- * `{ "$secret" }` shape there, and empty elsewhere, since the host never lists
- * its value.
+ * A held config as the form shows it: as the host sent it, each kept secret
+ * as its `{ "$secret" }` reference at any depth, since a view shows what the
+ * host sent and never a blanked value. The fields view draws a reference as
+ * saved.
  */
-export function agentConfigForForm(config: Bag, schema: Bag): Bag {
-  const shown = (value: unknown, at: Bag): unknown => {
-    if (isSecretRef(value)) return offersSecretRef(at) ? value : '';
-    if (Array.isArray(value)) return value.map((one) => shown(one, bagOf(at.items)));
-    if (typeof value !== 'object' || value === null) return value;
-    return Object.fromEntries(Object.entries(value as Bag).map(([name, one]) => [name, shown(one, fieldSchema(at, name))]));
-  };
-  return shown(config, schema) as Bag;
+export function agentConfigForForm(config: Bag): Bag {
+  return config;
 }
 
 /**
@@ -259,7 +285,7 @@ export function startOf(engine: EngineRow, at: number): { top: Pick<AgentTop, 'n
   const template = at === -1 ? undefined : engine.templates?.[at];
   return {
     top: { name: template?.name ?? '', description: template?.description ?? '', tags: [], model: template?.model ?? '' },
-    config: agentConfigForForm(bagOf(template?.config), engine.schema),
+    config: agentConfigForForm(bagOf(template?.config)),
     ...(template?.icon === undefined ? {} : { icon: template.icon }),
   };
 }

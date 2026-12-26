@@ -267,13 +267,21 @@ export const SECRET_FORMAT = 'secret';
 export const SECRET_HELD = 'x-secretHeld';
 
 /**
+ * The key that says a drawn secret field may name no reference but its own:
+ * `refused`, as on a connector, whose put refuses any other. Absent, the host
+ * decides, as an operation's kind may let a field name a secret it is bound to.
+ */
+export const SECRET_OTHERS = 'x-secretOthers';
+
+/**
  * An adapter's schema as the form draws it: each secret in `SECRET_FORMAT`,
  * with its own description, and, where the connector holds one, the reference
- * it holds under `SECRET_HELD`. The hidden fields are left out, and are not
- * required. The schema's own description is left out too, since the
+ * it holds under `SECRET_HELD`. With `refuseOthers`, as on a connector, each
+ * also says it takes no other reference. The hidden fields are left out, and
+ * are not required. The schema's own description is left out too, since the
  * section's heading names the form.
  */
-export function adapterSchema(schema: Bag, held: Bag, hidden: string[] = []): JsonSchemaObject {
+export function adapterSchema(schema: Bag, held: Bag, hidden: string[] = [], refuseOthers = true): JsonSchemaObject {
   const secrets = secretFields(schema);
   const top: Bag = { ...schema };
   delete top.description;
@@ -282,7 +290,12 @@ export function adapterSchema(schema: Bag, held: Bag, hidden: string[] = []): Js
   for (const name of secrets) {
     const field = bagOf(properties[name]);
     const kept = held[name];
-    properties[name] = { ...field, format: SECRET_FORMAT, ...(isSecretRef(kept) ? { [SECRET_HELD]: kept.$secret } : {}) };
+    properties[name] = {
+      ...field,
+      format: SECRET_FORMAT,
+      ...(isSecretRef(kept) ? { [SECRET_HELD]: kept.$secret } : {}),
+      ...(refuseOthers ? { [SECRET_OTHERS]: 'refused' } : {}),
+    };
   }
   for (const name of hidden) delete properties[name];
   const required = Array.isArray(schema.required) ? schema.required.filter((name) => !hidden.includes(name as string)) : undefined;

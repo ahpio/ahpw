@@ -3695,7 +3695,6 @@
       "noAdapters": "Este host não lista nenhum adaptador para você. Criar um conector requer a permissão connector:list.",
       "noPut": "Criar um conector requer a permissão connector:put, que você não tem.",
       "settings": "Configurações",
-      "secretKept": "Salvo. Digite um novo valor para substituí-lo.",
       "secret": {
         "saved": "Salvo",
         "savedHint": "O cofre guarda este segredo. Digite um novo valor para substituí-lo, ou deixe vazio para mantê-lo.",

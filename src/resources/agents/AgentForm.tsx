@@ -18,6 +18,7 @@ import { EMOJIcon } from '../emojis.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { meOn } from '../connectors/actions.js';
 import { ID_PATTERN, idFor, ownerChoices } from '../connectors/form.js';
+import { SECRET_RENDERERS } from '../connectors/SecretInput.js';
 import { agentConfigForForm, agentTopSchema, agentWanted, engineSchema, startOf, topOf, type AgentTop } from './form.js';
 import { EnginePicker } from './EnginePicker.js';
 import { newAgentTab } from './state.js';
@@ -65,7 +66,7 @@ export function AgentForm({ host, record }: { host: string; record?: AgentRow })
   const engine = engines.find((one) => one.name === engineName);
   const heldConfig = useMemo<Bag>(() => record?.config ?? {}, [record]);
   const heldTop = useMemo<AgentTop>(() => topOf(record, me ?? 'host'), [record, me]);
-  const heldForm = useMemo<Bag>(() => agentConfigForForm(heldConfig, engine?.schema ?? {}), [heldConfig, engine]);
+  const heldForm = useMemo<Bag>(() => agentConfigForForm(heldConfig), [heldConfig]);
   const [top, setTop] = useState<AgentTop>(heldTop);
   const [config, setConfig] = useState<Bag>(heldForm);
   const [template, setTemplate] = useState(0);
@@ -140,7 +141,7 @@ export function AgentForm({ host, record }: { host: string; record?: AgentRow })
     model: t('agents/form/model'),
     modelHint: t('agents/form/modelHint'),
   }, models, offers.tags === true);
-  const fields: JsonSchemaObject | undefined = engine === undefined ? undefined : engineSchema(engine, heldConfig, top.owner, t('connectors/form/secretKept'));
+  const fields: JsonSchemaObject | undefined = engine === undefined ? undefined : engineSchema(engine, heldConfig, top.owner);
 
   // Without agent:list the host lists no engines, so a new agent has nothing to be made from.
   if (enginesRead.error !== null && !editing) return <PageAlert tone="warning" title={t('agents/form/noEngines')} message={enginesRead.error} />;
@@ -178,7 +179,7 @@ export function AgentForm({ host, record }: { host: string; record?: AgentRow })
       {engine === undefined ? null : <SchemaForm schema={head} value={top as unknown as Bag} baseline={(editing ? heldTop : top) as unknown as Bag} onChange={changeTop} jsonTextRoot={false} />}
       {fields === undefined ? null : (
         <Group title={t('agents/form/settings')} icon={EMOJIcon.settings}>
-          <SchemaForm key={`${engineName}:${template}`} schema={fields} views={SETTINGS_VIEWS} value={config} baseline={editing ? heldForm : config} onChange={(next) => { setConfig(next); setSaved(false); }} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
+          <SchemaForm key={`${engineName}:${template}`} schema={fields} formatRenderers={SECRET_RENDERERS} views={SETTINGS_VIEWS} value={config} baseline={editing ? heldForm : config} onChange={(next) => { setConfig(next); setSaved(false); }} jsonEditor={JsonCodeEditor} onJsonValidChange={setJsonValid} fieldActions />
         </Group>
       )}
       {failure === null ? null : <Alert tone="danger" title={t('agents/form/failed')} message={failure} />}
