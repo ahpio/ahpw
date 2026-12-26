@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **The inbox reads like a session's chat**: the button back to the last message is the session's own, at the end of the turns rather than in the middle of the page, a bot that wrote stands by its message as its own figure, and the scroll bar shows while the pointer is over what scrolls. Every page's bar does the same, where it was always drawn. ([#232](https://github.com/ahpio/ahpw/pull/232))
+- **An agent's models table gives its room to the name and the id**: the limits and the policy take what they need, the two long columns take the rest, and either one's full text shows on hover where it still does not fit. ([#232](https://github.com/ahpio/ahpw/pull/232))
 - **A canvas opens as soon as the agent adds it to the chat you are looking at**, where it waited for a click. **Open canvases automatically** in the interface settings turns it off. ([#231](https://github.com/ahpio/ahpw/pull/231))
 - **A shared file's header saves from the mode it is in**: the save button is gone, the manual mode shows the disk while there are edits to send and saves on a click, live mode shows the circle while the host writes, and Edit is a blue outline rather than a blue block. ([#228](https://github.com/ahpio/ahpw/pull/228))
 - **Session info counts what the session can use and opens the view that lists it**: the MCP servers card and each client's plugin list are gone, since the sidebar holds those with their switches; the clients' tools and plugins, the MCP servers, the skills and the changes are counts that open their view. ([#227](https://github.com/ahpio/ahpw/pull/227))

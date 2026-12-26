@@ -54,6 +54,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  /* The turns keep a readable width, so the button to the end sits over their own edge. */
+  --oo-chat-gutter: max(20px, calc((100% - 1200px) / 2 + 20px));
 }
 
 .web-inbox-page__messages {
@@ -61,6 +63,13 @@
   min-height: 0;
   overflow-y: auto;
   padding: 0 0 40px;
+  /* The bar stays out of the way until the pointer is over what scrolls, as a chat's turns do. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.web-inbox-page__messages:hover {
+  scrollbar-color: var(--oo-color-border) transparent;
 }
 
 .web-inbox-page__messages-inner {
@@ -80,16 +89,4 @@
   margin: 0 auto;
   padding: 8px 16px 0;
   box-sizing: border-box;
-}
-
-.web-inbox-page__to-end {
-  position: absolute;
-  bottom: 34px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
-.web-inbox-page__to-end > .oo-btn {
-  background: var(--oo-color-canvas);
 }

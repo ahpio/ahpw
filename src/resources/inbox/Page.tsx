@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import type { PickerAction } from '@softov/scena/types';
-import { Alert, Badge, Button, ContextMenu, Note } from '../../ui/index.js';
+import { Alert, Badge, Button, ContextMenu, Note, ToEnd } from '../../ui/index.js';
 import { ConversationComposer, type PendingAttachment } from '../../ui/chat/ConversationComposer.js';
 import { MessageBubble, type BubbleActionItem } from '../../ui/chat/MessageBubble.js';
 import { useChannel } from '../../bridges/channel.js';
@@ -15,6 +15,8 @@ import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
 import { operationItems, runOperation } from '../operations/run.js';
 import { FileUrls } from '../files/media.js';
+import { Bood } from '../bots/Bood.js';
+import { BOTS, botsIn, botsReducer, type BotsState } from '../bots/catalogue.js';
 import { Gallery } from '../sessions/Gallery.js';
 import type { Picture } from '../sessions/pictures.js';
 import { rowScopeOperations, shortTime } from '../lists/lists.js';
@@ -86,6 +88,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const threadUri = conversationId === undefined ? undefined : `${MESSAGES_SCHEME}://${conversationId}`;
   const { state: thread, error } = useChannel<ThreadState>(host, threadUri, threadReducer);
   const { state: inboxState } = useChannel<InboxState>(host, INBOX_URI, inboxReducer);
+  // The bots of this host, so a bot that wrote is drawn as its own figure.
+  const { state: botsState } = useChannel<BotsState>(host, BOTS, botsReducer);
   const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
   const grants = useOwnGrants(host, offers);
   const me = offers.principal;
@@ -119,6 +123,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
     }),
   [thread?.messages]);
   const pictureIndexById = useMemo(() => new Map(pictures.map((p, idx) => [p.key, idx])), [pictures]);
+  const botBySlug = useMemo(() => new Map(botsIn(botsState).map((one) => [one.id, one])), [botsState]);
 
   // Mark conversation read when opened or when unread count increases while viewing.
   useEffect(() => {
@@ -354,6 +359,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
                 };
               });
 
+            // A bot that wrote stands by its message as its own body, still: the chat is read, not watched.
+            const bot = msg.sender.startsWith('bot:') ? botBySlug.get(msg.sender.slice('bot:'.length)) : undefined;
             const mediaUrl = msg.media !== undefined ? (msg.media.url ?? mediaUrls[msg.media.id]) : undefined;
             const picIdx = pictureIndexById.get(msg.id);
 
@@ -364,6 +371,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
                 direction={msg.direction}
                 authorName={author}
                 showAuthor={!sameAuthorAsPrev}
+                {...(bot === undefined ? {} : { avatar: <Bood body={bot.body} color={bot.color} width={26} still /> })}
                 text={msg.text}
                 timestamp={shortTime(msg.timestamp) ?? msg.timestamp}
                 status={msg.status}
@@ -387,19 +395,13 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         </div>
 
         {showScrollDown ? (
-          <div className="web-inbox-page__to-end">
-            <Button
-              variant="tool"
-              shape="round"
-              size="md"
-              title="Scroll to latest"
-              ariaLabel="Scroll to latest"
-              onClick={() => {
-                setShowScrollDown(false);
-                endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-              }}
-            >{EMOJIcon.toEnd}</Button>
-          </div>
+          <ToEnd
+            label="Scroll to latest"
+            onClick={() => {
+              setShowScrollDown(false);
+              endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }}
+          />
         ) : null}
       </div>
 

@@ -31,12 +31,29 @@ export function Models({ agent }: { agent: AgentInfo }): ReactElement {
         </Row>
       )}
       emptyState={<Note>{t('agents/page/noModelMatch')}</Note>}
+      // The name and the id are the long ones, so they take the room the short
+      // columns leave; a limit and a policy are a few characters and never wrap.
       columns={[
-        { key: 'name', label: t('agents/page/columns/name'), sortable: true, render: (model) => model.name },
-        { key: 'id', label: t('agents/page/columns/id'), sortable: true, render: (model) => <code>{model.id}</code> },
+        {
+          key: 'name',
+          label: t('agents/page/columns/name'),
+          sortable: true,
+          width: 'minmax(0, 1fr)',
+          titleProps: (model) => (model === undefined ? {} : { title: model.name }),
+          render: (model) => model.name,
+        },
+        {
+          key: 'id',
+          label: t('agents/page/columns/id'),
+          sortable: true,
+          width: 'minmax(0, 1fr)',
+          titleProps: (model) => (model === undefined ? {} : { title: model.id }),
+          render: (model) => <code>{model.id}</code>,
+        },
         {
           key: 'limits',
           label: t('agents/page/columns/limits'),
+          width: 'max-content',
           render: (model) => (
             <span className="web-limits">
               {limitsOf(model).map((limit) => (
@@ -48,6 +65,7 @@ export function Models({ agent }: { agent: AgentInfo }): ReactElement {
         {
           key: 'policy',
           label: '',
+          width: 'max-content',
           render: (model) => (model.policyState !== undefined && POLICY.has(String(model.policyState)) ? t(`agents/page/policy/${String(model.policyState)}`) : ''),
         },
       ]}

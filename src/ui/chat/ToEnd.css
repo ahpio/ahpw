@@ -1,0 +1,19 @@
+/* Holds no room between the scroll and the composer: the button floats over the end of the turns. */
+.oo-to-end {
+  position: relative;
+  flex: none;
+  height: 0;
+}
+
+/*
+ * At the end of the turns, in the canvas's colour so what scrolls under it does
+ * not show through. A chat that sets `--oo-chat-gutter` keeps it over the turns'
+ * own edge; one that does not keeps it a large space from the surface's.
+ */
+.oo-to-end > .oo-btn {
+  position: absolute;
+  z-index: 2;
+  right: var(--oo-chat-gutter, var(--oo-spacing-lg));
+  bottom: var(--oo-spacing-md);
+  background: var(--oo-color-canvas);
+}
