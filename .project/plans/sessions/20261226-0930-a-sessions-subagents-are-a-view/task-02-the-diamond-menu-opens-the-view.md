@@ -1,6 +1,6 @@
 ---
 title: The diamond menu opens the view, and says each state in its colour
-status: todo
+status: done
 depends: ["task-01-the-subagents-are-a-view-beside-the-session.md"]
 layer: "ahpw sessions"
 refs:

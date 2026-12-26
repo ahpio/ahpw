@@ -1,6 +1,6 @@
 ---
 title: The card counts the running subagents
-status: todo
+status: done
 depends: []
 layer: "ahpw sessions"
 refs:

@@ -1,7 +1,7 @@
 ---
 title: A session's subagents are a view of their own
 domain: sessions
-status: planned
+status: active
 priority: medium
 created: 2026-12-26
 revalidated: 2026-12-26
@@ -70,9 +70,9 @@ chat turns + chat catalogue -> subagentsOf -> the diamond button and its menu ->
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the subagents are a view beside the session](task-01-the-subagents-are-a-view-beside-the-session.md) | todo | - |
-| [02 - the diamond menu opens the view](task-02-the-diamond-menu-opens-the-view.md) | todo | 01 |
-| [03 - the card counts the running subagents](task-03-the-card-counts-the-running-subagents.md) | todo | - |
+| [01 - the subagents are a view beside the session](task-01-the-subagents-are-a-view-beside-the-session.md) | done | - |
+| [02 - the diamond menu opens the view](task-02-the-diamond-menu-opens-the-view.md) | done | 01 |
+| [03 - the card counts the running subagents](task-03-the-card-counts-the-running-subagents.md) | done | - |
 | [04 - a subagent opens beside its parent](task-04-a-subagent-opens-beside-its-parent.md) | todo | 01 |
 
 ## Risks and tradeoffs
@@ -83,8 +83,8 @@ chat turns + chat catalogue -> subagentsOf -> the diamond button and its menu ->
 
 ## Resume state
 
-- **Done so far:** nothing. The plan was written on 2026-12-26 from the brief and Softov's four asks.
-- **Next action:** [task-01-the-subagents-are-a-view-beside-the-session.md](task-01-the-subagents-are-a-view-beside-the-session.md).
+- **Done so far:** tasks 01, 02 and 03 were built on 2026-12-26; see [implemented.md](implemented.md).
+- **Next action:** [task-04-a-subagent-opens-beside-its-parent.md](task-04-a-subagent-opens-beside-its-parent.md).
 - **Open questions:**
   1. Whether the view nests a subagent's own subagents - proposed: only under an opened row, from its chat.
   2. Whether task 04 opens a page of its own - proposed: the same page, keyed by host, session and chat.
@@ -92,10 +92,10 @@ chat turns + chat catalogue -> subagentsOf -> the diamond button and its menu ->
 
 ## Final verification checklist
 
-- [ ] The tab lists every subagent the diamond button counts.
-- [ ] An opened row says what its subagent is doing and how long it has run.
-- [ ] The diamond menu opens the view from its first item, and each row shows its state as a dot.
-- [ ] A row's card says how many subagents run, and rests on no new request.
+- [x] The tab lists every subagent the diamond button counts.
+- [x] An opened row says what its subagent is doing and how long it has run.
+- [x] The diamond menu opens the view from its first item, and each row shows its state as a dot.
+- [x] A row's card says how many subagents run, and rests on no new request.
 - [ ] A subagent opens beside its parent, and the parent keeps its own chat.
-- [ ] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
-- [ ] `plans/index.md` updated.
+- [x] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- [x] `plans/index.md` updated.

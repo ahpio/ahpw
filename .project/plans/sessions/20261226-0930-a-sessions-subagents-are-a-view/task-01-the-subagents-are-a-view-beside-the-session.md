@@ -1,6 +1,6 @@
 ---
 title: The subagents are a view beside the session
-status: todo
+status: done
 depends: []
 layer: "ahpw sessions"
 refs:
