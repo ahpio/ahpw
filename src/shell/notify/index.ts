@@ -17,6 +17,7 @@ import { createEmbedChannel } from './embed-channel.js';
 import { embedder } from '../embed/index.js';
 import { registerProgress } from './progress.js';
 import { EMOJIcon } from '../../resources/emojis.js';
+import { offerWish } from './wish.js';
 
 /**
  * The notification registry, its toaster and alert channel, the confirm dialog,
@@ -43,6 +44,7 @@ export function registerNotifications(scena: Scena): Disposable {
     // The toaster reads the list from the store; this says something shows it.
     notifications.channels.register({ id: 'toast', available: () => true, present: () => undefined }),
     notifications.channels.register(alerts),
+    offerWish(scena, notifications),
     scena.surfaces.mount({ surface: 'overlay', key: 'notifications:toaster', resource: { component: 'Notifications.Toaster' } }),
     scena.surfaces.mount({ surface: 'overlay', key: 'notifications:confirm', resource: { component: 'Notifications.Confirm' } }),
 

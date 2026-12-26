@@ -170,6 +170,12 @@
       "progress": {
         "openTerminal": "Abrir terminal",
         "working": "Trabalhando"
+      },
+      "wish": {
+        "title": "Permitir o que você pediu?",
+        "alerts": "Você quis alertas fora da janela. Seu navegador precisa permitir.",
+        "push": "Você quis push neste aparelho. Seu navegador precisa permitir.",
+        "allow": "Permitir"
       }
     },
     "panel": {
@@ -317,6 +323,73 @@
         "forget": "Esquecer",
         "forgetTitle": "Esquecer {site}?",
         "forgetBody": "Links para este site voltam a perguntar antes de abrir."
+      }
+    },
+    "setup": {
+      "tab": "Configurar o ahpw",
+      "command": "Configurar o ahpw",
+      "steps": "Configuração",
+      "back": "Voltar",
+      "next": "Avançar",
+      "finish": "Concluir",
+      "skip": "Pular e mostrar tudo",
+      "words": {
+        "title": "Palavras e cores",
+        "line": "O idioma da janela, e a aparência dela.",
+        "language": "Idioma",
+        "theme": "Tema",
+        "mode": "Claro ou escuro"
+      },
+      "aims": {
+        "title": "Para que você veio?",
+        "line": "Escolha quantas quiser. A janela mostra o que cada uma precisa e esconde o resto.",
+        "sessions": "Rodar sessões com agentes",
+        "sessionsHint": "A lista de sessões, as pastas e o que uma sessão mudou.",
+        "inbox": "Acompanhar a caixa de entrada",
+        "inboxHint": "As conversas que o host carrega.",
+        "automations": "Cuidar de automações e bots",
+        "automationsHint": "O que roda sozinho, e os bots que observam.",
+        "host": "Cuidar do host",
+        "hostHint": "Os agentes, computadores, plugins e conectores dele.",
+        "watch": "Ler uso e políticas",
+        "watchHint": "O que foi gasto, e as regras que valem.",
+        "files": "Trabalhar em pastas e terminais",
+        "filesHint": "Os arquivos do host, e as mudanças que você faz neles."
+      },
+      "sessions": {
+        "title": "Sessões",
+        "line": "Como um chat se lê, e onde uma sessão abre.",
+        "reads": "Como um chat se lê",
+        "opens": "Onde uma sessão abre"
+      },
+      "tools": {
+        "title": "As ferramentas do agente",
+        "line": "O ahpw pode deixar o agente abrir um arquivo, iniciar uma sessão ou um terminal, e mudar esta janela.",
+        "off": "O agente não pode rodar nenhuma.",
+        "ask": "Cada chamada espera por você.",
+        "notify": "Cada chamada roda e avisa você.",
+        "run": "Cada chamada roda.",
+        "count": "Uma resposta para todas as {count}. Cada uma muda sozinha nas configurações."
+      },
+      "notify": {
+        "title": "Recado do host",
+        "line": "O que pode chegar até você, e onde aparece.",
+        "alerts": "Alertas fora da janela",
+        "alertsHint": "O navegador mostra enquanto você está longe.",
+        "push": "Push para este aparelho",
+        "pushHint": "Chega com a janela fechada, quando o host oferece.",
+        "corner": "Onde uma notificação aparece",
+        "later": "O navegador pergunta na primeira vez que algo chegar, não agora."
+      },
+      "layout": {
+        "title": "A área principal",
+        "line": "Como as páginas ficam lado a lado."
+      },
+      "done": {
+        "title": "Sua janela está pronta",
+        "line": "Foi isto que ficou configurado. Nada sumiu: o que você não escolheu está escondido, e a paleta de comandos continua alcançando.",
+        "change": "Onde mudar",
+        "changeHint": "Cada um muda quando você quiser, e Configurar o ahpw pergunta de novo pela paleta."
       }
     }
   },
@@ -2823,6 +2896,18 @@
           "top-right": "Superior direito",
           "bottom-left": "Inferior esquerdo",
           "top-left": "Superior esquerdo"
+        },
+        "wantsAlerts": {
+          "title": "Alertas fora da janela",
+          "description": "Se você quer que o navegador mostre alertas enquanto está longe. A permissão é pedida na primeira vez que houver um.",
+          "yes": "Sim",
+          "no": "Não"
+        },
+        "wantsPush": {
+          "title": "Push para este aparelho",
+          "description": "Se você quer push neste aparelho. A permissão é pedida na primeira vez que houver algo.",
+          "yes": "Sim",
+          "no": "Não"
         }
       },
       "tabs": {

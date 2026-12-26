@@ -57,6 +57,7 @@ import { registerShellCommands } from './commands.js';
 import { registerBarCommands } from './bars.js';
 import { registerLayoutMenu } from './layout-menu.js';
 import { registerArrange } from './arrange.js';
+import { registerSetup } from './setup/setup.js';
 import { MANAGE_SLOT, registerManage } from './manage.js';
 import type { BindingPath } from '@softov/scena/types';
 import { THEME_ID_KEY, THEME_MODE_KEY } from '../lib/theme-keys.js';
@@ -364,6 +365,8 @@ export function registerShell(scena: Scena): Disposable {
     registerPanel(scena),
     registerTerminals(scena),
     registerPanelHide(scena),
+    // Last: the wizard reads the activity items, so every section is mounted by now.
+    registerSetup(scena),
     // registerCommands(scena),
   );
 }

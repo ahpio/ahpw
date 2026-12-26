@@ -25,6 +25,7 @@ import { TEXT_WRAP } from '../../resources/editor/wrap.js';
 import { FILE_COMMENTS } from '../../resources/files/comments-shown.js';
 import { DOCK_SETTINGS } from '../dock/settings.js';
 import { STICKY_HIDE, TOAST_CORNER } from '../notify/settings.js';
+import { WANTS_ALERTS, WANTS_PUSH } from '../notify/wish.js';
 import { toolSettings } from '../../resources/agent-tools/registry.js';
 import { ARCHIVED_SESSION_OPEN, SESSION_MARKDOWN, SESSION_OPENS, TOOLS_EXPANDED, type ChatChoice } from '../../resources/sessions/view-settings.js';
 
@@ -153,6 +154,8 @@ export const UI_SETTINGS: readonly UiSetting[] = [
     apply: (_scena, value) => setConfirmStyle(value === 'native' ? 'native' : 'modal'),
     watch: onPath(CONFIRM_STYLE),
   },
+  chatSetting('ui.wantsAlerts', WANTS_ALERTS),
+  chatSetting('ui.wantsPush', WANTS_PUSH),
   chatSetting('ui.notifyHide', STICKY_HIDE),
   chatSetting('ui.toastCorner', TOAST_CORNER),
   chatSetting('ui.toolsExpanded', TOOLS_EXPANDED),

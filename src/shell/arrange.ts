@@ -21,6 +21,7 @@ import { DOCKS_KEY } from './dock/docks.js';
 import { inBottom } from './dock/bar.js';
 import { navItem, navJoinDock, navToDock, navAllToBar } from './dock/nav.js';
 import { resetActions } from './dock/moves.js';
+import { forgetSetUp } from './setup/setup.js';
 
 const RAIL = 'activitybar';
 
@@ -86,6 +87,8 @@ export function dockActivityBar(scena: Scena): void {
  * stay.
  */
 export function resetInterface(scena: Scena): void {
+  // The window was set up once; it is set up again when the page comes back.
+  forgetSetUp();
   resetActions(scena.store);
   setDocks(scena.store, []);
   resetActivityBar(scena);
