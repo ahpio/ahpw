@@ -133,3 +133,13 @@
 .oo-stack-section:not(:has(~ .oo-stack-section)) {
   border-bottom: 0 !important;
 }
+
+/*
+ * A tab strip's line fades out at both ends, rather than running edge to edge:
+ * the border is transparent and the gradient paints it, so only the bottom
+ * edge, the one with a width, is drawn.
+ */
+.oo-tabs__strip {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(to right, transparent, var(--oo-color-border), transparent) 1;
+}
