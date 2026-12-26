@@ -5,12 +5,19 @@
  */
 
 /* One border colour. A surface's box takes `--oo-surface-border`, which a theme
-   may set apart from `--oo-color-border`: VS Modern's is a shade darker, so the
-   box around the activity bar and the sidebar disagreed with every other line
-   ahpw draws. A theme writes its tokens as inline styles on the root, which
-   only `!important` wins over. */
+   may set apart from `--oo-color-border`, so a box's line and every other line
+   ahpw draws disagreed. `--oo-color-border` is the one that wins. A theme
+   writes its tokens as inline styles on the root, which only `!important` wins
+   over. */
 :root {
   --oo-surface-border: var(--oo-color-border) !important;
+}
+
+/* VS Modern's two differ in dark alone: its boxes are a fainter line than its
+   border token, and the fainter one is the one to keep, so every line of that
+   theme takes it. */
+:root[data-theme='vs-modern'][data-theme-mode='dark'] {
+  --oo-rgb-border: 37 37 38 !important;
 }
 
 /* A field, as an input, a text area or a select: a shade under the canvas in
