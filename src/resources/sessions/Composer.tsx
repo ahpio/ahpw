@@ -578,8 +578,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
               <Pill {...modelLabels(modelName ?? t('sessions/values/default'))} title={t('sessions/composer/modelHint')} menu onClick={() => openCommand('ahp.composer.model')} />
             )}
             {pills.filter((option) => footerSide(option) === 'right').map(settingPill)}
-            {/* How full the window is belongs to the session's own facts, under its title; this is the model's window. */}
-            {readout === null ? null : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
+            {/* The model's window, before anything fills it. How full it is is the ring's, under the session's title. */}
+            {readout === null || readout.fraction !== undefined ? null : <span className="web-composer__context" title={readout.title}>{readout.text}</span>}
           </>
         )}
         end={(
