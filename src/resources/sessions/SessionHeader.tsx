@@ -187,7 +187,7 @@ export function SessionHeaderTools({ host, summary, session, chat, home, chatUri
           </Button>
         )}
         {terminals.length === 0 ? null : (
-          <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 ? run('ahp.openTerminal', { uri: terminals[0] }) : run('ahp.showRight.session:details'))}>
+          <Button variant="tool" title={plural('sessions/header/terminals', terminals.length)} onClick={() => (terminals.length === 1 || info === undefined ? run('ahp.openTerminal', { uri: terminals[0] }) : info.open ? undefined : info.onToggle())}>
             {`${EMOJIcon.terminal} ${String(terminals.length)}`}
           </Button>
         )}

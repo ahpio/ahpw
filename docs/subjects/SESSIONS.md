@@ -4,7 +4,7 @@ A session is one agent working in one folder on the host. You start it with a me
 
 ## Where it is
 
-The **Sessions** icon at the top of the activity bar opens the session list in the left sidebar. A session opens as a tab in the main area, and its details show in the right sidebar on the **Session** tab.
+The **Sessions** icon at the top of the activity bar opens the session list in the left sidebar. A session opens as a tab in the main area, and its own facts are a click away, on the line under its title.
 
 <Shot id="sessions-list" alt="The session list in the left sidebar" />
 
@@ -78,7 +78,7 @@ The header has tools for the session:
 | Tool | |
 | --- | --- |
 | Changes | How many files changed, and the lines added and removed; opens [Changes](CHANGES.md) in the right sidebar |
-| Terminals | How many terminals it has; opens one, or the session details |
+| Terminals | How many terminals it has; opens the one it has, or the session's facts, where they are listed |
 | Subagents | How many it started, and how many still run; its menu opens the view or one subagent's chat. See [Subagents](#subagents) |
 | Canvases | A menu of the chat's canvases; see [Canvases](#canvases) |
 | Chats | Switches between the session's chats, when it has more than one |
@@ -151,7 +151,7 @@ How full the window is belongs to the session, not to the box: the ring on the l
 
 ## Details
 
-The **Session** tab in the right sidebar shows the session last focused in the main area or the right sidebar. It shows the agent, model, folder, terminals, project, and when it started and changed. It also shows turns, tokens, tool calls, changes, and the automation run it came from. Click the folder to show it in the explorer. **New terminal** there starts a terminal in the session's folder.
+Click the line under a session's title for its facts, in place of the turns; click it again for the turns. It shows the agent, model, session and chat ids, folder, project, and when it started and last changed. Then what it can use, its clients, its terminals, and its figures: turns, working time, tokens and steps, with the context window and the plan usage in full. Click the folder to show it in the explorer, and **New terminal** to start one in it. What it changed is on the header's own button, which opens [Changes](CHANGES.md).
 
 ## Notifications
 

@@ -257,11 +257,6 @@ export function registerSessions(scena: Scena): Disposable {
     }),
     // Nothing open in main: the start page, not an empty area.
     scena.surfaces.setEmpty('main', { component: 'StartPage' }),
-    scena.components.register({
-      component: 'SessionDetails',
-      category: 'page',
-      renderer: { kind: 'react', load: () => import('./Details.js') },
-    }),
     scena.commands.register({
       id: 'ahp.showSessions',
       title: () => translate('sessions/commands/showSessions'),
@@ -364,8 +359,6 @@ export function registerSessions(scena: Scena): Disposable {
       },
     }),
 
-    // mountRight takes the title as text, so the tab is named in the language the page opened in.
-    mountRight(scena, { key: 'session:details', resource: { component: 'SessionDetails' }, props: { title: { t: 'sessions/details/tab' } } }, EMOJIcon.info, { title: { t: 'sessions/details/command' } }),
     scena.surfaces.mount({
       surface: SESSIONS_SECTION,
       key: 'sessions:explorer',

@@ -12,7 +12,8 @@ describe('what a person came for', () => {
   });
 
   it('keeps the views of every answer picked, each once', () => {
-    expect(viewsFor(['sessions'])).toEqual(['session:details', 'changes:explorer', 'session:files']);
+    expect(viewsFor(['sessions'])).toEqual(['changes:explorer', 'session:files']);
+    expect(viewsFor(['sessions', 'automations'])).toEqual(['changes:explorer', 'session:files']);
     expect(viewsFor(['host', 'watch'])).toEqual([]);
   });
 

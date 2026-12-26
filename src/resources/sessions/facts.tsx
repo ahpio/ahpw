@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import type { ChatState, Customization, SessionActiveClient, SessionState, SessionSummary, TerminalState } from '@microsoft/agent-host-protocol';
 import { useI18n, useScena } from '@softov/scena/react';
-import { Badge, Button, type DetailItem, Note, Row, StatusDot } from '../../ui/index.js';
+import { Badge, Button, type DetailItem, Row, StatusDot } from '../../ui/index.js';
 import type { Scena } from '@softov/scena/types';
 import { hostBridge, type HostFacts } from '../../bridges/data.js';
 import { useChannel } from '../../bridges/channel.js';
@@ -138,18 +138,6 @@ export function sessionFacts(scena: Scena, t: (key: string, values?: Record<stri
       value: `\u{2191}${tokens(totals.input)} \u{2193}${tokens(totals.output)}${cached === 0 ? '' : ` \u{00B7} ${t('sessions/details/cached', { count: tokens(cached) })}`}`,
     });
     if (totals.tools > 0) facts.push({ label: t('sessions/details/toolCalls'), value: String(totals.tools) });
-  }
-  if (changes !== undefined && (changes.additions !== undefined || changes.deletions !== undefined)) {
-    facts.push({
-      label: t('sessions/details/changes'),
-      value: (
-        <Button variant="link" title={t('sessions/details/showView')} onClick={() => void scena.commands.execute('ahp.view.changes:explorer')}>
-          <span className="web-diff--add">+{changes.additions ?? 0}</span>{' '}
-          <Note inline tone="danger">-{changes.deletions ?? 0}</Note>
-          {changes.files === undefined ? '' : ` ${plural('sessions/details/inFiles', changes.files)}`}
-        </Button>
-      ),
-    });
   }
   // What the session can use, as counts that open the view that lists each:
   // the views hold the switches and the detail, so the facts hold neither.

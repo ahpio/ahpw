@@ -1978,9 +1978,6 @@
       "noFolder": "Esta sessão não tem pasta."
     },
     "details": {
-      "tab": "Sessão",
-      "command": "Mostrar informações da sessão",
-      "empty": "Abra uma sessão para ver os detalhes.",
       "openTerminal": "Abrir o terminal",
       "terminal": "Terminal",
       "session": "Sessão",
@@ -2001,10 +1998,6 @@
       "tokens": "Tokens",
       "toolCalls": "Chamadas de ferramentas",
       "changes": "Alterações",
-      "inFiles": {
-        "one": "em {count} arquivo",
-        "other": "em {count} arquivos"
-      },
       "from": "Origem",
       "automation": "Uma execução de automação",
       "cached": "{count} em cache",

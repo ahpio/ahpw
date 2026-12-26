@@ -1978,9 +1978,6 @@
       "noFolder": "Esta sesión no tiene carpeta."
     },
     "details": {
-      "tab": "Sesión",
-      "command": "Mostrar información de la sesión",
-      "empty": "Abre una sesión para ver sus detalles.",
       "openTerminal": "Abrir la terminal",
       "terminal": "Terminal",
       "session": "Sesión",
@@ -2001,10 +1998,6 @@
       "tokens": "Tokens",
       "toolCalls": "Llamadas a herramientas",
       "changes": "Cambios",
-      "inFiles": {
-        "one": "en {count} archivo",
-        "other": "en {count} archivos"
-      },
       "from": "Origen",
       "automation": "Una ejecución de automatización",
       "cached": "{count} en caché",

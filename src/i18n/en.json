@@ -1978,9 +1978,6 @@
       "noFolder": "This session has no folder."
     },
     "details": {
-      "tab": "Session",
-      "command": "Show Session Info",
-      "empty": "Open a session to see its details.",
       "openTerminal": "Open the terminal",
       "terminal": "Terminal",
       "session": "Session",
@@ -2001,10 +1998,6 @@
       "tokens": "Tokens",
       "toolCalls": "Tool calls",
       "changes": "Changes",
-      "inFiles": {
-        "one": "in {count} file",
-        "other": "in {count} files"
-      },
       "from": "From",
       "automation": "An automation run",
       "cached": "{count} cached",
