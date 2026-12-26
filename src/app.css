@@ -15,9 +15,17 @@ body {
   --oo-tabbar-bg: var(--oo-color-surface);
   --tab-height: 32px;
   --tab-radius: 8px;
-  --tab-curve: 7px;
+  --tab-curve: 9px;
   --tab-active-bg: var(--oo-color-canvas);
-  --tab-shadow: var(--oo-color-border);
+  /*
+   * The tabs' line and curves want an opaque colour: a tab paints its own
+   * background over the bar, so a translucent border doubles where they meet
+   * and the curve shows a seam. `--oo-color-border` is the border's rgb at
+   * `--oo-border-alpha`, so this is that rgb laid over the bar's own background
+   * at the same alpha: how the border already looks, opaque. A theme that sets
+   * the alpha to 1, such as VS Modern, gets its border colour as it is.
+   */
+  --tab-shadow: color-mix(in srgb, rgb(var(--oo-rgb-border)) calc(var(--oo-border-alpha) * 100%), var(--oo-tabbar-bg));
   --tab-border-width: 1px;
   --sidebar-radius: 8px;
   --sidebar-border: var(--oo-color-border);
@@ -100,7 +108,6 @@ body {
 .tab-bar__tab[data-active="true"]::before,
 .oo-bar[data-orientation="top"] .oo-bar__entry[data-active="true"]::before {
   right: 100%;
-
   background: radial-gradient(
     circle at top left,
     transparent calc(var(--tab-curve) - var(--tab-border-width)),
