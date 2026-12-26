@@ -1,3 +1,14 @@
+/*
+ * A list row of a `Listable`, which it draws when it is too narrow for its
+ * table and on its first paint, before it has measured itself. The stacked row
+ * is a flex line, so a row of facts in it keeps its content's width without
+ * this: it is the whole line, as it is in a list of its own.
+ */
+.oo-listable__stack > .oo-item-row {
+  flex: 1;
+  min-width: 0;
+}
+
 .oo-item-row + .oo-item-row {
   border-top: 1px solid var(--oo-color-border);
 }
