@@ -13,6 +13,7 @@ import { HostTag } from '../../shell/explorer/HostLines.js';
 import { foldTerminal, inFolder } from '../terminals/terminal.js';
 import { counted } from '../agents/words.js';
 import { customizationKinds } from '../agents/kinds.js';
+import { EMOJIcon } from '../emojis.js';
 import { clientName, clientPlugins } from './tooling.js';
 import { tokens, totalsOf, when } from './turn.js';
 import './facts.css';
@@ -126,17 +127,6 @@ export function sessionFacts(scena: Scena, t: (key: string, values?: Record<stri
       ),
     });
   }
-  facts.push({
-    label: t('sessions/details/terminal'),
-    value: (
-      <span className="web-details__list">
-        {folder === undefined ? null : (hostFacts?.terminals ?? []).map((terminal) => <FolderTerminal key={terminal.resource} host={host} uri={terminal.resource} folder={folder} />)}
-        <Button variant="link" title={folder === undefined ? t('sessions/details/newTerminalHint') : t('sessions/details/newTerminalInFolder')} onClick={() => void scena.commands.execute('ahp.newTerminal', { host, ...(folder === undefined ? {} : { cwd: folder }) })}>
-          {t('sessions/details/newTerminal')}
-        </Button>
-      </span>
-    ),
-  });
   if (summary.project !== undefined) facts.push({ label: t('sessions/details/project'), value: summary.project.displayName });
   facts.push({ label: t('sessions/details/started'), value: when(summary.createdAt) }, { label: t('sessions/details/changed'), value: when(summary.modifiedAt) });
   if (of.figures && totals.turns > 0) {
@@ -175,6 +165,24 @@ export function sessionFacts(scena: Scena, t: (key: string, values?: Record<stri
     });
   }
   if (origin !== undefined && String(origin.kind) === 'automation') facts.push({ label: t('sessions/details/from'), value: t('sessions/details/automation') });
-  if (clients.length > 0) facts.push({ label: t('sessions/details/clients', { count: clients.length }), value: <ClientList clients={clients} own={hostBridge(host).clientId()} items={session?.customizations} />, span: true });
+  if (clients.length > 0) {
+    facts.push({
+      label: `${EMOJIcon.clients} ${t('sessions/details/clients', { count: clients.length })}`,
+      value: <ClientList clients={clients} own={hostBridge(host).clientId()} items={session?.customizations} />,
+      span: true,
+    });
+  }
+  // Last, since it is the one fact a person acts on rather than reads.
+  facts.push({
+    label: `${EMOJIcon.terminal} ${t('sessions/details/terminal')}`,
+    value: (
+      <span className="web-details__list">
+        {folder === undefined ? null : (hostFacts?.terminals ?? []).map((terminal) => <FolderTerminal key={terminal.resource} host={host} uri={terminal.resource} folder={folder} />)}
+        <Button variant="link" title={folder === undefined ? t('sessions/details/newTerminalHint') : t('sessions/details/newTerminalInFolder')} onClick={() => void scena.commands.execute('ahp.newTerminal', { host, ...(folder === undefined ? {} : { cwd: folder }) })}>
+          {t('sessions/details/newTerminal')}
+        </Button>
+      </span>
+    ),
+  });
   return facts;
 }
