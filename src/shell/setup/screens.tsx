@@ -54,13 +54,16 @@ function SettingStrip({ setting: key, label }: { setting: UiKey; label: string }
   const scena = useScena();
   const { setting, value, set } = useSetting(key);
   if (setting === undefined) return null;
+  // In a row, or the group's column stretches the strip the width of the page.
   return (
-    <Segments
-      label={label}
-      options={setting.values(scena).map((one) => ({ id: one, label: setting.label(one, scena) }))}
-      value={value}
-      onChange={set}
-    />
+    <Row>
+      <Segments
+        label={label}
+        options={setting.values(scena).map((one) => ({ id: one, label: setting.label(one, scena) }))}
+        value={value}
+        onChange={set}
+      />
+    </Row>
   );
 }
 
