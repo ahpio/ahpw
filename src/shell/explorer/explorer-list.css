@@ -98,15 +98,6 @@
   margin-top: 6px;
 }
 
-/* A row at rest says so quietly: its dot is a touch smaller than the ones that
-   are to be read - a session running, waiting, failed or unread - and in the
-   subtle shade rather than the muted one. The dot of a state that is happening
-   keeps its size, so the two are told apart by weight as well as by colour. */
-.web-row > .oo-status-dot[data-tone='default']:not([data-working]):not([data-outline]) {
-  --oo-status-dot-size: 7.2px;
-  --oo-color: var(--oo-rgb-subtle);
-  opacity: 0.75;
-}
 
 .web-row__body {
   display: flex;

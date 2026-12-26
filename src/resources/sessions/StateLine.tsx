@@ -21,7 +21,7 @@ export function StateLine({ activity, state, parts }: {
 }): ReactElement {
   return (
     <span className="web-head-line">
-      <StatusDot tone={DOT[activity]} working={activity === 'running'} title={activityLabel(activity)} />
+      <StatusDot tone={DOT[activity]} working={activity === 'running'} title={activityLabel(activity)} {...(activity === 'idle' ? { className: 'oo-status-dot--rest' } : {})} />
       <span className="web-head-line__state" data-tone={ACTIVITY_TONE[activity]}>{state ?? activityLabel(activity)}</span>
       {parts.map((part, at) => <span key={at} className="web-head-line__part">{part}</span>)}
     </span>

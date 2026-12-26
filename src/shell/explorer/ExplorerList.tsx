@@ -290,7 +290,8 @@ const DOT_TONE: Record<Dot, StatusDotTone> = { attention: 'warning', working: 'd
 /** A row's dot, or its host icon with the dot as a badge on its corner. */
 function RowMark({ row }: { row: Row }): ReactElement {
   const icon = useHostIcon(row.icons);
-  const dot = <StatusDot tone={DOT_TONE[row.dot]} outline={row.dot === 'off'} working={row.dot === 'working'} title={row.dotLabel} />;
+  // A row at rest is drawn quietly, the same way a state line draws one.
+  const dot = <StatusDot tone={DOT_TONE[row.dot]} outline={row.dot === 'off'} working={row.dot === 'working'} title={row.dotLabel} {...(row.dot === 'quiet' ? { className: 'oo-status-dot--rest' } : {})} />;
   if (icon === undefined && row.initials === undefined && row.emoji === undefined) return dot;
   return (
     <span className="web-row__mark">
