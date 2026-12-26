@@ -115,6 +115,8 @@ In the box:
 | `/` | Lists commands: `/model`, `/attach`, `/stop`, `/new`, one per setting you can change, and the host's own commands |
 | `@` | Lists the host's files to refer to |
 
+`/model` lists the agent's models by name, the agent's own default first. On an agent that serves many, type `=` and part of a name or id to narrow the list, such as `/model=opus`.
+
 The **+** button is **Add context**:
 
 | Item | |

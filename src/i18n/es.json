@@ -1875,6 +1875,7 @@
     "commands": {
       "model": "Modelo",
       "modelHint": "El modelo para el próximo mensaje",
+      "modelSearch": "Escribe = y parte de un nombre para filtrar estos {count} modelos.",
       "agentDefault": "Predeterminado del agente",
       "agent": "Agente",
       "agentHint": "El agente personalizado para el próximo mensaje",

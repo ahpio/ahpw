@@ -1875,6 +1875,7 @@
     "commands": {
       "model": "Modelo",
       "modelHint": "O modelo para a próxima mensagem",
+      "modelSearch": "Digite = e parte de um nome para filtrar estes {count} modelos.",
       "agentDefault": "Padrão do agente",
       "agent": "Agente",
       "agentHint": "O agente personalizado para a próxima mensagem",
