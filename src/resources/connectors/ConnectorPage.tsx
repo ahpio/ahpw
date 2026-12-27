@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Badge, type BadgeTone, Button, DangerZone, Page, PageActions, PageHead, Text } from '../../ui/index.js';
+import { Alert, Badge, type BadgeTone, Button, DangerZone, Modal, Page, PageActions, PageHead, Text } from '../../ui/index.js';
 import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
 import { useChannel } from '../../bridges/channel.js';
 import { ADAPTERS, adaptersReducer, CONNECTORS, connectorsReducer, type AdapterRow, type ConnectorRow, type ConnectorState } from '../../bridges/connectors.js';
@@ -11,7 +11,7 @@ import { PageAlert } from '../../ui/display/PageAlert.js';
 import { EMOJIcon } from '../emojis.js';
 import { connectorOff, deleteConnector, mayTurn, turnConnector, turnMethod } from './actions.js';
 import { useOwnGrants } from '../../bridges/own-grants.js';
-import { rowOperations, type Operation, type OperationsState } from '../../bridges/operations.js';
+import { labelOf, rowOperations, type Operation, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { DangerOperations, OperationButtons } from '../operations/Buttons.js';
 import { runOperation } from '../operations/run.js';
@@ -25,6 +25,9 @@ import { PageSpinner } from '../../ui/display/PageSpinner.js';
 
 /** The operation a record offers when its adapter signs in. */
 const SIGNIN_OPERATION = 'connector/signin';
+
+/** The operation that edits a record; ahpw draws it with the Settings form, which knows owners, secrets and the fixed adapter. */
+const UPDATE_OPERATION = 'connector/update';
 
 const TONE: Record<ConnectorState, BadgeTone> = {
   ready: 'success',
@@ -49,6 +52,8 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
   const connectors = useMemo(() => (state?.records ?? []).map((one) => one.record), [state]);
   // The record's own Sign in, open in its dialog; null when none is.
   const [signing, setSigning] = useState<Operation | null>(null);
+  // The record's own Edit, open in its dialog; null when none is.
+  const [editing, setEditing] = useState<Operation | null>(null);
 
   if (error !== null) return <PageAlert tone="danger" title={t('connectors/notices/none')} message={error} />;
   if (state === undefined) return <PageSpinner label={t('connectors/notices/reading')} />;
@@ -77,8 +82,10 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
           <OperationButtons
             place={place}
             operations={operations}
-            // Sign in shows the page or the code and waits, which no plain call does.
-            run={(operation) => (operation.id === SIGNIN_OPERATION ? setSigning(operation) : void runOperation(scena, place, operation))}
+            // Sign in shows the page or the code and waits, which no plain call does; Edit is the Settings form.
+            run={(operation) => (operation.id === SIGNIN_OPERATION ? setSigning(operation)
+              : operation.id === UPDATE_OPERATION ? setEditing(operation)
+                : void runOperation(scena, place, operation))}
           />
         ) : mayTurn(offers, row, grants) ? (
           <PageActions>
@@ -112,6 +119,11 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
         defaultValue={chosen === 'models' && !servesModels ? 'overview' : chosen}
         onChange={keepConnectorTabKey}
       />
+      {editing === null ? null : (
+        <Modal open maximizable width={640} title={labelOf(editing)} onClose={() => setEditing(null)}>
+          <ConnectorForm host={host} connector={row} onSaved={() => setEditing(null)} />
+        </Modal>
+      )}
       {signing === null || adapter === undefined ? null : (
         <SignInDialog host={host} row={row} adapter={adapter} operation={signing} onClose={() => setSigning(null)} />
       )}
