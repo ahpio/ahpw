@@ -56,12 +56,30 @@ export function rowOperations(state: OperationsState<unknown> | undefined, recor
   const kind = held.kind;
   const offered = Array.isArray(held.operations) ? held.operations.filter((one): one is string => typeof one === 'string') : undefined;
   const busy = runningOn(held);
+  const own = ownOperations(held);
   return (state?.operations ?? [])
     .filter((one) =>
       one.scopes.some((scope) => scope !== 'list')
       && (typeof kind !== 'string' || one.kind === kind)
       && (offered === undefined || offered.includes(one.id)))
+    // A record's own definition wins: its form and its words are the record's, such as an Edit with its adapter's fields.
+    .map((one) => {
+      const mine = own.get(one.id);
+      return mine === undefined ? one : { ...one, ...mine, status: one.status };
+    })
     .map((one) => (one.id === busy ? { ...one, status: 'running' } : one));
+}
+
+/** The operations a record defines itself in `rowOperations`, by id: a form or a label that is the record's own. */
+function ownOperations(held: Bag): Map<string, Partial<Operation>> {
+  const listed = Array.isArray(held.rowOperations) ? held.rowOperations : [];
+  const out = new Map<string, Partial<Operation>>();
+  for (const one of listed) {
+    if (typeof one !== 'object' || one === null) continue;
+    const id = (one as Bag).id;
+    if (typeof id === 'string' && id !== '') out.set(id, one as Partial<Operation>);
+  }
+  return out;
 }
 
 

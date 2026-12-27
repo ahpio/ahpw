@@ -54,6 +54,22 @@ describe('a channel with operations', () => {
     expect(rowOperations(state, { id: 'a', kind: 'devtunnel' })).toHaveLength(4);
   });
 
+  it('takes a record\'s own definition of an operation over the list\'s, keeping the list\'s status', () => {
+    const edit = { ...op('connector/update', 'connector', ['connector']), status: 'running' as const, input: { type: 'object', properties: { config: { type: 'object' } } } };
+    const state: OperationsState = { records: [], operations: [edit, op('connector/signin', 'connector', ['connector'])] };
+    const row = {
+      id: 'a',
+      operations: ['connector/update', 'connector/signin'],
+      rowOperations: [
+        { id: 'connector/update', input: { type: 'object', properties: { config: { type: 'object', properties: { key: { type: 'string' } } } } } },
+        { id: 'connector/signin', label: 'Sign in with Claude' },
+      ],
+    };
+    const listed = rowOperations(state, row);
+    expect(listed.map((one) => [one.id, one.label, one.status])).toEqual([['connector/update', edit.label, 'running'], ['connector/signin', 'Sign in with Claude', 'idle']]);
+    expect(listed[0]?.input).toEqual(row.rowOperations[0]?.input);
+  });
+
   it('makes the operation a row says is running running, and only it', () => {
     const state: OperationsState = { records: [], operations: [op('install', 'host', ['agent']), op('login', 'host', ['agent']), op('remove', 'host', ['agent'])] };
     const row = { id: 'a', operations: ['install', 'remove'], operation: { id: 'install', status: 'running' } };

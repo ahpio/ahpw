@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Badge, type BadgeTone, Button, DangerZone, Page, PageActions, PageHead, Text } from '../../ui/index.js';
 import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
@@ -11,15 +11,20 @@ import { PageAlert } from '../../ui/display/PageAlert.js';
 import { EMOJIcon } from '../emojis.js';
 import { connectorOff, deleteConnector, mayTurn, turnConnector, turnMethod } from './actions.js';
 import { useOwnGrants } from '../../bridges/own-grants.js';
-import { rowOperations, type OperationsState } from '../../bridges/operations.js';
+import { rowOperations, type Operation, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { DangerOperations, OperationButtons } from '../operations/Buttons.js';
+import { runOperation } from '../operations/run.js';
+import { SignInDialog } from './SignInDialog.js';
 import { ConnectorForm } from './ConnectorForm.js';
 import { Models } from './Models.js';
 import { Overview } from './Overview.js';
 import { connectorTab, connectorTabKey, keepConnectorTabKey } from './state.js';
 import { PageTitle } from '../../shell/HostIcon.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
+
+/** The operation a record offers when its adapter signs in. */
+const SIGNIN_OPERATION = 'connector/signin';
 
 const TONE: Record<ConnectorState, BadgeTone> = {
   ready: 'success',
@@ -42,6 +47,8 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
   const { state, error } = useChannel<OperationsState<ConnectorRow>>(host, CONNECTORS.channel, connectorsReducer);
   const adapters = useChannel<PeopleState<AdapterRow>>(host, ADAPTERS.channel, adaptersReducer).state;
   const connectors = useMemo(() => (state?.records ?? []).map((one) => one.record), [state]);
+  // The record's own Sign in, open in its dialog; null when none is.
+  const [signing, setSigning] = useState<Operation | null>(null);
 
   if (error !== null) return <PageAlert tone="danger" title={t('connectors/notices/none')} message={error} />;
   if (state === undefined) return <PageSpinner label={t('connectors/notices/reading')} />;
@@ -66,7 +73,14 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
           uri={`${CONNECTORS.channel}${id}`}
           state={<Badge tone={TONE[row.state]} text={t(`connectors/states/${row.state}`)} />}
         />
-        {operations !== undefined ? <OperationButtons place={place} operations={operations} /> : mayTurn(offers, row, grants) ? (
+        {operations !== undefined ? (
+          <OperationButtons
+            place={place}
+            operations={operations}
+            // Sign in shows the page or the code and waits, which no plain call does.
+            run={(operation) => (operation.id === SIGNIN_OPERATION ? setSigning(operation) : void runOperation(scena, place, operation))}
+          />
+        ) : mayTurn(offers, row, grants) ? (
           <PageActions>
             <Button
               label={t(connectorOff(row) ? 'connectors/actions/enable' : 'connectors/actions/disable')}
@@ -98,6 +112,9 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
         defaultValue={chosen === 'models' && !servesModels ? 'overview' : chosen}
         onChange={keepConnectorTabKey}
       />
+      {signing === null || adapter === undefined ? null : (
+        <SignInDialog host={host} row={row} adapter={adapter} operation={signing} onClose={() => setSigning(null)} />
+      )}
     </Page>
   );
 }
