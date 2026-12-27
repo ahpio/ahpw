@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Badge, type BadgeTone, Button, DangerZone, Modal, Page, PageActions, PageHead, Text } from '../../ui/index.js';
 import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
@@ -119,10 +120,12 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
         defaultValue={chosen === 'models' && !servesModels ? 'overview' : chosen}
         onChange={keepConnectorTabKey}
       />
-      {editing === null ? null : (
+      {/* Over the whole window, not the page's pane, which is narrower than the form. */}
+      {editing === null ? null : createPortal(
         <Modal open maximizable width={640} title={labelOf(editing)} onClose={() => setEditing(null)}>
           <ConnectorForm host={host} connector={row} onSaved={() => setEditing(null)} />
-        </Modal>
+        </Modal>,
+        document.body,
       )}
       {signing === null || adapter === undefined ? null : (
         <SignInDialog host={host} row={row} adapter={adapter} operation={signing} onClose={() => setSigning(null)} />

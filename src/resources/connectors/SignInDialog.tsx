@@ -1,4 +1,5 @@
 import { type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { Modal } from '../../ui/index.js';
 import { CONNECTORS, type AdapterRow, type ConnectorRow, type SignInStarted } from '../../bridges/connectors.js';
 import { invokeOperation, labelOf, type Operation } from '../../bridges/operations.js';
@@ -35,7 +36,8 @@ export function SignInDialog({ host, row, adapter, operation, onClose }: {
 }): ReactElement | null {
   const signIn = adapter.signIn;
   if (signIn === undefined) return null;
-  return (
+  // Over the whole window, as the page's pane may be narrower than the card.
+  return createPortal(
     <Modal open width={520} title={labelOf(operation)} onClose={onClose}>
       <SignInStep
         host={host}
@@ -48,6 +50,7 @@ export function SignInDialog({ host, row, adapter, operation, onClose }: {
         autoStart
         onDone={onClose}
       />
-    </Modal>
+    </Modal>,
+    document.body,
   );
 }

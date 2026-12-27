@@ -128,7 +128,8 @@ export function SignInStep({ host, signIn, held, provider, wanted, begin, disabl
         </>
       ) : started.flow === 'device' ? (
         <>
-          <span className="web-connector-form__label">{signIn.title}</span>
+          {/* A dialog that only signs in is titled with it already. */}
+          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
           <Note>
             {t('connectors/signIn/device')}{' '}
             <Link href={started.url} external>{t('connectors/signIn/openPage')}</Link>{' '}
@@ -145,7 +146,8 @@ export function SignInStep({ host, signIn, held, provider, wanted, begin, disabl
         </>
       ) : (
         <>
-          <span className="web-connector-form__label">{signIn.title}</span>
+          {/* A dialog that only signs in is titled with it already. */}
+          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
           <Note>
             {t('connectors/signIn/step')}{' '}
             <Link href={started.url} external>{t('connectors/signIn/openAgain')}</Link>
