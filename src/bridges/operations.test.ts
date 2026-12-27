@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { INVOKE_OPERATION, invokeOperation, listOperations, madeId, operationsReducer, rowOperations, startingInput, type Operation, type OperationsState } from './operations.js';
+import { INVOKE_OPERATION, invokeOperation, listOperations, madeId, OPERATION_FORM, operationForm, operationsReducer, rowOperations, startingInput, type Operation, type OperationsState } from './operations.js';
 import { runnableBy } from './own-grants.js';
 
 const request = vi.hoisted(() => vi.fn());
@@ -127,5 +127,23 @@ describe('a channel with operations', () => {
     expect(madeId({})).toBeUndefined();
     expect(madeId({ id: '' })).toBeUndefined();
     expect(madeId(null)).toBeUndefined();
+  });
+});
+
+describe('operationForm', () => {
+  const edit = { id: 'connector/update', scopes: ['row'], input: { type: 'object', properties: { owner: { type: 'string' } } } } as unknown as Operation;
+
+  it('asks the host for the form filled for this connection, when it serves the command', async () => {
+    const filled = { ...edit, input: { type: 'object', properties: { owner: { type: 'string', enum: ['user:cy'] } } } };
+    request.mockResolvedValue({ operation: filled });
+    expect(await operationForm('h', [OPERATION_FORM], 'x-ahpd-connectors://', edit, 'ci')).toEqual(filled);
+    expect(request).toHaveBeenLastCalledWith(OPERATION_FORM, { channel: 'x-ahpd-connectors://', operationId: 'connector/update', target: { id: 'ci' } });
+  });
+
+  it('keeps the list\'s form on a host without the command, or when it refuses', async () => {
+    expect(await operationForm('h', [], 'x-ahpd-connectors://', edit, 'ci')).toBe(edit);
+    expect(request).not.toHaveBeenCalled();
+    request.mockRejectedValue(new Error('no'));
+    expect(await operationForm('h', [OPERATION_FORM], 'x-ahpd-connectors://', edit, 'ci')).toBe(edit);
   });
 });

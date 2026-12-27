@@ -122,6 +122,24 @@ export async function invokeOperation(host: string, channel: string, operation: 
   return await hostBridge(host).request(INVOKE_OPERATION as never, invokeParams(channel, operation, target, input) as never);
 }
 
+/** The host's command that answers an operation's form as the caller would fill it. */
+export const OPERATION_FORM = 'x-ahpd/operationForm';
+
+/**
+ * One operation's form as the host fills it for this connection, such as the
+ * owners a person may name, from `x-ahpd/operationForm`. A host that does not
+ * serve it, or refuses, answers the operation as the list gave it.
+ */
+export async function operationForm(host: string, methods: readonly string[], channel: string, operation: Operation, target?: string): Promise<Operation> {
+  if (!methods.includes(OPERATION_FORM)) return operation;
+  try {
+    const answer = await hostBridge(host).request(OPERATION_FORM as never, invokeParams(channel, operation, target) as never) as { operation?: Operation } | undefined;
+    return answer?.operation ?? operation;
+  } catch {
+    return operation;
+  }
+}
+
 /**
  * The operations that only read, by channel: running one changes nothing on
  * the host, so ahpw asks nothing before it unless the host gives it a

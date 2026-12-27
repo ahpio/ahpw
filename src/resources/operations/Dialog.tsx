@@ -1,7 +1,9 @@
-import { useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Button, Column, Modal, Note, Row, SchemaForm } from '../../ui/index.js';
-import { askFirst, invokeOperation, labelOf, startingInput } from '../../bridges/operations.js';
+import { askFirst, invokeOperation, labelOf, operationForm, startingInput, type Operation } from '../../bridges/operations.js';
+import { ahpPaths } from '../../bridges/data.js';
+import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import { hostSaid } from '../../bridges/said.js';
 import { inputForPut, inputSchema } from '../connectors/form.js';
 import { SECRET_RENDERERS } from '../connectors/SecretInput.js';
@@ -19,7 +21,25 @@ function heldFor(schema: Bag, held: Bag): Bag {
   return Object.fromEntries(Object.entries(held).filter(([field]) => field in fields));
 }
 
-function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => void }): ReactElement {
+/**
+ * The operation's form, asked of the host for this connection first: a choice
+ * that depends on who asks, such as an owner, comes filled from there. Until it
+ * answers, nothing is drawn; a host that serves no such command answers at once.
+ */
+function OperationForm({ open, onClose }: { open: OpenDialog; onClose: () => void }): ReactElement | null {
+  const offers = useStore<Offers>(ahpPaths(open.host).offers) ?? NO_OFFERS;
+  const [operation, setOperation] = useState<Operation | null>(null);
+  useEffect(() => {
+    let live = true;
+    void operationForm(open.host, offers.methods, open.channel, open.operation, open.target).then((one) => { if (live) setOperation(one); });
+    return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open.host, open.channel, open.operation.id, open.target]);
+  if (operation === null) return null;
+  return <FilledForm open={{ ...open, operation }} onClose={onClose} />;
+}
+
+function FilledForm({ open, onClose }: { open: OpenDialog; onClose: () => void }): ReactElement {
   const scena = useScena();
   const { t } = useI18n();
   const input = open.operation.input ?? {};
