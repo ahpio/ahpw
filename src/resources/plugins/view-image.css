@@ -35,3 +35,18 @@
   max-height: 200px;
   object-fit: cover;
 }
+
+/* A picture still read from the host: an empty place its size, an avatar's or an icon's. */
+.web-view-image--reading {
+  background: var(--oo-color-border);
+}
+
+.web-view-image--reading:not([data-variant]),
+.web-view-image--reading[data-variant$='Feature'] {
+  width: 48px;
+  height: 48px;
+}
+
+.web-view-image--reading[data-variant='header'] {
+  height: 96px;
+}

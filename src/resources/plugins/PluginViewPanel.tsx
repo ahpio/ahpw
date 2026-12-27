@@ -17,7 +17,7 @@ export function PluginViewPanel({ host, plugin, at, view }: { host: string; plug
   const scena = useScena();
   const key = `view:${host}:${at}`;
   const data = viewDataPath(key);
-  const node = useMemo(() => viewNode(view, key), [view, key]);
+  const node = useMemo(() => viewNode(view, key, host), [view, key, host]);
   const methods = useMemo(() => viewMethods(view), [view]);
   useLayoutEffect(() => {
     scena.store.set(data, view.dataModel ?? {});
