@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginView } from '../../bridges/plugins.js';
-import { isImageUrl, viewDataPath, viewMethods, viewNode } from './view.js';
+import { isImageUrl, isResourceImageUri, viewDataPath, viewMethods, viewNode } from './view.js';
 
 /** The Dev Tunnel page, as ahpd's `tunnelView` sends it. */
 const TUNNEL: PluginView = {
@@ -146,5 +146,23 @@ describe('an Image in a view', () => {
     expect(isImageUrl('/me.jpg')).toBe(false);
     expect(isImageUrl('https://')).toBe(false);
     expect(isImageUrl(undefined)).toBe(false);
+  });
+
+  it('takes a resource URI the host reads, but not a file, script or blob one', () => {
+    expect(isImageUrl('instagram-picture://work%3Aacct/3f2a.jpg')).toBe(true);
+    expect(isImageUrl('whatsapp-picture://phone/9c1d.png')).toBe(true);
+    expect(isImageUrl('x-ahpd.files+v2://a')).toBe(true);
+    expect(isResourceImageUri('instagram-picture://work%3Aacct/3f2a.jpg')).toBe(true);
+    expect(isResourceImageUri('https://cdn.example/me.jpg')).toBe(false);
+    expect(isResourceImageUri('data:image/png;base64,iVBORw0KGgo=')).toBe(false);
+    for (const refused of ['file:///etc/passwd', 'FILE:///etc/passwd', 'javascript://%0Aalert(1)', 'JavaScript://x', 'vbscript://x', 'blob://x', 'data://x', 'instagram-picture://', 'instagram-picture:x', '1x://a', '-x://a', 'a b://c']) {
+      expect(isImageUrl(refused), refused).toBe(false);
+    }
+  });
+
+  it('names the host the view came from on each Image, so it can read a resource URI', () => {
+    const node = viewNode(ACCOUNT, 's', 'local');
+    expect((node as { children: Record<string, unknown>[] }).children[0]).toMatchObject({ component: 'ViewImage', host: 'local' });
+    expect((viewNode(ACCOUNT, 's') as { children: Record<string, unknown>[] }).children[0]).not.toHaveProperty('host');
   });
 });
