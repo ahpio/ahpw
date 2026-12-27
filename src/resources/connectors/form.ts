@@ -344,3 +344,33 @@ export function configForSignIn(config: Bag, schema: Bag, field: string, held: B
   delete out[field];
   return out;
 }
+
+/**
+ * An operation's input as the form draws it: `adapterSchema` on its own
+ * fields, and on each object field that names fields of its own, such as a
+ * connector's `config`, with what `held` keeps there. A secret one level down
+ * draws as saved, as it does on top.
+ */
+export function inputSchema(schema: Bag, held: Bag, refuseOthers = false): JsonSchemaObject {
+  const drawn = adapterSchema(schema, held, [], refuseOthers) as Bag;
+  const properties = { ...bagOf(drawn.properties) };
+  for (const [name, field] of Object.entries(properties)) {
+    const inner = bagOf(field);
+    if (inner.type === 'object' && Object.keys(bagOf(inner.properties)).length > 0) {
+      properties[name] = { ...adapterSchema(inner, bagOf(held[name]), [], refuseOthers), ...(inner.description === undefined ? {} : { description: inner.description }) };
+    }
+  }
+  return { ...drawn, properties } as JsonSchemaObject;
+}
+
+/** The input an operation sends: `configForPut` on its own fields and on each object field `inputSchema` drew. */
+export function inputForPut(value: Bag, schema: Bag, held: Bag = {}): Bag {
+  const out = configForPut(value, schema, held);
+  for (const [name, field] of Object.entries(bagOf(schema.properties))) {
+    const inner = bagOf(field);
+    if (inner.type !== 'object' || Object.keys(bagOf(inner.properties)).length === 0) continue;
+    if (out[name] === undefined || out[name] === null) continue;
+    out[name] = configForPut(bagOf(out[name]), inner, bagOf(held[name]));
+  }
+  return out;
+}

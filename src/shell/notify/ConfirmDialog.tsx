@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n, useStore } from '@softov/scena/react';
 import { Button, Modal } from '../../ui/index.js';
 import { copyText } from '../../ui/control/CopyButton.js';
@@ -9,7 +10,9 @@ const variantOf = (tone: ConfirmButton['tone']): 'primary' | 'danger' | 'ghost' 
 
 /**
  * The open question, over the page. The dialog takes focus, not its confirm
- * button, so Enter cannot answer yes before the question is read. Escape and a
+ * button, so Enter cannot answer yes before the question is read. It is drawn
+ * at the end of the document when it opens, so it lands over a dialog that was
+ * already open, such as a Sign in that opens the provider's page. Escape and a
  * click outside close it unanswered, which `confirm` reads as no.
  *
  * A question `ask` put draws its own buttons, and its URL whole so a person
@@ -18,7 +21,7 @@ const variantOf = (tone: ConfirmButton['tone']): 'primary' | 'danger' | 'ghost' 
 export function ConfirmDialog(): ReactElement | null {
   const request = useStore<ConfirmRequest | null>(CONFIRM_REQUEST);
   if (request === undefined || request === null) return null;
-  return (
+  return createPortal(
     <Modal
       key={request.id}
       open
@@ -39,7 +42,8 @@ export function ConfirmDialog(): ReactElement | null {
           ))}
     >
       {request.link === undefined ? null : <CopiedLink link={request.link} />}
-    </Modal>
+    </Modal>,
+    document.body,
   );
 }
 

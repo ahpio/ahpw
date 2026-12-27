@@ -34,7 +34,7 @@ const teamsReducer = peopleReducer('teams');
  * follows its title until a person types one; a made one's adapter and id are
  * fixed.
  */
-export function ConnectorForm({ host, connector }: { host: string; connector?: ConnectorRow }): ReactElement {
+export function ConnectorForm({ host, connector, onSaved }: { host: string; connector?: ConnectorRow; onSaved?: (row: ConnectorRow) => void }): ReactElement {
   const scena = useScena();
   const { t } = useI18n();
   const offers = useStore<Offers>(ahpPaths(host).offers) ?? NO_OFFERS;
@@ -142,7 +142,7 @@ export function ConnectorForm({ host, connector }: { host: string; connector?: C
   });
   // What a put or a new connector's sign-in answered: a new form gives way to the connector, a made one says it is saved.
   const afterPut = (row: ConnectorRow): void => {
-    if (editing) { setSaved(true); return; }
+    if (editing) { setSaved(true); onSaved?.(row); return; }
     scena.surfaces.close(newConnectorTab(host));
     void scena.commands.execute('ahp.openConnector', { host, id: row.id, title: row.title || row.id });
   };

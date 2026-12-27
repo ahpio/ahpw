@@ -56,12 +56,30 @@ export function rowOperations(state: OperationsState<unknown> | undefined, recor
   const kind = held.kind;
   const offered = Array.isArray(held.operations) ? held.operations.filter((one): one is string => typeof one === 'string') : undefined;
   const busy = runningOn(held);
+  const own = ownOperations(held);
   return (state?.operations ?? [])
     .filter((one) =>
       one.scopes.some((scope) => scope !== 'list')
       && (typeof kind !== 'string' || one.kind === kind)
       && (offered === undefined || offered.includes(one.id)))
+    // A record's own definition wins: its form and its words are the record's, such as an Edit with its adapter's fields.
+    .map((one) => {
+      const mine = own.get(one.id);
+      return mine === undefined ? one : { ...one, ...mine, status: one.status };
+    })
     .map((one) => (one.id === busy ? { ...one, status: 'running' } : one));
+}
+
+/** The operations a record defines itself in `rowOperations`, by id: a form or a label that is the record's own. */
+function ownOperations(held: Bag): Map<string, Partial<Operation>> {
+  const listed = Array.isArray(held.rowOperations) ? held.rowOperations : [];
+  const out = new Map<string, Partial<Operation>>();
+  for (const one of listed) {
+    if (typeof one !== 'object' || one === null) continue;
+    const id = (one as Bag).id;
+    if (typeof id === 'string' && id !== '') out.set(id, one as Partial<Operation>);
+  }
+  return out;
 }
 
 
@@ -102,6 +120,24 @@ export function madeId(answer: unknown): string | undefined {
 /** Run one operation on the host; the host's answer, the record or `{}`. A refusal throws. */
 export async function invokeOperation(host: string, channel: string, operation: Operation, target?: string, input?: Bag): Promise<unknown> {
   return await hostBridge(host).request(INVOKE_OPERATION as never, invokeParams(channel, operation, target, input) as never);
+}
+
+/** The host's command that answers an operation's form as the caller would fill it. */
+export const OPERATION_FORM = 'x-ahpd/operationForm';
+
+/**
+ * One operation's form as the host fills it for this connection, such as the
+ * owners a person may name, from `x-ahpd/operationForm`. A host that does not
+ * serve it, or refuses, answers the operation as the list gave it.
+ */
+export async function operationForm(host: string, methods: readonly string[], channel: string, operation: Operation, target?: string): Promise<Operation> {
+  if (!methods.includes(OPERATION_FORM)) return operation;
+  try {
+    const answer = await hostBridge(host).request(OPERATION_FORM as never, invokeParams(channel, operation, target) as never) as { operation?: Operation } | undefined;
+    return answer?.operation ?? operation;
+  } catch {
+    return operation;
+  }
 }
 
 /**

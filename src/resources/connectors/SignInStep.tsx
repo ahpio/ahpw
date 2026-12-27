@@ -20,20 +20,25 @@ import './sign-in-step.css';
  * The code and the started sign-in live only in this component's state, and
  * are cleared when the step ends, however it ends.
  */
-export function SignInStep({ host, signIn, held, provider, wanted, disabled, byHand, onByHand, onDone }: {
+export function SignInStep({ host, signIn, held, provider, wanted, begin, disabled, byHand, onByHand, onDone, autoStart }: {
   host: string;
   signIn: SignInRow;
   /** The made connector as the host lists it now; absent on a new form. */
   held?: ConnectorRow;
   /** What the done step names as the provider: the adapter's title. */
   provider: string;
-  /** The put the sign-in finishes as, with the config from `configForSignIn`. */
-  wanted: ConnectorWanted;
+  /** The put the sign-in finishes as, with the config from `configForSignIn`; unused with `begin`. */
+  wanted?: ConnectorWanted;
+  /** How the sign-in starts, when not from `wanted`: a connector's own Sign in starts it from its record. */
+  begin?: () => Promise<SignInStarted>;
   disabled: boolean;
   /** Whether the fields a device sign-in fills are drawn, for a person to type them. */
   byHand: boolean;
-  onByHand: (on: boolean) => void;
+  /** Absent, the step offers no typing by hand: a dialog that only signs in has no fields to type. */
+  onByHand?: (on: boolean) => void;
   onDone: (row: ConnectorRow) => void;
+  /** Start at once, as a Sign in button that opened this step asked. */
+  autoStart?: boolean;
 }): ReactElement {
   const { t } = useI18n();
   const [started, setStarted] = useState<SignInStarted | null>(null);
@@ -64,7 +69,7 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
     const mine = attempt.current;
     setBusy(true);
     setFailure(null);
-    startSignIn(host, wanted).then(
+    (begin ?? (() => startSignIn(host, wanted ?? ({} as ConnectorWanted))))().then(
       (next) => {
         if (!live.current || attempt.current !== mine) return;
         setBusy(false);
@@ -81,6 +86,15 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
       (caught: unknown) => { if (live.current && attempt.current === mine) failed(caught); },
     );
   };
+
+  // A step opened by a Sign in button starts once, as the button asked.
+  const auto = useRef(autoStart === true);
+  useEffect(() => {
+    if (!auto.current) return;
+    auto.current = false;
+    start();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const finish = (): void => {
     if (started === null) return;
@@ -101,7 +115,7 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
           <Row gap={0}>
             <Button label={t('connectors/signIn/again')} disabled={disabled || busy} onClick={start} />
           </Row>
-          {signIn.flow === 'device' ? <CheckBox label={t('connectors/signIn/byHand')} value={byHand} onChange={onByHand} /> : null}
+          {signIn.flow === 'device' && onByHand !== undefined ? <CheckBox label={t('connectors/signIn/byHand')} value={byHand} onChange={onByHand} /> : null}
         </>
       ) : started === null ? (
         <>
@@ -109,12 +123,13 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
             <Button label={signIn.title} disabled={disabled || busy} onClick={start} />
           </Row>
           {signIn.flow === 'device'
-            ? <CheckBox label={t('connectors/signIn/byHand')} value={byHand} onChange={onByHand} />
-            : <Note>{t('connectors/signIn/orType')}</Note>}
+            ? (onByHand === undefined ? null : <CheckBox label={t('connectors/signIn/byHand')} value={byHand} onChange={onByHand} />)
+            : (onByHand === undefined && begin !== undefined ? null : <Note>{t('connectors/signIn/orType')}</Note>)}
         </>
       ) : started.flow === 'device' ? (
         <>
-          <span className="web-connector-form__label">{signIn.title}</span>
+          {/* A dialog that only signs in is titled with it already. */}
+          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
           <Note>
             {t('connectors/signIn/device')}{' '}
             <Link href={started.url} external>{t('connectors/signIn/openPage')}</Link>{' '}
@@ -131,7 +146,8 @@ export function SignInStep({ host, signIn, held, provider, wanted, disabled, byH
         </>
       ) : (
         <>
-          <span className="web-connector-form__label">{signIn.title}</span>
+          {/* A dialog that only signs in is titled with it already. */}
+          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
           <Note>
             {t('connectors/signIn/step')}{' '}
             <Link href={started.url} external>{t('connectors/signIn/openAgain')}</Link>

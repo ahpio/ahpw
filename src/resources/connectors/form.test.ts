@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdapterRow } from '../../bridges/connectors.js';
 import type { ListedUser } from '../../bridges/people.js';
-import { adapterGroups, adapterSchema, capabilityGroups, configForPut, configForSignIn, foreignSecrets, holds, ID_PATTERN, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, SECRET_FORMAT, SECRET_HELD, SECRET_OTHERS, tagsForPut, topSchema } from './form.js';
+import { adapterGroups, adapterSchema, capabilityGroups, configForPut, configForSignIn, foreignSecrets, holds, ID_PATTERN, inputForPut, inputSchema, idFor, ownerChoices, secretFields, signedInOf, signInFills, slugOf, SECRET_FORMAT, SECRET_HELD, SECRET_OTHERS, tagsForPut, topSchema } from './form.js';
 import { yamlOf, yamlProblem } from '../editor/yamlView.js';
 
 const SCHEMA = { type: 'object', properties: { bot: { type: 'string' }, secret: { type: 'string', writeOnly: true } }, required: ['secret'] };
@@ -281,5 +281,29 @@ describe('ID_PATTERN', () => {
     expect(ID_PATTERN.test('1ci')).toBe(false);
     expect(ID_PATTERN.test('Ci')).toBe(false);
     expect(ID_PATTERN.test('kind:x')).toBe(false);
+  });
+});
+
+describe('an operation input with an object field of its own', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      owner: { type: 'string' },
+      config: { type: 'object', description: 'its settings', properties: { token: { type: 'string', secret: true }, appId: { type: 'string' } } },
+    },
+  };
+  const held = { owner: 'host', config: { token: { $secret: 'host:connector/ig/token' }, appId: '3' } };
+
+  it('draws a secret one level down as saved', () => {
+    const drawn = inputSchema(schema, held) as Record<string, any>;
+    expect(drawn.properties.config.properties.token.format).toBe(SECRET_FORMAT);
+    expect(drawn.properties.config.properties.token[SECRET_HELD]).toBe('host:connector/ig/token');
+    expect(drawn.properties.config.description).toBe('its settings');
+    expect(drawn.properties.config.properties.appId.format).toBeUndefined();
+  });
+
+  it('sends a kept secret one level down as empty, which keeps it', () => {
+    expect(inputForPut(held, schema, held)).toEqual({ owner: 'host', config: { token: '', appId: '3' } });
+    expect(inputForPut({ ...held, config: { token: 'new', appId: '3' } }, schema, held)).toEqual({ owner: 'host', config: { token: 'new', appId: '3' } });
   });
 });
