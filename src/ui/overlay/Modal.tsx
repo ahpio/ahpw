@@ -34,6 +34,9 @@ export interface ModalProps {
   maximizable?: boolean | undefined;
 }
 
+// ahpw extension: the cards open now, the last one on top.
+const OPEN_CARDS: object[] = [];
+
 // Backdrop + centered card. `open` is bindable via `useWriteBack('open')` so
 // the modal can close itself when bound to a DataBinding; uncontrolled (literal)
 // open just keeps internal state and silently no-ops the write.
@@ -80,13 +83,19 @@ export function Modal({
   useEffect(() => {
     if (!internalOpen) return;
     if (!card.current?.contains(document.activeElement)) card.current?.focus();
+    // Only the card opened last answers Escape, so closing a question over a dialog leaves the dialog open.
+    const mine = {};
+    OPEN_CARDS.push(mine);
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || OPEN_CARDS[OPEN_CARDS.length - 1] !== mine) return;
       event.stopPropagation();
       close();
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      OPEN_CARDS.splice(OPEN_CARDS.indexOf(mine), 1);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [internalOpen]);
 
