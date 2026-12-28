@@ -21,7 +21,7 @@ export interface Aim {
 
 export const AIMS: readonly Aim[] = [
   { id: 'sessions', items: ['sessions:nav', 'folders:nav'], views: ['changes:explorer', 'session:files'] },
-  { id: 'inbox', items: ['inbox:nav', 'sessions:nav'], views: [] },
+  { id: 'inbox', items: ['inbox:nav', 'approvals:nav', 'sessions:nav'], views: [] },
   { id: 'automations', items: ['automations:nav', 'bots:nav', 'sessions:nav'], views: ['changes:explorer'] },
   { id: 'host', items: ['agents:nav', 'computers:nav', 'plugins:nav', 'connectors:nav'], views: [] },
   { id: 'watch', items: ['usage:nav', 'policies:nav'], views: [] },

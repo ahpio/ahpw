@@ -7,6 +7,7 @@ import { CLIENTS_SERVED } from '../resources/clients/state.js';
 import { TUNNELS_SERVED } from '../resources/tunnels/state.js';
 import { USERS_SERVED } from '../resources/users/state.js';
 import { TEAMS_SERVED } from '../resources/teams/state.js';
+import { APPROVALS_SERVED } from '../resources/approvals/approvals.js';
 import { MANAGE_SLOT, profileEntryTitle, registerManage } from './manage.js';
 
 /** The Manage menu's ids, in its order, as it lists for the principal given. */
@@ -42,13 +43,15 @@ describe('the Manage menu', () => {
     registerManage(scena, false);
     const rows = (): { id: string; category: string | undefined }[] => scena.commands.list({ slot: MANAGE_SLOT, enabled: true }).map((one) => ({ id: one.id, category: one.category }));
     expect(rows().map((one) => one.id)).not.toContain('ahp.manage.tunnels');
-    for (const served of [TUNNELS_SERVED, CLIENTS_SERVED, USERS_SERVED, TEAMS_SERVED]) scena.store.set(served, true);
+    expect(rows().map((one) => one.id)).not.toContain('ahp.manage.approvals');
+    for (const served of [TUNNELS_SERVED, CLIENTS_SERVED, USERS_SERVED, TEAMS_SERVED, APPROVALS_SERVED]) scena.store.set(served, true);
     expect(rows()).toEqual([
       { id: 'ahp.manage.host', category: 'host' },
       { id: 'ahp.manage.tunnels', category: 'host' },
       { id: 'ahp.manage.clients', category: 'host' },
       { id: 'ahp.manage.users', category: 'host' },
       { id: 'ahp.manage.teams', category: 'host' },
+      { id: 'ahp.manage.approvals', category: 'host' },
       { id: 'ahp.manage.language', category: 'app' },
       { id: 'ahp.manage.layout', category: 'app' },
       { id: 'ahp.manage.theme', category: 'app' },

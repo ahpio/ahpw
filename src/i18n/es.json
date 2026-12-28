@@ -1435,6 +1435,51 @@
       "membersHint": "Todos los que trabajan en él a través de un equipo o de todos los proyectos de un equipo."
     }
   },
+  "approvals": {
+    "explorer": {
+      "title": "Aprobaciones",
+      "label": "Aprobaciones pendientes",
+      "empty": "Nada te espera.",
+      "reading": "Cargando aprobaciones",
+      "none": "No se pudieron leer las aprobaciones"
+    },
+    "nav": {
+      "waiting": "esperando"
+    },
+    "status": {
+      "waiting": {
+        "one": "{count} aprobación te espera",
+        "other": "{count} aprobaciones te esperan"
+      }
+    },
+    "commands": {
+      "show": "Mostrar aprobaciones"
+    },
+    "source": {
+      "session": "Sesión",
+      "plugin": "Plugin",
+      "scheduled": "Automatización"
+    },
+    "item": {
+      "question": "Una pregunta",
+      "since": "Esperando desde",
+      "until": "Espera hasta",
+      "host": "Host",
+      "input": "Entrada",
+      "answer": "Responder {name}",
+      "answerInChat": "Una pregunta se responde en su chat.",
+      "openSession": "Abrir la sesión",
+      "openAutomation": "Abrir la automatización"
+    },
+    "notes": {
+      "answered": "Ya hubo respuesta para {name}.",
+      "withdrawn": "{name} ya no espera: salió de la lista.",
+      "notWaiting": "{name} ya no espera."
+    },
+    "actions": {
+      "failed": "El host no aceptó la respuesta"
+    }
+  },
   "agents": {
     "commands": {
       "show": "Mostrar agentes",

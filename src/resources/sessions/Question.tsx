@@ -18,6 +18,11 @@ export function answeredHere(host: string, requestId: string): boolean {
   return SENT.has(`${host}\u0000${requestId}`);
 }
 
+/** Forgets that this window answered `requestId` of `host`, as when the host refused the answer, so it can be answered again. */
+export function forgetSent(host: string, requestId: string): void {
+  SENT.delete(`${host}\u0000${requestId}`);
+}
+
 interface Sent {
   response: 'accept' | 'decline';
   answers: Record<string, ChatInputAnswer>;

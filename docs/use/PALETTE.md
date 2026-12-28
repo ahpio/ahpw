@@ -85,6 +85,7 @@ The browser keeps Ctrl+N for a new window, so Alt+N is there too. With every hos
 | Command | |
 | --- | --- |
 | **Show agents**, **New agent** | [Agents](../subjects/AGENTS.md) |
+| **Show approvals** | [Approvals](INTERFACE.md#approvals), only while the host lets you answer them |
 | **Show automations**, **New automation** | [Automations](../subjects/AUTOMATIONS.md) |
 | **Show bots**, **New bot** | [Bots](../subjects/BOTS.md) |
 | **Show computers**, **New computer** | [Computers](../subjects/COMPUTERS.md) |

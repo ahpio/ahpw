@@ -29,6 +29,7 @@ At the top:
 | Icon | |
 | --- | --- |
 | **Sessions** | The session list. Its badges count the unread sessions and the working ones, leaving out archived sessions. See [Sessions](../subjects/SESSIONS.md) |
+| **Approvals** | Only when the host lets you answer approvals. Its badge counts what waits for you. See [Approvals](INTERFACE.md#approvals) |
 | **Explorer** | Open editors and the host's folders. See [Folders](../subjects/FOLDERS.md) |
 | **Automations** | See [Automations](../subjects/AUTOMATIONS.md) |
 

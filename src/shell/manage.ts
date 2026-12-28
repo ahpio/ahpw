@@ -10,6 +10,7 @@ import { CLIENTS_SERVED } from '../resources/clients/state.js';
 import { TUNNELS_SERVED } from '../resources/tunnels/state.js';
 import { USERS_SERVED } from '../resources/users/state.js';
 import { TEAMS_SERVED } from '../resources/teams/state.js';
+import { APPROVALS_SERVED } from '../resources/approvals/approvals.js';
 import { openPalette } from './CommandPalette.js';
 import { LANGUAGE_KEYS, THEME_KEYS, localeList, themeList } from './commands.js';
 import { listThemes, THEME_ID_PATH } from '@softov/scena/styles';
@@ -47,9 +48,9 @@ const ACCOUNT_GROUP = 'account';
 
 /**
  * The Manage menu, as VS Code's gear, in three groups: the host, and its
- * tunnels, clients, users and teams while a host lists them; language, layout
- * and theme, which open their lists in the palette, and settings; then the
- * account.
+ * tunnels, clients, users, teams and approvals while a host lists them;
+ * language, layout and theme, which open their lists in the palette, and
+ * settings; then the account.
  */
 export function registerManage(scena: Scena, embedded: boolean): Disposable {
   return combineDisposables(
@@ -115,6 +116,20 @@ export function registerManage(scena: Scena, embedded: boolean): Disposable {
       run: (ctx) => {
         ctx.host?.closeMenu();
         void ctx.scena.commands.execute('ahp.showTeams');
+      },
+    }),
+    // Right after Teams, while a host offers this connection its approvals list.
+    scena.commands.register({
+      id: 'ahp.manage.approvals',
+      title: () => translate('approvals/explorer/title'),
+      keywords: [english('approvals/explorer/title')],
+      icon: EMOJIcon.approvals,
+      category: HOST_GROUP,
+      slots: [MANAGE_SLOT],
+      when: () => scena.store.get<boolean>(APPROVALS_SERVED) === true,
+      run: (ctx) => {
+        ctx.host?.closeMenu();
+        void ctx.scena.commands.execute('ahp.showApprovals');
       },
     }),
     scena.commands.register({
