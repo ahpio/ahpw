@@ -17,7 +17,5 @@ Softov asked for it on 2026-12-28, for later work.
 Softov answered on 2026-12-28:
 - The unsaved text survives a reload of the page, as VS Code's hot exit keeps it.
 - Closing an unsaved tab asks whether to save it or lose the changes.
-
-Open point:
-- An edited file's tab asks today with *Keep open* and *Close*, and has no *Save*.
-  Whether that tab also gets *Save*, so both ask the same way.
+- An edited file's tab, which asks today with *Keep open* and *Close*, also gets *Save*.
+  Both tabs then ask the same way on close.
