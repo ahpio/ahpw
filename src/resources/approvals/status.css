@@ -1,0 +1,30 @@
+.web-approvals-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oo-spacing-xs);
+  padding: 0 var(--oo-spacing-sm);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--oo-font-size-xs);
+  color: var(--oo-color-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.web-approvals-status:hover {
+  color: var(--oo-color-text);
+}
+
+.web-approvals-status:focus-visible {
+  outline: 2px solid var(--oo-color-accent);
+  outline-offset: -2px;
+}
+
+.web-approvals-status[data-waiting='true'] {
+  color: var(--oo-color-text);
+}
+
+.web-approvals-status__count {
+  font-variant-numeric: tabular-nums;
+}

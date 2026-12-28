@@ -26,6 +26,7 @@ import { BOTS_SERVED } from '../resources/bots/state.js';
 import { registerUsers } from '../resources/users/index.js';
 import { registerProfilePage } from '../resources/profile/index.js';
 import { registerTeams } from '../resources/teams/index.js';
+import { APPROVALS_COUNT, APPROVALS_SECTION, APPROVALS_SERVED, registerApprovals } from '../resources/approvals/index.js';
 import { registerUsage, USAGE_SECTION } from '../resources/usage/index.js';
 import { USAGE_SERVED } from '../resources/usage/state.js';
 import { POLICIES_SECTION, registerPolicies } from '../resources/policies/index.js';
@@ -266,6 +267,22 @@ export function registerShell(scena: Scena): Disposable {
         badgeLabel: 'Unread conversations',
       },
     }),
+    // Shown while a host offers this connection its approvals list (`x-ahpd/approvals/list`).
+    scena.surfaces.mount({
+      surface: 'activitybar',
+      key: 'approvals:nav',
+      when: `${APPROVALS_SERVED} == true`,
+      resource: {
+        component: 'ActivityBarItem',
+        icon: EMOJIcon.approvals,
+        label: bound('approvals/explorer/title'),
+        section: APPROVALS_SECTION,
+        args: TOGGLE,
+        badge: { path: APPROVALS_COUNT },
+        badgeTone: 'warning',
+        badgeLabel: bound('approvals/nav/waiting'),
+      },
+    }),
     scena.surfaces.mount({
       surface: 'activitybar',
       key: 'folders:nav',
@@ -355,6 +372,7 @@ export function registerShell(scena: Scena): Disposable {
     registerUsers(scena),
     registerProfilePage(scena),
     registerTeams(scena),
+    registerApprovals(scena),
     registerUsage(scena),
     registerPolicies(scena),
     registerPlugins(scena),

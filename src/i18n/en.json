@@ -1435,6 +1435,52 @@
       "membersHint": "Everyone who works on it through a team, or through all of a team's projects."
     }
   },
+  "approvals": {
+    "explorer": {
+      "title": "Approvals",
+      "label": "Waiting approvals",
+      "empty": "Nothing waits for you.",
+      "reading": "Loading approvals",
+      "none": "Couldn't read the approvals"
+    },
+    "nav": {
+      "waiting": "waiting"
+    },
+    "status": {
+      "none": "No approvals wait for you",
+      "waiting": {
+        "one": "{count} approval waits for you",
+        "other": "{count} approvals wait for you"
+      }
+    },
+    "commands": {
+      "show": "Show approvals"
+    },
+    "source": {
+      "session": "Session",
+      "plugin": "Plugin",
+      "scheduled": "Automation"
+    },
+    "item": {
+      "question": "A question",
+      "since": "Waiting since",
+      "until": "Waits until",
+      "host": "Host",
+      "input": "Input",
+      "answer": "Answer {name}",
+      "answerInChat": "A question is answered in its chat.",
+      "openSession": "Open the session",
+      "openAutomation": "Open the automation"
+    },
+    "notes": {
+      "answered": "{name} was already answered.",
+      "withdrawn": "{name} no longer waits: it was withdrawn.",
+      "notWaiting": "{name} no longer waits."
+    },
+    "actions": {
+      "failed": "The host didn't take the answer"
+    }
+  },
   "agents": {
     "commands": {
       "show": "Show agents",

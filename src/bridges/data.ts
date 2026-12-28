@@ -20,6 +20,7 @@ import { countsOf } from '../resources/sessions/status.js';
 import { logEvent } from '../resources/log/log.js';
 import { forgetFrames, observing } from '../resources/log/wire.js';
 import { hearProgress, readingProgress } from './progress.js';
+import { hearNotice, readingNotices } from './notices.js';
 
 /** Where one host's facts are kept: under `$/ahp/hosts/<host id>/`. */
 const hostBase = (host: string): string => `$/ahp/hosts/${encodeURIComponent(host)}`;
@@ -868,7 +869,7 @@ async function addOne(store: ReactiveStore, multi: MultiHostClient, id: string):
     await multi.addHost({
       id,
       label: embedder !== undefined ? (await embeddedHost(id)).name : window.location.host,
-      transportFactory: async () => readingServerInfo(readingProgress(windowing(offering(observing(id, await openSocket(id)))), (frame) => hearProgress(id, frame)), (info, meta, result) => {
+      transportFactory: async () => readingServerInfo(readingNotices(readingProgress(windowing(offering(observing(id, await openSocket(id)))), (frame) => hearProgress(id, frame)), (method, params) => hearNotice(id, method, params)), (info, meta, result) => {
         store.set(ahpPaths(id).server, info);
         store.set(ahpPaths(id).offers, offersOf(meta));
         store.set(ahpPaths(id).about, aboutOf(rootMetaOf(result, ROOT_RESOURCE_URI)));

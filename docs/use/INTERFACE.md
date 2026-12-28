@@ -32,11 +32,25 @@ The **Manage** gear at the bottom of the activity bar opens a menu.
 | **Layout** | Opens the layout menu. See [Window](WINDOW.md) |
 | **Theme** | Opens the theme list |
 | **Host** | Opens the host information. See [Host](../subjects/HOST.md) |
+| **Approvals** | Shows the approvals in the left sidebar; only while the host lets you answer them. See [Approvals](#approvals) |
 | **Settings** | Opens the settings |
 
 Under a line, the menu shows your id on each host you signed in to as a person, with the host's name when there are several. Click it to open your [profile](../subjects/PROFILE.md). **Sign out** comes last; an app that embeds ahpw leaves it out.
 
 <Shot id="interface-manage" alt="The Manage menu open from the activity bar" />
+
+## Approvals
+
+The approvals are what waits for you on the host: a session's tool confirmations and questions, a scheduled tool call whose rules ask its owner, and a plugin's call that a rule asks about, such as a flow's. They show only when the host offers you its list (`x-ahpd/approvals/list`), which ahpd does to a holder of `approval:answer`, listing to each person only the items they may answer; with no such host, there is no footer item, no activity bar icon and no menu entry. They are read when the host connects or you sign in, and change as the host says, with no polling.
+
+| Where | |
+| --- | --- |
+| Status bar, right | How many approvals wait for you; no number when none waits. Click it to show the list |
+| Activity bar | **Approvals**, with the same count as its badge. Drag it to a dock as any activity bar icon |
+| **Manage** menu | **Approvals**, right after Teams |
+| Command palette | **Show approvals** |
+
+Each item in the list shows its tool and the connector it uses, by its account or title, else by its id; where it comes from, as a link that opens its session or its automation, or its plugin's name; when it started to wait, and until when for a call outside a session; and its input as the host sent it. Its buttons are the options the host gives, such as **Allow**, **Always Allow** and **Deny**. Answering a session's item here is the same as answering in its chat. An item answered elsewhere first leaves the list with a short note. A question is answered in its chat. With nothing left, the list says **Nothing waits for you.**
 
 ## Theme
 
