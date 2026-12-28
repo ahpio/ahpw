@@ -147,7 +147,9 @@
         "enablePush": "Notificar quando esta aba estiver fechada",
         "disablePush": "Parar notificações com esta aba fechada",
         "pushDevice": "Notificar só sobre sessões iniciadas neste dispositivo",
-        "pushPerson": "Notificar sobre todas as minhas sessões"
+        "pushPerson": "Notificar sobre todas as minhas sessões",
+        "watchApprovals": "Acompanhar aprovações: notificar meus dispositivos quando o host ou um plugin aguardar",
+        "unwatchApprovals": "Parar de acompanhar as aprovações que o host ou um plugin aguarda"
       },
       "alerts": {
         "alreadyOn": "As notificações em segundo plano já estão ativadas",
@@ -163,7 +165,9 @@
         "notOff": "Não foi possível remover este dispositivo do host",
         "person": "Você será notificado sobre todas as suas sessões",
         "device": "Você será notificado só sobre as sessões iniciadas neste dispositivo",
-        "notSwitched": "O host não conseguiu salvar esta mudança"
+        "notSwitched": "O host não conseguiu salvar esta mudança",
+        "watching": "Seus dispositivos serão notificados quando o host ou um plugin aguardar uma aprovação",
+        "notWatching": "Seus dispositivos não serão notificados sobre as aprovações do host"
       },
       "copyLink": "Clique para copiar",
       "linkCopied": "Copiado",

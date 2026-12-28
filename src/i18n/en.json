@@ -147,7 +147,9 @@
         "enablePush": "Notify me when this tab is closed",
         "disablePush": "Stop notifications when this tab is closed",
         "pushDevice": "Notify me only about sessions started on this device",
-        "pushPerson": "Notify me about all my sessions"
+        "pushPerson": "Notify me about all my sessions",
+        "watchApprovals": "Watch approvals: notify my devices when the host or a plugin waits",
+        "unwatchApprovals": "Stop watching approvals the host or a plugin waits on"
       },
       "alerts": {
         "alreadyOn": "Background notifications are already on",
@@ -163,7 +165,9 @@
         "notOff": "Couldn't remove this device from the host",
         "person": "You'll be notified about all your sessions",
         "device": "You'll be notified only about sessions started on this device",
-        "notSwitched": "The host couldn't save this change"
+        "notSwitched": "The host couldn't save this change",
+        "watching": "Your devices will be notified when the host or a plugin waits for an approval",
+        "notWatching": "Your devices won't be notified about the host's approvals"
       },
       "copyLink": "Click to copy",
       "linkCopied": "Copied",

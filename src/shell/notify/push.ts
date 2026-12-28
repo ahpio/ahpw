@@ -62,6 +62,81 @@ export const PUSH_PUT = 'x-ahpd/push/put';
 /** The command that takes a device off. */
 export const PUSH_REMOVE = 'x-ahpd/push/remove';
 
+/** The command that reads and sets the caller's own push settings, such as watching the host's approvals. */
+export const PUSH_SETTINGS = 'x-ahpd/push/settings';
+
+/**
+ * The caller's push settings, as the window's host last answered them: whether
+ * they watch the approvals the host and its plugins wait on, and whether they
+ * may (ahpd's push plugin lets a holder of `*:*` alone). Absent until the host
+ * answers, and on a host that does not list the command.
+ */
+export interface PushSettings {
+  watch: boolean;
+  mayWatch: boolean;
+}
+
+let settingsHeld: { host: string; settings: PushSettings } | undefined;
+
+/** The window's host's last answer, or nothing before it answered. */
+export function pushSettings(): PushSettings | undefined {
+  return settingsHeld?.host === windowHost() ? settingsHeld.settings : undefined;
+}
+
+/** An answer of `x-ahpd/push/settings`, or nothing for one that is not. */
+function settingsOf(answer: unknown): PushSettings | undefined {
+  const said = typeof answer === 'object' && answer !== null ? (answer as Record<string, unknown>) : {};
+  return typeof said['watch'] === 'boolean' && typeof said['mayWatch'] === 'boolean' ? { watch: said['watch'], mayWatch: said['mayWatch'] } : undefined;
+}
+
+/** Reads the caller's push settings from a host that lists the command, and keeps them; nothing from one that does not. */
+export async function readPushSettings(host: string, offers: Offers | undefined): Promise<PushSettings | undefined> {
+  if (offers?.methods.includes(PUSH_SETTINGS) !== true) {
+    if (settingsHeld?.host === host) settingsHeld = undefined;
+    return undefined;
+  }
+  const settings = settingsOf(await hostBridge(host).request(PUSH_SETTINGS as never, {} as never));
+  settingsHeld = settings === undefined ? undefined : { host, settings };
+  return settings;
+}
+
+/** Turns watching the host's approvals on or off, and keeps what the host answers. */
+export async function switchWatch(): Promise<boolean> {
+  const host = windowHost();
+  const next = pushSettings()?.watch !== true;
+  const settings = settingsOf(await hostBridge(host).request(PUSH_SETTINGS as never, { watch: next } as never));
+  if (settings === undefined) throw new Error(`${PUSH_SETTINGS} gave no settings`);
+  settingsHeld = { host, settings };
+  return settings.watch;
+}
+
+/**
+ * Reads the caller's push settings each time the host connects or its offers
+ * change, such as after signing in, so the watch switch shows only to a person
+ * the host says may watch. It is a person's setting, not this browser's, so it
+ * is read whether or not this browser pushes.
+ */
+export function keepPushSettings(scena: Scena): Disposable {
+  const host = windowHost();
+  const paths = ahpPaths(host);
+  let seen: Offers | undefined;
+  const read = (): void => {
+    const up = scena.store.get<Connection>(paths.connection)?.status === 'connected';
+    const offers = scena.store.get<Offers>(paths.offers);
+    if (!up) {
+      seen = undefined;
+      return;
+    }
+    if (offers === seen) return;
+    seen = offers;
+    void readPushSettings(host, offers).catch(() => { if (settingsHeld?.host === host) settingsHeld = undefined; });
+  };
+  const connection = scena.store.subscribe(paths.connection, read);
+  const offers = scena.store.subscribe(paths.offers, read);
+  read();
+  return { dispose: () => { connection.dispose(); offers.dispose(); } };
+}
+
 /** Whether the host keeps devices: its offers have a `push` provider that allows `write`. */
 export function servesPush(offers: Offers | undefined): boolean {
   const provider = offers?.providers['push'];
