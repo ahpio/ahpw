@@ -55,6 +55,7 @@ See [Window](WINDOW.md) for what each layout mode shows.
 | **Notify me when this tab is closed** | Asks the host to notify this browser with no tab open |
 | **Stop notifications when this tab is closed** | Removes this browser from the host |
 | **Notify me only about sessions started on this device** or **Notify me about all my sessions** | Switches which sessions notify this browser; the title names the other choice |
+| **Watch approvals: notify my devices when the host or a plugin waits** or **Stop watching approvals the host or a plugin waits on** | Switches whether your devices hear the approvals the host and its plugins wait on; shown only to a person the host lets watch |
 | **Ask for confirmation in the app** or **Ask for confirmation in the browser** | Switches where questions are asked; the title names the other choice |
 | **Dismiss all notifications** | |
 

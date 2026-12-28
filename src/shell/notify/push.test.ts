@@ -7,7 +7,7 @@ const { host } = vi.hoisted(() => ({
 vi.mock('../../bridges/data.js', () => ({ hostBridge: () => host, windowHost: () => 'daemon', ahpPaths: (id: string) => ({ connection: `$/ahp/${id}/connection`, offers: `$/ahp/${id}/offers` }) }));
 vi.mock('../embed/index.js', () => ({ embedder: undefined }));
 
-const { audience, disablePush, enablePush, fromBase64Url, pushOn, sameKey, servesPush, switchAudience } = await import('./push.js');
+const { audience, disablePush, enablePush, fromBase64Url, keepPushSettings, pushOn, pushSettings, readPushSettings, sameKey, servesPush, switchAudience, switchWatch } = await import('./push.js');
 
 /** A 65-octet key in base64url, and the bytes it decodes to. */
 const KEY = 'BA' + 'A'.repeat(85);
@@ -126,5 +126,66 @@ describe('push with the tab closed', () => {
     expect(sameKey(fromBase64Url(KEY).buffer as ArrayBuffer, fromBase64Url(KEY))).toBe(true);
     expect(sameKey(fromBase64Url(OTHER).buffer as ArrayBuffer, fromBase64Url(KEY))).toBe(false);
     expect(sameKey(null, fromBase64Url(KEY))).toBe(false);
+  });
+});
+
+describe('watching the host\'s approvals', () => {
+  const offers = { methods: ['x-ahpd/push/settings'], described: {}, channels: [], channelWords: {}, providers: {} };
+  const none = { methods: [], described: {}, channels: [], channelWords: {}, providers: {} };
+
+  it('reads the person\'s switch from a host that lists the command, and nothing from one that does not', async () => {
+    host.request.mockResolvedValueOnce({ watch: false, mayWatch: true });
+    expect(await readPushSettings('daemon', offers)).toEqual({ watch: false, mayWatch: true });
+    expect(host.request).toHaveBeenCalledWith('x-ahpd/push/settings', {});
+    expect(pushSettings()).toEqual({ watch: false, mayWatch: true });
+    expect(await readPushSettings('daemon', none)).toBeUndefined();
+    expect(pushSettings()).toBeUndefined();
+    expect(host.request).toHaveBeenCalledOnce();
+  });
+
+  it('turns watching on and off, and keeps what the host answers', async () => {
+    host.request.mockResolvedValueOnce({ watch: false, mayWatch: true });
+    await readPushSettings('daemon', offers);
+    host.request.mockResolvedValueOnce({ watch: true, mayWatch: true });
+    expect(await switchWatch()).toBe(true);
+    expect(host.request).toHaveBeenLastCalledWith('x-ahpd/push/settings', { watch: true });
+    host.request.mockResolvedValueOnce({ watch: false, mayWatch: true });
+    expect(await switchWatch()).toBe(false);
+    expect(host.request).toHaveBeenLastCalledWith('x-ahpd/push/settings', { watch: false });
+    expect(pushSettings()).toEqual({ watch: false, mayWatch: true });
+  });
+
+  it('keeps the last answer when the host refuses a switch', async () => {
+    host.request.mockResolvedValueOnce({ watch: false, mayWatch: true });
+    await readPushSettings('daemon', offers);
+    host.request.mockRejectedValueOnce(new Error('Permission denied'));
+    await expect(switchWatch()).rejects.toThrow('Permission denied');
+    expect(pushSettings()).toEqual({ watch: false, mayWatch: true });
+  });
+
+  it('reads the switch when the host connects and when its offers change', async () => {
+    const values = new Map<string, unknown>();
+    const listeners = new Map<string, () => void>();
+    const scena = {
+      store: {
+        get: (path: string) => values.get(path),
+        subscribe: (path: string, listener: () => void) => { listeners.set(path, listener); return { dispose: () => listeners.delete(path) }; },
+      },
+    };
+    host.request.mockResolvedValue({ watch: true, mayWatch: true });
+    const kept = keepPushSettings(scena as never);
+    expect(host.request).not.toHaveBeenCalled();
+    values.set('$/ahp/daemon/offers', offers);
+    values.set('$/ahp/daemon/connection', { status: 'connected' });
+    listeners.get('$/ahp/daemon/connection')?.();
+    await Promise.resolve();
+    expect(host.request).toHaveBeenCalledOnce();
+    listeners.get('$/ahp/daemon/offers')?.();
+    expect(host.request).toHaveBeenCalledOnce();
+    values.set('$/ahp/daemon/offers', { ...offers });
+    listeners.get('$/ahp/daemon/offers')?.();
+    expect(host.request).toHaveBeenCalledTimes(2);
+    kept.dispose();
+    expect(listeners.size).toBe(0);
   });
 });

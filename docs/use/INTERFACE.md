@@ -96,6 +96,8 @@ The host can also send a notification when no ahpw tab is open. Run **Notify me 
 
 By default it notifies about every session of yours. To hear only about the sessions started in this browser, run **Notify me only about sessions started on this device**. To go back, run **Notify me about all my sessions**. To turn it off, run **Stop notifications when this tab is closed**.
 
+A person who holds every grant on the host may also watch the approvals that the host or a plugin waits on, which reach nobody's own devices. Run **Watch approvals: notify my devices when the host or a plugin waits**. It is your setting on the host, so it notifies every device of yours, and the palette shows it only when the host says you may watch. To turn it off, run **Stop watching approvals the host or a plugin waits on**.
+
 When ahpw runs inside ahp-desk, the desk shows the notifications itself, and these commands are not in the palette.
 
 ### Confirmations

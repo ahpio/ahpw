@@ -10,7 +10,7 @@ import { DISMISS_SLOW_MS } from './types.js';
 import { PALETTE_SLOT } from '../CommandPalette.js';
 import { ahpPaths, windowHost } from '../../bridges/data.js';
 import type { Offers } from '../../bridges/offers.js';
-import { audience, disablePush, enablePush, keepPushing, pushOn, pushSupported, servesPush, switchAudience } from './push.js';
+import { audience, disablePush, enablePush, keepPushSettings, keepPushing, pushOn, pushSettings, pushSupported, servesPush, switchAudience, switchWatch } from './push.js';
 import { openPushedSessions } from './open-from-address.js';
 import { done, failed } from './say.js';
 import { createEmbedChannel } from './embed-channel.js';
@@ -138,6 +138,25 @@ export function registerNotifications(scena: Scena): Disposable {
       run: async () => {
         try {
           done(translate(await switchAudience(scena.store.get<Offers>(ahpPaths(windowHost()).offers)) === 'person' ? 'shell/notify/push/person' : 'shell/notify/push/device'));
+        } catch (error) {
+          failed(translate('shell/notify/push/notSwitched'), error);
+        }
+      },
+    }),
+    keepPushSettings(scena),
+    scena.commands.register({
+      id: 'notifications.watchApprovals',
+      // A person's own switch on the host, for every device of theirs, so it
+      // shows wherever the host says they may watch, whether or not this tab pushes.
+      title: () => (pushSettings()?.watch === true ? translate('shell/notify/commands/unwatchApprovals') : translate('shell/notify/commands/watchApprovals')),
+      keywords: [english('shell/notify/commands/watchApprovals'), english('shell/notify/commands/unwatchApprovals')],
+      icon: EMOJIcon.bell,
+      category: 'Notifications',
+      slots: [PALETTE_SLOT],
+      when: () => pushSettings()?.mayWatch === true,
+      run: async () => {
+        try {
+          done(translate(await switchWatch() ? 'shell/notify/push/watching' : 'shell/notify/push/notWatching'));
         } catch (error) {
           failed(translate('shell/notify/push/notSwitched'), error);
         }
