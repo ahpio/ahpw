@@ -7,6 +7,7 @@ import { plural } from '../../i18n/locales.js';
 import { confirm, done, failed } from '../../shell/notify/index.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { addedPath, setAdded, withFolder, withoutFolder } from './added.js';
+import { HOST_NODE, expandedPath, setExpanded } from './expanded.js';
 import { askName } from './ask.js';
 import { askFolder } from './pick.js';
 import {
@@ -40,6 +41,14 @@ export async function addFolder(scena: Scena, host: string): Promise<string | nu
   if (uri === null) return null;
   setAdded(scena.store, host, withFolder(scena.store.get<string[]>(addedPath(host)) ?? [], uri));
   return uri;
+}
+
+/** The folder a person names on `host`, added as a root and opened. */
+export async function addAndOpen(scena: Scena, host: string): Promise<void> {
+  const uri = await addFolder(scena, host);
+  if (uri === null) return;
+  const open = scena.store.get<string[] | null>(expandedPath(host)) ?? [];
+  setExpanded(scena.store, host, [...new Set([...open, HOST_NODE, uri])]);
 }
 
 /** Let a person pick files on this computer. */

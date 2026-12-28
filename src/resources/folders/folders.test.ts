@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { SessionSummary } from '@microsoft/agent-host-protocol';
-import { chainTo, childUri, orderEntries, rootsOf } from './roots.js';
+import { chainTo, childUri, orderEntries, rootAt, rootsOf } from './roots.js';
 import { HOST_FILE_TYPE, droppedHostFile } from './drag.js';
 
 const session = (folder?: string): SessionSummary => ({ workingDirectories: folder === undefined ? undefined : [folder] }) as SessionSummary;
@@ -59,4 +59,11 @@ test('a revealed folder opens from the deepest root that holds it', () => {
 test('a folder outside every root becomes its own', () => {
   expect(chainTo(['file:///github/textui'], 'file:///github/text')).toEqual(['file:///github/text']);
   expect(chainTo([], 'file:///tmp/a b')).toEqual(['file:///tmp/a%20b']);
+});
+
+test('a folder that is a root of its own is found under another root, however it is spelled', () => {
+  const roots = ['file:///github', 'file:///github/my%20app'];
+  expect(rootAt(roots, childUri('file:///github', 'my app'))).toBe('file:///github/my%20app');
+  expect(rootAt(roots, 'file:///github/my app/')).toBe('file:///github/my%20app');
+  expect(rootAt(roots, childUri('file:///github', 'other'))).toBeUndefined();
 });
