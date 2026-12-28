@@ -12,6 +12,12 @@ A path pasted after it, such as `@/home/me/notes.md`, opens that file straight a
 A folder path walks into the folder, as `@` does in a session's composer.
 Softov asked for it on 2026-12-28, for later work.
 
-Open points:
-- What a search without a path covers: the open folders, the host's roots, or a session's folders.
-- Whether the search uses the host's ripgrep `completions` or walks with `resourceList`.
+Softov answered on 2026-12-28:
+- A search without a path covers the focused session's folder at first.
+- It uses the host's ripgrep `completions` where the host has it, and needs a fallback where it does not.
+
+Suggested, since Softov asked for a suggestion:
+- With no session focused, the search covers the folder open in the explorer.
+  With neither, the palette asks for a path.
+- The fallback walks folders with `resourceList`, breadth first, and stops at a few levels and a few hundred entries.
+  It skips folders such as `node_modules` and `.git`.
