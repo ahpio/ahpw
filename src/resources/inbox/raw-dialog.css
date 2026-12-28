@@ -1,0 +1,35 @@
+.web-inbox-raw__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oo-spacing-xs);
+}
+
+.web-inbox-raw__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--oo-spacing-sm);
+}
+
+.web-inbox-raw__meta {
+  color: var(--oo-color-muted);
+  font-size: var(--oo-font-size-xs);
+}
+
+.web-inbox-raw__copy {
+  margin-inline-start: auto;
+}
+
+.web-inbox-raw__pre {
+  margin: 0;
+  padding: var(--oo-spacing-sm);
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--oo-font-mono, monospace);
+  font-size: var(--oo-font-size-xs);
+  background: var(--oo-color-canvas);
+  border: 1px solid var(--oo-color-border);
+  border-radius: var(--oo-radius-sm);
+}
