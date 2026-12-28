@@ -48,6 +48,12 @@ function pathOf(uri: string): string {
   }
 }
 
+/** The root in `roots` that is the folder `uri` itself, however either is spelled; undefined when `uri` is no root. */
+export function rootAt(roots: readonly string[], uri: string): string | undefined {
+  const path = pathOf(uri);
+  return roots.find((root) => pathOf(root) === path);
+}
+
 /**
  * The folders to open, root first, so `uri` shows in the tree: from the
  * deepest root it sits in, or from `uri` itself as a new root when none holds it.

@@ -502,6 +502,7 @@
       "openWith": "Open with {viewer}",
       "loading": "Loading",
       "notReadable": "Couldn't open",
+      "shownAbove": "Shown above as its own folder",
       "default": "default",
       "notConnected": "Not connected",
       "refused": "The host refused the connection.",

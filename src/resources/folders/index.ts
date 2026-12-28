@@ -3,8 +3,8 @@ import { combineDisposables, translate } from '@softov/scena';
 import { english } from '../../i18n/locales.js';
 import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { EMOJIcon } from '../emojis.js';
-import { registerEntryCommands } from './actions.js';
-import { HOST_FILTER_ACTION, onEachHost } from '../../bridges/hosts.js';
+import { addAndOpen, registerEntryCommands } from './actions.js';
+import { HOST_FILTER_ACTION, hostLabel, onEachHost, shownHosts } from '../../bridges/hosts.js';
 import { addedPath, readAdded } from './added.js';
 import { expandedPath, readExpanded } from './expanded.js';
 import { initAsk, resetAsk } from './ask.js';
@@ -48,13 +48,34 @@ export function registerFolders(scena: Scena): Disposable {
       // scena draws the section's header from these.
       props: {
         title: { t: 'folders/explorer/title' },
-        actions: [HOST_FILTER_ACTION, { command: 'folders.reload', icon: EMOJIcon.reload, label: { t: 'folders/explorer/refresh' } }],
+        actions: [
+          HOST_FILTER_ACTION,
+          { command: 'folders.add', icon: EMOJIcon.add, label: { t: 'folders/addFolder' } },
+          { command: 'folders.reload', icon: EMOJIcon.reload, label: { t: 'folders/explorer/refresh' } },
+        ],
       },
     }),
     scena.commands.register({
       id: 'folders.reload',
       title: () => translate('folders/explorer/refresh'),
       run: (ctx) => ctx.store.set(RELOAD_FOLDERS, (ctx.store.get<number>(RELOAD_FOLDERS) ?? 0) + 1),
+    }),
+    // Add folder: on the one host shown, or on the host picked from those shown.
+    scena.commands.register({
+      id: 'folders.add',
+      title: () => translate('folders/addFolder'),
+      run: (ctx) => {
+        const hosts = shownHosts(ctx.store);
+        if (hosts.length === 1 && hosts[0] !== undefined) return addAndOpen(scena, hosts[0]);
+        ctx.host?.pushList({
+          title: translate('folders/addFolder'),
+          items: hosts.map((host) => ({
+            title: translate('folders/addFolderOn', { host: hostLabel(ctx.store, host) }),
+            icon: EMOJIcon.folder,
+            onSelect: (menu) => { menu.closeMenu(); void addAndOpen(scena, host); },
+          })),
+        });
+      },
     }),
     scena.commands.register({
       id: 'ahp.showFolders',

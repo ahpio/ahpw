@@ -14,11 +14,11 @@ import { hideOverlaidSidebar } from '../sessions/index.js';
 import type { BindingPath, PickerAction } from '@softov/scena/types';
 import type { ModusClass } from '@softov/scena';
 import { setHostFile, type DraggedHostFile } from './drag.js';
-import { bare, chainTo, childUri, orderEntries, rootsOf, type Root } from './roots.js';
+import { bare, chainTo, childUri, orderEntries, rootAt, rootsOf, type Root } from './roots.js';
 import { RELOAD_FOLDERS, REVEAL_FOLDER, type RevealFolderArgs } from './index.js';
 import { addedPath } from './added.js';
 import { HOST_NODE, expandedPath, setExpanded } from './expanded.js';
-import { STALE_FOLDERS, addFolder, type StaleFolders } from './actions.js';
+import { STALE_FOLDERS, addAndOpen, type StaleFolders } from './actions.js';
 import { ENTRY_SLOT, MENU_ENTRY, rootOf, type MenuEntry } from './menu.js';
 
 /** The display size class the modus backend publishes. */
@@ -38,6 +38,9 @@ function nameOf(uri: string): ReactElement {
   const path = folderLabel(uri);
   return <span title={path}>{path.replace(/\/+$/, '').split('/').pop() || path}</span>;
 }
+
+/** The key suffix of a row standing for a folder that is a root of its own, drawn and opened there. */
+const SHORTCUT = '#root';
 
 /** Bump the reload count, so every host's tree reads its open folders again. */
 const bumpReload = (scena: ReturnType<typeof useScena>): void => scena.store.set(RELOAD_FOLDERS, (scena.store.get<number>(RELOAD_FOLDERS) ?? 0) + 1);
@@ -89,14 +92,6 @@ export default function FolderExplorer(): ReactElement {
       {menu === null ? null : <ContextMenu spec={{ items: panelItems }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
     </>
   );
-}
-
-/** The folder a person names on `host`, added as a root and opened. */
-async function addAndOpen(scena: ReturnType<typeof useScena>, host: string): Promise<void> {
-  const uri = await addFolder(scena, host);
-  if (uri === null) return;
-  const open = scena.store.get<string[] | null>(expandedPath(host)) ?? [];
-  setExpanded(scena.store, host, [...new Set([...open, HOST_NODE, uri])]);
 }
 
 /**
@@ -232,7 +227,23 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
   /** Set while a right-click is on its way, since the tree selects a row before it opens its menu and that select is not a click. */
   const byMenu = useRef(false);
 
+  /** Select the root `uri` and scroll its row into view. */
+  const goToRoot = (uri: string): void => {
+    onSelected(uri);
+    Array.from(box.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []).find((one) => one.dataset.key === uri)?.scrollIntoView({ block: 'center' });
+  };
+
   const nodes = useMemo<TreeNode<DraggedHostFile>[]>(() => {
+    const rootUris = roots.map((root) => root.uri);
+    // A folder that is a root of its own is drawn once, there; inside another it is a muted row that leads to it,
+    // so no two rows share a key, and opening one does not open the other.
+    const shortcut = (uri: string, name: string, root: string): TreeNode<DraggedHostFile> => ({
+      key: `${uri}${SHORTCUT}`,
+      label: <Note inline title={t('folders/explorer/shownAbove')}>{name}</Note>,
+      icon: EMOJIcon.folder,
+      draggable: true,
+      data: { host, uri: root, directory: true },
+    });
     const folder = (uri: string, label: ReactElement | string, trailing?: string): TreeNode<DraggedHostFile> => {
       const branch = branches.get(uri);
       const children: TreeNode<DraggedHostFile>[] = branch === undefined
@@ -243,6 +254,8 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
             ? [{ key: `${uri}#failed`, label: t('folders/explorer/notReadable') }]
             : branch.map((entry) => {
               const child = childUri(uri, entry.name);
+              const root = entry.type === 'directory' ? rootAt(rootUris, child) : undefined;
+              if (root !== undefined) return shortcut(child, entry.name, root);
               return entry.type === 'directory'
                 ? folder(child, entry.name)
                 : { key: child, label: entry.name, icon: iconOf(child), draggable: true, data: { host, uri: child, directory: false } };
@@ -312,6 +325,10 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
             return;
           }
           if (node.data === undefined) return;
+          if (node.key.endsWith(SHORTCUT)) {
+            goToRoot(node.data.uri);
+            return;
+          }
           onSelected(node.key);
           if (node.data.directory) {
             const next = new Set(expanded);

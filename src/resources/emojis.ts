@@ -63,6 +63,7 @@ export const EMOJIcon = {
 
   // actions
   reload: '↻',
+  add: '+',
   apply: '⤓',
   run: mono('▶'),
   pause: mono('⏸'),
@@ -199,9 +200,9 @@ export const ACTION_ICONS: Readonly<Record<string, string>> = {
   apply: EMOJIcon.apply,
 
   // create / open
-  create: '+',
-  new: '+',
-  add: '+',
+  create: EMOJIcon.add,
+  new: EMOJIcon.add,
+  add: EMOJIcon.add,
   open: EMOJIcon.open,
   view: EMOJIcon.open,
   show: EMOJIcon.open,
