@@ -229,3 +229,48 @@ export function windowRemainingText(conv: InboxConversation): string | undefined
   const mins = Math.floor((diffMs % 3_600_000) / 60_000);
   return hours > 0 ? `${String(hours)}h ${String(mins)}m left` : `${String(mins)}m left`;
 }
+
+/** One payload a message's platform exchanged for it, as `x-ahpd/messaging/raw` answers it. */
+export interface RawEntry {
+  /** When the host kept it (ISO). */
+  at: string;
+  /** `incoming`: the platform sent it, such as a webhook. `outgoing`: the platform's answer to a send. */
+  direction: string;
+  /** `message`, `echo`, `status`, `reaction` or `send`, as the host named it. */
+  event: string;
+  /** The payload as the platform sent it, when it was kept whole. */
+  payload?: unknown;
+  /** The payload's JSON, cut to the host's cap, when it was not. */
+  text?: string;
+  /** Whether the host kept the payload cut. */
+  cut: boolean;
+  /** The payload's size in bytes, before any cut. */
+  bytes?: number;
+}
+
+/** The entries of an `x-ahpd/messaging/raw` answer, each as the host sent it; anything that is not an entry is left out. */
+export function rawEntriesOf(answer: unknown): RawEntry[] {
+  const entries = typeof answer === 'object' && answer !== null ? (answer as Bag).entries : undefined;
+  if (!Array.isArray(entries)) return [];
+  return entries
+    .filter((one): one is Bag => typeof one === 'object' && one !== null)
+    .map((one) => ({
+      at: typeof one.at === 'string' ? one.at : '',
+      direction: typeof one.direction === 'string' ? one.direction : '',
+      event: typeof one.event === 'string' ? one.event : '',
+      ...('payload' in one ? { payload: one.payload } : {}),
+      ...(typeof one.text === 'string' ? { text: one.text } : {}),
+      cut: one.cut === true,
+      ...(typeof one.bytes === 'number' ? { bytes: one.bytes } : {}),
+    }));
+}
+
+/** What the view shows and copies of one entry: the payload as indented JSON, or the cut text as the host kept it. */
+export function rawTextOf(entry: RawEntry): string {
+  if (entry.text !== undefined) return entry.text;
+  try {
+    return JSON.stringify(entry.payload, null, 2) ?? String(entry.payload);
+  } catch {
+    return String(entry.payload);
+  }
+}

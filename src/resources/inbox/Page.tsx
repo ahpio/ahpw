@@ -25,6 +25,7 @@ import {
   platformLabel, threadReducer, windowRemainingText,
   type InboxConversation, type InboxMessage, type InboxState, type MessageActionDecl, type ThreadState,
 } from './inbox.js';
+import { RawDialog } from './RawDialog.js';
 import './page.css';
 
 const mediaUrlCache = new Map<string, string>();
@@ -101,6 +102,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const [replyingTo, setReplyingTo] = useState<InboxMessage | null>(null);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
   const [galleryAt, setGalleryAt] = useState<number | null>(null);
+  // The message whose raw payloads are open; the host answers them only to a reader of the conversation.
+  const [rawOf, setRawOf] = useState<string | null>(null);
   const [headerMenu, setHeaderMenu] = useState<{ x: number; y: number; items: PickerAction[] } | null>(null);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -358,6 +361,7 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
                   },
                 };
               });
+            bubbleActions.push({ id: '_raw', label: 'Raw', icon: '{}', onSelect: () => setRawOf(msg.id) });
 
             // A bot that wrote stands by its message as its own body, still: the chat is read, not watched.
             const bot = msg.sender.startsWith('bot:') ? botBySlug.get(msg.sender.slice('bot:'.length)) : undefined;
@@ -424,6 +428,10 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
         {...(templateOp === undefined ? {} : { onOpenTemplate: () => void runOperation(scena, place, templateOp) })}
         onError={(msg) => failed('Composer error', msg)}
       />
+
+      {rawOf === null ? null : (
+        <RawDialog host={host} conversation={conv.id} messageId={rawOf} onClose={() => setRawOf(null)} />
+      )}
 
       {galleryAt === null ? null : (
         <Gallery

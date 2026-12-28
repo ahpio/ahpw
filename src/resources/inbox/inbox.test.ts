@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { offersOf } from '../../bridges/offers.js';
 import { pluginListReducer, rowScopeOperations, subtitleOfRow, titleOfRow } from '../lists/lists.js';
-import { INBOX_SCHEME, MESSAGES_SCHEME, conversationOfRow, modeBadge, modeDot, threadReducer, type ThreadState } from './inbox.js';
+import { INBOX_SCHEME, MESSAGES_SCHEME, conversationOfRow, modeBadge, modeDot, rawEntriesOf, rawTextOf, threadReducer, type ThreadState } from './inbox.js';
 import { EMOJIcon } from '../emojis.js';
 
 describe('advertised listChannels and dynamic plugin explorers', () => {
@@ -111,5 +111,28 @@ describe('conversation row mark', () => {
     expect(modeDot('bot', 2, false)).toBe('fresh');
     expect(modeBadge('bot', 2, false)).toBeUndefined();
     expect(modeDot('waiting', 0, true)).toBe('attention');
+  });
+});
+
+describe('the raw payloads of a message', () => {
+  it('keeps each entry as the host sent it, and leaves out what is not one', () => {
+    const payload = { object: 'whatsapp_business_account', entry: [{ id: 'waba-1' }] };
+    expect(rawEntriesOf({ messageId: 'm-1', entries: [
+      { at: '2026-12-28T10:00:00.000Z', direction: 'incoming', event: 'message', payload, bytes: 60 },
+      { at: '2026-12-28T10:00:01.000Z', direction: 'outgoing', event: 'send', text: '{"messages":[{"id', cut: true, bytes: 20_000 },
+      'not an entry',
+      null,
+    ] })).toEqual([
+      { at: '2026-12-28T10:00:00.000Z', direction: 'incoming', event: 'message', payload, cut: false, bytes: 60 },
+      { at: '2026-12-28T10:00:01.000Z', direction: 'outgoing', event: 'send', text: '{"messages":[{"id', cut: true, bytes: 20_000 },
+    ]);
+    expect(rawEntriesOf({ messageId: 'm-1', entries: [] })).toEqual([]);
+    expect(rawEntriesOf(undefined)).toEqual([]);
+  });
+
+  it('shows a whole payload as indented JSON, and a cut one as the text the host kept', () => {
+    const payload = { id: '111', messaging: [{ message: { mid: 'mid.1' } }] };
+    expect(rawTextOf({ at: '', direction: 'incoming', event: 'message', payload, cut: false })).toBe(JSON.stringify(payload, null, 2));
+    expect(rawTextOf({ at: '', direction: 'incoming', event: 'message', text: '{"id":"11', cut: true })).toBe('{"id":"11');
   });
 });
