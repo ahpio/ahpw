@@ -95,19 +95,52 @@ describe('the approvals view', () => {
   });
 });
 
+describe('a question in the view', () => {
+  const question = {
+    id: 'chatInput:ahp-chat://s1/c1:r1',
+    kind: 'question' as const,
+    source: 'session' as const,
+    session: 'ahp-session://s1',
+    chat: 'ahp-chat://s1/c1',
+    title: 'Deploy now?',
+    request: { id: 'r1', message: 'Deploy now?', questions: [{ id: 'q1', kind: 'boolean', message: 'Deploy now?', required: true }] },
+    since: '2026-12-28T10:06:00.000Z',
+  };
+  const choice = (label: string): HTMLElement => [...container.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"], button')].find((one) => one.textContent?.includes(label) === true)!;
+
+  it('is answered with the chat\'s own form, and leaves the list', async () => {
+    request.mockResolvedValue({ answered: true });
+    const scena = await draw(ApprovalsExplorer, { hosts: { daemon: { items: [question], reading: false, error: null } } });
+    expect(container.textContent).toContain('Deploy now?');
+    await act(async () => choice('Yes').click());
+    await act(async () => button('Answer').click());
+    expect(request).toHaveBeenCalledWith('x-ahpd/approvals/answer', { id: question.id, response: 'accept', answers: { q1: { state: 'submitted', value: { kind: 'boolean', value: true } } } });
+    expect(scena.store.get<ApprovalsState>(APPROVALS_STATE)?.hosts['daemon']?.items).toEqual([]);
+  });
+
+  it('is declined, and drawn again to answer once more when the host refuses', async () => {
+    request.mockRejectedValueOnce(new Error('refused'));
+    await draw(ApprovalsExplorer, { hosts: { daemon: { items: [{ ...question, id: 'chatInput:2', request: { ...question.request, id: 'r2' } }], reading: false, error: null } } });
+    await act(async () => button('Decline').click());
+    expect(request).toHaveBeenCalledWith('x-ahpd/approvals/answer', { id: 'chatInput:2', response: 'decline' });
+    expect(button('Decline')).toBeDefined();
+    expect(container.querySelector('article')).not.toBeNull();
+  });
+});
+
 describe('the footer item', () => {
-  it('counts what waits, and writes no 0', async () => {
+  it('counts what waits, and draws nothing at 0', async () => {
     const scena = await draw(ApprovalsStatus);
-    const item = (): HTMLButtonElement => container.querySelector('button')!;
-    expect(item().textContent).not.toContain('0');
-    expect(item().getAttribute('aria-label')).toBe('No approvals wait for you');
+    expect(container.querySelector('button')).toBeNull();
     await act(async () => scena.store.set(APPROVALS_COUNT, 3));
-    expect(item().textContent).toContain('3');
-    expect(item().getAttribute('aria-label')).toBe('3 approvals wait for you');
+    const item = container.querySelector('button')!;
+    expect(item.textContent).toContain('3');
+    expect(item.getAttribute('aria-label')).toBe('3 approvals wait for you');
   });
 
   it('opens the approvals view', async () => {
     const scena = await draw(ApprovalsStatus);
+    await act(async () => scena.store.set(APPROVALS_COUNT, 1));
     const shown = vi.fn();
     scena.commands.register({ id: 'ahp.showApprovals', title: 'Show', run: shown });
     await act(async () => container.querySelector('button')!.click());

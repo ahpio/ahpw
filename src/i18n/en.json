@@ -1447,7 +1447,6 @@
       "waiting": "waiting"
     },
     "status": {
-      "none": "No approvals wait for you",
       "waiting": {
         "one": "{count} approval waits for you",
         "other": "{count} approvals wait for you"

@@ -8,7 +8,7 @@ describe('what a person came for', () => {
 
   it('shows the items of every answer picked, each once, in the table\'s order and not the order they were picked', () => {
     expect(itemsFor(['sessions', 'files'])).toEqual(['sessions:nav', 'folders:nav']);
-    expect(itemsFor(['files', 'inbox'])).toEqual(['inbox:nav', 'sessions:nav', 'folders:nav']);
+    expect(itemsFor(['files', 'inbox'])).toEqual(['inbox:nav', 'approvals:nav', 'sessions:nav', 'folders:nav']);
   });
 
   it('keeps the views of every answer picked, each once', () => {

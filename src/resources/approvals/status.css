@@ -7,13 +7,13 @@
   background: none;
   font: inherit;
   font-size: var(--oo-font-size-xs);
-  color: var(--oo-color-muted);
+  color: var(--oo-color-text);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .web-approvals-status:hover {
-  color: var(--oo-color-text);
+  background: var(--oo-color-hover);
 }
 
 .web-approvals-status:focus-visible {
@@ -21,9 +21,6 @@
   outline-offset: -2px;
 }
 
-.web-approvals-status[data-waiting='true'] {
-  color: var(--oo-color-text);
-}
 
 .web-approvals-status__count {
   font-variant-numeric: tabular-nums;

@@ -6,8 +6,11 @@ import { useHostNames } from '../../bridges/hosts.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { failed } from '../../shell/notify/index.js';
 import { dateFormat } from '../../i18n/locales.js';
+import type { ChatInputRequest, StateAction } from '@microsoft/agent-host-protocol';
+import { forgetSent, InputRequest } from '../sessions/Question.js';
+import { SessionHostContext } from '../sessions/workspace.js';
 import {
-  allItems, answerApproval, APPROVALS_STATE, connectorName,
+  allItems, answerApproval, answerQuestion, APPROVALS_STATE, connectorName,
   type Answered, type ApprovalItem, type ApprovalOption, type ApprovalsState,
 } from './approvals.js';
 import './explorer.css';
@@ -80,18 +83,21 @@ function ApprovalCard({ host, item, onGone }: { host: string; item: ApprovalItem
   const connector = connectorName(item);
   const name = item.kind === 'question' ? item.title ?? t('approvals/item/question') : item.tool ?? item.title ?? item.id;
 
-  const answer = async (option: ApprovalOption): Promise<void> => {
+  /** Sends an answer; a refusal leaves the item to answer again, and an item no longer waiting leaves with a note. */
+  const settle = async (sending: () => Promise<Answered>, refused?: () => void): Promise<void> => {
     setBusy(true);
     let answered: Answered;
     try {
-      answered = await answerApproval(scena, host, item, option);
+      answered = await sending();
     } catch (error) {
       setBusy(false);
+      refused?.();
       failed(t('approvals/actions/failed'), error);
       return;
     }
     if (!answered.done) onGone(t(`approvals/notes/${answered.why}`, { name }));
   };
+  const answer = (option: ApprovalOption): Promise<void> => settle(() => answerApproval(scena, host, item, option));
 
   return (
     <article className="web-approval" aria-labelledby={headingId} aria-busy={busy || undefined}>
@@ -128,7 +134,7 @@ function ApprovalCard({ host, item, onGone }: { host: string; item: ApprovalItem
         </div>
       )}
       {item.kind === 'question' ? (
-        <Note small>{t('approvals/item/answerInChat')}</Note>
+        <QuestionAnswer host={host} item={item} settle={settle} />
       ) : (
         <div className="web-approval__actions" role="group" aria-label={t('approvals/item/answer', { name })}>
           {(item.options ?? []).map((option) => (
@@ -175,4 +181,42 @@ function Origin({ host, item }: { host: string; item: ApprovalItem }): ReactElem
     );
   }
   return <span>{item.plugin ?? item.automation ?? item.session ?? '—'}</span>;
+}
+
+/** A question's request as its chat holds it, or nothing for one without its id and questions. */
+function requestOf(item: ApprovalItem): ChatInputRequest | undefined {
+  const request = item.request;
+  return typeof request?.['id'] === 'string' && Array.isArray(request['questions']) ? request as unknown as ChatInputRequest : undefined;
+}
+
+/**
+ * A question, answered with the chat's own form: the same pages, choices and
+ * fields, and the same Answer and Decline. What it sends goes to the host as
+ * this item's answer, which the host hands on as the chat's own.
+ */
+function QuestionAnswer({ host, item, settle }: {
+  host: string;
+  item: ApprovalItem;
+  settle: (sending: () => Promise<Answered>, refused?: () => void) => Promise<void>;
+}): ReactElement {
+  const { t } = useI18n();
+  const scena = useScena();
+  // Drawn again after a refusal, so the form is there to answer once more.
+  const [round, setRound] = useState(0);
+  const request = requestOf(item);
+  if (request === undefined) return <Note small>{t('approvals/item/answerInChat')}</Note>;
+  const send = (action: StateAction): void => {
+    const said = action as unknown as { type: string; response?: unknown; answers?: Record<string, unknown> };
+    if (said.type !== 'chat/inputCompleted' || (said.response !== 'accept' && said.response !== 'decline')) return;
+    const response = said.response;
+    void settle(() => answerQuestion(scena, host, item, response, said.answers), () => {
+      forgetSent(host, request.id);
+      setRound((one) => one + 1);
+    });
+  };
+  return (
+    <SessionHostContext.Provider value={host}>
+      <InputRequest key={round} request={request} send={send} live response={undefined} />
+    </SessionHostContext.Provider>
+  );
 }

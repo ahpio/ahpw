@@ -4,12 +4,13 @@ import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { LIST_PLACES } from '../../shell/places.js';
 import { english } from '../../i18n/locales.js';
 import { EMOJIcon } from '../emojis.js';
-import { APPROVALS_COUNT, APPROVALS_SECTION, APPROVALS_SERVED, watchApprovals } from './approvals.js';
+import { APPROVALS_COUNT, APPROVALS_SECTION, APPROVALS_SERVED, APPROVALS_WAITING, watchApprovals } from './approvals.js';
 
 /**
  * The approvals: the list a host keeps of what waits for the person, in its
- * own left sidebar section, a count of it in the status bar, and the command
- * that shows it. Each shows only while a host offers this connection the list.
+ * own left sidebar section, a count of it in the status bar while anything
+ * waits, and the command that shows it. Each shows only while a host offers
+ * this connection the list.
  * The activity bar's item and the Manage menu's entry are registered with
  * their siblings, in `register-shell.tsx` and `manage.ts`.
  */
@@ -44,11 +45,11 @@ export function registerApprovals(scena: Scena): Disposable {
       // A view hides from its menu; it never closes, as in VS Code.
       policy: { closable: false, places: LIST_PLACES },
     }),
-    // The footer's right end, while a host offers the list.
+    // The footer's right end, only while something waits; fixed there, as scena's status bar has no drag.
     scena.surfaces.mount({
       surface: 'statusbar',
       key: 'approvals:status',
-      when: `${APPROVALS_SERVED} == true`,
+      when: `${APPROVALS_SERVED} == true && ${APPROVALS_WAITING} == true`,
       resource: { component: 'ApprovalsStatus', slot: 'right' },
     }),
   );

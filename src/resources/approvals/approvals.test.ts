@@ -10,7 +10,7 @@ const { ahpPaths, windowHost } = await import('../../bridges/data.js');
 const { hearNotice } = await import('../../bridges/notices.js');
 const { NO_OFFERS } = await import('../../bridges/offers.js');
 const {
-  allItems, answerApproval, applyChange, APPROVALS_COUNT, APPROVALS_SERVED, APPROVALS_STATE, connectorName, goneWhy, itemOf, listOf, watchApprovals,
+  allItems, answerApproval, answerQuestion, applyChange, APPROVALS_COUNT, APPROVALS_SERVED, APPROVALS_STATE, APPROVALS_WAITING, connectorName, goneWhy, itemOf, listOf, watchApprovals,
 } = await import('./approvals.js');
 type ApprovalsState = import('./approvals.js').ApprovalsState;
 
@@ -96,6 +96,7 @@ describe('the list', () => {
     expect(request).toHaveBeenCalledWith('x-ahpd/approvals/list', {});
     expect(items()).toEqual([session.id, flow.id]);
     expect(count()).toBe(2);
+    expect(scena.store.get(APPROVALS_WAITING)).toBe(true);
     kept.dispose();
   });
 
@@ -106,6 +107,7 @@ describe('the list', () => {
     expect(request).not.toHaveBeenCalled();
     expect(items()).toEqual([]);
     expect(count()).toBe(0);
+    expect(scena.store.get(APPROVALS_WAITING)).toBe(false);
     kept.dispose();
   });
 
@@ -210,6 +212,19 @@ describe('an answer', () => {
     const item = itemOf(flow)!;
     await expect(answerApproval(scena, host, item, item.options![0]!)).rejects.toThrow('refused');
     expect(items()).toEqual([flow.id]);
+    kept.dispose();
+  });
+
+  it('answers a question with its response and answers, as its chat would', async () => {
+    const asked = { id: 'chatInput:1', kind: 'question', source: 'session', session: 'ahp-session://s1', chat: 'ahp-chat://s1/c1', request: { id: 'r1', questions: [] }, since: '2026-12-28T10:00:00.000Z' };
+    request.mockResolvedValueOnce({ items: [asked] });
+    const { scena, items, kept } = page();
+    await settle();
+    request.mockResolvedValueOnce({ answered: true });
+    const answers = { q1: { state: 'submitted', value: { kind: 'text', value: 'yes' } } };
+    expect(await answerQuestion(scena, host, itemOf(asked)!, 'accept', answers)).toEqual({ done: true });
+    expect(request).toHaveBeenLastCalledWith('x-ahpd/approvals/answer', { id: 'chatInput:1', response: 'accept', answers });
+    expect(items()).toEqual([]);
     kept.dispose();
   });
 

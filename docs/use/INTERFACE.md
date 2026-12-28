@@ -9,7 +9,7 @@ The first time you open ahpw on a host, it asks a few questions in an empty wind
 | Step | |
 | --- | --- |
 | **Words and colours** | The language, the theme, and light or dark |
-| **What did you come for?** | Sessions, the inbox, automations, the host, usage, or folders and terminals. Pick as many as you like |
+| **What did you come for?** | Sessions, the inbox, automations, the host, usage, or folders and terminals. Pick as many as you like. The inbox shows the approvals too |
 | **Sessions** | How a chat reads, and whether a session opens in the main area or the sidebar |
 | **The agent's tools** | One answer for every command the agent may run in this window |
 | **Word from the host** | Whether you want alerts outside the window, push to this device, and which corner a notification appears in |
@@ -45,12 +45,12 @@ The approvals are what waits for you on the host: a session's tool confirmations
 
 | Where | |
 | --- | --- |
-| Status bar, right | How many approvals wait for you; no number when none waits. Click it to show the list |
+| Status bar, right | How many approvals wait for you, shown only while one waits. It stays at the right. Click it to show the list |
 | Activity bar | **Approvals**, with the same count as its badge. Drag it to a dock as any activity bar icon |
 | **Manage** menu | **Approvals**, right after Teams |
 | Command palette | **Show approvals** |
 
-Each item in the list shows its tool and the connector it uses, by its account or title, else by its id; where it comes from, as a link that opens its session or its automation, or its plugin's name; when it started to wait, and until when for a call outside a session; and its input as the host sent it. Its buttons are the options the host gives, such as **Allow**, **Always Allow** and **Deny**. Answering a session's item here is the same as answering in its chat. An item answered elsewhere first leaves the list with a short note. A question is answered in its chat. With nothing left, the list says **Nothing waits for you.**
+Each item in the list shows its tool and the connector it uses, by its account or title, else by its id; where it comes from, as a link that opens its session or its automation, or its plugin's name; when it started to wait, and until when for a call outside a session; and its input as the host sent it. Its buttons are the options the host gives, such as **Allow**, **Always Allow** and **Deny**. Answering a session's item here is the same as answering in its chat. A question shows the same form its chat shows, with **Answer** and **Decline**, and is answered here as in its chat. An item answered elsewhere first leaves the list with a short note. With nothing left, the list says **Nothing waits for you.**
 
 ## Theme
 

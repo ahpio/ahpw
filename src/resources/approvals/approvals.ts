@@ -32,6 +32,9 @@ export const APPROVALS_SERVED = '$/ahp/approvals/served' as BindingPath;
 /** How many items wait, on every host, as a number. */
 export const APPROVALS_COUNT = '$/ahp/approvals/count' as BindingPath;
 
+/** Whether anything waits on any host; the footer item shows only while it does. */
+export const APPROVALS_WAITING = '$/ahp/approvals/waiting' as BindingPath;
+
 /** Each host's items and whether they were read, as `ApprovalsState`. */
 export const APPROVALS_STATE = '$/ahp/approvals/state' as BindingPath;
 
@@ -159,6 +162,7 @@ function publish(scena: Scena, next: ApprovalsState): void {
   scena.store.set(APPROVALS_STATE, next);
   const count = countOf(next);
   if (scena.store.get<number>(APPROVALS_COUNT) !== count) scena.store.set(APPROVALS_COUNT, count);
+  if (scena.store.get<boolean>(APPROVALS_WAITING) !== count > 0) scena.store.set(APPROVALS_WAITING, count > 0);
 }
 
 /** Sets one host's list, or takes it away with `undefined`. */
@@ -255,6 +259,7 @@ function watchHost(scena: Scena, host: string): Disposable {
 /** Keeps `APPROVALS_SERVED`, every host's list and the count. */
 export function watchApprovals(scena: Scena): Disposable {
   if (scena.store.get<number>(APPROVALS_COUNT) === undefined) scena.store.set(APPROVALS_COUNT, 0);
+  if (scena.store.get<boolean>(APPROVALS_WAITING) === undefined) scena.store.set(APPROVALS_WAITING, false);
   return combineDisposables(
     trackHosts(scena, APPROVALS_SERVED, (offers) => servesApprovals(offers)),
     onEachHost(scena, (host) => watchHost(scena, host)),
@@ -272,21 +277,33 @@ export function goneWhy(error: unknown): 'answered' | 'withdrawn' | 'notWaiting'
 /** What an answer did: the host took it, or the item no longer waited and was taken off the list. */
 export type Answered = { done: true } | { done: false; why: 'answered' | 'withdrawn' | 'notWaiting' };
 
-/**
- * Answers one tool item with one of its options, as `x-ahpd/approvals/answer`
- * takes it: `approved` by the option's kind, and the option itself. The item
- * leaves the list once the host takes the answer, or when the host says it no
- * longer waits; any other refusal is thrown, and the item stays.
- */
-export async function answerApproval(scena: Scena, host: string, item: ApprovalItem, option: ApprovalOption): Promise<Answered> {
+/** Sends one answer, and takes the item off once the host takes it or says it no longer waits; any other refusal is thrown. */
+async function answer(scena: Scena, host: string, item: ApprovalItem, params: Bag): Promise<Answered> {
+  const drop = (): void => changeItems(scena, host, (items) => items.filter((one) => one.id !== item.id));
   try {
-    await hostBridge(host).request(APPROVALS_ANSWER as never, { id: item.id, approved: option.kind === 'approve', option: option.id } as never);
+    await hostBridge(host).request(APPROVALS_ANSWER as never, { id: item.id, ...params } as never);
   } catch (error) {
     const why = goneWhy(error);
     if (why === undefined) throw error;
-    changeItems(scena, host, (items) => items.filter((one) => one.id !== item.id));
+    drop();
     return { done: false, why };
   }
-  changeItems(scena, host, (items) => items.filter((one) => one.id !== item.id));
+  drop();
   return { done: true };
+}
+
+/**
+ * Answers one tool item with one of its options, as `x-ahpd/approvals/answer`
+ * takes it: `approved` by the option's kind, and the option itself.
+ */
+export function answerApproval(scena: Scena, host: string, item: ApprovalItem, option: ApprovalOption): Promise<Answered> {
+  return answer(scena, host, item, { approved: option.kind === 'approve', option: option.id });
+}
+
+/**
+ * Answers one question item, as its chat would: `accept` with the answers by
+ * question id, or `decline`. The host sends it on as the chat's own answer.
+ */
+export function answerQuestion(scena: Scena, host: string, item: ApprovalItem, response: 'accept' | 'decline', answers?: Record<string, unknown>): Promise<Answered> {
+  return answer(scena, host, item, { response, ...(answers === undefined || Object.keys(answers).length === 0 ? {} : { answers }) });
 }

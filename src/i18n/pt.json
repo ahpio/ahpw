@@ -1447,7 +1447,6 @@
       "waiting": "esperando"
     },
     "status": {
-      "none": "Nenhuma aprovação espera por você",
       "waiting": {
         "one": "{count} aprovação espera por você",
         "other": "{count} aprovações esperam por você"
