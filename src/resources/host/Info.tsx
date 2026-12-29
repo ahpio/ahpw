@@ -135,6 +135,7 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
   const { t } = useI18n();
   const connection = useStore<Connection>(ahpPaths(host).connection);
   const facts = useStore<HostFacts | null>(ahpPaths(host).host);
+  const serverSeq = useStore<number | null>(ahpPaths(host).serverSeq) ?? 0;
   const agents = useStore<AgentInfo[]>(ahpPaths(host).agents) ?? [];
   const home = useStore<string | null>(ahpPaths(host).defaultDirectory);
   const caps = useStore<AutomationCapabilities | null>(ahpPaths(host).automationCaps);
@@ -163,7 +164,7 @@ export default function HostInfoPage({ host }: { host: string }): ReactElement {
     if (facts.connectedAt !== null) link.push({ label: t('host/info/connected'), value: t('host/info/connectedValue', { when: when(facts.connectedAt), elapsed: elapsed(now - facts.connectedAt) }) });
     link.push({ label: t('host/info/client'), value: <code>{facts.clientId}</code> });
     if (principal !== undefined) link.push({ label: t('host/info/signedInAs'), value: principal });
-    link.push({ label: t('host/info/following'), value: t('host/info/followingValue', { channels: plural('host/info/channels', facts.subscriptions), seq: facts.serverSeq }) });
+    link.push({ label: t('host/info/following'), value: t('host/info/followingValue', { channels: plural('host/info/channels', facts.subscriptions), seq: serverSeq }) });
   }
   if (connection?.error !== null && connection?.error !== undefined) link.push({ label: t('host/info/lastError'), value: connection.error });
 

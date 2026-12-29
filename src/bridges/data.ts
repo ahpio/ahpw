@@ -43,6 +43,8 @@ export interface AhpPaths {
   sessionsWorking: BindingPath;
   /** What the connection to the host says about it, as `HostFacts`. */
   host: BindingPath;
+  /** The last sequence number the host sent, a number, or null with no connection. Apart from `host`, as it changes on every action. */
+  serverSeq: BindingPath;
   /** The host software's name and version, as its last `initialize` answer said, as `ServerInfo`. */
   server: BindingPath;
   /** What the host's plugins offer beyond AHP, as its last `initialize` answer said, as `Offers`. */
@@ -76,6 +78,7 @@ export function ahpPaths(host: string): AhpPaths {
       sessionsUnread: at('sessionCounts/unread'),
       sessionsWorking: at('sessionCounts/working'),
       host: at('host'),
+      serverSeq: at('serverSeq'),
       server: at('server'),
       offers: at('offers'),
       me: at('me'),
@@ -97,7 +100,6 @@ export interface HostFacts {
   label: string;
   clientId: string;
   protocolVersion: string | null;
-  serverSeq: number;
   connectedAt: number | null;
   activeSessions: number | null;
   terminals: readonly TerminalInfo[];
@@ -552,6 +554,18 @@ function setIfChanged(store: ReactiveStore, path: BindingPath, value: unknown): 
   if (store.get(path) !== value) store.set(path, value);
 }
 
+/** Whether two host facts say the same. */
+function sameFacts(a: HostFacts | null | undefined, b: HostFacts): boolean {
+  return a !== null && a !== undefined
+    && a.label === b.label
+    && a.clientId === b.clientId
+    && a.protocolVersion === b.protocolVersion
+    && a.connectedAt === b.connectedAt
+    && a.activeSessions === b.activeSessions
+    && a.subscriptions === b.subscriptions
+    && sameItems(a.terminals, b.terminals);
+}
+
 /**
  * Writes a host's session list, and beside it each session's title and
  * summary where they changed. A session no longer listed has its summary
@@ -584,19 +598,26 @@ function publishHost(store: ReactiveStore, multi: MultiHostClient, id: string): 
   // agent picker and session row re-rendered on every frame a turn streams.
   const agents = (host?.agents ?? []) as AgentInfo[];
   if (!sameItems(store.get<AgentInfo[]>(ahpPaths(id).agents), agents)) store.set(ahpPaths(id).agents, agents);
-  store.set(ahpPaths(id).defaultDirectory, host?.defaultDirectory ?? null);
-  store.set(ahpPaths(id).automationCaps, host?.automations ?? null);
+  setIfChanged(store, ahpPaths(id).defaultDirectory, host?.defaultDirectory ?? null);
+  setIfChanged(store, ahpPaths(id).automationCaps, host?.automations ?? null);
   for (const terminal of host?.terminals ?? []) setIfChanged(store, titlePath(id, terminal.resource), terminal.title === '' ? translate('bridges/terminal') : terminal.title);
-  store.set(ahpPaths(id).host, host === undefined ? null : {
+  // The sequence number moves on every action the host sends; in the facts, it
+  // made each reader of them (every open session's header) render again each time.
+  setIfChanged(store, ahpPaths(id).serverSeq, host?.serverSeq ?? null);
+  if (host === undefined) {
+    setIfChanged(store, ahpPaths(id).host, null);
+    return;
+  }
+  const facts: HostFacts = {
     label: host.label,
     clientId: host.clientId,
     protocolVersion: host.protocolVersion,
-    serverSeq: host.serverSeq,
     connectedAt: host.lastConnectedAt,
     activeSessions: host.activeSessions,
     terminals: host.terminals ?? [],
     subscriptions: host.subscriptions.length,
-  } satisfies HostFacts);
+  };
+  if (!sameFacts(store.get<HostFacts | null>(ahpPaths(id).host), facts)) store.set(ahpPaths(id).host, facts);
 }
 
 /** A connection status as a line of the log; a socket that dropped will not answer what it was asked. */

@@ -10,7 +10,6 @@ const host = {
   label: 'h',
   clientId: 'me',
   protocolVersion: null,
-  serverSeq: 0,
   connectedAt: null,
   activeSessions: null,
   subscriptions: 0,
@@ -81,7 +80,7 @@ describe('terminals', () => {
     await settle();
     scena.surfaces.close('terminal:daemon:ahp-terminal:/a');
     await settle();
-    scena.store.set(ahpPaths(windowHost()).host, { ...host, serverSeq: 1 });
+    scena.store.set(ahpPaths(windowHost()).host, { ...host, subscriptions: 1 });
     await settle();
     const keys = (): string[] => scena.surfaces.listAt('panel:bottom').map((one) => one.key);
     expect(keys()).toEqual(['panel:log', 'terminal:daemon:ahp-terminal:/b']);
