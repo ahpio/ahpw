@@ -22,6 +22,8 @@ class Queue<T> implements AsyncIterableIterator<T> {
 
 /** The fake client's hosts: each one's status, and what its requests answer. */
 const status = new Map<string, string>();
+/** Each host's last sequence number. */
+const seqs = new Map<string, number>();
 const subscribed: [string, string][] = [];
 const unsubscribed: [string, string][] = [];
 /** While set, every subscribe waits for it before it answers. */
@@ -45,7 +47,7 @@ class FakeMultiHostClient {
   }
   host(id: string) {
     const now = status.get(id);
-    return now === undefined ? undefined : { id, state: { status: now }, agents: [], terminals: [], subscriptions: [] };
+    return now === undefined ? undefined : { id, state: { status: now }, agents: [], terminals: [], subscriptions: [], serverSeq: seqs.get(id) ?? 0 };
   }
   hostsSnapshot() {
     return [...status.keys()].map((id) => this.host(id));
@@ -161,6 +163,33 @@ describe('hostBridge', () => {
     status.set('b', 'connected');
     hostEvents.push({ type: 'connected', hostId: 'b', generation: 1 });
     await expect(onB).resolves.toEqual({ host: 'b', method: 'listSessions' });
+  });
+});
+
+describe('a host\'s facts', () => {
+  it('writes the sequence number apart, and the facts only when they change', async () => {
+    const held = new Map<unknown, unknown>();
+    const fake = store as unknown as { get: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> };
+    fake.get.mockImplementation((path: unknown) => held.get(path));
+    fake.set.mockImplementation((path: unknown, value: unknown) => { held.set(path, value); });
+    try {
+      status.set('a', 'connected');
+      seqs.set('a', 1);
+      hostEvents.push({ type: 'connected', hostId: 'a', generation: 1 });
+      await settle();
+      const facts = held.get(data.ahpPaths('a').host);
+      expect(facts).toMatchObject({ clientId: undefined, subscriptions: 0 });
+      expect(held.get(data.ahpPaths('a').serverSeq)).toBe(1);
+      seqs.set('a', 2);
+      hostEvents.push({ type: 'connected', hostId: 'a', generation: 2 });
+      await settle();
+      expect(held.get(data.ahpPaths('a').serverSeq)).toBe(2);
+      expect(held.get(data.ahpPaths('a').host)).toBe(facts);
+    } finally {
+      fake.get.mockImplementation(() => undefined);
+      fake.set.mockImplementation(() => undefined);
+      seqs.clear();
+    }
   });
 });
 
