@@ -90,7 +90,7 @@
     "@codemirror/view": "^6.44.4",
     "@lezer/highlight": "^1.2.5",
     "@microsoft/agent-host-protocol": "^1.1.0",
-    "@softov/scena": "^0.10.8",
+    "@softov/scena": "^0.10.9",
     "@types/node": "^22.10.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.3",
