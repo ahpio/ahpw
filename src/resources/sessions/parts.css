@@ -58,8 +58,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--oo-font-mono, monospace);
   font-size: var(--oo-font-size-xs);
+}
+
+/* A command or a path in a row's line, set apart from the words around it as VS Code's terminal row sets the command apart from its intention. */
+.web-tool__line code {
+  font-family: var(--oo-font-mono, monospace);
+  padding: 0 4px;
+  border-radius: var(--oo-radius-sm);
+  background: var(--oo-color-hover);
 }
 
 .web-tool + .web-tool {

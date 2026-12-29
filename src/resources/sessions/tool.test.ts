@@ -124,6 +124,31 @@ describe('segmentsOf', () => {
   it('leaves a line with no file whole', () => {
     expect(segmentsOf('Listed /tmp', undefined)).toEqual([{ text: 'Listed /tmp' }]);
   });
+
+  it('sets a shell call\'s command apart from the intention before it', () => {
+    expect(segmentsOf('Read a few repo files `cat DEVELOPER.md | head -60`', undefined)).toEqual([
+      { text: 'Read a few repo files ' },
+      { text: 'cat DEVELOPER.md | head -60', href: 'cat DEVELOPER.md | head -60', code: true },
+    ]);
+  });
+
+  it('reads an escaped intention as the model wrote it', () => {
+    expect(segmentsOf('Run \\*all\\* tests `npm test`', undefined)).toEqual([
+      { text: 'Run *all* tests ' },
+      { text: 'npm test', href: 'npm test', code: true },
+    ]);
+  });
+
+  it('reads a code span fenced by two backticks, padding and all', () => {
+    expect(segmentsOf('Running `` echo `date` ``', undefined)).toEqual([
+      { text: 'Running ' },
+      { text: 'echo `date`', href: 'echo `date`', code: true },
+    ]);
+  });
+
+  it('keeps the backslashes of a line with no marks, which is not markdown', () => {
+    expect(segmentsOf('Listed C:\\.git', undefined)).toEqual([{ text: 'Listed C:\\.git' }]);
+  });
 });
 
 describe('movableOf', () => {
