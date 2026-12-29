@@ -543,6 +543,11 @@ export function hostBridge(id: string): HostBridge {
 }
 
 /** Write a value only when it differs, so an unchanged title wakes no tab. */
+/** Whether two lists hold the same items, by identity, in the same order. */
+function sameItems<T>(a: readonly T[] | undefined, b: readonly T[]): boolean {
+  return a !== undefined && a.length === b.length && a.every((item, at) => item === b[at]);
+}
+
 function setIfChanged(store: ReactiveStore, path: BindingPath, value: unknown): void {
   if (store.get(path) !== value) store.set(path, value);
 }
@@ -574,7 +579,11 @@ function publishHost(store: ReactiveStore, multi: MultiHostClient, id: string): 
   setIfChanged(store, ahpPaths(id).sessionsUnread, counts.unread);
   setIfChanged(store, ahpPaths(id).sessionsWorking, counts.working);
   const host = multi.host(id);
-  store.set(ahpPaths(id).agents, (host?.agents ?? []) as AgentInfo[]);
+  // The client copies its agents into a new array on each snapshot, and this
+  // runs on every session's summary change: written as is, each composer,
+  // agent picker and session row re-rendered on every frame a turn streams.
+  const agents = (host?.agents ?? []) as AgentInfo[];
+  if (!sameItems(store.get<AgentInfo[]>(ahpPaths(id).agents), agents)) store.set(ahpPaths(id).agents, agents);
   store.set(ahpPaths(id).defaultDirectory, host?.defaultDirectory ?? null);
   store.set(ahpPaths(id).automationCaps, host?.automations ?? null);
   for (const terminal of host?.terminals ?? []) setIfChanged(store, titlePath(id, terminal.resource), terminal.title === '' ? translate('bridges/terminal') : terminal.title);
