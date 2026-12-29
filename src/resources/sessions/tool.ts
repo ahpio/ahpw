@@ -191,25 +191,44 @@ export function outputOf(call: ToolCallState): Output[] {
 /** A piece of a call's line: plain text, or text that names a file. */
 export type Segment = { text: string; href?: string; code?: true };
 
-/** Markdown links and code spans, the two ways a host marks a file in a line. */
-const MARKED = /\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`/g;
+/**
+ * Markdown links and code spans, the two ways a host marks a file or a command
+ * in a line. A code span is fenced by any run of backticks, so a command that
+ * holds one is fenced by two, as ahpd and VS Code write it.
+ */
+const MARKED = /\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)|(`+)(.+?)\3(?!`)/g;
+
+/** A markdown escape, a backslash before punctuation, read as the character it keeps. */
+const unescape = (text: string): string => text.replace(/\\([!-/:-@[-`{-~])/g, '$1');
+
+/**
+ * A code span's text: one space each side is the fence's padding, which a span
+ * that starts or ends with a backtick needs.
+ */
+const spanText = (text: string): string =>
+  text.length > 2 && text.startsWith(' ') && text.endsWith(' ') ? text.slice(1, -1) : text;
 
 /**
  * A call's line cut into pieces, each file it names a piece with an `href`:
  * the host's markdown links, its code spans, and otherwise the call's own file
- * where the line spells out its path.
+ * where the line spells out its path. A line with marks is markdown, so its
+ * plain text is read with its escapes undone: a shell call's intention, which
+ * ahpd escapes, reads as the model wrote it.
  */
 export function segmentsOf(line: string, file: string | undefined): Segment[] {
   const out: Segment[] = [];
   let at = 0;
   for (const match of line.matchAll(MARKED)) {
-    if (match.index > at) out.push({ text: line.slice(at, match.index) });
-    if (match[1] !== undefined) out.push({ text: match[1], href: match[2]! });
-    else out.push({ text: match[3]!, href: match[3]!, code: true });
+    if (match.index > at) out.push({ text: unescape(line.slice(at, match.index)) });
+    if (match[1] !== undefined) out.push({ text: unescape(match[1]), href: match[2]! });
+    else {
+      const code = spanText(match[4]!);
+      out.push({ text: code, href: code, code: true });
+    }
     at = match.index + match[0].length;
   }
   if (out.length > 0) {
-    if (at < line.length) out.push({ text: line.slice(at) });
+    if (at < line.length) out.push({ text: unescape(line.slice(at)) });
     return out;
   }
   const path = file?.replace(/^file:\/\//, '');
