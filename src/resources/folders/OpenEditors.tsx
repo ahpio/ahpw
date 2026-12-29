@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { useI18n, useLabel, useLayout, useMounts, useScena } from '@softov/scena/react';
+import { useI18n, useLabel, useMounts, useScena, useSurfaceLayout } from '@softov/scena/react';
 import { Button, Note, Tree, type TreeNode } from '../../ui/index.js';
 import type { Label, ResolvedMount } from '@softov/scena/types';
 
@@ -19,7 +19,7 @@ export default function OpenEditors(): ReactElement {
   const scena = useScena();
   const { t } = useI18n();
   const mounts = useMounts('main');
-  const active = useLayout().surfaces.main?.activeContainerKey ?? null;
+  const active = useSurfaceLayout('main')?.activeContainerKey ?? null;
   const nodes = mounts.map((mount): TreeNode<ResolvedMount> => {
     const icon = mount.props?.icon ?? scena.components.get(mount.component.component)?.props?.icon;
     return {
