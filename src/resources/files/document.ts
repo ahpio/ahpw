@@ -120,6 +120,8 @@ export class SharedDocument {
   private inflight: { id: string; changes: ChangeSet } | undefined;
   /** What the person typed after it, not sent yet. */
   private pending: ChangeSet | undefined;
+  /** Who waits in `saveAll` for the host to have every edit. */
+  private settling: ((kept: boolean) => void)[] = [];
   private people = new Map<string, Held>();
   private caretTimer: ReturnType<typeof setTimeout> | undefined;
   private lastRanges: Range[] = [];
@@ -198,6 +200,30 @@ export class SharedDocument {
     this.send();
   }
 
+  /**
+   * Send what the person typed, and answer once the host has all of it: true,
+   * or false when the host refused a change or the document closed. A tab's
+   * Save on close waits on it.
+   */
+  saveAll(): Promise<boolean> {
+    if (this.closed) return Promise.resolve(false);
+    this.send();
+    if (!this.unsent) return Promise.resolve(true);
+    return new Promise((resolve) => this.settling.push(resolve));
+  }
+
+  /** Answer who waits in `saveAll`, once nothing is left to send or a change was refused. */
+  private settle(kept: boolean): void {
+    if (this.settling.length === 0) return;
+    if (kept && this.unsent) {
+      this.send();
+      return;
+    }
+    const waiting = this.settling;
+    this.settling = [];
+    for (const resolve of waiting) resolve(kept);
+  }
+
   setMode(mode: SaveMode): void {
     this.mode = mode;
     if (mode === 'live') this.send();
@@ -236,6 +262,7 @@ export class SharedDocument {
     this.closed = true;
     if (this.caretTimer !== undefined) clearTimeout(this.caretTimer);
     this.channel.close();
+    this.settle(false);
   }
 
   /**
@@ -319,6 +346,7 @@ export class SharedDocument {
       this.version = Number(action.version) + 1;
       this.inflight = undefined;
       if (this.mode === 'live') this.send();
+      this.settle(true);
       this.view.changed();
       return;
     }
@@ -362,6 +390,7 @@ export class SharedDocument {
 
   private onRefused(reason: string): void {
     this.inflight = undefined;
+    this.settle(false);
     if (reason.startsWith('stale:')) {
       void this.resubscribe('keep');
       return;

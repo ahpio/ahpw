@@ -12,6 +12,8 @@ export interface FolderRequest {
   start: string;
   /** The home folder `~` stands for, with no slash at its end, or null. */
   home: string | null;
+  /** The button that answers the folder; Add when none is given. */
+  confirmLabel?: string;
 }
 
 let store: ReactiveStore | undefined;
@@ -29,7 +31,7 @@ export function resetPick(): void {
 }
 
 /** Ask for a folder on the host by walking to it; answers the path as typed, or null when the picker is closed. */
-export function askFolder(options: { host: string; title: string; start: string; home: string | null }): Promise<string | null> {
+export function askFolder(options: { host: string; title: string; start: string; home: string | null; confirmLabel?: string }): Promise<string | null> {
   if (store === undefined) return Promise.resolve(null);
   settleFolder(null);
   sequence += 1;

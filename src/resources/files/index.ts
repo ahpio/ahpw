@@ -5,6 +5,9 @@ import { EMOJIcon } from '../emojis.js';
 import { AUDIO, IMAGES, selectorOf, VIDEOS } from './icons.js';
 import { windowHost } from '../../bridges/data.js';
 import { serveAsTool } from '../agent-tools/registry.js';
+import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
+import { english } from '../../i18n/locales.js';
+import { forgetClosedUntitled, openUntitled, openUntitledOnStrip, UNTITLED_PAGE } from './untitled.js';
 
 /** Arguments of `ahp.openFile`. */
 export interface OpenFileArgs {
@@ -101,6 +104,24 @@ export function registerFiles(scena: Scena): Disposable {
       renderer: { kind: 'react', load: () => import('./AudioPage.js') },
       opens: { resourceKinds: [FILE_KIND], title: { t: 'files/viewers/audio' }, icon: EMOJIcon.audio, priority: 20, selector: selectorOf(AUDIO) },
     }),
+    // A new file, not yet on the host.
+    scena.components.register({
+      component: UNTITLED_PAGE,
+      category: 'page',
+      props: { icon: EMOJIcon.file },
+      renderer: { kind: 'react', load: () => import('./UntitledPage.js') },
+    }),
+    scena.commands.register({
+      id: 'ahp.newFile',
+      title: () => translate('files/commands/newFile'),
+      keywords: [english('files/commands/newFile'), 'untitled'],
+      icon: EMOJIcon.file,
+      category: 'Files',
+      slots: [PALETTE_SLOT],
+      run: () => openUntitled(scena),
+    }),
+    forgetClosedUntitled(scena),
+    openUntitledOnStrip(scena),
     scena.components.register({
       component: 'DiffPage',
       category: 'page',

@@ -119,7 +119,7 @@ function PickerCard({ request }: { request: FolderRequest }): ReactElement {
           onChange={type}
           onKeyDown={onKey}
         />
-        <Button variant="primary" onClick={() => void add()}>{t('folders/pick/add')}</Button>
+        <Button variant="primary" onClick={() => void add()}>{request.confirmLabel ?? t('folders/pick/add')}</Button>
       </div>
       {message === null ? null : <p className="web-pick__message">{message}</p>}
       <ul ref={list} id="web-pick-list" className="web-pick__list" role="listbox" aria-label={t('folders/pick/folders')}>

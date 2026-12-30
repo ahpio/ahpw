@@ -153,7 +153,7 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
   const unsent = shared?.unsent === true && mode === 'manual';
   /** Whether the host is writing what live save sent it, which the live icon says. */
   const writing = mode === 'live' && shared?.saving === true;
-  useCloseGuard(() => (unsent ? t('files/unsaved') : null));
+  useCloseGuard(() => (unsent ? t('files/unsaved') : null), { save: () => doc.current?.saveAll() ?? false });
   useEffect(() => { onDirty?.(unsent); }, [unsent, onDirty]);
 
   const attach = (made: EditorView | null): void => {
