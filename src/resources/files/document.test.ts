@@ -119,6 +119,34 @@ describe('SharedDocument', () => {
     expect(host.text).toBe('abc');
   });
 
+  it('answers saveAll once the host has every edit, typed before and while it sends', async () => {
+    const host = new FakeHost('a');
+    const ana = editor(host, 'ana', 'manual');
+    await ana.doc.start();
+    expect(await ana.doc.saveAll()).toBe(true);
+    ana.type(1, 'b');
+    let kept: boolean | undefined;
+    void ana.doc.saveAll().then((answer) => { kept = answer; });
+    ana.type(2, 'c');
+    host.step();
+    await Promise.resolve();
+    expect(kept).toBeUndefined();
+    host.drain();
+    await Promise.resolve();
+    expect(kept).toBe(true);
+    expect(host.text).toBe('abc');
+  });
+
+  it('answers saveAll with false when the document closes first', async () => {
+    const host = new FakeHost('a');
+    const ana = editor(host, 'ana', 'manual');
+    await ana.doc.start();
+    ana.type(1, 'b');
+    const kept = ana.doc.saveAll();
+    ana.doc.close();
+    expect(await kept).toBe(false);
+  });
+
   it('reaches one text when two people type at once, in any order the host takes them', async () => {
     for (const order of ['ana first', 'rafael first']) {
       const host = new FakeHost('The quick brown fox');

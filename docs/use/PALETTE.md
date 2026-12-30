@@ -77,8 +77,9 @@ See [Interface](INTERFACE.md).
 | **New session** | Ctrl+N, Alt+N |
 | **New terminal** | |
 | **Show the explorer** | |
+| **New file** | |
 
-The browser keeps Ctrl+N for a new window, so Alt+N is there too. With every host shown, **New terminal** first asks which host.
+The browser keeps Ctrl+N for a new window, so Alt+N is there too. With every host shown, **New terminal** first asks which host. **New file** opens a tab that is not on the host until its first save, as [Files](../subjects/FILES.md#a-new-file) says.
 
 ### Host features
 

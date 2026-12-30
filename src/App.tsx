@@ -3,6 +3,7 @@ import type { Disposable, Scena, ScopeBackendFactory } from '@softov/scena/types
 import { createI18nBackend, createLocalStorageLayoutStorage, createModusBackend, registerLayoutCommands } from '@softov/scena';
 import { SURFACE_DEFAULTS } from './shell/surfaces.js';
 import { Scena as ScenaRoot, useScena } from '@softov/scena/react/core';
+import { CloseQuestion } from './shell/close/CloseQuestion.js';
 import { DefaultShell, useI18n } from '@softov/scena/react';
 import { Limen, PortaContextProvider, SIGILLUM_PATHS, createPorta, registerPortaBlocks, useSession } from '@softov/scena/porta';
 import { registerBuiltins, registerBuiltinLayouts } from '@softov/scena/ui/builtins';
@@ -102,7 +103,7 @@ export default function App(): ReactElement {
     <ScenaRoot options={options} onRender={onRender}>
       <PortaBridge>
         <Limen permission={SIGNED_IN} title={<AhpioMark size={48} label="ahpio" set />} subtitle={<SignInNote />}>
-          <DefaultShell presentation={PRESENTATION} />
+          <DefaultShell presentation={PRESENTATION} closeConfirm={CloseQuestion} />
         </Limen>
       </PortaBridge>
     </ScenaRoot>

@@ -6,6 +6,7 @@ import CodeEditor from '../editor/CodeEditor.js';
 import { languageOf } from '../editor/languages.js';
 import { changedOnHost, refusesWrite, shownText } from './save.js';
 import { FileHead, useFileText, useWrap, WrapButton } from './text.js';
+import type { CloseDetail } from '../../shell/close/question.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { SharedFilePage } from './SharedFilePage.js';
 import './shared-file-page.css';
@@ -51,7 +52,7 @@ function PlainFilePage({ host, uri, line, end, onDirty }: FilePageProps): ReactE
   const version = useRef<string | undefined>(undefined);
 
   const [wrap, setWrap] = useWrap();
-  useCloseGuard(() => (dirty ? t('files/unsaved') : null));
+  useCloseGuard(() => (dirty ? { reason: t('files/unsaved'), detail: { save: () => save(draft.current) } satisfies CloseDetail } : null));
   // A holder with no tab of its own, as a modal, learns of unsaved text here.
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
 
@@ -74,23 +75,26 @@ function PlainFilePage({ host, uri, line, end, onDirty }: FilePageProps): ReactE
     setDirty(text !== saved.current);
   }, []);
 
-  const save = useCallback((text: string) => {
-    if (uri === undefined || saving.current) return;
+  /** Writes `text`; answers whether the host took it, and the page shows why when it did not. */
+  const save = useCallback(async (text: string): Promise<boolean> => {
+    if (uri === undefined || saving.current) return false;
     saving.current = true;
-    hostBridge(host).writeText(uri, text, version.current)
-      .then(async () => {
-        saved.current = text;
-        setDirty(draft.current !== text);
-        setFailure(null);
-        version.current = await hostBridge(host).etagOf(uri).catch(() => undefined);
-      })
-      .catch((error: unknown) => {
-        const message = changedOnHost(error)
-          ? t('files/changedOnHost')
-          : error instanceof Error ? error.message : String(error);
-        setFailure({ message, refused: refusesWrite(error) });
-      })
-      .finally(() => { saving.current = false; });
+    try {
+      await hostBridge(host).writeText(uri, text, version.current);
+      saved.current = text;
+      setDirty(draft.current !== text);
+      setFailure(null);
+      version.current = await hostBridge(host).etagOf(uri).catch(() => undefined);
+      return true;
+    } catch (error: unknown) {
+      const message = changedOnHost(error)
+        ? t('files/changedOnHost')
+        : error instanceof Error ? error.message : String(error);
+      setFailure({ message, refused: refusesWrite(error) });
+      return false;
+    } finally {
+      saving.current = false;
+    }
   }, [host, uri, t]);
 
   if (uri === undefined) return <PageAlert tone="warning" message={t('files/noFile')} />;
@@ -104,7 +108,7 @@ function PlainFilePage({ host, uri, line, end, onDirty }: FilePageProps): ReactE
     <div className="web-file">
       <FileHead uri={uri} dirty={dirty}>
         <WrapButton wrap={wrap} onChange={setWrap} />
-        {readOnly ? null : <Button label={t('files/save')} size="sm" variant="primary" disabled={!dirty} onClick={() => save(draft.current)} />}
+        {readOnly ? null : <Button label={t('files/save')} size="sm" variant="primary" disabled={!dirty} onClick={() => void save(draft.current)} />}
       </FileHead>
       {failure === null ? null : <Alert tone="danger" title={failure.refused ? t('files/readOnly') : t('files/notSaved')} message={failure.message} />}
       {loaded.cut ? <Note>{t('files/cut')}</Note> : null}
@@ -116,7 +120,7 @@ function PlainFilePage({ host, uri, line, end, onDirty }: FilePageProps): ReactE
           line={line ?? null}
           end={end ?? null}
           onChange={change}
-          onSave={save}
+          onSave={(text) => void save(text)}
           wrap={wrap}
           onWrapChange={setWrap}
         />

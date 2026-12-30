@@ -14,6 +14,7 @@ import { commentsEditor, offsetIn, roomBelow, setComments, setRoomBelow, setThre
 import { EMOJIcon } from '../emojis.js';
 import { NameMark } from '../../shell/NameMark.js';
 import { SharedDocument, documentChannel, type DocumentPerson, type PersonKind, type SaveMode } from './document.js';
+import type { CloseDetail } from '../../shell/close/question.js';
 import { FILE_SAVE_MODE } from './save-mode.js';
 import { FILE_COMMENTS } from './comments-shown.js';
 import { FileHead, useWrap, WrapButton } from './text.js';
@@ -153,7 +154,7 @@ export function SharedFilePage({ host, uri, line, end, onDirty, onPlain, extra =
   const unsent = shared?.unsent === true && mode === 'manual';
   /** Whether the host is writing what live save sent it, which the live icon says. */
   const writing = mode === 'live' && shared?.saving === true;
-  useCloseGuard(() => (unsent ? t('files/unsaved') : null));
+  useCloseGuard(() => (unsent ? { reason: t('files/unsaved'), detail: { save: async () => (await doc.current?.saveAll()) ?? false } satisfies CloseDetail } : null));
   useEffect(() => { onDirty?.(unsent); }, [unsent, onDirty]);
 
   const attach = (made: EditorView | null): void => {

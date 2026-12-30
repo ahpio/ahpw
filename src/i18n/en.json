@@ -400,7 +400,9 @@
   "close": {
     "title": "Close {title}?",
     "keep": "Keep open",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save",
+    "discard": "Don't save"
   },
   "query": {
     "search": "Search…",
@@ -544,7 +546,8 @@
       "openFile": "Open file",
       "showText": "Show as text",
       "showMarkdown": "Show as Markdown",
-      "openDiff": "Open diff"
+      "openDiff": "Open diff",
+      "newFile": "New file"
     },
     "openFile": "Open file",
     "noFile": "No file selected.",
@@ -628,6 +631,15 @@
         "one": "{count} reply",
         "other": "{count} replies"
       }
+    },
+    "untitled": {
+      "name": "Untitled",
+      "where": "Save the new file in",
+      "here": "Save here",
+      "askName": "Name the new file",
+      "notSaved": "Couldn't save {name}",
+      "unsaved": "This new file isn't saved on the host yet.",
+      "notKept": "This text is too large for the browser to keep if the page reloads. Save it to the host."
     }
   },
   "changes": {

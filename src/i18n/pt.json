@@ -400,7 +400,9 @@
   "close": {
     "title": "Fechar {title}?",
     "keep": "Manter aberto",
-    "close": "Fechar"
+    "close": "Fechar",
+    "save": "Salvar",
+    "discard": "Não salvar"
   },
   "query": {
     "search": "Buscar…",
@@ -544,7 +546,8 @@
       "openFile": "Abrir arquivo",
       "showText": "Mostrar como texto",
       "showMarkdown": "Mostrar como Markdown",
-      "openDiff": "Abrir diferenças"
+      "openDiff": "Abrir diferenças",
+      "newFile": "Novo arquivo"
     },
     "openFile": "Abrir arquivo",
     "noFile": "Nenhum arquivo selecionado.",
@@ -628,6 +631,15 @@
         "one": "{count} resposta",
         "other": "{count} respostas"
       }
+    },
+    "untitled": {
+      "name": "Sem título",
+      "where": "Salvar o novo arquivo em",
+      "here": "Salvar aqui",
+      "askName": "Nome do novo arquivo",
+      "notSaved": "Não foi possível salvar {name}",
+      "unsaved": "Este novo arquivo ainda não foi salvo no host.",
+      "notKept": "Este texto é grande demais para o navegador guardar se a página recarregar. Salve-o no host."
     }
   },
   "changes": {
