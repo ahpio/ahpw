@@ -101,14 +101,20 @@ export function registerShellCommands(scena: Scena): Disposable {
       title: () => translate('shell/commands/palette'),
       keywords: [english('shell/commands/palette')],
       keys: 'ctrl+p',
-      run: (ctx) => openPalette(ctx.scena),
+      run: (ctx) => openPalette(ctx.scena, undefined, 'files'),
     }),
     scena.commands.register({
       id: 'workbench.showCommands',
       title: () => translate('shell/commands/showCommands'),
       keywords: [english('shell/commands/showCommands')],
       keys: 'ctrl+shift+p',
-      run: (ctx) => openPalette(ctx.scena),
+      run: (ctx) => openPalette(ctx.scena, undefined, 'commands'),
+    }),
+    scena.commands.register({
+      id: 'ahp.searchStart',
+      title: () => translate('shell/commands/searchStart'),
+      keywords: [english('shell/commands/searchStart')],
+      run: (ctx) => openPalette(ctx.scena, undefined, 'start'),
     }),
 
     scena.commands.register({

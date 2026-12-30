@@ -7,6 +7,9 @@ import { useEach, useEveryHost } from '../bridges/hosts.js';
 import { terminalItems } from '../resources/terminals/rows.js';
 import { TextField } from '../ui/control/TextField.js';
 import type { FileFinder } from './palette-files.js';
+import { paletteMode, type PaletteMode } from './palette-mode.js';
+import { modeRows } from './palette-rows.js';
+import { fileTabOf } from '../resources/files/viewers.js';
 import './command-palette.css';
 
 /** The slot a command joins to be listed in the palette. */
@@ -31,8 +34,15 @@ const PALETTE_GROUPS: readonly string[] = [
 /** The list the next palette opens on, when a command asks for one; the command list otherwise. */
 let opening: ListSpec | null = null;
 
+/** How the next palette opens on the command list: the files, the commands, or the start of the search box. */
+export type PaletteOpening = 'files' | 'commands' | 'start';
+let openingAt: PaletteOpening = 'files';
+
 /** The open palette's way to start over on another list; null while it is closed. */
-let restart: ((list: ListSpec | null) => void) | null = null;
+let restart: ((list: ListSpec | null, at: PaletteOpening) => void) | null = null;
+
+/** What the box holds when the palette opens in `at`: `>` for the commands, else nothing. */
+const firstSearch = (at: PaletteOpening): string => (at === 'commands' ? '>' : '');
 
 /** The palette's first frame: `list`, or the commands. */
 function firstFrame(list: ListSpec | null): ListSpec {
@@ -45,16 +55,17 @@ function firstFrame(list: ListSpec | null): ListSpec {
  * layout menu). An open palette starts over on it: closed and opened in one
  * go, the overlay keeps the same component, and with it the old list.
  */
-export function openPalette(scena: Scena, list?: ListSpec): void {
+export function openPalette(scena: Scena, list?: ListSpec, at: PaletteOpening = 'commands'): void {
   if (restart !== null) {
-    restart(list ?? null);
+    restart(list ?? null, list === undefined ? at : 'files');
     return;
   }
   opening = list ?? null;
+  openingAt = list === undefined ? at : 'files';
   scena.surfaces.open({ surface: 'overlay', key: PALETTE_KEY, resource: { component: 'CommandPalette' } });
 }
 
-/** How long the last `@` rows stay while the next ones are on their way, before the list says it searches. */
+/** How long the last file rows stay while the next ones are on their way, before the list says it searches. */
 const SLOW_FILES_MS = 300;
 
 /** Lower case without accents, so "portugues" finds "Português". */
@@ -75,16 +86,21 @@ function matching(items: PickerAction[], search: string): PickerAction[] {
 export default function CommandPalette(): ReactElement {
   const scena = useScena();
   const { t } = useI18n();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => firstSearch(openingAt));
+  // Opened from the title bar's search box: the empty box shows the modes over the recent files.
+  const [start, setStart] = useState(() => openingAt === 'start');
+  // The file tab active in main when the palette opened, which `:42` moves.
+  const [activeFile] = useState(() => fileTabOf(scena.layout.get().surfaces.main?.activeContainerKey));
   const [stack, setStack] = useState<ListSpec[]>(() => {
     const first = opening;
     opening = null;
     return [firstFrame(first)];
   });
   useEffect(() => {
-    restart = (list) => {
+    restart = (list, at) => {
       setStack([firstFrame(list)]);
-      setSearch('');
+      setSearch(firstSearch(at));
+      setStart(at === 'start');
     };
     return () => {
       restart = null;
@@ -109,10 +125,13 @@ export default function CommandPalette(): ReactElement {
     [close],
   );
 
-  // `@` searches the host's files. Its code loads with the first `@`, so the command list never pays for it.
+  // On the root list the box's first character picks the mode, as in VS Code: none for files, `>` for commands.
+  const root = stack.length === 1 && stack[0]!.query?.slot === PALETTE_SLOT;
+  const mode: PaletteMode = root ? paletteMode(search) : { kind: 'commands', text: search };
+  // A word in the files mode searches the host. Its code loads with the first word, so the command list never pays for it.
   const [found, setFound] = useState<PickerAction[] | null>(null);
   const finder = useRef<Promise<FileFinder> | null>(null);
-  const files = stack.length === 1 && stack[0]!.query?.slot === PALETTE_SLOT && search.startsWith('@');
+  const files = mode.kind === 'files' && mode.text !== '';
   useEffect(() => {
     if (!files) setFound(null);
   }, [files]);
@@ -123,7 +142,7 @@ export default function CommandPalette(): ReactElement {
     const slow = setTimeout(() => setFound(null), SLOW_FILES_MS);
     finder.current ??= import('./palette-files.js').then((module) => module.fileFinder(scena, { setSearch }));
     void finder.current
-      .then((one) => one.rows(search.slice(1), stop.signal))
+      .then((one) => one.rows(search, stop.signal))
       .then((rows) => {
         if (stop.signal.aborted || rows === null) return;
         clearTimeout(slow);
@@ -142,13 +161,14 @@ export default function CommandPalette(): ReactElement {
   // The command list, with the terminals; a list opened on its own (a language, a theme) is only that list.
   const commands = top.query?.slot === PALETTE_SLOT;
   const spec = useMemo<ListSpec>(() => {
-    if (files) return { items: found ?? [{ title: t('shell/palette/files/searching'), disabled: true, onSelect: () => undefined }], footerHints: true };
+    if (mode.kind !== 'commands') return { items: modeRows(scena, mode, { start, found, activeFile, setSearch, setStart }), footerHints: true };
+    const text = mode.text;
     const searched: ListSpec = top.query
-      ? { ...top, query: { ...top.query, q: search } }
-      : top.items !== undefined ? { ...top, items: matching(top.items, search) } : top;
-    return commands ? { ...searched, extraItems: terminalItems(scena, search) } : searched;
+      ? { ...top, query: { ...top.query, q: text } }
+      : top.items !== undefined ? { ...top, items: matching(top.items, text) } : top;
+    return commands ? { ...searched, extraItems: terminalItems(scena, text) } : searched;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scena, top, commands, search, facts, files, found, t]);
+  }, [scena, top, commands, search, facts, found, start, t]);
 
   function onKeyDown(e: ReactKeyboardEvent<HTMLInputElement>): void {
     if (e.key === 'Escape') {
@@ -167,7 +187,7 @@ export default function CommandPalette(): ReactElement {
         <TextField
           autoFocus
           value={search}
-          placeholder={commands ? t('shell/palette/placeholder') : top.title ?? t('shell/palette/placeholder')}
+          placeholder={root && mode.kind !== 'commands' ? t('shell/palette/placeholderFiles') : commands ? t('shell/palette/placeholder') : top.title ?? t('shell/palette/placeholder')}
           ariaLabel={t('shell/commands/palette')}
           onChange={setSearch}
           onKeyDown={onKeyDown}

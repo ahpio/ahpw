@@ -5,6 +5,7 @@ import { EMOJIcon } from '../emojis.js';
 import { AUDIO, IMAGES, selectorOf, VIDEOS } from './icons.js';
 import { windowHost } from '../../bridges/data.js';
 import { serveAsTool } from '../agent-tools/registry.js';
+import { recordRecentFile } from './recent-files.js';
 import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { english } from '../../i18n/locales.js';
 import { forgetClosedUntitled, openUntitled, openUntitledOnStrip, UNTITLED_PAGE } from './untitled.js';
@@ -139,6 +140,7 @@ export function registerFiles(scena: Scena): Disposable {
         const viewer = viewers.find((one) => one.component === (target.viewer ?? named)) ?? viewers[0];
         const component = viewer?.component ?? TEXT_VIEWER;
         const host = target.host ?? windowHost();
+        recordRecentFile({ host, uri: target.uri });
         ctx.surfaces.open({
           surface: 'main',
           key: fileTabKey(component, host, target.uri),

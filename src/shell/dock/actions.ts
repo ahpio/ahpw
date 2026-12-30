@@ -34,7 +34,7 @@ const action = (id: DockActionId, command: string, keys: string | readonly strin
 
 export const DOCK_ACTIONS: readonly DockAction[] = [
   action('newSession', 'ahp.newSession', ['ctrl+n', 'alt+n']),
-  action('palette', 'workbench.showCommands', 'ctrl+shift+p'),
+  action('palette', 'ahp.searchStart', 'ctrl+p'),
 ];
 
 export const actionOf = (key: string): DockAction | undefined => DOCK_ACTIONS.find((one) => one.key === key);

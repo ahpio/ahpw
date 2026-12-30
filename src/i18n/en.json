@@ -60,7 +60,8 @@
         },
         "showLabels": "Show labels",
         "hideLabels": "Hide labels"
-      }
+      },
+      "searchStart": "Search files and commands"
     },
     "nav": {
       "sessions": "Sessions",
@@ -86,13 +87,31 @@
       "connectors": "Connectors"
     },
     "palette": {
-      "placeholder": "Type a command or a terminal, or @ and a file",
+      "placeholder": "Type a command or a terminal",
       "files": {
         "searching": "Searching the host's files",
-        "askPath": "Type @/ and a path to open a file",
+        "askPath": "Type / and a path to open a file",
         "askPathWhy": "No session is focused and no row is selected in the explorer",
         "unreadable": "The host cannot read this folder",
         "asTyped": "{path}, as typed"
+      },
+      "placeholderFiles": "Search files by name (add :42 for a line, ? for help)",
+      "modes": {
+        "files": "Go to file",
+        "commands": "Show and run commands",
+        "text": "Search for text",
+        "newSession": "New session",
+        "more": "More",
+        "line": "Go to line",
+        "symbols": "Go to symbol"
+      },
+      "recent": "Recently opened",
+      "noSymbols": "No symbols: ahpw has no symbol search yet",
+      "noTextSearch": "No text search: ahpw does not search the text of files yet",
+      "line": {
+        "noFile": "Open a file to go to a line",
+        "type": "Type a line number",
+        "go": "Go to line {line}"
       }
     },
     "layouts": {
@@ -286,7 +305,7 @@
       "palette": "Command palette",
       "newSessionRight": "New session in sidebar",
       "openPalette": "Open command palette",
-      "searchLong": "Search commands",
+      "searchLong": "Search",
       "searchShort": "Search",
       "placeGroup": "Place",
       "move": "Move or dock…",
