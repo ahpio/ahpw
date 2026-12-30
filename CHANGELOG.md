@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **An MCP server is drawn by its display name**: a session's MCP view shows the display name a host gives a server in `_meta`, as VS Code does, else its name. ahpd names a connector by its id and gives its title and account as the display name.
 - **A connector's views come before its capabilities**: its Overview draws each view its plugin sends, such as the webhook activity of WhatsApp and Instagram, in a Views section above Capabilities, under the title of the capability that declares it, where the main view was drawn inside that capability's row. A declared view the plugin has not sent says so, and a connector with no view has no Views section.
 - **A session's agent opens from its facts**: the agent is its own icon and its name, and a click shows its page, where it was the provider id as plain text. ([#240](https://github.com/ahpio/ahpw/pull/240))
 - **The Session tab is gone from the right sidebar, and the changes with it**: a session's own facts are one click under its title, and they say everything that tab did, so the tab is one copy too many. What a session changed is on the header's button, which opens Changes, so the facts no longer repeat it. ([#240](https://github.com/ahpio/ahpw/pull/240))
