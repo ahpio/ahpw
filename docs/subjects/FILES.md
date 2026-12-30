@@ -4,7 +4,7 @@ A file on the host opens as a tab in the main area, in a viewer that suits it: t
 
 ## Where it is
 
-Files open in the main area. Open one from the [explorer](FOLDERS.md), from [Changes](CHANGES.md), from a link or a tool call in a [session](SESSIONS.md), or by typing `@` in the [command palette](../use/PALETTE.md#files).
+Files open in the main area. Open one from the [explorer](FOLDERS.md), from [Changes](CHANGES.md), from a link or a tool call in a [session](SESSIONS.md), or with Ctrl+P in the [palette](../use/PALETTE.md#files).
 
 Each file tab shows the file's path with a **Copy path** button.
 

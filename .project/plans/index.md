@@ -87,6 +87,7 @@ What exists today: [00-shell.md](shell/00-shell.md).
 | [20261226-0253 - The first window is set up by a wizard](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/plan.md) | implemented | [what was built](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/implemented.md), in [#230](https://github.com/ahpio/ahpw/pull/230) |
 | [20261230-0233 - At in the palette opens a file on the host](shell/20261230-0233-at-in-the-palette-opens-a-file/plan.md) | built | [what was built](shell/20261230-0233-at-in-the-palette-opens-a-file/implemented.md) |
 | [20261230-0240 - A new file is edited before it is saved](shell/20261230-0240-a-new-file-is-edited-before-it-is-saved/plan.md) | active | task 01 waits on scena's [#60](https://github.com/softov/scena/pull/60) |
+| [20261230-1400 - The palette has modes, as VS Code's](shell/20261230-1400-the-palette-has-modes-as-vs-codes/plan.md) | done | task 01; `%` waits, see its [deferred.md](shell/20261230-1400-the-palette-has-modes-as-vs-codes/deferred.md) |
 
 ## sessions
 

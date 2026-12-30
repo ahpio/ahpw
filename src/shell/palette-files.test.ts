@@ -10,6 +10,8 @@ vi.mock('../bridges/data.js', () => ({
   windowHost: () => 'daemon',
 }));
 vi.mock('../bridges/hosts.js', () => ({ everyHost: () => ['daemon'] }));
+let recent: { host: string; uri: string }[] = [];
+vi.mock('../resources/files/recent-files.js', () => ({ recentFiles: () => recent }));
 
 const { fileFinder, fileQuery, fileScope, matchWalked, SKIPPED_FOLDERS, walkFolders } = await import('./palette-files.js');
 const { selectedFolder } = await import('../resources/folders/selected.js');
@@ -126,7 +128,25 @@ describe('fileFinder', () => {
   };
   const titles = (rows: PickerAction[] | null): string[] => (rows ?? []).map((row) => ('title' in row ? row.title : row.commandId));
 
-  beforeEach(() => execute.mockReset());
+  beforeEach(() => {
+    execute.mockReset();
+    recent = [];
+  });
+
+  it('puts the recent files that match first, once, and opens a file at the line after its name', async () => {
+    recent = [{ host: 'daemon', uri: 'file:///work/src/main.ts' }, { host: 'daemon', uri: 'file:///work/other.ts' }];
+    request.mockResolvedValue({ items: [
+      { insertText: '@src/main.css', attachment: { type: 'resource', uri: 'file:///work/src/main.css' } },
+      { insertText: '@src/main.ts', attachment: { type: 'resource', uri: 'file:///work/src/main.ts' } },
+    ] });
+    const rows = await fileFinder(scenaWith(SESSION), { setSearch: vi.fn() }).rows('main:42', live());
+    expect(request).toHaveBeenCalledWith('completions', { kind: 'userMessage', channel: 'copilot:/s1/chat', text: '@main', offset: 5 });
+    expect(titles(rows)).toEqual(['main.ts', 'main.css']);
+    pick(rows?.[0]);
+    expect(execute).toHaveBeenCalledWith('ahp.openFile', { host: 'daemon', uri: 'file:///work/src/main.ts', line: 42 });
+    pick(rows?.[1]);
+    expect(execute).toHaveBeenCalledWith('ahp.openFile', { host: 'daemon', uri: 'file:///work/src/main.css', line: 42 });
+  });
 
   it("asks the session's chat for a word, and opens a picked file on the session's host", async () => {
     request.mockResolvedValue({ items: [{ insertText: '@src/main.ts', attachment: { type: 'resource', uri: 'file:///work/src/main.ts' } }] });
@@ -160,7 +180,7 @@ describe('fileFinder', () => {
     expect(titles(rows)).toEqual(['src/', 'a.md']);
     const ctx = pick(rows?.[0]);
     expect(ctx.keepOpen).toHaveBeenCalled();
-    expect(setSearch).toHaveBeenCalledWith('@/work/src/src/');
+    expect(setSearch).toHaveBeenCalledWith('/work/src/src/');
     pick(rows?.[1]);
     expect(execute).toHaveBeenCalledWith('ahp.openFile', { host: 'other', uri: 'file:///work/src/a.md' });
   });

@@ -60,7 +60,8 @@
         },
         "showLabels": "Mostrar rótulos",
         "hideLabels": "Ocultar rótulos"
-      }
+      },
+      "searchStart": "Pesquisar arquivos e comandos"
     },
     "nav": {
       "sessions": "Sessões",
@@ -86,13 +87,31 @@
       "connectors": "Conectores"
     },
     "palette": {
-      "placeholder": "Digite um comando ou um terminal, ou @ e um arquivo",
+      "placeholder": "Digite um comando ou um terminal",
       "files": {
         "searching": "Buscando nos arquivos do host",
-        "askPath": "Digite @/ e um caminho para abrir um arquivo",
+        "askPath": "Digite / e um caminho para abrir um arquivo",
         "askPathWhy": "Nenhuma sessão está em foco e nenhuma linha está selecionada no explorador",
         "unreadable": "O host não consegue ler esta pasta",
         "asTyped": "{path}, como digitado"
+      },
+      "placeholderFiles": "Pesquisar arquivos pelo nome (adicione :42 para uma linha, ? para ajuda)",
+      "modes": {
+        "files": "Ir para arquivo",
+        "commands": "Mostrar e executar comandos",
+        "text": "Pesquisar texto",
+        "newSession": "Nova sessão",
+        "more": "Mais",
+        "line": "Ir para linha",
+        "symbols": "Ir para símbolo"
+      },
+      "recent": "Abertos recentemente",
+      "noSymbols": "Sem símbolos: o ahpw ainda não pesquisa símbolos",
+      "noTextSearch": "Sem pesquisa de texto: o ahpw ainda não pesquisa o texto dos arquivos",
+      "line": {
+        "noFile": "Abra um arquivo para ir a uma linha",
+        "type": "Digite um número de linha",
+        "go": "Ir para a linha {line}"
       }
     },
     "layouts": {
@@ -286,7 +305,7 @@
       "palette": "Paleta de comandos",
       "newSessionRight": "Nova sessão na barra lateral",
       "openPalette": "Abrir a paleta de comandos",
-      "searchLong": "Buscar comandos",
+      "searchLong": "Pesquisar",
       "searchShort": "Buscar",
       "placeGroup": "Lugar",
       "move": "Mover ou acoplar…",

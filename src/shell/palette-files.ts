@@ -11,17 +11,20 @@ import { EXPLORER_SELECTED, selectedFolder, type ExplorerSelection } from '../re
 import { attachmentPath } from '../resources/sessions/attachments.js';
 import { folderMentions, isAbsolute } from '../resources/sessions/folder-mentions.js';
 import { ACTIVE_SESSION, type ActiveSession } from '../resources/sessions/state.js';
+import { recentFiles } from '../resources/files/recent-files.js';
+import { recentRows } from './palette-recent.js';
+import { withLine } from './palette-mode.js';
 
-// What `@` in the palette does: search the host's files and open one. Loaded
-// only once a search starts with `@`, so the command list never pays for it.
+// The palette's files mode: search the host's files and open one. Loaded
+// only once the palette shows that mode, so the command list never pays for it.
 
-/** What follows the `@`: a path, which lists one folder, or a word, which searches. */
+/** What the box holds in the files mode: a path, which lists one folder, or a word, which searches. */
 export type FileQuery =
   | { kind: 'path'; path: string; absolute: boolean }
   | { kind: 'search'; word: string };
 
 /**
- * Reads what follows the `@`. A path holds a `/`, or is empty, and lists the
+ * Reads the box in the files mode. A path holds a `/`, or is empty, and lists the
  * folder it names, as the composer's `@` walks; a word with no `/` searches.
  */
 export function fileQuery(typed: string): FileQuery {
@@ -151,9 +154,9 @@ export interface FinderHost {
   setSearch: (text: string) => void;
 }
 
-/** The `@` search of one open palette, with the walks it made kept for its next keystrokes. */
+/** The file search of one open palette, with the walks it made kept for its next keystrokes. */
 export interface FileFinder {
-  /** The rows for what follows the `@`; null when `signal` was aborted before they were ready. */
+  /** The rows for the box; null when `signal` was aborted before they were ready. A `:42` at the end opens the file at that line. */
   rows(typed: string, signal: AbortSignal): Promise<PickerAction[] | null>;
 }
 
@@ -171,8 +174,8 @@ const note = (title: string, description?: string): PickerAction => ({
 });
 
 /**
- * The finder of one open palette. The scope is read once, when the first `@`
- * is typed. A walk of a folder is made once and filtered on each keystroke.
+ * The finder of one open palette. The scope is read once, when the files mode
+ * first shows. A walk of a folder is made once and filtered on each keystroke.
  */
 export function fileFinder(scena: Scena, palette: FinderHost): FileFinder {
   const scope = fileScope(scena.store);
@@ -193,15 +196,25 @@ export function fileFinder(scena: Scena, palette: FinderHost): FileFinder {
     return walk;
   };
 
-  const fileRow = (host: string, uri: string, name: string, description?: string): PickerAction => ({
-    title: name,
-    ...(description === undefined || description === '' ? {} : { description }),
-    icon: iconOf(uri),
-    onSelect: (ctx) => {
-      ctx.closeMenu();
-      void scena.commands.execute('ahp.openFile', { host, uri });
-    },
-  });
+  /** The line the box names after the file, as `notes.md:42`, for the rows of this keystroke. */
+  let line: number | null = null;
+  /** Each file row's URI, so a recent file is not listed twice. */
+  const uris = new WeakMap<PickerAction, string>();
+
+  const fileRow = (host: string, uri: string, name: string, description?: string): PickerAction => {
+    const at = line;
+    const row: PickerAction = {
+      title: name,
+      ...(description === undefined || description === '' ? {} : { description }),
+      icon: iconOf(uri),
+      onSelect: (ctx) => {
+        ctx.closeMenu();
+        void scena.commands.execute('ahp.openFile', { host, uri, ...(at === null ? {} : { line: at }) });
+      },
+    };
+    uris.set(row, uri);
+    return row;
+  };
 
   const folderRow = (name: string, path: string, description?: string): PickerAction => ({
     title: `${name}/`,
@@ -210,7 +223,7 @@ export function fileFinder(scena: Scena, palette: FinderHost): FileFinder {
     onSelect: (ctx) => {
       // A folder is walked into: its path becomes the field, and the list follows it.
       ctx.keepOpen();
-      palette.setSearch(`@${path.replace(/\/+$/, '')}/`);
+      palette.setSearch(`${path.replace(/\/+$/, '')}/`);
     },
   });
 
@@ -267,25 +280,39 @@ export function fileFinder(scena: Scena, palette: FinderHost): FileFinder {
   };
 
   return {
-    async rows(typed, signal) {
-      const query = fileQuery(typed);
-      if (query.kind === 'path') {
-        if (query.absolute) {
-          const host = scope?.host ?? pathHost(scena.store);
-          if (host === undefined) return [note(translate('shell/palette/files/askPath'))];
-          return pathRows(host, scope?.folder ?? '', query.path);
-        }
-        if (scope === null) return [note(translate('shell/palette/files/askPath'), translate('shell/palette/files/askPathWhy'))];
-        return pathRows(scope.host, scope.folder, query.path);
-      }
-      if (scope === null) return [note(translate('shell/palette/files/askPath'), translate('shell/palette/files/askPathWhy'))];
-      if (completions) {
-        await wait(COMPLETIONS_WAIT_MS);
-        if (signal.aborted) return null;
-        const rows = await completed(scope, query.word);
-        if (rows !== null) return rows;
-      }
-      return walkRows(scope, query.word);
+    async rows(box, signal) {
+      const named = withLine(box);
+      line = named.line;
+      const rows = await searched(named.text, signal);
+      if (rows === null) return null;
+      const query = fileQuery(named.text);
+      if (query.kind !== 'search') return rows;
+      // The recent files that match come first, as in VS Code.
+      const recent = recentRows((file) => void scena.commands.execute('ahp.openFile', { host: file.host, uri: file.uri, ...(file.line === null ? {} : { line: file.line }) }), query.word, named.line);
+      const seen = new Set(recentFiles().map((one) => one.uri));
+      return [...recent, ...rows.filter((row) => !seen.has(uris.get(row) ?? ''))];
     },
   };
+
+  /** The rows of the host's files for the box, with no line. */
+  async function searched(typed: string, signal: AbortSignal): Promise<PickerAction[] | null> {
+    const query = fileQuery(typed);
+    if (query.kind === 'path') {
+      if (query.absolute) {
+        const host = scope?.host ?? pathHost(scena.store);
+        if (host === undefined) return [note(translate('shell/palette/files/askPath'))];
+        return pathRows(host, scope?.folder ?? '', query.path);
+      }
+      if (scope === null) return [note(translate('shell/palette/files/askPath'), translate('shell/palette/files/askPathWhy'))];
+      return pathRows(scope.host, scope.folder, query.path);
+    }
+    if (scope === null) return [note(translate('shell/palette/files/askPath'), translate('shell/palette/files/askPathWhy'))];
+    if (completions) {
+      await wait(COMPLETIONS_WAIT_MS);
+      if (signal.aborted) return null;
+      const rows = await completed(scope, query.word);
+      if (rows !== null) return rows;
+    }
+    return walkRows(scope, query.word);
+  }
 }
