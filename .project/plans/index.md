@@ -85,6 +85,7 @@ What exists today: [00-shell.md](shell/00-shell.md).
 | [20261205-0913 - The right sidebar's views are containers](shell/20261205-0913-the-right-sidebar-views-are-containers/plan.md) | built | what waits is in its [deferred.md](shell/20261205-0913-the-right-sidebar-views-are-containers/deferred.md) |
 | [20261205-1033 - The actions rest in the activity bar](shell/20261205-1033-the-actions-rest-in-the-activity-bar/plan.md) | built | what waits is in its [deferred.md](shell/20261205-1033-the-actions-rest-in-the-activity-bar/deferred.md) |
 | [20261226-0253 - The first window is set up by a wizard](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/plan.md) | implemented | [what was built](shell/20261226-0253-the-first-window-is-set-up-by-a-wizard/implemented.md), in [#230](https://github.com/ahpio/ahpw/pull/230) |
+| [20261230-0233 - At in the palette opens a file on the host](shell/20261230-0233-at-in-the-palette-opens-a-file/plan.md) | built | [what was built](shell/20261230-0233-at-in-the-palette-opens-a-file/implemented.md) |
 | [20261230-0240 - A new file is edited before it is saved](shell/20261230-0240-a-new-file-is-edited-before-it-is-saved/plan.md) | active | task 01 waits on scena's [#60](https://github.com/softov/scena/pull/60) |
 
 ## sessions

@@ -25,7 +25,7 @@ export function mentionQuery(text: string, caret: number): string | null {
 }
 
 /** Whether a typed path names a folder from the root, as `/home/me` or `C:/work`. */
-const isAbsolute = (path: string): boolean => path.startsWith('/') || /^[A-Za-z]:\//.test(path);
+export const isAbsolute = (path: string): boolean => path.startsWith('/') || /^[A-Za-z]:\//.test(path);
 
 /**
  * What `@` offers before a session exists, when there is no chat to ask: the

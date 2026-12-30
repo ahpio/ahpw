@@ -86,7 +86,14 @@
       "connectors": "Connectors"
     },
     "palette": {
-      "placeholder": "Type a command or a terminal"
+      "placeholder": "Type a command or a terminal, or @ and a file",
+      "files": {
+        "searching": "Searching the host's files",
+        "askPath": "Type @/ and a path to open a file",
+        "askPathWhy": "No session is focused and no row is selected in the explorer",
+        "unreadable": "The host cannot read this folder",
+        "asTyped": "{path}, as typed"
+      }
     },
     "layouts": {
       "tab": "Tabs",

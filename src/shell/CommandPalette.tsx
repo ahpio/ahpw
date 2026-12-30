@@ -6,6 +6,7 @@ import { ahpPaths } from '../bridges/data.js';
 import { useEach, useEveryHost } from '../bridges/hosts.js';
 import { terminalItems } from '../resources/terminals/rows.js';
 import { TextField } from '../ui/control/TextField.js';
+import type { FileFinder } from './palette-files.js';
 import './command-palette.css';
 
 /** The slot a command joins to be listed in the palette. */
@@ -52,6 +53,9 @@ export function openPalette(scena: Scena, list?: ListSpec): void {
   opening = list ?? null;
   scena.surfaces.open({ surface: 'overlay', key: PALETTE_KEY, resource: { component: 'CommandPalette' } });
 }
+
+/** How long the last `@` rows stay while the next ones are on their way, before the list says it searches. */
+const SLOW_FILES_MS = 300;
 
 /** Lower case without accents, so "portugues" finds "Português". */
 function folded(text: string): string {
@@ -105,6 +109,32 @@ export default function CommandPalette(): ReactElement {
     [close],
   );
 
+  // `@` searches the host's files. Its code loads with the first `@`, so the command list never pays for it.
+  const [found, setFound] = useState<PickerAction[] | null>(null);
+  const finder = useRef<Promise<FileFinder> | null>(null);
+  const files = stack.length === 1 && stack[0]!.query?.slot === PALETTE_SLOT && search.startsWith('@');
+  useEffect(() => {
+    if (!files) setFound(null);
+  }, [files]);
+  useEffect(() => {
+    if (!files) return undefined;
+    const stop = new AbortController();
+    // The last rows stay while the next ones come, unless the host is slow to answer.
+    const slow = setTimeout(() => setFound(null), SLOW_FILES_MS);
+    finder.current ??= import('./palette-files.js').then((module) => module.fileFinder(scena, { setSearch }));
+    void finder.current
+      .then((one) => one.rows(search.slice(1), stop.signal))
+      .then((rows) => {
+        if (stop.signal.aborted || rows === null) return;
+        clearTimeout(slow);
+        setFound(rows);
+      });
+    return () => {
+      clearTimeout(slow);
+      stop.abort();
+    };
+  }, [scena, files, search]);
+
   // Every host's facts, so the terminals among the commands follow each host's list.
   const facts = useEach<unknown>(useEveryHost().map((host) => ahpPaths(host).host));
   const depth = stack.length;
@@ -112,12 +142,13 @@ export default function CommandPalette(): ReactElement {
   // The command list, with the terminals; a list opened on its own (a language, a theme) is only that list.
   const commands = top.query?.slot === PALETTE_SLOT;
   const spec = useMemo<ListSpec>(() => {
+    if (files) return { items: found ?? [{ title: t('shell/palette/files/searching'), disabled: true, onSelect: () => undefined }], footerHints: true };
     const searched: ListSpec = top.query
       ? { ...top, query: { ...top.query, q: search } }
       : top.items !== undefined ? { ...top, items: matching(top.items, search) } : top;
     return commands ? { ...searched, extraItems: terminalItems(scena, search) } : searched;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scena, top, commands, search, facts]);
+  }, [scena, top, commands, search, facts, files, found, t]);
 
   function onKeyDown(e: ReactKeyboardEvent<HTMLInputElement>): void {
     if (e.key === 'Escape') {
