@@ -66,16 +66,16 @@ palette field "@..." -> palette-files.ts (loaded on the first @) -> completions 
 | The walk is made once for each folder while the palette is open, and each key filters it in the browser | Softov, 2026-12-30 | 02 |
 | A file opens on the host of the folder that was searched, else on the window's host for a typed path | Softov, 2026-12-30 | 02 |
 | The code of `@` loads with the first `@`, so the command list does not pay for it | Softov, 2026-12-30 | 02 |
-| The walk stops at 4 levels and 400 entries | (defaulted: "a few levels and a few hundred entries") | 02 |
-| The walk also skips `.hg`, `.svn`, `bower_components`, `vendor`, `__pycache__`, `.venv`, `venv`, `.cache`, `.next`, `.nuxt`, `.turbo`, `.yarn`, `.pnpm-store`, `.gradle` and `.idea` | (defaulted: folders of packages, caches and tools, which a person seldom opens) | 02 |
-| A text with a `/`, or `@` alone, lists one folder; a word with no `/` searches | (defaulted: the composer's `@` walks a path the same way) | 02 |
-| A word matches a name or a path that holds it, without accents or case, best first: the whole name, its start, the name, the path | (defaulted: a plain match that a person can predict) | 02 |
-| A typed path lists its folder, with the file of that whole name first, so Enter opens it | (defaulted: one way for a path, whether it names a file or a folder) | 02 |
-| A typed absolute path searches on the session's or the selected row's host, when there is one | (defaulted: the host of the folder in scope, as the search does) | 02 |
-| In a window with every host, a typed path with nothing in scope opens on the first host shown | (defaulted: such a window has no window host) | 02 |
-| A path whose folder the host cannot list still offers to open the file as typed | (defaulted: the file can exist where its folder cannot be listed) | 02 |
-| The words of the box say `@` exists: "Type a command or a terminal, or @ and a file" | (defaulted: a person finds `@` from the box) | 03 |
-| The rows of `@` show no host name in a window with every host | (defaulted: the search covers one folder on one host) | 02 |
+| The walk stops at 4 levels and 400 entries | Softov, 2026-12-30 | 02 |
+| The walk also skips `.hg`, `.svn`, `bower_components`, `vendor`, `__pycache__`, `.venv`, `venv`, `.cache`, `.next`, `.nuxt`, `.turbo`, `.yarn`, `.pnpm-store`, `.gradle` and `.idea` | Softov, 2026-12-30 | 02 |
+| A text with a `/`, or `@` alone, lists one folder; a word with no `/` searches | Softov, 2026-12-30 | 02 |
+| A word matches a name or a path that holds it, without accents or case, best first: the whole name, its start, the name, the path | Softov, 2026-12-30 | 02 |
+| A typed path lists its folder, with the file of that whole name first, so Enter opens it | Softov, 2026-12-30 | 02 |
+| A typed absolute path searches on the session's or the selected row's host, when there is one | Softov, 2026-12-30 | 02 |
+| In a window with every host, a typed path with nothing in scope opens on the first host shown | Softov, 2026-12-30 | 02 |
+| A path whose folder the host cannot list still offers to open the file as typed | Softov, 2026-12-30 | 02 |
+| The words of the box say `@` exists: "Type a command or a terminal, or @ and a file" | Softov, 2026-12-30 | 03 |
+| The rows of `@` show no host name in a window with every host | Softov, 2026-12-30 | 02 |
 
 ## Proposed architecture
 
