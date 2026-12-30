@@ -1,6 +1,6 @@
 # Command palette
 
-The command palette lists every command you can run from the keyboard, with its key, and the host's terminals. Type to narrow the list, then pick a row.
+The command palette lists every command you can run from the keyboard, with its key, and the host's terminals. Type to narrow the list, then pick a row. Type `@` to open a file instead.
 
 <Shot id="palette-commands" alt="The command palette with its list of commands" />
 
@@ -14,11 +14,30 @@ The command palette lists every command you can run from the keyboard, with its 
 
 A click outside the palette closes it too.
 
-The box reads "Type a command or a terminal". Some commands open a sub-list, such as **Change language…** and **Change theme…**. The search in a sub-list ignores accents, so "portugues" finds "Português".
+The box reads "Type a command or a terminal, or @ and a file". Some commands open a sub-list, such as **Change language…** and **Change theme…**. The search in a sub-list ignores accents, so "portugues" finds "Português".
 
 ## Terminals
 
 The palette lists the host's terminals under **Terminals**, each by its title, with who holds it on the second line. Pick one to open it in the bottom panel. See [Terminals and log](../subjects/TERMINALS.md).
+
+## Files
+
+Type `@` to search the host's files instead of the commands. Pick a file to open it in a tab.
+
+| You type | The palette lists |
+| --- | --- |
+| `@` | The entries of the folder it searches, folders first |
+| `@main` | The files and folders whose name or path holds "main" |
+| `@src/` | The entries of `src` in the folder it searches |
+| `@/home/me/notes.md` | That file first, so Enter opens it |
+
+Pick a folder to walk into it: its path goes into the box and the list shows what it holds.
+
+The folder it searches is the focused session's folder. With no session, it is the folder of the row selected in the [explorer](../subjects/FOLDERS.md), or the folder that holds the selected file. With neither, the palette asks for a path such as `@/home/me/`.
+
+A word with no `/` asks the host's own file search when a session is focused, as `@` in the session's box does. A host with no file search, or no session, gets a walk of the folder: four levels and 400 entries at most, leaving out `node_modules`, `.git` and other folders of packages and caches. The walk is made once while the palette is open, and each key filters it.
+
+The file opens on the host of the folder it searched. A path typed with no session and no selected row opens on the window's host.
 
 ## Commands
 

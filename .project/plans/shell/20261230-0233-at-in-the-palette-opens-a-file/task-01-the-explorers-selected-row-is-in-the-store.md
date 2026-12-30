@@ -1,6 +1,6 @@
 ---
 title: The explorer's selected row is in the store
-status: todo
+status: done
 depends: []
 layer: "ahpw folders"
 refs:
@@ -34,3 +34,7 @@ The palette reads the row from the store, with no subscription.
 - By hand: a click on a row in the explorer selects it as before.
 
 ## Resume
+
+Built on 2026-12-30.
+The store holds the row's key for the tree, and its URI and folder flag for the palette.
+A row with no flag, such as a revealed folder, counts as a folder.

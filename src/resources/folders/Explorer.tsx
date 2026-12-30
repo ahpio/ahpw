@@ -20,18 +20,13 @@ import { addedPath } from './added.js';
 import { HOST_NODE, expandedPath, setExpanded } from './expanded.js';
 import { STALE_FOLDERS, addAndOpen, type StaleFolders } from './actions.js';
 import { ENTRY_SLOT, MENU_ENTRY, rootOf, type MenuEntry } from './menu.js';
+import { EXPLORER_SELECTED, type ExplorerSelection } from './selected.js';
 
 /** The display size class the modus backend publishes. */
 const MODUS_CLASS = '$/modus/class' as BindingPath;
 
 /** A folder's listing: asked for, refused, or what the host answered. */
 type Branch = 'loading' | 'failed' | DirectoryEntry[];
-
-/** The row selected in the explorer, on its host. */
-interface Selected {
-  host: string;
-  key: string;
-}
 
 /** A folder's last segment, with its whole path beside it on hover. */
 function nameOf(uri: string): ReactElement {
@@ -57,7 +52,8 @@ export default function FolderExplorer(): ReactElement {
   const multi = embedMode() === 'multi';
   const hosts = useShownHosts();
   const hostName = useHostNames();
-  const [selected, setSelected] = useState<Selected | null>(null);
+  // In the store, so the palette's `@` searches the folder the person is in.
+  const selected = useStore<ExplorerSelection | null>(EXPLORER_SELECTED);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   // The space under the rows: reload, and add a folder, on each host with every host.
@@ -85,7 +81,7 @@ export default function FolderExplorer(): ReactElement {
             host={host}
             named={multi ? hostName(host) : null}
             selected={selected?.host === host ? selected.key : null}
-            onSelected={(key) => setSelected(key === null ? null : { host, key })}
+            onSelected={(key, entry) => scena.store.set(EXPLORER_SELECTED, key === null ? null : { host, key, uri: entry?.uri ?? key, directory: entry?.directory ?? true } satisfies ExplorerSelection)}
           />
         ))}
       </Panel>
@@ -105,7 +101,8 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
   host: string;
   named: string | null;
   selected: string | null;
-  onSelected: (key: string | null) => void;
+  /** A row was selected; `entry` is the file or folder it stands for, when it stands for one. */
+  onSelected: (key: string | null, entry?: { uri: string; directory: boolean }) => void;
   rooted?: readonly string[];
 }): ReactElement | null {
   const scena = useScena();
@@ -168,7 +165,7 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
     if (root !== undefined && !roots.some((one) => one.uri === root)) setRevealed((now) => [...now, root]);
     expand(new Set([...expanded, HOST_NODE, ...chain]));
     const last = chain[chain.length - 1] ?? null;
-    onSelected(last);
+    onSelected(last, last === null ? undefined : { uri: last, directory: true });
     scrollTo.current = last;
   }, [reveal]);
 
@@ -229,7 +226,7 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
 
   /** Select the root `uri` and scroll its row into view. */
   const goToRoot = (uri: string): void => {
-    onSelected(uri);
+    onSelected(uri, { uri, directory: true });
     Array.from(box.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []).find((one) => one.dataset.key === uri)?.scrollIntoView({ block: 'center' });
   };
 
@@ -315,7 +312,7 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
         onSelect={(node) => {
           if (byMenu.current) {
             byMenu.current = false;
-            if (node.data !== undefined) onSelected(node.key);
+            if (node.data !== undefined) onSelected(node.key, node.data);
             return;
           }
           if (node.key === HOST_NODE) {
@@ -329,7 +326,7 @@ export function HostFolders({ host, named, selected, onSelected, rooted }: {
             goToRoot(node.data.uri);
             return;
           }
-          onSelected(node.key);
+          onSelected(node.key, node.data);
           if (node.data.directory) {
             const next = new Set(expanded);
             if (!next.delete(node.key)) next.add(node.key);

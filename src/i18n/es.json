@@ -86,7 +86,14 @@
       "connectors": "Conectores"
     },
     "palette": {
-      "placeholder": "Escribe un comando o una terminal"
+      "placeholder": "Escribe un comando o una terminal, o @ y un archivo",
+      "files": {
+        "searching": "Buscando en los archivos del host",
+        "askPath": "Escribe @/ y una ruta para abrir un archivo",
+        "askPathWhy": "No hay una sesión enfocada ni una fila seleccionada en el explorador",
+        "unreadable": "El host no puede leer esta carpeta",
+        "asTyped": "{path}, tal como se escribió"
+      }
     },
     "layouts": {
       "tab": "Pestañas",

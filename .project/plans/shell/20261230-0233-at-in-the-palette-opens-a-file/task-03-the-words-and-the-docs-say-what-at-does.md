@@ -1,6 +1,6 @@
 ---
 title: The words and the docs say what at does
-status: todo
+status: done
 depends: ["task-02-at-in-the-palette-finds-and-opens-a-file.md"]
 layer: "ahpw docs"
 refs:
@@ -35,3 +35,5 @@ The user docs and the changelog say what `@` lists and where a file opens.
 - By hand: the box shows the new words in each language.
 
 ## Resume
+
+Built on 2026-12-30.

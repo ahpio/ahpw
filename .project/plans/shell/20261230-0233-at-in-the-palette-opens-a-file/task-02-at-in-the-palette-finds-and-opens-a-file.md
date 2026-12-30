@@ -1,6 +1,6 @@
 ---
 title: At in the palette finds and opens a file
-status: todo
+status: done
 depends: ["task-01-the-explorers-selected-row-is-in-the-store.md"]
 layer: "ahpw shell"
 refs:
@@ -42,3 +42,8 @@ A picked file opens in a tab, and a picked folder is walked into.
 - Measure the time to open the palette and to filter the commands, before and after.
 
 ## Resume
+
+Built on 2026-12-30.
+The palette reads the scope once, when the first `@` of an open palette loads the finder.
+The rows of the last key stay for 300 ms at most, so a host that does not answer shows the searching row.
+The session's `@` was not tried by hand, since a session that opens can be marked read on the host.

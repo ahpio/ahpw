@@ -86,7 +86,14 @@
       "connectors": "Conectores"
     },
     "palette": {
-      "placeholder": "Digite um comando ou um terminal"
+      "placeholder": "Digite um comando ou um terminal, ou @ e um arquivo",
+      "files": {
+        "searching": "Buscando nos arquivos do host",
+        "askPath": "Digite @/ e um caminho para abrir um arquivo",
+        "askPathWhy": "Nenhuma sessão está em foco e nenhuma linha está selecionada no explorador",
+        "unreadable": "O host não consegue ler esta pasta",
+        "asTyped": "{path}, como digitado"
+      }
     },
     "layouts": {
       "tab": "Abas",

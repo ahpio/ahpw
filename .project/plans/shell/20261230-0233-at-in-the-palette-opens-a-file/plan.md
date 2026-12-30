@@ -1,7 +1,7 @@
 ---
 title: At in the palette opens a file on the host
 domain: shell
-status: planned
+status: built
 priority: medium
 created: 2026-12-30
 revalidated: 2026-12-30
@@ -89,9 +89,9 @@ palette field "@..." -> palette-files.ts (loaded on the first @) -> completions 
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the explorer's selected row is in the store](task-01-the-explorers-selected-row-is-in-the-store.md) | todo | - |
-| [02 - at in the palette finds and opens a file](task-02-at-in-the-palette-finds-and-opens-a-file.md) | todo | 01 |
-| [03 - the words and the docs say what at does](task-03-the-words-and-the-docs-say-what-at-does.md) | todo | 02 |
+| [01 - the explorer's selected row is in the store](task-01-the-explorers-selected-row-is-in-the-store.md) | done | - |
+| [02 - at in the palette finds and opens a file](task-02-at-in-the-palette-finds-and-opens-a-file.md) | done | 01 |
+| [03 - the words and the docs say what at does](task-03-the-words-and-the-docs-say-what-at-does.md) | done | 02 |
 
 ## Risks and tradeoffs
 
@@ -102,17 +102,17 @@ palette field "@..." -> palette-files.ts (loaded on the first @) -> completions 
 
 ## Resume state
 
-- **Done so far:** nothing.
-- **Next action:** [task-01-the-explorers-selected-row-is-in-the-store.md](task-01-the-explorers-selected-row-is-in-the-store.md).
+- **Done so far:** every task was built on 2026-12-30; see [implemented.md](implemented.md).
+- **Next action:** nothing. The plan is built.
 - **Open questions:**
   1. Whether a session tab that loses the focus stops being the scope - proposed: no, as `followFocus` keeps the last session.
 - **Watch out for:** the session's `Files` view also uses `HostFolders` with its own selected row. Only the explorer writes the store.
 
 ## Final verification checklist
 
-- [ ] `@` lists the focused session's files, else the selected row's folder, else asks for a path.
-- [ ] A picked file opens in a tab on the host that was searched.
-- [ ] A folder in the list is walked into, and a typed path opens its file.
-- [ ] The time to open the palette and to filter the commands is measured before and after.
-- [ ] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
-- [ ] `plans/index.md` updated.
+- [x] `@` lists the focused session's files, else the selected row's folder, else asks for a path.
+- [x] A picked file opens in a tab on the host that was searched.
+- [x] A folder in the list is walked into, and a typed path opens its file.
+- [x] The time to open the palette and to filter the commands is measured before and after.
+- [x] `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- [x] `plans/index.md` updated.
