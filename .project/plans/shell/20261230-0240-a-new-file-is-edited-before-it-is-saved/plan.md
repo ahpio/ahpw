@@ -19,8 +19,8 @@ refs:
   - "[code://src/resources/folders/actions.ts#L70-L75](../../../../src/resources/folders/actions.ts#L70-L75) - the explorer's New file, which writes with `createOnly` the same way"
   - "[code://src/lib/storage-keys.ts](../../../../src/lib/storage-keys.ts) - `perHostKey`, the browser key of what one host has"
   - "[code://src/app.css#L54](../../../../src/app.css#L54) - `.tab-bar__strip`, the strip a double click opens a new file from"
-  - npm://@softov/scena@^0.10.10 - `useCloseGuard` with `save`, and `CloseConfirm` with Save, Don't save and Keep open
-  - https://github.com/softov/scena/pull/57 - the scena change that adds Save to the close question
+  - npm://@softov/scena@^0.10.10 - `DefaultShell`'s `closeConfirm`, and a guard's `detail` carried on the ask
+  - https://github.com/softov/scena/pull/60 - the scena change that lets ahpw draw its own close question
   - https://code.visualstudio.com/docs/editing/codebasics#_hot-exit - VS Code's hot exit, which keeps an unsaved file across a restart
 ---
 
@@ -50,13 +50,13 @@ The files read and the patterns to reuse are the `refs` above, each with its not
 ```
 dblclick on main's strip, or ahp.newFile -> UntitledPage tab -> text kept in localStorage per host
 Mod-s or Save -> askFolder -> askName -> resourceWrite createOnly -> ahp.openFile in place of the tab
-close -> useCloseGuard with save -> CloseConfirm: Save, Don't save, Keep open
+close -> useCloseGuard with { reason, detail: { save } } -> CloseQuestion -> ask: Save, Don't save, Keep open
 ```
 
 ### Gaps
 
 - A tab whose file is not on the host: there is none.
-- Save in the close question: scena's `CloseConfirm` has only Keep open and Close.
+- Save in the close question: scena's `CloseConfirm` has only Keep open and Close, and an app cannot draw its own.
 - A handler for a double click on a tab strip: scena's strip has none, so ahpw listens on the document.
 
 ## Answers
@@ -70,6 +70,7 @@ close -> useCloseGuard with save -> CloseConfirm: Save, Don't save, Keep open
 | Closing an unsaved tab asks Save, Don't save or Keep open | Softov, 2026-12-28 | 01, 02 |
 | An edited file's tab also gets Save, so both tabs ask the same way | Softov, 2026-12-28 | 01, 03 |
 | Save in the close question is a scena change, in its own pull request, released only once Softov approves | Softov, 2026-12-28 | 01 |
+| scena holds no business logic: it lets the app draw its own close question and carries the guard's data (option B) | Softov, 2026-12-30 | 01 |
 | The text is kept in the browser's `localStorage`, per host, and removed on a save or on Don't save; a sign-out keeps it | Softov, 2026-12-30 | 02 |
 | The first save walks with the folder picker, then asks the name in the name box | Softov, 2026-12-30 | 02 |
 | Only the main area's tab strip opens a new file on a double click | Softov, 2026-12-30 | 02 |
@@ -85,14 +86,14 @@ close -> useCloseGuard with save -> CloseConfirm: Save, Don't save, Keep open
 - **Data flow** - the tab's text goes to `localStorage` under `perHostKey('ahpw.untitled', host)`, a map from the tab's number to its text.
 - **Event flow** - a `dblclick` listener on the document opens a tab when its target is the strip of the `main` surface.
 - **State flow** - the scena mount `untitled:<host>:<n>` holds the host and the number; a reload restores the mount, and the page reads the text back.
-- **Layer responsibilities** - scena: the close question · `untitled.ts`: the kept texts and the first save · `UntitledPage.tsx`: the editor · `index.ts`: the command and the listener.
+- **Layer responsibilities** - scena: the queue of closes · `CloseQuestion`: the question · `untitled.ts`: the first save · `UntitledPage.tsx`: the editor · `index.ts`: the command and the listener.
 - **Source-of-truth files** - [`code://src/resources/files/index.ts`](../../../../src/resources/files/index.ts)
 
 ## Tasks
 
 | Task | Status | Depends on |
 | --- | --- | --- |
-| [01 - the close question offers Save](task-01-the-close-question-offers-save.md) | doing | - |
+| [01 - ahpw draws its own close question](task-01-ahpw-draws-its-own-close-question.md) | doing | - |
 | [02 - an untitled tab is edited before it is saved](task-02-an-untitled-tab-is-edited-before-it-is-saved.md) | done | 01 |
 | [03 - an edited file saves from the close question](task-03-an-edited-file-saves-from-the-close-question.md) | done | 01 |
 
@@ -105,10 +106,10 @@ close -> useCloseGuard with save -> CloseConfirm: Save, Don't save, Keep open
 
 ## Resume state
 
-- **Done so far:** task 01 is in scena's pull request 57; tasks 02 and 03 were built on 2026-12-30, see [implemented.md](implemented.md).
-- **Next action:** move ahpw to the scena release that has `saveAndClose`, once Softov approves it, and close task 01.
+- **Done so far:** task 01 waits on scena's pull request 60; tasks 02 and 03 were built on 2026-12-30, see [implemented.md](implemented.md).
+- **Next action:** move ahpw to the scena release that has `closeConfirm`, once Softov approves it, and close task 01.
 - **Open questions:** none.
-- **Watch out for:** ahpw's checks need the scena release with `saveAndClose`; until then they run with `AHPW_SCENA`.
+- **Watch out for:** ahpw's checks need the scena release with `closeConfirm`; until then they run with `AHPW_SCENA`.
 
 ## Final verification checklist
 

@@ -6,6 +6,7 @@ import CodeEditor from '../editor/CodeEditor.js';
 import { languageOf } from '../editor/languages.js';
 import { changedOnHost, refusesWrite, shownText } from './save.js';
 import { FileHead, useFileText, useWrap, WrapButton } from './text.js';
+import type { CloseDetail } from '../../shell/close/question.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { SharedFilePage } from './SharedFilePage.js';
 import './shared-file-page.css';
@@ -51,7 +52,7 @@ function PlainFilePage({ host, uri, line, end, onDirty }: FilePageProps): ReactE
   const version = useRef<string | undefined>(undefined);
 
   const [wrap, setWrap] = useWrap();
-  useCloseGuard(() => (dirty ? t('files/unsaved') : null), { save: () => save(draft.current) });
+  useCloseGuard(() => (dirty ? { reason: t('files/unsaved'), detail: { save: () => save(draft.current) } satisfies CloseDetail } : null));
   // A holder with no tab of its own, as a modal, learns of unsaved text here.
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
 

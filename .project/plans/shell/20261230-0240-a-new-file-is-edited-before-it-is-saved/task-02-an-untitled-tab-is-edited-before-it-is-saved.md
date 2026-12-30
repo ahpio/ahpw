@@ -1,7 +1,7 @@
 ---
 title: An untitled tab is edited before it is saved
 status: done
-depends: [task-01-the-close-question-offers-save.md]
+depends: [task-01-ahpw-draws-its-own-close-question.md]
 layer: "ahpw files"
 refs:
   - "[code://src/resources/files/index.ts#L104-L122](../../../../src/resources/files/index.ts#L104-L122) - where the component and the command are registered"

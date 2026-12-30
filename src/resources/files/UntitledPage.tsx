@@ -5,6 +5,7 @@ import CodeEditor from '../editor/CodeEditor.js';
 import { useWrap, WrapButton } from './text.js';
 import { dropUntitled, holdUntitled, keepUntitled, readUntitled, untitledName, untitledTabKey } from './untitled.js';
 import { saveUntitled } from './untitled-save.js';
+import type { CloseDetail } from '../../shell/close/question.js';
 import './shared-file-page.css';
 
 /** How long typing rests before the text is kept in the browser. */
@@ -81,9 +82,9 @@ export default function UntitledPage({ host, n }: UntitledPageProps): ReactEleme
   }, [scena, host, n, write]);
 
   // An empty tab loses nothing, so it closes without a question.
-  useCloseGuard(() => (draft.current === '' ? null : t('files/untitled/unsaved')), {
-    save: async () => (await write()) !== null,
-  });
+  useCloseGuard(() => (draft.current === ''
+    ? null
+    : { reason: t('files/untitled/unsaved'), detail: { save: async () => (await write()) !== null } satisfies CloseDetail }));
 
   return (
     <div className="web-file">

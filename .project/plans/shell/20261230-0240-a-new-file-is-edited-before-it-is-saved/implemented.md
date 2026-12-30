@@ -20,13 +20,14 @@ A new file with text and an edited file both ask Save, Don't save or Keep open o
 - [`code://src/resources/files/index.ts`](../../../../src/resources/files/index.ts) - the page, `ahp.newFile` in the palette's Files group, and the two listeners.
 - [`code://src/resources/files/FilePage.tsx`](../../../../src/resources/files/FilePage.tsx) - the guard of an edited file passes its save.
 - [`code://src/resources/files/document.ts`](../../../../src/resources/files/document.ts) - `saveAll`, which a shared file's guard waits on.
+- [`code://src/shell/close/question.ts`](../../../../src/shell/close/question.ts) - ahpw's close question, asked in its own dialog.
 - [`code://src/resources/folders/pick.ts`](../../../../src/resources/folders/pick.ts) - `askFolder` takes the name of its button.
 
 ## Verified
 
 - `src/resources/files/untitled.dom.test.ts` holds 9 cases: the names, the kept texts, a late write, a moved tab, the strip, and the first save.
 - `src/resources/files/document.test.ts` holds 2 new cases for `saveAll`.
-- `pnpm typecheck` and `pnpm test` pass on scena's change, 245 files and 1657 tests.
+- `pnpm typecheck` and `pnpm test` pass on scena's change, 246 files and 1662 tests.
 - In a browser on the dev host, a double click on the strip opened Untitled-1, and its text came back after a reload.
 - The close question showed Save, Don't save and Keep open, and Save hid the question under the folder picker.
 - New File in the palette opened Untitled-2, which closed without a question while empty.

@@ -1,7 +1,7 @@
 ---
 title: An edited file saves from the close question
 status: done
-depends: [task-01-the-close-question-offers-save.md]
+depends: [task-01-ahpw-draws-its-own-close-question.md]
 layer: "ahpw files"
 refs:
   - "[code://src/resources/files/FilePage.tsx#L54](../../../../src/resources/files/FilePage.tsx#L54) - the guard of a plain file"
