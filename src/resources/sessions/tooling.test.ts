@@ -83,6 +83,11 @@ describe('serverGroups', () => {
     expect(groups[1]!.rows[0]).toMatchObject({ enabled: true, line: '~/.config/mcp.json', open: { uri: 'file:///home/ana/.config/mcp.json', line: 5 } });
   });
 
+  it('draws a server by the display name the host gave it, as VS Code does', () => {
+    const groups = serverGroups([mcp({ id: 'connectors://whatsapp/wpb', name: 'wpb', _meta: { 'vscode.mcpServerDisplayName': 'Test Number \u{00B7} +1 555-060-6777' } } as never), mcp({ id: 'b', name: 'plain', _meta: { 'vscode.mcpServerDisplayName': '  ' } } as never)]);
+    expect(groups[0]!.rows.map((row) => [row.id, row.name])).toEqual([['connectors://whatsapp/wpb', 'Test Number \u{00B7} +1 555-060-6777'], ['b', 'plain']]);
+  });
+
   it('finds rows by name', () => {
     const groups = serverGroups([mcp(), mcp({ id: 'a', name: 'ahpd' })]);
     expect(searchRows(groups, 'AHP').flatMap((group) => group.rows.map((row) => row.name))).toEqual(['ahpd']);

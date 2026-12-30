@@ -136,6 +136,16 @@ const decidedAt = (enablement: readonly CustomizationEnablement[]): Scope | unde
   return kind === undefined ? undefined : (SCOPES as readonly string[]).includes(kind) ? kind as Scope : undefined;
 };
 
+/**
+ * The name a server is drawn by: the display name the host put in its
+ * `_meta`, as VS Code draws it, else its name. ahpd gives a connector its id
+ * as its name and its title and account as its display name.
+ */
+const displayNameOf = (server: McpServerCustomization): string => {
+  const shown = (server as { _meta?: Record<string, unknown> })._meta?.['vscode.mcpServerDisplayName'];
+  return typeof shown === 'string' && shown.trim() !== '' ? shown.trim() : server.name;
+};
+
 function serverRow(server: McpServerCustomization): ServerRow {
   const enablement = enablementOf(server);
   const scope = decidedAt(enablement);
@@ -143,7 +153,7 @@ function serverRow(server: McpServerCustomization): ServerRow {
   const open = fileSpotOf(server);
   return {
     id: server.id,
-    name: server.name,
+    name: displayNameOf(server),
     enabled: enabledOf(server),
     ...(scope === undefined ? {} : { decidedAt: scope }),
     enablement,
