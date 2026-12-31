@@ -2676,6 +2676,11 @@
       "edit": "Edit",
       "again": "Send again",
       "action": "The host refused {action}"
+    },
+    "deleted": {
+      "title": "This session was deleted",
+      "body": "Nothing more is sent to it.",
+      "close": "Close tab"
     }
   },
   "host": {
@@ -3114,7 +3119,8 @@
     "terminal": "Terminal",
     "daemonSilent": "The daemon didn't respond.",
     "hostsUp": "{up} of {total} hosts",
-    "noAnswer": "The host didn't respond."
+    "noAnswer": "The host didn't respond.",
+    "sessionGone": "The session was deleted."
   },
   "tree": {
     "collapse": "Collapse",

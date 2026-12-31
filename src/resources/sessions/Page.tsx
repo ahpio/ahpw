@@ -13,7 +13,8 @@ import {
   type StateAction,
   type Turn,
 } from '@microsoft/agent-host-protocol';
-import { ahpPaths, chatPickPath, dismissRefusal, hostBridge, refusalsPath, summaryPath } from '../../bridges/data.js';
+import { ahpPaths, chatPickPath, dismissRefusal, gonePath, hostBridge, refusalsPath, summaryPath } from '../../bridges/data.js';
+import type { Gone } from '../../bridges/gone.js';
 import type { Refusal } from '../../bridges/refusals.js';
 import { composerAt, composerPath } from './composer-commands.js';
 import { againOf, splitRefusals, type RefusedMessage } from './refused-message.js';
@@ -475,6 +476,22 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
     if (marks && unread) hostBridge(host).dispatch(resource, { type: 'session/isReadChanged', isRead: true } as StateAction);
   }, [unread, resource, summary?.status]);
 
+  // A session deleted from this page closes every tab of it; one deleted elsewhere says so, and offers to close.
+  const gone = useStore<Gone>(resource === undefined ? undefined : gonePath(host, resource));
+  const closeTab = useCallback((): void => {
+    if (resource !== undefined) scena.surfaces.close(sessionKey(host, resource, apart));
+  }, [scena, host, resource, apart]);
+  useEffect(() => {
+    if (gone === 'here') closeTab();
+  }, [gone, closeTab]);
+  const deleted = gone === undefined ? null : (
+    <Alert tone="warning" title={t('sessions/deleted/title')}>
+      {t('sessions/deleted/body')}
+      {' '}
+      <Button variant="link" label={t('sessions/deleted/close')} onClick={closeTab} />
+    </Alert>
+  );
+
   // A session archived while it is open closes its tab, unless the person chose to keep it.
   const archived = summary !== undefined && isArchived(summary.status);
   const wasArchived = useRef<boolean | undefined>(undefined);
@@ -486,6 +503,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
 
   if (summary === undefined) {
     // Gone only once the read has answered: a session still being read is loading.
+    if (gone !== undefined) return deleted!;
     if (session.state === undefined && session.error === null) return <PageAlert tone="info" message={t('sessions/chat/loading')} />;
     return <PageAlert tone="warning" message={t('sessions/chat/gone')} />;
   }
@@ -566,6 +584,34 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
       <RawView turns={rawOf(chat.state.turns, chat.state.activeTurn)} filter={active} spawned={spawned} onOpenChat={openSubagent} />
     </>
   ) : null;
+  // Over the composer: that the session was deleted, what the host refused of this page, and an agent that is off.
+  const agentOffNotice = off === undefined || provider === undefined ? null : (
+    <Alert tone={off === 'paused' ? 'warning' : 'info'}>
+      {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
+      {' '}
+      <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
+    </Alert>
+  );
+  const refusedActions = refused.others.length === 0 ? null : <RefusedActions refusals={refused.others} onDismiss={dismiss} />;
+  const composerNotice: ReactNode = deleted === null && refusedActions === null && agentOffNotice === null ? null : (
+    <>
+      {deleted}
+      {refusedActions}
+      {agentOffNotice}
+    </>
+  );
+  // A bot's chat says no agent is off, as before; only what was deleted or refused.
+  const botNotice: ReactNode = deleted === null && refusedActions === null ? null : <>{deleted}{refusedActions}</>;
+  // Where a refused message would have been: at the end of the transcript.
+  const refusedView: ReactNode = refused.messages.length === 0 ? null : refused.messages.map((shown) => (
+    <RefusedMessageView
+      key={`${shown.refusal.channel}\u0000${String(shown.refusal.clientSeq)}`}
+      shown={shown}
+      onEdit={() => editRefused(shown)}
+      onAgain={() => sendAgain(shown)}
+      onDismiss={() => dismiss(shown.refusal)}
+    />
+  ));
   if (mark !== undefined) {
     // A bot's bubble draws a question or an approval as a transcript part, which reads the session's host and folder.
     return (
@@ -573,7 +619,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
         <ChatContext.Provider value={chatUri ?? null}>
           <WorkspaceContext.Provider value={summary.workingDirectories?.[0] ?? null}>
             <PicturesContext.Provider value={shared}>
-              <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} />
+              <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} refused={refusedView} notice={botNotice} blocked={gone !== undefined} />
             </PicturesContext.Provider>
             {gallery === null ? null : (
               <Gallery pictures={pictures} at={pictures.findIndex((one) => one.key === gallery)} host={host} urls={urls} onClose={() => setGallery(null)} />
@@ -659,21 +705,8 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           backgroundWork={chat.state.backgroundWork}
           summary={summary}
           send={send}
-          blocked={off !== undefined}
-          {...((off === undefined || provider === undefined) && refused.others.length === 0 ? {} : {
-            notice: (
-              <>
-                {refused.others.length === 0 ? null : <RefusedActions refusals={refused.others} onDismiss={dismiss} />}
-                {off === undefined || provider === undefined ? null : (
-                  <Alert tone={off === 'paused' ? 'warning' : 'info'}>
-                    {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
-                    {' '}
-                    <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
-                  </Alert>
-                )}
-              </>
-            ),
-          })}
+          blocked={off !== undefined || gone !== undefined}
+          {...(composerNotice === null ? {} : { notice: composerNotice })}
           {...(infoOpen ? { onEngage: () => toggleInfo(false) } : {})}
           onInfo={flipInfo}
         />
@@ -703,15 +736,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
                     {chat.state?.activeTurn === undefined || (activeMatch !== undefined && !active!.highlight && activeMatch.count === 0) ? null : (
                       <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
                     )}
-                    {refused.messages.map((shown) => (
-                      <RefusedMessageView
-                        key={`${shown.refusal.channel}\u0000${String(shown.refusal.clientSeq)}`}
-                        shown={shown}
-                        onEdit={() => editRefused(shown)}
-                        onAgain={() => sendAgain(shown)}
-                        onDismiss={() => dismiss(shown.refusal)}
-                      />
-                    ))}
+                    {refusedView}
                     {active !== null && !active.highlight && kept === 0 ? <Note>{t('sessions/filter/none')}</Note> : null}
                   </>
                 )}

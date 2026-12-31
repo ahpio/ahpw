@@ -2676,6 +2676,11 @@
       "edit": "Editar",
       "again": "Enviar de nuevo",
       "action": "El host rechazó {action}"
+    },
+    "deleted": {
+      "title": "Esta sesión fue eliminada",
+      "body": "No se le envía nada más.",
+      "close": "Cerrar pestaña"
     }
   },
   "host": {
@@ -3114,7 +3119,8 @@
     "terminal": "Terminal",
     "daemonSilent": "El daemon no respondió.",
     "hostsUp": "{up} de {total} hosts",
-    "noAnswer": "El host no respondió."
+    "noAnswer": "El host no respondió.",
+    "sessionGone": "La sesión fue eliminada."
   },
   "tree": {
     "collapse": "Contraer",
