@@ -2668,6 +2668,14 @@
     },
     "error": {
       "openVerification": "Open verification page"
+    },
+    "refused": {
+      "turn": "The host did not take this message",
+      "queued": "The host did not queue this message",
+      "steering": "The host did not take this steering message",
+      "edit": "Edit",
+      "again": "Send again",
+      "action": "The host refused {action}"
     }
   },
   "host": {

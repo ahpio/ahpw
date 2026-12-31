@@ -21,6 +21,7 @@ import { logEvent } from '../resources/log/log.js';
 import { forgetFrames, observing } from '../resources/log/wire.js';
 import { hearProgress, readingProgress } from './progress.js';
 import { hearNotice, readingNotices } from './notices.js';
+import { afterAccepted, isRefused, refusalOf, withoutRefusal, withRefusal, type Refusal } from './refusals.js';
 
 /** Where one host's facts are kept: under `$/ahp/hosts/<host id>/`. */
 const hostBase = (host: string): string => `$/ahp/hosts/${encodeURIComponent(host)}`;
@@ -111,6 +112,8 @@ export const titlePath = (host: string, resource: string): BindingPath => `${hos
 export const summaryPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/summaries/${encodeURIComponent(resource)}` as BindingPath;
 /** The chat a session's page shows, while a person or a command has picked one; the page falls back to the session's default chat. */
 export const chatPickPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/chatPicks/${encodeURIComponent(resource)}` as BindingPath;
+/** The actions of this page the host refused on a channel, oldest first, as `Refusal[]`; undefined while there are none. */
+export const refusalsPath = (host: string, uri: string): BindingPath => `${hostBase(host)}/refusals/${encodeURIComponent(uri)}` as BindingPath;
 /** Why a followed channel could not be read, or null. */
 export const channelErrorPath = (host: string, uri: string): BindingPath => `${hostBase(host)}/channelErrors/${encodeURIComponent(uri)}` as BindingPath;
 
@@ -797,6 +800,38 @@ const envelopeReaders = new Map<string, Set<(envelope: ChannelEnvelope) => void>
 /** What wants to know each time a host connects again, by host. */
 const connectReaders = new Map<string, Set<() => void>>();
 
+/** The refusals kept for a channel, with what is folded but not yet written. */
+function refusalsAt(store: ReactiveStore, path: BindingPath): readonly Refusal[] {
+  return (pending.has(path) ? pending.get(path) : store.get(path)) as readonly Refusal[] | undefined ?? [];
+}
+
+/** Keep a refusal of this page's action, or let go of refusals an action this page sent and the host took makes stale. */
+function noteActionRefused(store: ReactiveStore, multi: MultiHostClient, id: string, envelope: ChannelEnvelope): void {
+  const clientId = multi.host(id)?.clientId;
+  if (clientId === undefined || envelope.origin?.clientId !== clientId) return;
+  const path = refusalsPath(id, envelope.channel);
+  const list = refusalsAt(store, path);
+  const refusal = refusalOf(envelope, clientId);
+  const next = refusal !== null
+    ? withRefusal(list, refusal)
+    : afterAccepted(list, typeof envelope.action.type === 'string' ? envelope.action.type : '');
+  if (next === list) return;
+  pending.set(path, next.length === 0 ? undefined : next);
+  schedule(store, multi);
+}
+
+/** Let go of the refusal of this page's action sent as `clientSeq` on `channel`: the person dismissed it, sent it again or took it back to edit. */
+export function dismissRefusal(host: string, channel: string, clientSeq: number): void {
+  const store = held;
+  if (store === undefined) return;
+  const path = refusalsPath(host, channel);
+  const list = refusalsAt(store, path);
+  const next = withoutRefusal(list, clientSeq);
+  if (next === list) return;
+  if (pending.has(path)) pending.set(path, next.length === 0 ? undefined : next);
+  store.set(path, next.length === 0 ? undefined : next);
+}
+
 async function watchChannels(store: ReactiveStore, multi: MultiHostClient): Promise<void> {
   for await (const tagged of multi.events()) {
     const id = tagged.hostId;
@@ -822,6 +857,11 @@ async function watchChannels(store: ReactiveStore, multi: MultiHostClient): Prom
         waiting(typeof reason === 'string' ? reason : null);
       }
     }
+    // A refusal of this page's own action is kept for the page to show; one of
+    // its actions taken clears a refusal of the same kind, tried again.
+    noteActionRefused(store, multi, id, event.params as unknown as ChannelEnvelope);
+    // No state takes a refused action, here or on the host.
+    if (isRefused(event.params as unknown as ChannelEnvelope)) continue;
     // Agents, terminals and the active count are the host's facts.
     if (channel === ROOT) {
       hostsDue.add(id);

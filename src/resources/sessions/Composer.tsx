@@ -364,6 +364,16 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     changed: () => changed,
     ...(onInfo === undefined ? {} : { toggleInfo: onInfo }),
     chat: () => chatUri,
+    edit: (message) => {
+      typed.current = true;
+      setText(message.text);
+      setAttachments(message.attachments ?? []);
+      if (message.model?.id !== undefined) setModel(message.model.id);
+      if (message.agent?.uri !== undefined) setCustomAgent(message.agent.uri);
+      if (message.model !== undefined) setModelPicks(picksOfDraft(message.model));
+      if (folded) fold(false);
+      focusCaret(message.text.length);
+    },
     shells: () => shells,
     pullRequests: () => pullRequests,
     artifacts: () => artifacts,
@@ -392,6 +402,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     changed: () => api.current?.changed() ?? [],
     ...(onInfo === undefined ? {} : { toggleInfo: () => api.current?.toggleInfo?.() }),
     chat: () => api.current?.chat?.() ?? chatUri,
+    edit: (message) => api.current?.edit?.(message),
     shells: () => api.current?.shells?.() ?? [],
     pullRequests: () => api.current?.pullRequests?.() ?? [],
     artifacts: () => api.current?.artifacts?.() ?? [],

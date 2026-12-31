@@ -13,14 +13,18 @@ import {
   type StateAction,
   type Turn,
 } from '@microsoft/agent-host-protocol';
-import { ahpPaths, chatPickPath, hostBridge, summaryPath } from '../../bridges/data.js';
+import { ahpPaths, chatPickPath, dismissRefusal, hostBridge, refusalsPath, summaryPath } from '../../bridges/data.js';
+import type { Refusal } from '../../bridges/refusals.js';
+import { composerAt, composerPath } from './composer-commands.js';
+import { againOf, splitRefusals, type RefusedMessage } from './refused-message.js';
+import { RefusedActions, RefusedMessageView } from './Refused.js';
 import { useChannel } from '../../bridges/channel.js';
 import { unlistedSummary } from './unlisted.js';
 import { AGENTS, agentsReducer, servesAgents, type AgentRow } from '../../bridges/agents.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import type { PeopleState } from '../../bridges/people.js';
 import { agentOff } from './agent-off.js';
-import { elapsed } from '../../bridges/words.js';
+import { elapsed, newId } from '../../bridges/words.js';
 import { Part, type Send } from './Parts.js';
 import { RawView } from './RawView.js';
 import { useAgentTools } from '../agent-tools/use-agent-tools.js';
@@ -380,6 +384,20 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
   const send = useCallback<Send>((action) => {
     if (chatUri !== undefined) hostBridge(host).dispatch(chatUri, action);
   }, [chatUri]);
+  // What the host refused of this page's actions on the chat and its session, in its own words.
+  const chatRefusals = useStore<readonly Refusal[]>(chatUri === undefined ? undefined : refusalsPath(host, chatUri));
+  const sessionRefusals = useStore<readonly Refusal[]>(resource === undefined ? undefined : refusalsPath(host, resource));
+  const refused = useMemo(() => splitRefusals(chatRefusals, sessionRefusals), [chatRefusals, sessionRefusals]);
+  const dismiss = useCallback((refusal: Refusal): void => dismissRefusal(host, refusal.channel, refusal.clientSeq), [host]);
+  const editRefused = useCallback((shown: RefusedMessage): void => {
+    if (chatUri === undefined) return;
+    composerAt(composerPath(host, chatUri))?.edit?.(shown.message);
+    dismiss(shown.refusal);
+  }, [host, chatUri, dismiss]);
+  const sendAgain = useCallback((shown: RefusedMessage): void => {
+    dismiss(shown.refusal);
+    hostBridge(host).dispatch(shown.refusal.channel, againOf(shown, activeNow !== undefined, newId, new Date()));
+  }, [host, activeNow, dismiss]);
   // Read when a chip is clicked, so the callback keeps one identity and a finished turn does not draw again.
   const chats = useRef(session.state?.chats);
   chats.current = session.state?.chats;
@@ -642,13 +660,18 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           summary={summary}
           send={send}
           blocked={off !== undefined}
-          {...(off === undefined || provider === undefined ? {} : {
+          {...((off === undefined || provider === undefined) && refused.others.length === 0 ? {} : {
             notice: (
-              <Alert tone={off === 'paused' ? 'warning' : 'info'}>
-                {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
-                {' '}
-                <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
-              </Alert>
+              <>
+                {refused.others.length === 0 ? null : <RefusedActions refusals={refused.others} onDismiss={dismiss} />}
+                {off === undefined || provider === undefined ? null : (
+                  <Alert tone={off === 'paused' ? 'warning' : 'info'}>
+                    {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
+                    {' '}
+                    <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
+                  </Alert>
+                )}
+              </>
             ),
           })}
           {...(infoOpen ? { onEngage: () => toggleInfo(false) } : {})}
@@ -680,6 +703,15 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
                     {chat.state?.activeTurn === undefined || (activeMatch !== undefined && !active!.highlight && activeMatch.count === 0) ? null : (
                       <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
                     )}
+                    {refused.messages.map((shown) => (
+                      <RefusedMessageView
+                        key={`${shown.refusal.channel}\u0000${String(shown.refusal.clientSeq)}`}
+                        shown={shown}
+                        onEdit={() => editRefused(shown)}
+                        onAgain={() => sendAgain(shown)}
+                        onDismiss={() => dismiss(shown.refusal)}
+                      />
+                    ))}
                     {active !== null && !active.highlight && kept === 0 ? <Note>{t('sessions/filter/none')}</Note> : null}
                   </>
                 )}
@@ -690,7 +722,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           {gallery === null ? null : (
             <Gallery pictures={pictures} at={pictures.findIndex((one) => one.key === gallery)} host={host} urls={urls} onClose={() => setGallery(null)} />
           )}
-          {chat.state !== undefined && turns === 0 && chat.state.activeTurn === undefined ? <Note>{t('sessions/chat/empty')}</Note> : null}
+          {chat.state !== undefined && turns === 0 && chat.state.activeTurn === undefined && refused.messages.length === 0 ? <Note>{t('sessions/chat/empty')}</Note> : null}
         </>
       )}
       <div ref={end} />

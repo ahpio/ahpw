@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import type { BindingPath, Command, CommandContext, Disposable, HostCtx, ListSpec, PickerAction, Scena } from '@softov/scena/types';
 import { combineDisposables, translate } from '@softov/scena';
 import { getActiveToken } from '../../ui/index.js';
-import type { MessageAttachment, SessionConfigPropertySchema, SessionSummary } from '@microsoft/agent-host-protocol';
+import type { Message, MessageAttachment, SessionConfigPropertySchema, SessionSummary } from '@microsoft/agent-host-protocol';
 import { ahpPaths } from '../../bridges/data.js';
 import { plural } from '../../i18n/locales.js';
 import { chatAttachment, clipboardImage, fromFiles } from './attachments.js';
@@ -74,6 +74,8 @@ export interface ComposerApi {
   toggleInfo?(): void;
   /** The chat this composer writes to. */
   chat?(): string;
+  /** Put a message back in the composer to be edited and sent again, as one the host refused. */
+  edit?(message: Message): void;
   /** The chat's background shells, which `/session.shells` lists; absent before a session exists. */
   shells?(): Shell[];
   /** The session's GitHub pull requests, which `/session.pr` lists; absent before a session exists. */

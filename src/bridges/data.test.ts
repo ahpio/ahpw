@@ -24,6 +24,8 @@ class Queue<T> implements AsyncIterableIterator<T> {
 const status = new Map<string, string>();
 /** Each host's last sequence number. */
 const seqs = new Map<string, number>();
+/** The client id each host knows this page by, once a test gives one. */
+const clientIds = new Map<string, string>();
 const subscribed: [string, string][] = [];
 const unsubscribed: [string, string][] = [];
 /** While set, every subscribe waits for it before it answers. */
@@ -47,7 +49,7 @@ class FakeMultiHostClient {
   }
   host(id: string) {
     const now = status.get(id);
-    return now === undefined ? undefined : { id, state: { status: now }, agents: [], terminals: [], subscriptions: [], serverSeq: seqs.get(id) ?? 0 };
+    return now === undefined ? undefined : { id, state: { status: now }, agents: [], terminals: [], subscriptions: [], serverSeq: seqs.get(id) ?? 0, ...(clientIds.has(id) ? { clientId: clientIds.get(id) } : {}) };
   }
   hostsSnapshot() {
     return [...status.keys()].map((id) => this.host(id));
@@ -189,6 +191,95 @@ describe('a host\'s facts', () => {
       fake.get.mockImplementation(() => undefined);
       fake.set.mockImplementation(() => undefined);
       seqs.clear();
+    }
+  });
+});
+
+describe('an action the host refused', () => {
+  const chat = 'ahp-chat://default/s1';
+  const turn = { type: 'chat/turnStarted', turnId: 't1', message: { text: 'hello' } };
+  /** A store that keeps what is written, and the channel's state as the reducer leaves it. */
+  const keeping = () => {
+    const held = new Map<unknown, unknown>();
+    const fake = store as unknown as { get: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> };
+    fake.get.mockImplementation((path: unknown) => held.get(path));
+    fake.set.mockImplementation((path: unknown, value: unknown) => { held.set(path, value); });
+    return {
+      held,
+      done: () => {
+        fake.get.mockImplementation(() => undefined);
+        fake.set.mockImplementation(() => undefined);
+        clientIds.clear();
+      },
+    };
+  };
+  /** Wait past the hidden page's write timer. */
+  const written = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+  it('is not reduced into the channel\'s state, and is kept for the page that sent it, once', async () => {
+    const { held, done } = keeping();
+    try {
+      status.set('a', 'connected');
+      clientIds.set('a', 'me');
+      const reduced = vi.fn((state: unknown) => state);
+      const release = data.hostBridge('a').follow(chat, reduced as never);
+      await settle();
+      held.set(data.channelPath('a', chat), { turns: [] });
+      const refusal = { channel: chat, action: turn, serverSeq: 5, origin: { clientId: 'me', clientSeq: 7 }, rejectionReason: 'There is no bot .' };
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: refusal } });
+      // The host says it again to its sender alone; it is one refusal.
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: refusal } });
+      await written();
+      expect(reduced).not.toHaveBeenCalled();
+      expect(held.get(data.channelPath('a', chat))).toEqual({ turns: [] });
+      expect(held.get(data.refusalsPath('a', chat))).toEqual([
+        { channel: chat, clientSeq: 7, type: 'chat/turnStarted', reason: 'There is no bot .', action: turn },
+      ]);
+      data.dismissRefusal('a', chat, 7);
+      expect(held.get(data.refusalsPath('a', chat))).toBeUndefined();
+      release();
+    } finally {
+      done();
+    }
+  });
+
+  it('keeps no refusal of another client\'s action, and reduces neither', async () => {
+    const { held, done } = keeping();
+    try {
+      status.set('a', 'connected');
+      clientIds.set('a', 'me');
+      const reduced = vi.fn((state: unknown) => state);
+      const release = data.hostBridge('a').follow(chat, reduced as never);
+      await settle();
+      held.set(data.channelPath('a', chat), { turns: [] });
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: { channel: chat, action: turn, serverSeq: 5, origin: { clientId: 'other', clientSeq: 7 }, rejectionReason: 'no' } } });
+      await written();
+      expect(reduced).not.toHaveBeenCalled();
+      expect(held.get(data.refusalsPath('a', chat))).toBeUndefined();
+      release();
+    } finally {
+      done();
+    }
+  });
+
+  it('lets go of a refused setting once the same kind of action of this page is taken', async () => {
+    const { held, done } = keeping();
+    try {
+      status.set('a', 'connected');
+      clientIds.set('a', 'me');
+      const session = 'ahp-session:/s1';
+      const change = { type: 'session/configChanged', config: { mode: 'plan' } };
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: { channel: session, action: change, serverSeq: 1, origin: { clientId: 'me', clientSeq: 1 }, rejectionReason: 'mode is read-only' } } });
+      await written();
+      expect(held.get(data.refusalsPath('a', session))).toMatchObject([{ type: 'session/configChanged', reason: 'mode is read-only' }]);
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: { channel: session, action: { type: 'session/isReadChanged', isRead: true }, serverSeq: 2, origin: { clientId: 'me', clientSeq: 2 } } } });
+      await written();
+      expect(held.get(data.refusalsPath('a', session))).toHaveLength(1);
+      channelEvents.push({ hostId: 'a', event: { type: 'action', params: { channel: session, action: change, serverSeq: 3, origin: { clientId: 'me', clientSeq: 3 } } } });
+      await written();
+      expect(held.get(data.refusalsPath('a', session))).toBeUndefined();
+    } finally {
+      done();
     }
   });
 });

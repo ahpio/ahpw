@@ -2668,6 +2668,14 @@
     },
     "error": {
       "openVerification": "Abrir página de verificação"
+    },
+    "refused": {
+      "turn": "O host não aceitou esta mensagem",
+      "queued": "O host não colocou esta mensagem na fila",
+      "steering": "O host não aceitou esta mensagem de direcionamento",
+      "edit": "Editar",
+      "again": "Enviar de novo",
+      "action": "O host recusou {action}"
     }
   },
   "host": {
