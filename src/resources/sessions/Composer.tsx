@@ -556,11 +556,22 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
       )}
 
       <div className="web-composer__where">
-        {folder === undefined ? null : <Pill label={`${EMOJIcon.folder} ${folderLabel(folder)}`} title={t('sessions/composer/folderHint')} />}
-        <Pill label={agentImage === undefined ? `${EMOJIcon.agents} ${agent?.displayName ?? provider}` : agent?.displayName ?? provider} image={agentImage} title={agent?.description ?? t('sessions/composer/agentHint')} />
+        {folder === undefined ? null : (
+          <Pill
+            label={`${EMOJIcon.folder} ${folderLabel(folder)}`}
+            title={t('sessions/composer/folderHint')}
+            onClick={() => void scena.commands.execute('ahp.revealFolder', { host, uri: folder })}
+          />
+        )}
+        <Pill
+          label={agentImage === undefined ? `${EMOJIcon.agents} ${agent?.displayName ?? provider}` : agent?.displayName ?? provider}
+          image={agentImage}
+          title={agent?.description === undefined || agent.description === '' ? t('sessions/composer/agentHint') : `${agent.description}\n${t('sessions/composer/agentOpen')}`}
+          onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}
+        />
         {back === undefined ? null : (
           <Pill
-            label={t('sessions/composer/backOf', { name: back.name })}
+            label={back.name}
             lead={<Bood body={back.body} color={back.color} width={16} still />}
             title={t('sessions/composer/backHint', { name: back.name })}
             onClick={() => void scena.commands.execute('ahp.openBot', { host, slug: back.bot, name: back.name })}

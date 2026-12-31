@@ -2078,8 +2078,8 @@
       "remove": "Remover",
       "sendNow": "Enviar agora",
       "next": "Próxima {number}",
-      "folderHint": "A pasta em que esta sessão trabalha",
-      "agentHint": "O agente que executa esta sessão",
+      "folderHint": "A pasta em que esta sessão trabalha. Clique para abri-la.",
+      "agentHint": "O agente que executa este chat. Clique para abri-lo.",
       "message": "Mensagem",
       "placeholder": "O que ele deve fazer?",
       "placeholderRunning": "Coloque uma mensagem na fila para depois, ou redirecione o turno atual",
@@ -2097,8 +2097,8 @@
         "one": "{count} aguardando",
         "other": "{count} aguardando"
       },
-      "backOf": "Back de {name}",
-      "backHint": "Este é o chat de trabalho de {name}. Mudar o modelo ou o modo aqui afeta só este chat, não {name}; vale até o agente ou o modelo de {name} mudar, quando um novo Back começa. Clique para abrir {name}."
+      "backHint": "Este é o chat de trabalho de {name}. Mudar o modelo ou o modo aqui afeta só este chat, não {name}; vale até o agente ou o modelo de {name} mudar, quando um novo Back começa. Clique para abrir {name}.",
+      "agentOpen": "Clique para abrir o agente."
     },
     "files": {
       "tab": "Arquivos",

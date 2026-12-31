@@ -2078,8 +2078,8 @@
       "remove": "Remove",
       "sendNow": "Send now",
       "next": "Next {number}",
-      "folderHint": "The folder this session works in",
-      "agentHint": "The agent running this session",
+      "folderHint": "The folder this session works in. Click to open it.",
+      "agentHint": "The agent running this chat. Click to open it.",
       "message": "Message",
       "placeholder": "What should it do?",
       "placeholderRunning": "Queue a message for later, or steer the current turn",
@@ -2097,8 +2097,8 @@
         "one": "{count} waiting",
         "other": "{count} waiting"
       },
-      "backOf": "Back of {name}",
-      "backHint": "This is {name}'s working chat. A change of model or mode here sets this chat only, not {name}; it lasts until {name}'s own agent or model changes, when a new Back starts. Click to open {name}."
+      "backHint": "This is {name}'s working chat. A change of model or mode here sets this chat only, not {name}; it lasts until {name}'s own agent or model changes, when a new Back starts. Click to open {name}.",
+      "agentOpen": "Click to open the agent."
     },
     "files": {
       "tab": "Files",
