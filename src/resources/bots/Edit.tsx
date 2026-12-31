@@ -15,7 +15,7 @@ import { membershipParts } from '../users/memberships.js';
 import { BotFields } from './BotFields.js';
 import { Bood } from './Bood.js';
 import { BOT_PROVIDER, BOTS, BOTS_SCHEME, botsIn, botsReducer, editBot, makeBot, mayChangeBots, type BotRecord, type BotsState } from './catalogue.js';
-import { connectorsValid, draftOf, recordBody, renamedFor, type BotDraft } from './draft.js';
+import { connectorsValid, countsValid, draftOf, mayChangeAllow, recordBody, renamedFor, type BotDraft } from './draft.js';
 import { BOT_BODIES, COLOR_HEX, knowsBody, slugOf } from './look.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
 import './edit.css';
@@ -92,7 +92,7 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
   const start = first.current;
   const set = (change: Partial<BotDraft>): void => setDraft((held) => ({ ...(held ?? start), ...change }));
   const hostOwner = hostOwnerOf(offers);
-  const ready = !busy && shown.name.trim() !== '' && shown.body.trim() !== '' && connectorsValid(shown.connectors);
+  const ready = !busy && shown.name.trim() !== '' && shown.body.trim() !== '' && connectorsValid(shown.connectors) && countsValid(shown);
   const ownerWords = {
     me: t('bots/edit/ownerMe'),
     host: t('bots/edit/ownerHost'),
@@ -101,6 +101,8 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
   };
   const owners = ownerChoices(me?.memberships ?? [], hostOwner, ownerWords);
   const taken = botsIn(state).map((one) => one.id);
+  // Whose the bot is or will be: a new bot the maker owns is theirs, or the host's on a host with no people.
+  const whose = shown.owner !== '' ? shown.owner : me?.principal ?? hostOwner;
 
   const save = (): void => {
     setBusy(true);
@@ -148,7 +150,7 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
       </Row>
 
       {fresh && embedMode() === 'multi' && hosts.length > 1 ? (
-        <ChoicePicker label={t('bots/edit/host')} options={hosts.map((one) => ({ value: one, label: hostName(one) }))} value={host} onChange={(next) => { setHost(next); writeLastHost(next); set({ owner: '' }); }} />
+        <ChoicePicker label={t('bots/edit/host')} options={hosts.map((one) => ({ value: one, label: hostName(one) }))} value={host} onChange={(next) => { setHost(next); writeLastHost(next); set({ owner: '', manager: '', reaches: shown.reaches.filter((one) => one === 'owner') }); }} />
       ) : null}
 
       <FormRow>
@@ -157,7 +159,7 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
         ) : null}
         {fresh ? (
           owners.length < 2 ? null : (
-            <ChoicePicker label={t('bots/edit/owner')} hint={t('bots/edit/ownerHint')} options={owners.map((one) => ({ value: one.value, label: one.label }))} value={shown.owner} onChange={(next) => set({ owner: next })} />
+            <ChoicePicker label={t('bots/edit/owner')} hint={t('bots/edit/ownerHint')} options={owners.map((one) => ({ value: one.value, label: one.label }))} value={shown.owner} onChange={(next) => set({ owner: next, manager: '', reaches: shown.reaches.filter((one) => one === 'owner') })} />
           )
         ) : (
           <>
@@ -177,7 +179,18 @@ export function BotForm({ host: opened, slug, onDone }: { host: string; slug?: s
 
       <TextField label={t('bots/edit/instructions')} hint={t(fresh ? 'bots/edit/instructionsHint' : 'bots/edit/instructionsLater')} multiline rows={5} value={shown.instructions} onChange={(next) => set({ instructions: next })} />
 
-      <BotFields host={host} offers={offers} fresh={fresh} draft={shown} folderPlaceholder={folderBeside(botsIn(state), slugOf(shown.name, taken))} set={set} />
+      <BotFields
+        host={host}
+        offers={offers}
+        fresh={fresh}
+        draft={shown}
+        bot={bot}
+        bots={botsIn(state)}
+        owner={whose}
+        mayAllow={mayChangeAllow(shown.owner, me)}
+        folderPlaceholder={folderBeside(botsIn(state), slugOf(shown.name, taken))}
+        set={set}
+      />
 
       {failure === null ? null : <Alert tone="danger" message={failure} />}
       <PageActions>

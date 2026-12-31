@@ -37,6 +37,30 @@ export interface BotRecord {
   computer?: string;
   /** The connectors its sessions may use: an alias, and the `connectors://<adapter>/<id>` it stands for. */
   connectors?: Record<string, string>;
+  /** The permission mode its Backs start in, in its agent's own words; absent is the plugin's option, then the agent's. */
+  permissionMode?: string;
+  /** A manager: every chat of its talk writes only in its folder, and runs its commands in a sandbox there. */
+  folderOnly?: true;
+  /** Where its folder is in its machine: mounted from this host, or only inside. The host's answer. */
+  machineFolder?: string;
+  /** True while an edit of its `AGENTS.md` waits for its machine to be online. The host's answer. */
+  agentsWaiting?: true;
+  /** The opt-in tools its Backs may use, of `BOT_TOOLS`. */
+  tools?: string[];
+  /** Whether its Backs read the group chats it is in; absent is yes. */
+  readsGroups?: boolean;
+  /** What its private session reaches beyond its own sessions: `owner`, or `bot:<slug>`. */
+  reaches?: string[];
+  /** Approval rules its sessions answer a tool question by, without asking. Only its owner changes them. */
+  allow?: string[];
+  /** The bot this one works for, by slug, of the same owner. */
+  manager?: string;
+  /** Whether a turn its manager sent wakes the manager when it ends; absent is yes. */
+  wakesManager?: boolean;
+  /** How many seconds a call in a group chat waits before it wakes the bot; absent is the plugin's option. */
+  mentionDelay?: number;
+  /** How many of a group chat's last messages a wake gives the bot; absent is the plugin's option. */
+  wakeMessages?: number;
   /** `unavailable` when the host serves no agent its `preset` or `provider` names. */
   state?: 'unavailable';
   /** The bot's own session on a host that does not run bot chats yet; on one that does, a read's answer: the reader's own talk. */
@@ -125,10 +149,21 @@ export function mayChangeBots(offers: Offers, grants: OwnGrants, change: 'put' |
 /** A bot's resource: its provider's root and its slug. */
 export const botUri = (root: string, slug: string): string => `${root.endsWith('/') ? root : `${root}/`}${slug}`;
 
-/** What a write sends: the fields a person sets; the host fills the rest. A blank string clears a field. */
+/** The opt-in tools a bot may name in `tools`, in the order the host keeps them. */
+export const BOT_TOOLS = ['bot_create', 'bot_update', 'group_create', 'post_message'] as const;
+
+/**
+ * What a write sends: the fields a person sets; the host fills the rest. A
+ * blank string, an empty list or `false` clears a field.
+ */
 export type BotBody = Partial<Pick<BotRecord,
   'name' | 'labels' | 'description' | 'body' | 'color' | 'instructions' | 'owner'
-  | 'template' | 'provider' | 'model' | 'preset' | 'workspace' | 'computer' | 'connectors'>>;
+  | 'template' | 'provider' | 'model' | 'preset' | 'permissionMode' | 'workspace' | 'computer' | 'connectors'
+  | 'tools' | 'readsGroups' | 'reaches' | 'allow' | 'manager' | 'wakesManager'>> & {
+  folderOnly?: boolean;
+  mentionDelay?: number | '';
+  wakeMessages?: number | '';
+};
 
 const isTaken = (error: unknown): boolean => typeof error === 'object' && error !== null && (error as { code?: unknown }).code === AhpErrorCodes.AlreadyExists;
 
