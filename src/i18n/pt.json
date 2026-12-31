@@ -2078,8 +2078,8 @@
       "remove": "Remover",
       "sendNow": "Enviar agora",
       "next": "Próxima {number}",
-      "folderHint": "A pasta em que esta sessão trabalha",
-      "agentHint": "O agente que executa esta sessão",
+      "folderHint": "A pasta em que esta sessão trabalha. Clique para abri-la.",
+      "agentHint": "O agente que executa este chat. Clique para abri-lo.",
       "message": "Mensagem",
       "placeholder": "O que ele deve fazer?",
       "placeholderRunning": "Coloque uma mensagem na fila para depois, ou redirecione o turno atual",
@@ -2096,7 +2096,9 @@
       "waiting": {
         "one": "{count} aguardando",
         "other": "{count} aguardando"
-      }
+      },
+      "backHint": "Este é o chat de trabalho de {name}. Mudar o modelo ou o modo aqui afeta só este chat, não {name}; vale até o agente ou o modelo de {name} mudar, quando um novo Back começa. Clique para abrir {name}.",
+      "agentOpen": "Clique para abrir o agente."
     },
     "files": {
       "tab": "Arquivos",
@@ -2668,6 +2670,19 @@
     },
     "error": {
       "openVerification": "Abrir página de verificação"
+    },
+    "refused": {
+      "turn": "O host não aceitou esta mensagem",
+      "queued": "O host não colocou esta mensagem na fila",
+      "steering": "O host não aceitou esta mensagem de direcionamento",
+      "edit": "Editar",
+      "again": "Enviar de novo",
+      "action": "O host recusou {action}"
+    },
+    "deleted": {
+      "title": "Esta sessão foi excluída",
+      "body": "Nada mais é enviado a ela.",
+      "close": "Fechar aba"
     }
   },
   "host": {
@@ -3106,7 +3121,8 @@
     "terminal": "Terminal",
     "daemonSilent": "O daemon não respondeu.",
     "hostsUp": "{up} de {total} hosts",
-    "noAnswer": "O host não respondeu."
+    "noAnswer": "O host não respondeu.",
+    "sessionGone": "A sessão foi excluída."
   },
   "tree": {
     "collapse": "Recolher",

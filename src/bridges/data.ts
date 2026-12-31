@@ -18,9 +18,11 @@ import { hostSocketUrl, plainUrl, socketUrl } from './socket.js';
 import { NOTHING_NEWER, heard, laid, listed, type Newer } from './summaries.js';
 import { countsOf } from '../resources/sessions/status.js';
 import { logEvent } from '../resources/log/log.js';
-import { forgetFrames, observing } from '../resources/log/wire.js';
+import { forgetFrames, observing, sessionOfChannel } from '../resources/log/wire.js';
 import { hearProgress, readingProgress } from './progress.js';
 import { hearNotice, readingNotices } from './notices.js';
+import { channelsOfSession, goneBy, noAgentSession, type Gone } from './gone.js';
+import { afterAccepted, isRefused, refusalOf, withoutRefusal, withRefusal, type Refusal } from './refusals.js';
 
 /** Where one host's facts are kept: under `$/ahp/hosts/<host id>/`. */
 const hostBase = (host: string): string => `$/ahp/hosts/${encodeURIComponent(host)}`;
@@ -111,6 +113,8 @@ export const titlePath = (host: string, resource: string): BindingPath => `${hos
 export const summaryPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/summaries/${encodeURIComponent(resource)}` as BindingPath;
 /** The chat a session's page shows, while a person or a command has picked one; the page falls back to the session's default chat. */
 export const chatPickPath = (host: string, resource: string): BindingPath => `${hostBase(host)}/chatPicks/${encodeURIComponent(resource)}` as BindingPath;
+/** The actions of this page the host refused on a channel, oldest first, as `Refusal[]`; undefined while there are none. */
+export const refusalsPath = (host: string, uri: string): BindingPath => `${hostBase(host)}/refusals/${encodeURIComponent(uri)}` as BindingPath;
 /** Why a followed channel could not be read, or null. */
 export const channelErrorPath = (host: string, uri: string): BindingPath => `${hostBase(host)}/channelErrors/${encodeURIComponent(uri)}` as BindingPath;
 
@@ -179,6 +183,8 @@ interface HostData {
   waiting: Set<Waiter>;
   /** How many times the host has connected, as its last `connected` event said. */
   generation: number;
+  /** The channels of sessions the host deleted, each with its session: nothing more is sent on them. */
+  gone: Map<string, string>;
 }
 
 /** The live client and store, while the provider is loaded. */
@@ -189,7 +195,7 @@ const hosts = new Map<string, HostData>();
 function dataOf(id: string): HostData {
   let data = hosts.get(id);
   if (data === undefined) {
-    data = { newer: NOTHING_NEWER, followed: new Map(), waiting: new Set(), generation: 0 };
+    data = { newer: NOTHING_NEWER, followed: new Map(), waiting: new Set(), generation: 0, gone: new Map() };
     hosts.set(id, data);
   }
   return data;
@@ -282,6 +288,8 @@ async function snapshot(id: string, uri: string): Promise<void> {
   const multi = client;
   const store = held;
   if (multi === undefined || store === undefined) return;
+  // A deleted session's channels are not asked for again; what was read of them stays.
+  if (isGoneChannel(id, uri)) return;
   try {
     const result = await subscribeShared(multi, id, uri);
     if (!dataOf(id).followed.has(uri)) return;
@@ -478,6 +486,7 @@ function makeBridge(id: string): HostBridge {
       await request('resourceDelete', { channel: ROOT, uri, recursive } as never);
     },
     dispatch(channel, action) {
+      if (isGoneChannel(id, channel)) return;
       client?.dispatch(id, channel, action);
     },
     clientId() {
@@ -509,7 +518,7 @@ function makeBridge(id: string): HostBridge {
           }
         },
         dispatch(action) {
-          if (client === undefined) return 0;
+          if (client === undefined || isGoneChannel(id, uri)) return 0;
           return client.dispatch(id, uri, action as unknown as StateAction).clientSeq;
         },
         close() {
@@ -524,6 +533,7 @@ function makeBridge(id: string): HostBridge {
     },
     dispatchAndWait(channel, action) {
       if (client === undefined || client.host(id)?.state.status !== 'connected') return Promise.reject(new Error(translate('bridges/notConnected')));
+      if (isGoneChannel(id, channel)) return Promise.reject(new Error(translate('bridges/sessionGone')));
       const { clientSeq } = client.dispatch(id, channel, action);
       return awaitEcho(id, channel, clientSeq);
     },
@@ -797,11 +807,93 @@ const envelopeReaders = new Map<string, Set<(envelope: ChannelEnvelope) => void>
 /** What wants to know each time a host connects again, by host. */
 const connectReaders = new Map<string, Set<() => void>>();
 
+/** The refusals kept for a channel, with what is folded but not yet written. */
+function refusalsAt(store: ReactiveStore, path: BindingPath): readonly Refusal[] {
+  return (pending.has(path) ? pending.get(path) : store.get(path)) as readonly Refusal[] | undefined ?? [];
+}
+
+/** Keep a refusal of this page's action, or let go of refusals an action this page sent and the host took makes stale. */
+function noteActionRefused(store: ReactiveStore, multi: MultiHostClient, id: string, envelope: ChannelEnvelope): void {
+  const clientId = multi.host(id)?.clientId;
+  if (clientId === undefined || envelope.origin?.clientId !== clientId) return;
+  const path = refusalsPath(id, envelope.channel);
+  const list = refusalsAt(store, path);
+  const refusal = refusalOf(envelope, clientId);
+  const named = refusal === null ? null : noAgentSession(refusal.reason);
+  if (named !== null) void confirmGone(store, multi, id, named);
+  const next = refusal !== null
+    ? withRefusal(list, refusal)
+    : afterAccepted(list, typeof envelope.action.type === 'string' ? envelope.action.type : '');
+  if (next === list) return;
+  pending.set(path, next.length === 0 ? undefined : next);
+  schedule(store, multi);
+}
+
+/** Where it is kept that the host deleted a session this page had, as `Gone`; undefined while it is there. */
+export const gonePath = (host: string, session: string): BindingPath => `${hostBase(host)}/gone/${encodeURIComponent(session)}` as BindingPath;
+
+/** Whether a channel is of a session the host deleted: its own, a chat it listed, or a chat whose URI names it. */
+function isGoneChannel(id: string, channel: string): boolean {
+  const gone = hosts.get(id)?.gone;
+  if (gone === undefined || gone.size === 0) return false;
+  if (gone.has(channel)) return true;
+  const session = sessionOfChannel(channel);
+  return session !== null && gone.has(session);
+}
+
+/**
+ * Take a session as deleted: nothing more is sent on its channels, none is
+ * subscribed again, and its pages read `gonePath` to close or say so.
+ */
+function markGone(store: ReactiveStore, id: string, session: string, by: Gone): void {
+  const data = dataOf(id);
+  const state = (pending.has(channelPath(id, session)) ? pending.get(channelPath(id, session)) : store.get(channelPath(id, session))) as Parameters<typeof channelsOfSession>[1];
+  for (const channel of channelsOfSession(session, state)) data.gone.set(channel, session);
+  const path = gonePath(id, session);
+  const next = goneBy(store.get<Gone>(path), by);
+  if (store.get(path) !== next) store.set(path, next);
+}
+
+/**
+ * A refusal said the session has no agent: it is gone only if the host's list,
+ * read again, no longer holds it. A session whose agent is away is still listed.
+ */
+async function confirmGone(store: ReactiveStore, multi: MultiHostClient, id: string, session: string): Promise<void> {
+  if (hosts.get(id)?.gone.has(session) === true) return;
+  try {
+    const raw = multi.client(id)?.rawClient();
+    if (raw === undefined) return;
+    const result = await raw.request('listSessions', { channel: ROOT } as never) as { items?: readonly SessionSummary[] };
+    if (held !== store || (result.items ?? []).some((one) => one.resource === session)) return;
+    markGone(store, id, session, 'elsewhere');
+  } catch {
+    // Not answered: nothing is known, and nothing is taken as gone.
+  }
+}
+
+/** This page deleted a session: its tabs close, and nothing more is sent on it. */
+export function deletedHere(host: string, session: string): void {
+  if (held !== undefined) markGone(held, host, session, 'here');
+}
+
+/** Let go of the refusal of this page's action sent as `clientSeq` on `channel`: the person dismissed it, sent it again or took it back to edit. */
+export function dismissRefusal(host: string, channel: string, clientSeq: number): void {
+  const store = held;
+  if (store === undefined) return;
+  const path = refusalsPath(host, channel);
+  const list = refusalsAt(store, path);
+  const next = withoutRefusal(list, clientSeq);
+  if (next === list) return;
+  if (pending.has(path)) pending.set(path, next.length === 0 ? undefined : next);
+  store.set(path, next.length === 0 ? undefined : next);
+}
+
 async function watchChannels(store: ReactiveStore, multi: MultiHostClient): Promise<void> {
   for await (const tagged of multi.events()) {
     const id = tagged.hostId;
     const event = tagged.event;
     if (event.type === 'sessionAdded' || event.type === 'sessionRemoved' || event.type === 'sessionSummaryChanged') {
+      if (event.type === 'sessionRemoved') markGone(store, id, event.params.session, 'elsewhere');
       const data = dataOf(id);
       data.newer = heard(data.newer, event);
       hostsDue.add(id);
@@ -822,6 +914,11 @@ async function watchChannels(store: ReactiveStore, multi: MultiHostClient): Prom
         waiting(typeof reason === 'string' ? reason : null);
       }
     }
+    // A refusal of this page's own action is kept for the page to show; one of
+    // its actions taken clears a refusal of the same kind, tried again.
+    noteActionRefused(store, multi, id, event.params as unknown as ChannelEnvelope);
+    // No state takes a refused action, here or on the host.
+    if (isRefused(event.params as unknown as ChannelEnvelope)) continue;
     // Agents, terminals and the active count are the host's facts.
     if (channel === ROOT) {
       hostsDue.add(id);

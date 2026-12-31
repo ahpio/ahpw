@@ -13,14 +13,22 @@ import {
   type StateAction,
   type Turn,
 } from '@microsoft/agent-host-protocol';
-import { ahpPaths, chatPickPath, hostBridge, summaryPath } from '../../bridges/data.js';
+import { ahpPaths, chatPickPath, dismissRefusal, gonePath, hostBridge, refusalsPath, summaryPath } from '../../bridges/data.js';
+import type { Gone } from '../../bridges/gone.js';
+import type { Refusal } from '../../bridges/refusals.js';
+import { composerAt, composerPath } from './composer-commands.js';
+import { againOf, splitRefusals, type RefusedMessage } from './refused-message.js';
+import { RefusedActions, RefusedMessageView } from './Refused.js';
+import { backOf } from './chat-provider.js';
+import { headedTurns, participantLook, participantOf, type Participant } from './participant-look.js';
+import { ParticipantHead, useParticipantBook } from './Participants.js';
 import { useChannel } from '../../bridges/channel.js';
 import { unlistedSummary } from './unlisted.js';
 import { AGENTS, agentsReducer, servesAgents, type AgentRow } from '../../bridges/agents.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import type { PeopleState } from '../../bridges/people.js';
 import { agentOff } from './agent-off.js';
-import { elapsed } from '../../bridges/words.js';
+import { elapsed, newId } from '../../bridges/words.js';
 import { Part, type Send } from './Parts.js';
 import { RawView } from './RawView.js';
 import { useAgentTools } from '../agent-tools/use-agent-tools.js';
@@ -132,8 +140,12 @@ function FromChip({ from, onSource }: { from: Source; onSource: (from: Source) =
 }
 
 /** A finished turn renders once: the reducer keeps its object while later turns stream. */
-const TurnView = memo(function TurnView({ turn, live, send, session, origins, onSource, open = NONE, hideCalls = false, match, only = false, number }: {
+const TurnView = memo(function TurnView({ turn, live, send, session, origins, onSource, open = NONE, hideCalls = false, match, only = false, number, author, theirs = false }: {
   turn: Turn | ActiveTurn;
+  /** In a conversation, who posted the turn, when it opens a run of their posts. */
+  author?: Participant | undefined;
+  /** Whether the turn is another person's message in a conversation, drawn on the left with everyone else's posts. */
+  theirs?: boolean;
   live: boolean;
   send: Send;
   /** The URI of the session that holds the turn. */
@@ -172,6 +184,7 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
           {[t('sessions/filter/turn', { n: number ?? 0 }), ...(turn.startedAt === undefined ? [] : [when(turn.startedAt)]), t('sessions/filter/kept', { count: match.count, total: match.total })].join(' \u{00B7} ')}
         </div>
       )}
+      {author === undefined ? null : <ParticipantHead who={author} />}
       {!asked || ask.kind === 'hidden' ? null : ask.kind === 'notice' ? (
         <div className={askHit ? 'web-hit' : undefined}>
           <Notice line={ask.line} text={turn.message.text} />
@@ -181,7 +194,7 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
         <>
           {ask.from === undefined ? null : <FromChip from={ask.from} onSource={onSource} />}
           {turn.message.text === '' ? null : (
-            <div className={askHit ? 'web-turn__ask web-hit' : 'web-turn__ask'}>
+            <div className={['web-turn__ask', theirs ? 'web-turn__ask--theirs' : '', askHit ? 'web-hit' : ''].filter(Boolean).join(' ')}>
               {turn.message.text}
               <span className="web-turn__ask-copy"><CopyButton text={turn.message.text} icon="⧉" /></span>
             </div>
@@ -380,6 +393,40 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
   const send = useCallback<Send>((action) => {
     if (chatUri !== undefined) hostBridge(host).dispatch(chatUri, action);
   }, [chatUri]);
+  // What the host refused of this page's actions on the chat and its session, in its own words.
+  const chatRefusals = useStore<readonly Refusal[]>(chatUri === undefined ? undefined : refusalsPath(host, chatUri));
+  const sessionRefusals = useStore<readonly Refusal[]>(resource === undefined ? undefined : refusalsPath(host, resource));
+  const refused = useMemo(() => splitRefusals(chatRefusals, sessionRefusals), [chatRefusals, sessionRefusals]);
+  const dismiss = useCallback((refusal: Refusal): void => dismissRefusal(host, refusal.channel, refusal.clientSeq), [host]);
+  const editRefused = useCallback((shown: RefusedMessage): void => {
+    if (chatUri === undefined) return;
+    composerAt(composerPath(host, chatUri))?.edit?.(shown.message);
+    dismiss(shown.refusal);
+  }, [host, chatUri, dismiss]);
+  const sendAgain = useCallback((shown: RefusedMessage): void => {
+    dismiss(shown.refusal);
+    hostBridge(host).dispatch(shown.refusal.channel, againOf(shown, activeNow !== undefined, newId, new Date()));
+  }, [host, activeNow, dismiss]);
+  // In a conversation, who posted each turn: a header over each run of one participant's posts.
+  const book = useParticipantBook(host, turnsNow, activeNow, session.state?.config?.values);
+  const lookOf = useMemo(() => {
+    const looks = new Map<string, Participant>();
+    return (id: string): Participant => {
+      let look = looks.get(id);
+      if (look === undefined) looks.set(id, look = participantLook(id, book));
+      return look;
+    };
+  }, [book]);
+  const posters = useMemo(() => (turnsNow ?? []).map((turn) => participantOf(turn.message)), [turnsNow]);
+  const heads = useMemo(() => headedTurns(posters, book.me), [posters, book.me]);
+  const activePoster = activeNow === undefined ? undefined : participantOf(activeNow.message);
+  const activeHeads = activePoster !== undefined && activePoster !== book.me && activePoster !== posters.at(-1);
+  /** The author props of a turn: its header when it opens a run, and whether it is another person's message. */
+  const authorOf = (id: string | undefined, head: boolean): { author?: Participant; theirs?: boolean } => {
+    if (id === undefined) return {};
+    const look = lookOf(id);
+    return { ...(head ? { author: look } : {}), ...(look.kind !== 'bot' && !look.mine ? { theirs: true } : {}) };
+  };
   // Read when a chip is clicked, so the callback keeps one identity and a finished turn does not draw again.
   const chats = useRef(session.state?.chats);
   chats.current = session.state?.chats;
@@ -457,6 +504,22 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
     if (marks && unread) hostBridge(host).dispatch(resource, { type: 'session/isReadChanged', isRead: true } as StateAction);
   }, [unread, resource, summary?.status]);
 
+  // A session deleted from this page closes every tab of it; one deleted elsewhere says so, and offers to close.
+  const gone = useStore<Gone>(resource === undefined ? undefined : gonePath(host, resource));
+  const closeTab = useCallback((): void => {
+    if (resource !== undefined) scena.surfaces.close(sessionKey(host, resource, apart));
+  }, [scena, host, resource, apart]);
+  useEffect(() => {
+    if (gone === 'here') closeTab();
+  }, [gone, closeTab]);
+  const deleted = gone === undefined ? null : (
+    <Alert tone="warning" title={t('sessions/deleted/title')}>
+      {t('sessions/deleted/body')}
+      {' '}
+      <Button variant="link" label={t('sessions/deleted/close')} onClick={closeTab} />
+    </Alert>
+  );
+
   // A session archived while it is open closes its tab, unless the person chose to keep it.
   const archived = summary !== undefined && isArchived(summary.status);
   const wasArchived = useRef<boolean | undefined>(undefined);
@@ -468,6 +531,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
 
   if (summary === undefined) {
     // Gone only once the read has answered: a session still being read is loading.
+    if (gone !== undefined) return deleted!;
     if (session.state === undefined && session.error === null) return <PageAlert tone="info" message={t('sessions/chat/loading')} />;
     return <PageAlert tone="warning" message={t('sessions/chat/gone')} />;
   }
@@ -548,6 +612,34 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
       <RawView turns={rawOf(chat.state.turns, chat.state.activeTurn)} filter={active} spawned={spawned} onOpenChat={openSubagent} />
     </>
   ) : null;
+  // Over the composer: that the session was deleted, what the host refused of this page, and an agent that is off.
+  const agentOffNotice = off === undefined || provider === undefined ? null : (
+    <Alert tone={off === 'paused' ? 'warning' : 'info'}>
+      {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
+      {' '}
+      <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
+    </Alert>
+  );
+  const refusedActions = refused.others.length === 0 ? null : <RefusedActions refusals={refused.others} onDismiss={dismiss} />;
+  const composerNotice: ReactNode = deleted === null && refusedActions === null && agentOffNotice === null ? null : (
+    <>
+      {deleted}
+      {refusedActions}
+      {agentOffNotice}
+    </>
+  );
+  // A bot's chat says no agent is off, as before; only what was deleted or refused.
+  const botNotice: ReactNode = deleted === null && refusedActions === null ? null : <>{deleted}{refusedActions}</>;
+  // Where a refused message would have been: at the end of the transcript.
+  const refusedView: ReactNode = refused.messages.length === 0 ? null : refused.messages.map((shown) => (
+    <RefusedMessageView
+      key={`${shown.refusal.channel}\u0000${String(shown.refusal.clientSeq)}`}
+      shown={shown}
+      onEdit={() => editRefused(shown)}
+      onAgain={() => sendAgain(shown)}
+      onDismiss={() => dismiss(shown.refusal)}
+    />
+  ));
   if (mark !== undefined) {
     // A bot's bubble draws a question or an approval as a transcript part, which reads the session's host and folder.
     return (
@@ -555,7 +647,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
         <ChatContext.Provider value={chatUri ?? null}>
           <WorkspaceContext.Provider value={summary.workingDirectories?.[0] ?? null}>
             <PicturesContext.Provider value={shared}>
-              <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} />
+              <BotChat host={host} mark={mark} summary={summary} session={session} chat={chat} chatUri={chatUri} send={send} tools={tools} rawView={rawView} refused={refusedView} notice={botNotice} blocked={gone !== undefined} />
             </PicturesContext.Provider>
             {gallery === null ? null : (
               <Gallery pictures={pictures} at={pictures.findIndex((one) => one.key === gallery)} host={host} urls={urls} onClose={() => setGallery(null)} />
@@ -636,21 +728,16 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           lastUsage={chat.state.turns.at(-1)?.usage}
           usage={usage}
           config={session.state?.config}
+          chatProvider={chat.state.provider}
+          chatConfig={chat.state.config}
+          back={backOf(session.state?._meta ?? summary._meta, session.state?.defaultChat ?? summary.defaultChat, chatUri, chatOrigin ?? chat.state.origin)}
           customizations={session.state?.customizations}
           changesets={session.state?.changesets}
           backgroundWork={chat.state.backgroundWork}
           summary={summary}
           send={send}
-          blocked={off !== undefined}
-          {...(off === undefined || provider === undefined ? {} : {
-            notice: (
-              <Alert tone={off === 'paused' ? 'warning' : 'info'}>
-                {t(`sessions/agentOff/${off}`, { name: rows.find((one) => one.id === provider)?.name || provider })}
-                {' '}
-                <Button variant="link" onClick={() => void scena.commands.execute('ahp.openAgent', { host, provider })}>{t('sessions/agentOff/open')}</Button>
-              </Alert>
-            ),
-          })}
+          blocked={off !== undefined || gone !== undefined}
+          {...(composerNotice === null ? {} : { notice: composerNotice })}
           {...(infoOpen ? { onEngage: () => toggleInfo(false) } : {})}
           onInfo={flipInfo}
         />
@@ -675,11 +762,12 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
                     {chat.state?.turns.map((turn, at) => {
                       const match = matches?.[at];
                       if (match !== undefined && !active!.highlight && match.count === 0) return null;
-                      return <TurnView key={turn.id} turn={turn} live={false} send={send} session={resource} origins={origins} onSource={openSource} hideCalls={callsHidden} {...(match === undefined ? {} : { match, only: !active!.highlight, number: at + 1 })} />;
+                      return <TurnView key={turn.id} turn={turn} live={false} send={send} session={resource} origins={origins} onSource={openSource} hideCalls={callsHidden} {...authorOf(posters[at], heads[at] === true)} {...(match === undefined ? {} : { match, only: !active!.highlight, number: at + 1 })} />;
                     })}
                     {chat.state?.activeTurn === undefined || (activeMatch !== undefined && !active!.highlight && activeMatch.count === 0) ? null : (
-                      <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
+                      <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...authorOf(activePoster, activeHeads)} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
                     )}
+                    {refusedView}
                     {active !== null && !active.highlight && kept === 0 ? <Note>{t('sessions/filter/none')}</Note> : null}
                   </>
                 )}
@@ -690,7 +778,7 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           {gallery === null ? null : (
             <Gallery pictures={pictures} at={pictures.findIndex((one) => one.key === gallery)} host={host} urls={urls} onClose={() => setGallery(null)} />
           )}
-          {chat.state !== undefined && turns === 0 && chat.state.activeTurn === undefined ? <Note>{t('sessions/chat/empty')}</Note> : null}
+          {chat.state !== undefined && turns === 0 && chat.state.activeTurn === undefined && refused.messages.length === 0 ? <Note>{t('sessions/chat/empty')}</Note> : null}
         </>
       )}
       <div ref={end} />

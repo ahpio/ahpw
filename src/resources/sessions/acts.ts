@@ -2,7 +2,7 @@ import { translate } from '@softov/scena';
 import type { PickerAction } from '@softov/scena/types';
 import type { SessionSummary, StateAction } from '@microsoft/agent-host-protocol';
 import type { NestedChat } from './nested.js';
-import { hostBridge } from '../../bridges/data.js';
+import { deletedHere, hostBridge } from '../../bridges/data.js';
 import { confirm, failed } from '../../shell/notify/index.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
@@ -54,7 +54,11 @@ export function sessionActs(host: string, session: SessionSummary, { pinned, pin
         void confirm({ title: translate('sessions/explorer/deleteTitle', { title }), body: translate('sessions/explorer/deleteBody'), confirmLabel: translate('sessions/explorer/delete'), tone: 'danger' }).then((yes) => {
           if (!yes) return;
           hostBridge(host).request('disposeSession', { channel: session.resource }).then(
-            () => onDeleted?.(),
+            () => {
+              // Every tab of it closes, and nothing more is sent on it, whichever page asked.
+              deletedHere(host, session.resource);
+              onDeleted?.();
+            },
             (error: unknown) => failed(translate('sessions/explorer/deleteFailed'), error),
           );
         });

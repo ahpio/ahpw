@@ -23,6 +23,14 @@
   border: 1px solid var(--oo-color-border);
 }
 
+/* A message the host refused: the bubble dimmed and dashed, as it was never taken, with the host's reason under it. */
+
+.web-turn--refused .web-turn__ask {
+  opacity: 0.6;
+  border-style: dashed;
+  border-color: var(--oo-color-danger, var(--oo-color-border));
+}
+
 /* A message the host started: one muted line, with no bubble. */
 
 .web-turn__notice {

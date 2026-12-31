@@ -2078,8 +2078,8 @@
       "remove": "Remove",
       "sendNow": "Send now",
       "next": "Next {number}",
-      "folderHint": "The folder this session works in",
-      "agentHint": "The agent running this session",
+      "folderHint": "The folder this session works in. Click to open it.",
+      "agentHint": "The agent running this chat. Click to open it.",
       "message": "Message",
       "placeholder": "What should it do?",
       "placeholderRunning": "Queue a message for later, or steer the current turn",
@@ -2096,7 +2096,9 @@
       "waiting": {
         "one": "{count} waiting",
         "other": "{count} waiting"
-      }
+      },
+      "backHint": "This is {name}'s working chat. A change of model or mode here sets this chat only, not {name}; it lasts until {name}'s own agent or model changes, when a new Back starts. Click to open {name}.",
+      "agentOpen": "Click to open the agent."
     },
     "files": {
       "tab": "Files",
@@ -2668,6 +2670,19 @@
     },
     "error": {
       "openVerification": "Open verification page"
+    },
+    "refused": {
+      "turn": "The host did not take this message",
+      "queued": "The host did not queue this message",
+      "steering": "The host did not take this steering message",
+      "edit": "Edit",
+      "again": "Send again",
+      "action": "The host refused {action}"
+    },
+    "deleted": {
+      "title": "This session was deleted",
+      "body": "Nothing more is sent to it.",
+      "close": "Close tab"
     }
   },
   "host": {
@@ -3106,7 +3121,8 @@
     "terminal": "Terminal",
     "daemonSilent": "The daemon didn't respond.",
     "hostsUp": "{up} of {total} hosts",
-    "noAnswer": "The host didn't respond."
+    "noAnswer": "The host didn't respond.",
+    "sessionGone": "The session was deleted."
   },
   "tree": {
     "collapse": "Collapse",

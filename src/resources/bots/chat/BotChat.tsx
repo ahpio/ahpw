@@ -89,7 +89,7 @@ function Item({ host, mark, item, send, live, turnId }: { host: string; mark: Bo
  * the chat does not show. The header has the session's buttons, and its Raw
  * view shows every step in place of the bubbles.
  */
-export function BotChat({ host, mark, summary, session, chat, chatUri, send, tools, rawView }: {
+export function BotChat({ host, mark, summary, session, chat, chatUri, send, tools, rawView, refused = null, notice = null, blocked = false }: {
   host: string;
   mark: BotMark;
   summary: SessionSummary;
@@ -101,6 +101,12 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
   tools: ReactNode;
   /** The Raw view while it is on, drawn in place of the bubbles. */
   rawView: ReactNode;
+  /** The messages the host refused of this page, where they would have been. */
+  refused?: ReactNode;
+  /** What is said over the composer: the session deleted, an action refused, the agent off. */
+  notice?: ReactNode;
+  /** Whether the composer takes no message now. */
+  blocked?: boolean;
 }): ReactElement {
   const { t } = useI18n();
   const end = useRef<HTMLDivElement>(null);
@@ -209,6 +215,8 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
           send={send}
           placeholder={t('bots/chat/message', { name: mark.name })}
           steers
+          blocked={blocked}
+          {...(notice === null ? {} : { notice })}
         />
       )}
     >
@@ -239,9 +247,10 @@ export function BotChat({ host, mark, summary, session, chat, chatUri, send, too
               </div>
             </div>
           )}
+          {refused}
         </>
       )}
-      {chat.state !== undefined && turns.length === 0 && active === undefined ? <p className="web-botchat__notice" data-tone="quiet">{t('bots/chat/empty', { name: mark.name })}</p> : null}
+      {chat.state !== undefined && turns.length === 0 && active === undefined && refused === null ? <p className="web-botchat__notice" data-tone="quiet">{t('bots/chat/empty', { name: mark.name })}</p> : null}
       <div ref={end} />
     </ChatView>
   );
