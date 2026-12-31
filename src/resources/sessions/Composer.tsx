@@ -7,6 +7,7 @@ import type {
   AgentInfo,
   BackgroundWork,
   Changeset,
+  ChatConfigState,
   Customization,
   JsonPrimitive,
   Message,
@@ -66,6 +67,9 @@ import { refKey } from '../../bridges/hosts.js';
 import { NO_OFFERS, type Offers } from '../../bridges/offers.js';
 import { readChoice, writeChoice } from '../../shell/explorer/choice.js';
 import { plural } from '../../i18n/locales.js';
+import { chatProviderOf, chatSettings, settingAction } from './chat-provider.js';
+import type { BotMark } from '../bots/chat/mark.js';
+import { Bood } from '../bots/Bood.js';
 import './composer.css';
 
 /** Tells one composer from another in the store's focus path. */
@@ -104,7 +108,7 @@ const FOLDED_KEY = 'ahpw.composerFolded';
  * and send, queue, steer and stop. Folded, it is one line: the `+`, the
  * draft's first line or the agent and model, what waits, and send or stop.
  */
-export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering: steeringProp, draft, lastModel, lastAgent, lastUsage, usage, config, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
+export const Composer = memo(function Composer({ host, chatUri, activeId, activeStart, queued: held, steering: steeringProp, draft, lastModel, lastAgent, lastUsage, usage, config, chatProvider, chatConfig, back, changesets, customizations, backgroundWork, summary, send, placeholder, steers = false, blocked = false, notice, onEngage, onInfo }: {
   /** The session's host. */
   host: string;
   chatUri: string;
@@ -121,6 +125,12 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   /** What the session says of its usage, which the readout reads first. */
   usage?: UsageMeta;
   config: SessionConfigState | undefined;
+  /** The chat's own agent provider, where the host names one apart from the session's. */
+  chatProvider?: string | undefined;
+  /** The chat's own config: its schema, where its provider is not its session's, and its values. */
+  chatConfig?: ChatConfigState | undefined;
+  /** The bot whose Back this chat is, which a pill names: a change here sets this chat, not the bot. */
+  back?: BotMark | undefined;
   /** The session's changesets: Add context lists the files of the first, the one the Changes pane opens on. */
   changesets: readonly Changeset[] | undefined;
   /** The session's customizations, whose custom agents the Agent picker lists. */
@@ -145,8 +155,11 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   const scena = useScena();
   const { t } = useI18n();
   const agents = useStore<AgentInfo[]>(ahpPaths(host).agents) ?? [];
-  const agent = agents.find((one) => one.provider === summary.provider);
-  const agentImage = useAgentIconSrc(useMemo(() => [host], [host]))(host, summary.provider);
+  // The chat's own provider where it has one, as a bot's Back runs the bot's agent in the Front's session.
+  const provider = chatProviderOf(chatProvider, summary.provider);
+  const foreign = provider !== summary.provider;
+  const agent = agents.find((one) => one.provider === provider);
+  const agentImage = useAgentIconSrc(useMemo(() => [host], [host]))(host, provider);
   const path = useMemo(() => composerPath(host, chatUri), [host, chatUri]);
   const [focus] = useState(() => `composer-${++composers}`);
   const folder = summary.workingDirectories?.[0];
@@ -157,7 +170,8 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
   const [customAgent, setCustomAgent] = useState<string | undefined>(() => draft?.agent?.uri ?? lastAgent);
   // The person's picks for each model's own options, kept per model so a glance at another model loses nothing.
   const [modelPicks, setModelPicks] = useState<ModelPicks>(() => picksOfDraft(draft?.model));
-  const agentsOfSession = useMemo(() => customAgents(customizations), [customizations]);
+  // A chat on another provider than its session's lists that provider's own agents: the session's are its provider's.
+  const agentsOfSession = useMemo(() => customAgents(foreign ? agent?.customizations : customizations), [foreign, agent, customizations]);
   const [attachments, setAttachments] = useState<MessageAttachment[]>(() => draft?.attachments ?? []);
   const area = useRef<HTMLTextAreaElement>(null);
 
@@ -287,10 +301,9 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     onCaretChange: focusCaret,
   });
 
-  // The settings the host lets change mid-session, read fresh whenever a command asks.
-  const sessionOptions: Option[] = useMemo(() => Object.entries(config?.schema.properties ?? {})
-    .filter(([, schema]) => schema.sessionMutable === true && schema.readOnly !== true)
-    .map(([key, schema]) => ({ key, schema, value: config?.values[key] })), [config]);
+  // The settings the host lets change mid-session, read fresh whenever a command asks: the chat's own where it has its own schema.
+  const settings = useMemo(() => chatSettings(config, chatConfig), [config, chatConfig]);
+  const sessionOptions: Option[] = settings.options;
   // The chosen model's own options, as effort, after the session's; a key the session already draws is not drawn twice.
   const modelSchema = model === undefined ? undefined : agent?.models.find((one) => one.id === model)?.configSchema;
   const picks = model === undefined ? undefined : modelPicks[model];
@@ -337,7 +350,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
       typed.current = true;
       setCustomAgent(uri);
     },
-    provider: () => summary.provider,
+    provider: () => provider,
     options: () => options,
     setOption: (key, value) => {
       // A model's own option rides on the next message; nothing is dispatched until a turn carries it.
@@ -347,7 +360,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
         setModelPicks((held) => ({ ...held, [id]: { ...held[id], [key]: value as JsonPrimitive } }));
         return;
       }
-      hostBridge(host).dispatch(summary.resource, { type: 'session/configChanged', config: { [key]: value } } as StateAction);
+      hostBridge(host).dispatch(settings.target === 'chat' ? chatUri : summary.resource, settingAction(settings.target, key, value));
     },
     running: () => active !== undefined,
     stop,
@@ -389,7 +402,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
     customAgents: () => api.current?.customAgents() ?? [],
     customAgent: () => api.current?.customAgent(),
     setCustomAgent: (uri) => api.current?.setCustomAgent(uri),
-    provider: () => api.current?.provider() ?? summary.provider,
+    provider: () => api.current?.provider() ?? provider,
     options: () => api.current?.options() ?? [],
     setOption: (key, value) => api.current?.setOption(key, value),
     running: () => api.current?.running() ?? false,
@@ -481,7 +494,7 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
 
   if (folded) {
     const said = text.trim().split('\n')[0] ?? '';
-    const agentName = agent?.displayName ?? summary.provider;
+    const agentName = agent?.displayName ?? provider;
     const waiting = queued.length + (steering === undefined ? 0 : 1);
     return (
       <div className="web-composer">
@@ -544,7 +557,15 @@ export const Composer = memo(function Composer({ host, chatUri, activeId, active
 
       <div className="web-composer__where">
         {folder === undefined ? null : <Pill label={`${EMOJIcon.folder} ${folderLabel(folder)}`} title={t('sessions/composer/folderHint')} />}
-        <Pill label={agentImage === undefined ? `${EMOJIcon.agents} ${agent?.displayName ?? summary.provider}` : agent?.displayName ?? summary.provider} image={agentImage} title={agent?.description ?? t('sessions/composer/agentHint')} />
+        <Pill label={agentImage === undefined ? `${EMOJIcon.agents} ${agent?.displayName ?? provider}` : agent?.displayName ?? provider} image={agentImage} title={agent?.description ?? t('sessions/composer/agentHint')} />
+        {back === undefined ? null : (
+          <Pill
+            label={t('sessions/composer/backOf', { name: back.name })}
+            lead={<Bood body={back.body} color={back.color} width={16} still />}
+            title={t('sessions/composer/backHint', { name: back.name })}
+            onClick={() => void scena.commands.execute('ahp.openBot', { host, slug: back.bot, name: back.name })}
+          />
+        )}
         {shells.length === 0 ? null : <ShellsPill count={shells.length} onOpen={() => openCommand(SHELLS_COMMAND)} />}
         {pullRequests.length === 0 ? null : <PullRequestPill pullRequests={pullRequests} onOpen={() => openCommand(PULL_REQUESTS_COMMAND)} />}
         {artifacts.length === 0 ? null : <ArtifactsPill kind="artifacts" count={artifacts.length} onOpen={() => openCommand(ARTIFACTS_COMMAND)} />}

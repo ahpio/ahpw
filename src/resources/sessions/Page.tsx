@@ -19,6 +19,7 @@ import type { Refusal } from '../../bridges/refusals.js';
 import { composerAt, composerPath } from './composer-commands.js';
 import { againOf, splitRefusals, type RefusedMessage } from './refused-message.js';
 import { RefusedActions, RefusedMessageView } from './Refused.js';
+import { backOf } from './chat-provider.js';
 import { headedTurns, participantLook, participantOf, type Participant } from './participant-look.js';
 import { ParticipantHead, useParticipantBook } from './Participants.js';
 import { useChannel } from '../../bridges/channel.js';
@@ -727,6 +728,9 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
           lastUsage={chat.state.turns.at(-1)?.usage}
           usage={usage}
           config={session.state?.config}
+          chatProvider={chat.state.provider}
+          chatConfig={chat.state.config}
+          back={backOf(session.state?._meta ?? summary._meta, session.state?.defaultChat ?? summary.defaultChat, chatUri, chatOrigin ?? chat.state.origin)}
           customizations={session.state?.customizations}
           changesets={session.state?.changesets}
           backgroundWork={chat.state.backgroundWork}
