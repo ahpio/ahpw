@@ -19,6 +19,8 @@ import type { Refusal } from '../../bridges/refusals.js';
 import { composerAt, composerPath } from './composer-commands.js';
 import { againOf, splitRefusals, type RefusedMessage } from './refused-message.js';
 import { RefusedActions, RefusedMessageView } from './Refused.js';
+import { headedTurns, participantLook, participantOf, type Participant } from './participant-look.js';
+import { ParticipantHead, useParticipantBook } from './Participants.js';
 import { useChannel } from '../../bridges/channel.js';
 import { unlistedSummary } from './unlisted.js';
 import { AGENTS, agentsReducer, servesAgents, type AgentRow } from '../../bridges/agents.js';
@@ -137,8 +139,12 @@ function FromChip({ from, onSource }: { from: Source; onSource: (from: Source) =
 }
 
 /** A finished turn renders once: the reducer keeps its object while later turns stream. */
-const TurnView = memo(function TurnView({ turn, live, send, session, origins, onSource, open = NONE, hideCalls = false, match, only = false, number }: {
+const TurnView = memo(function TurnView({ turn, live, send, session, origins, onSource, open = NONE, hideCalls = false, match, only = false, number, author, theirs = false }: {
   turn: Turn | ActiveTurn;
+  /** In a conversation, who posted the turn, when it opens a run of their posts. */
+  author?: Participant | undefined;
+  /** Whether the turn is another person's message in a conversation, drawn on the left with everyone else's posts. */
+  theirs?: boolean;
   live: boolean;
   send: Send;
   /** The URI of the session that holds the turn. */
@@ -177,6 +183,7 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
           {[t('sessions/filter/turn', { n: number ?? 0 }), ...(turn.startedAt === undefined ? [] : [when(turn.startedAt)]), t('sessions/filter/kept', { count: match.count, total: match.total })].join(' \u{00B7} ')}
         </div>
       )}
+      {author === undefined ? null : <ParticipantHead who={author} />}
       {!asked || ask.kind === 'hidden' ? null : ask.kind === 'notice' ? (
         <div className={askHit ? 'web-hit' : undefined}>
           <Notice line={ask.line} text={turn.message.text} />
@@ -186,7 +193,7 @@ const TurnView = memo(function TurnView({ turn, live, send, session, origins, on
         <>
           {ask.from === undefined ? null : <FromChip from={ask.from} onSource={onSource} />}
           {turn.message.text === '' ? null : (
-            <div className={askHit ? 'web-turn__ask web-hit' : 'web-turn__ask'}>
+            <div className={['web-turn__ask', theirs ? 'web-turn__ask--theirs' : '', askHit ? 'web-hit' : ''].filter(Boolean).join(' ')}>
               {turn.message.text}
               <span className="web-turn__ask-copy"><CopyButton text={turn.message.text} icon="⧉" /></span>
             </div>
@@ -399,6 +406,26 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
     dismiss(shown.refusal);
     hostBridge(host).dispatch(shown.refusal.channel, againOf(shown, activeNow !== undefined, newId, new Date()));
   }, [host, activeNow, dismiss]);
+  // In a conversation, who posted each turn: a header over each run of one participant's posts.
+  const book = useParticipantBook(host, turnsNow, activeNow, session.state?.config?.values);
+  const lookOf = useMemo(() => {
+    const looks = new Map<string, Participant>();
+    return (id: string): Participant => {
+      let look = looks.get(id);
+      if (look === undefined) looks.set(id, look = participantLook(id, book));
+      return look;
+    };
+  }, [book]);
+  const posters = useMemo(() => (turnsNow ?? []).map((turn) => participantOf(turn.message)), [turnsNow]);
+  const heads = useMemo(() => headedTurns(posters, book.me), [posters, book.me]);
+  const activePoster = activeNow === undefined ? undefined : participantOf(activeNow.message);
+  const activeHeads = activePoster !== undefined && activePoster !== book.me && activePoster !== posters.at(-1);
+  /** The author props of a turn: its header when it opens a run, and whether it is another person's message. */
+  const authorOf = (id: string | undefined, head: boolean): { author?: Participant; theirs?: boolean } => {
+    if (id === undefined) return {};
+    const look = lookOf(id);
+    return { ...(head ? { author: look } : {}), ...(look.kind !== 'bot' && !look.mine ? { theirs: true } : {}) };
+  };
   // Read when a chip is clicked, so the callback keeps one identity and a finished turn does not draw again.
   const chats = useRef(session.state?.chats);
   chats.current = session.state?.chats;
@@ -731,10 +758,10 @@ function SessionView({ host, resource, apart, beside }: { host: string; resource
                     {chat.state?.turns.map((turn, at) => {
                       const match = matches?.[at];
                       if (match !== undefined && !active!.highlight && match.count === 0) return null;
-                      return <TurnView key={turn.id} turn={turn} live={false} send={send} session={resource} origins={origins} onSource={openSource} hideCalls={callsHidden} {...(match === undefined ? {} : { match, only: !active!.highlight, number: at + 1 })} />;
+                      return <TurnView key={turn.id} turn={turn} live={false} send={send} session={resource} origins={origins} onSource={openSource} hideCalls={callsHidden} {...authorOf(posters[at], heads[at] === true)} {...(match === undefined ? {} : { match, only: !active!.highlight, number: at + 1 })} />;
                     })}
                     {chat.state?.activeTurn === undefined || (activeMatch !== undefined && !active!.highlight && activeMatch.count === 0) ? null : (
-                      <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
+                      <TurnView turn={chat.state.activeTurn} live send={send} session={resource} origins={origins} onSource={openSource} open={open} hideCalls={callsHidden} {...authorOf(activePoster, activeHeads)} {...(activeMatch === undefined ? {} : { match: activeMatch, only: !active!.highlight, number: turns + 1 })} />
                     )}
                     {refusedView}
                     {active !== null && !active.highlight && kept === 0 ? <Note>{t('sessions/filter/none')}</Note> : null}

@@ -1,0 +1,21 @@
+/* Who posted a run of a conversation's turns: a figure or a letter, and a name in its colour. */
+
+.web-turn__author {
+  display: flex;
+  align-items: center;
+  gap: var(--oo-spacing-xs);
+  font-size: var(--oo-font-size-sm);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.web-turn__author-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Another person's message in a group sits on the left with everyone else's posts; the reader's own stays on the right. */
+.web-turn__ask--theirs {
+  align-self: flex-start;
+}
