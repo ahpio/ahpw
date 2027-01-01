@@ -28,6 +28,8 @@ export interface OpenListRecordArgs {
   host: string;
   scheme: string;
   id: string;
+  /** The tab's words; the row's id when the caller has no better. */
+  title?: string;
 }
 
 /** Mounts dynamic explorers for every plugin `registerList` channel across connected hosts. */
@@ -196,11 +198,13 @@ export function registerPluginLists(scena: Scena): Disposable {
         const target = args as OpenListRecordArgs | undefined;
         if (target?.id === undefined || target?.scheme === undefined) return;
         ctx.store.set(activeListRecordPath(target.scheme), { host: target.host, id: target.id });
+        // The tab wears the list's own emoji, or its icon, as the list does in the bar.
+        const meta = ctx.store.get<Offers>(ahpPaths(target.host).offers)?.listChannels?.[target.scheme];
         ctx.surfaces.open({
           surface: 'main',
           key: `list:${target.scheme}:${target.host}:${target.id}`,
           resource: { component: 'PluginListPage', host: target.host, scheme: target.scheme, recordId: target.id },
-          props: { title: target.id },
+          props: { title: target.title ?? target.id, icon: iconForList(meta?.icon, target.scheme, meta?.emoji) },
         });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
       },

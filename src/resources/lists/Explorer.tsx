@@ -91,7 +91,7 @@ export default function PluginListExplorer({ scheme, query = '', host: pinned }:
         return;
       }
     }
-    void scena.commands.execute('ahp.openListRecord', { host, scheme, id });
+    void scena.commands.execute('ahp.openListRecord', { host, scheme, id, ...(row === undefined ? {} : { title: titleOfRow(row, listMeta?.display) }) });
   };
 
   const rows = useMemo<Row[]>(() => {
