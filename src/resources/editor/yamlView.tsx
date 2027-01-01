@@ -69,4 +69,6 @@ export const yamlView: SchemaFormView = { id: 'yaml', label: '≣', title: 'YAML
 
 /** The views of a record's settings form: its fields, json and yaml. */
 // Each view is one glyph, and its `title` is the button's tooltip and name.
-export const SETTINGS_VIEWS: SchemaFormView[] = [{ ...fieldsView, label: '☷', title: 'Fields' }, { ...jsonView, label: '{…}', title: 'JSON' }, yamlView];
+export const fieldsGlyphView: SchemaFormView = { ...fieldsView, label: '☷', title: 'Fields' };
+export const jsonGlyphView: SchemaFormView = { ...jsonView, label: '{…}', title: 'JSON' };
+export const SETTINGS_VIEWS: SchemaFormView[] = [fieldsGlyphView, jsonGlyphView, yamlView];

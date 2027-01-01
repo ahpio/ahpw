@@ -20,3 +20,9 @@ it('draws the form views as glyphs, each named by its title', async () => {
   expect(buttons.map((one) => one.getAttribute('title'))).toEqual(['Fields', 'JSON', 'YAML']);
   expect(buttons.map((one) => one.getAttribute('aria-label'))).toEqual(['Fields', 'JSON', 'YAML']);
 });
+
+it('shares the same glyph views with the host settings, which add a sections view of their own', async () => {
+  const { fieldsGlyphView, jsonGlyphView, yamlView } = await import('./yamlView.js');
+  expect(SETTINGS_VIEWS).toEqual([fieldsGlyphView, jsonGlyphView, yamlView]);
+  expect([fieldsGlyphView, jsonGlyphView, yamlView].map((one) => [one.label, one.title])).toEqual([['☷', 'Fields'], ['{…}', 'JSON'], ['≣', 'YAML']]);
+});
