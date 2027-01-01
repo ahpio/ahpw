@@ -115,6 +115,27 @@ describe('agentActions by sign-in state', () => {
     expect(ids(agentActions(OPERATIONS, 'required').main)).toEqual(['install', 'login']);
   });
 
+  describe('a row that offers the flow sign-in', () => {
+    const WITH_SIGNIN: Operation[] = [...OPERATIONS.slice(0, 4), op('signin', 'config:change', { label: 'Sign in', confirmation: 'Sign in?' }), ...OPERATIONS.slice(4)];
+
+    it('draws Sign in, and never Log in beside it', () => {
+      const split = agentActions(WITH_SIGNIN, 'required');
+      expect(ids(split.main)).toEqual(['install', 'signin']);
+      const all = [...ids(split.main), ...ids(split.plain), ...ids(split.danger), ...(split.again === undefined ? [] : [split.again.id])];
+      expect(all).not.toContain('login');
+    });
+
+    it('keeps Sign in for the menu once ready, and Log in out of it', () => {
+      const split = agentActions(found(WITH_SIGNIN), 'ready');
+      expect(split.again?.id).toBe('signin');
+      expect(ids([...split.plain, ...split.danger])).not.toContain('login');
+    });
+
+    it("leads a row with no state with Install and Sign in", () => {
+      expect(ids(agentActions(WITH_SIGNIN).main)).toEqual(['install', 'signin']);
+    });
+  });
+
   it('keeps Install first beside the sign-in action', () => {
     expect(ids(agentActions(OPERATIONS, 'verify').main)).toEqual(['install', 'verify']);
   });

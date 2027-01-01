@@ -40,6 +40,8 @@ export const AGENTS = {
   enable: 'x-ahpd/agents/enable',
   pause: 'x-ahpd/agents/pause',
   disable: 'x-ahpd/agents/disable',
+  signin: 'x-ahpd/agents/signin',
+  signinFinish: 'x-ahpd/agents/signin-finish',
 } as const;
 
 /** What a record's `mode` is set to: served, holding what is open but starting nothing, or not opened. */
