@@ -2826,6 +2826,7 @@
           "language": "Language",
           "layout": "Layout",
           "dialogs": "Dialogs",
+          "sound": "Sound",
           "actions": "Actions",
           "sessions": "Sessions",
           "canvas": "Canvas",
@@ -3034,6 +3035,21 @@
           "60": "After 1 minute",
           "120": "After 2 minutes",
           "300": "After 5 minutes"
+        },
+        "soundTheme": {
+          "title": "Sound theme",
+          "description": "The short sounds played for presses, switches and notifications. Off keeps the app silent.",
+          "off": "Off",
+          "soft": "Soft",
+          "crisp": "Crisp",
+          "retro": "Retro"
+        },
+        "soundVolume": {
+          "title": "Sound volume",
+          "description": "How loud the sounds play.",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
         },
         "toastCorner": {
           "title": "Notification corner",

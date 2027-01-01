@@ -2826,6 +2826,7 @@
           "language": "Idioma",
           "layout": "Disposição",
           "dialogs": "Diálogos",
+          "sound": "Som",
           "actions": "Ações",
           "sessions": "Sessões",
           "canvas": "Canvas",
@@ -3034,6 +3035,21 @@
           "60": "Após 1 minuto",
           "120": "Após 2 minutos",
           "300": "Após 5 minutos"
+        },
+        "soundTheme": {
+          "title": "Tema de som",
+          "description": "Os sons curtos ao pressionar, ao alternar chaves e nas notificações. Desligado mantém o app em silêncio.",
+          "off": "Desligado",
+          "soft": "Suave",
+          "crisp": "Nítido",
+          "retro": "Retrô"
+        },
+        "soundVolume": {
+          "title": "Volume do som",
+          "description": "O quão alto os sons tocam.",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
         },
         "toastCorner": {
           "title": "Canto das notificações",

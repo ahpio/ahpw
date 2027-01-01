@@ -47,6 +47,7 @@ import { registerFiles } from '../resources/files/index.js';
 import { registerChanges } from '../resources/changes/index.js';
 import { registerBrowser } from './browser/index.js';
 import { registerNotifications } from './notify/index.js';
+import { registerSound } from './sound/index.js';
 import { registerSites } from './sites/index.js';
 import { registerPanel, registerPanelHide } from './panel/index.js';
 import { registerTerminals } from '../resources/terminals/index.js';
@@ -134,6 +135,7 @@ export function registerShell(scena: Scena): Disposable {
     oneOverlaidSidebar(scena),
     // First, so anything registered after it can say something.
     registerNotifications(scena),
+    registerSound(scena),
     registerSites(scena),
     registerThemeController(scena, { idKey: THEME_ID_KEY, modeKey: THEME_MODE_KEY }),
 

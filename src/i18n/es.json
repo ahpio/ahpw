@@ -2826,6 +2826,7 @@
           "language": "Idioma",
           "layout": "Disposición",
           "dialogs": "Diálogos",
+          "sound": "Sonido",
           "actions": "Acciones",
           "sessions": "Sesiones",
           "canvas": "Lienzo",
@@ -3034,6 +3035,21 @@
           "60": "Tras 1 minuto",
           "120": "Tras 2 minutos",
           "300": "Tras 5 minutos"
+        },
+        "soundTheme": {
+          "title": "Tema de sonido",
+          "description": "Los sonidos breves al pulsar, al cambiar interruptores y en las notificaciones. Desactivado mantiene la app en silencio.",
+          "off": "Desactivado",
+          "soft": "Suave",
+          "crisp": "Nítido",
+          "retro": "Retro"
+        },
+        "soundVolume": {
+          "title": "Volumen del sonido",
+          "description": "Qué tan fuerte suenan los sonidos.",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
         },
         "toastCorner": {
           "title": "Esquina de las notificaciones",
