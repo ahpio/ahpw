@@ -3,6 +3,7 @@ import { useI18n, useScena, useStore } from '@softov/scena/react';
 import { Alert, Button, Note } from '../../ui/index.js';
 import type { AgentRow } from '../../bridges/agents.js';
 import type { Operation } from '../../bridges/operations.js';
+import { CopyButton } from '../../ui/control/CopyButton.js';
 import { CodeInput } from './CodeInput.js';
 import { openSignInPage, sendCode, SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 import './sign-in.css';
@@ -10,7 +11,8 @@ import './sign-in.css';
 /**
  * An agent's sign-in, under its page's head: while it runs, "Open sign-in
  * page", a field for the code that page shows with Send code, and Open
- * terminal; once it failed, Open terminal, so what the program wrote can be
+ * terminal; with a one-time code from the host, the code beside them to copy
+ * and enter on that page; once it failed, Open terminal, so what the program wrote can be
  * read. A sign-in this page did not start, which sends it no frames, only says
  * that one runs. The code field shows only while the person may send a code.
  */
@@ -61,7 +63,13 @@ export function SignInPanel({ host, record, code }: { host: string; record: Agen
   return (
     <Alert tone="info" title={t('agents/signIn/title', { name })}>
       <div className="web-agent-signin">
-        <span>{mine.link === undefined ? t('agents/signIn/waiting') : t('agents/signIn/step')}</span>
+        <span>{mine.link === undefined ? t('agents/signIn/waiting') : mine.userCode === undefined ? t('agents/signIn/step') : t('agents/signIn/stepUserCode')}</span>
+        {mine.userCode === undefined ? null : (
+          <div className="web-agent-signin__user-code">
+            <code>{mine.userCode}</code>
+            <CopyButton text={mine.userCode} label={t('agents/signIn/copyCode')} />
+          </div>
+        )}
         <div className="web-agent-signin__actions">
           {mine.link === undefined ? null : <Button label={t('agents/signIn/openPage')} variant="primary" onClick={() => { openSignInPage(mine.link); }} />}
           {terminal}

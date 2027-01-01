@@ -1796,6 +1796,8 @@
     "signIn": {
       "title": "Sign in to {name}",
       "step": "Open the sign-in page and sign in. Then paste the code it shows, or the address of the page you land on, and send it.",
+      "stepUserCode": "Open the sign-in page, enter this code there and sign in. This page goes on once you finish.",
+      "copyCode": "Copy the code",
       "waiting": "The sign-in is starting. Its terminal shows what the program says.",
       "elsewhere": "A sign-in of {name} is running.",
       "openPage": "Open sign-in page",

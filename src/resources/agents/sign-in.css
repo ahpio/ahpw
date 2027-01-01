@@ -13,6 +13,20 @@
   gap: var(--oo-spacing-sm);
 }
 
+/* The one-time code to enter on the page, large and whole on a click. */
+.web-agent-signin__user-code {
+  display: flex;
+  align-items: center;
+  gap: var(--oo-spacing-sm);
+}
+
+.web-agent-signin__user-code > code {
+  font-family: var(--oo-font-mono, monospace);
+  font-size: 1.5em;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+
 .web-agent-signin__code .oo-field {
   flex: 1 1 16rem;
   min-width: 0;

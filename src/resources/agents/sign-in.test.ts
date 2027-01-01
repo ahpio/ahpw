@@ -63,6 +63,14 @@ describe('the sign-in state', () => {
     expect(held[signInKey('h', 'mine')]).toEqual({ token: TOKEN, terminal: 'ahp-terminal://login', link: LINK });
   });
 
+  it("keeps the one-time code a frame names, and keeps it through frames that do not", () => {
+    let held: SignIns = withFrame({}, 'h', frame({ progress: 2 }, { 'x-ahpd.link': LINK, 'x-ahpd.userCode': 'ABCD-1234' }));
+    expect(held[signInKey('h', 'mine')]?.userCode).toBe('ABCD-1234');
+    held = withFrame(held, 'h', frame({ progress: 3 }));
+    expect(held[signInKey('h', 'mine')]?.userCode).toBe('ABCD-1234');
+    expect(withFrame({}, 'h', frame())[signInKey('h', 'mine')]?.userCode).toBeUndefined();
+  });
+
   it("keeps no link a frame names that is not https", () => {
     const held = withFrame({}, 'h', frame({}, { 'x-ahpd.link': 'javascript:alert(1)' }));
     expect(held[signInKey('h', 'mine')]?.link).toBeUndefined();

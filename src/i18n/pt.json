@@ -1796,6 +1796,8 @@
     "signIn": {
       "title": "Entrar em {name}",
       "step": "Abra a página de login e entre. Depois cole o código que ela mostra, ou o endereço da página em que você chegar, e envie.",
+      "stepUserCode": "Abra a página de login, digite este código lá e entre. Esta página continua quando você terminar.",
+      "copyCode": "Copiar o código",
       "waiting": "O login está começando. O terminal dele mostra o que o programa diz.",
       "elsewhere": "Há um login de {name} em andamento.",
       "openPage": "Abrir página de login",

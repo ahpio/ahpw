@@ -7,7 +7,10 @@
  * host and agent, kept in the store for the page and never written to disk:
  * the link, the terminal and the token. Nothing secret is in it.
  *
- * The code the sign-in page shows is never kept. The page's field holds it,
+ * A code the program shows for the person to enter on the page (`x-ahpd.userCode`)
+ * is kept too: it is one-time, and is of no use without their own account.
+ *
+ * The code the sign-in page shows and the person pastes back is never kept. The page's field holds it,
  * `sendCode` reads it once, sends it with `loginCode` and empties the field,
  * whatever the host answers.
  */
@@ -26,6 +29,8 @@ export interface SignIn {
   token: string;
   /** The page to sign in on, `https:` only. */
   link?: string;
+  /** The one-time code to enter on that page, when the host sends one. */
+  userCode?: string;
   /** The terminal the sign-in runs in, kept after it ends to read what went wrong. */
   terminal?: string;
   /** Whether its last frame came. */
@@ -95,9 +100,11 @@ export function withFrame(held: SignIns, host: string, frame: ProgressFrame): Si
   const before = held[key]?.token === frame.progressToken ? held[key] : undefined;
   const link = signInLink(frame._meta?.['x-ahpd.link']) ?? before?.link;
   const terminal = metaText(frame, TERMINAL_META) ?? before?.terminal;
+  const userCode = metaText(frame, 'x-ahpd.userCode') ?? before?.userCode;
   const next: SignIn = {
     token: frame.progressToken,
     ...(link === undefined ? {} : { link }),
+    ...(userCode === undefined ? {} : { userCode }),
     ...(terminal === undefined ? {} : { terminal }),
     ...(isLastFrame(frame) || before?.ended === true ? { ended: true } : {}),
   };
@@ -118,6 +125,7 @@ export function withAnswer(held: SignIns, host: string, id: string, answer: unkn
     [key]: {
       token,
       ...(link === undefined ? {} : { link }),
+      ...(before?.userCode === undefined ? {} : { userCode: before.userCode }),
       ...(terminal === undefined ? {} : { terminal }),
       ...(said.running === false || before?.ended === true ? { ended: true } : {}),
     },

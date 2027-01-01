@@ -1796,6 +1796,8 @@
     "signIn": {
       "title": "Iniciar sesión en {name}",
       "step": "Abre la página de inicio de sesión e inicia sesión. Luego pega el código que muestra, o la dirección de la página a la que llegas, y envíalo.",
+      "stepUserCode": "Abre la página de inicio de sesión, escribe este código allí e inicia sesión. Esta página continúa cuando termines.",
+      "copyCode": "Copiar el código",
       "waiting": "El inicio de sesión está empezando. Su terminal muestra lo que dice el programa.",
       "elsewhere": "Hay un inicio de sesión de {name} en curso.",
       "openPage": "Abrir página de inicio de sesión",
