@@ -7,7 +7,11 @@
  * host and agent, kept in the store for the page and never written to disk:
  * the link, the terminal and the token. Nothing secret is in it.
  *
- * The code the sign-in page shows is never kept. The page's field holds it,
+ * A sign-in the host keeps as a flow (`signin`) is kept in the same entry, with
+ * the page and the one-time code it shows. The host holds the rest, so a page
+ * that reloaded asks for it back with `signin` and `resume`.
+ *
+ * The code the sign-in page shows and the person pastes back is never kept. The page's field holds it,
  * `sendCode` reads it once, sends it with `loginCode` and empties the field,
  * whatever the host answers.
  */
@@ -17,8 +21,26 @@ import { AGENTS } from '../../bridges/agents.js';
 import { invokeOperation, type Operation } from '../../bridges/operations.js';
 import { isLastFrame, metaText, type ProgressFrame } from '../../bridges/progress.js';
 import { hostSaid } from '../../bridges/said.js';
+import { RpcTimeoutError } from '@microsoft/agent-host-protocol/client';
+import { hostBridge } from '../../bridges/data.js';
 import { TERMINAL_META } from '../../shell/notify/progress.js';
 import { openSite } from '../../shell/sites/open.js';
+
+/** A sign-in the host keeps as a flow, as its `signin` answered it. */
+export interface AgentFlow {
+  /** `wait` and `poll` end by themselves, as a device sign-in does; `code` takes a pasted code. */
+  kind: 'wait' | 'poll' | 'code';
+  /** The page to sign in on, `https:` only; empty when the agent is signed in already. */
+  url: string;
+  /** What the host's finish names. */
+  state: string;
+  /** The one-time code to type on the page. */
+  code?: string;
+  /** What the vendor said to do. */
+  message?: string;
+  /** When the sign-in ends, in milliseconds. */
+  until: number;
+}
 
 /** One agent's last sign-in on this page. */
 export interface SignIn {
@@ -30,6 +52,8 @@ export interface SignIn {
   terminal?: string;
   /** Whether its last frame came. */
   ended?: boolean;
+  /** The flow the host keeps for this person, while there is one. */
+  flow?: AgentFlow;
 }
 
 /** Each agent's last sign-in, by `signInKey`. */
@@ -160,5 +184,75 @@ export async function sendCode(host: string, id: string, operation: Operation, f
     return words.split(code).join('\u{2022}\u{2022}\u{2022}');
   } finally {
     field.value = '';
+  }
+}
+
+/** Read a `signin` answer, `{ state, kind, url, code?, message?, expires, row }`; nothing for one that is not a sign-in. */
+export function flowOf(answer: unknown, now: number = Date.now()): AgentFlow | undefined {
+  const said = typeof answer === 'object' && answer !== null ? answer as Record<string, unknown> : {};
+  const kind = said.kind;
+  if ((kind !== 'wait' && kind !== 'poll' && kind !== 'code') || typeof said.state !== 'string' || said.state === '') return undefined;
+  const url = said.url === '' ? '' : signInLink(said.url);
+  if (url === undefined) return undefined;
+  const expires = typeof said.expires === 'number' && said.expires > 0 ? said.expires : 0;
+  return {
+    kind,
+    url,
+    state: said.state,
+    ...(typeof said.code === 'string' && said.code !== '' ? { code: said.code } : {}),
+    ...(typeof said.message === 'string' && said.message !== '' ? { message: said.message } : {}),
+    until: now + expires * 1000,
+  };
+}
+
+/** The sign-ins with the flow a `signin` answer names, under the flow's own token; the same object for an answer that is no flow. */
+export function withFlow(held: SignIns, host: string, id: string, answer: unknown, now: number = Date.now()): SignIns {
+  const flow = flowOf(answer, now);
+  if (flow === undefined) return held;
+  const key = signInKey(host, id);
+  return { ...held, [key]: { token: `flow:${flow.state}`, ...(flow.url === '' ? {} : { link: flow.url }), flow } };
+}
+
+/** Keep the flow a `signin` answer names. */
+export function noteSignInFlow(store: ReactiveStore, host: string, id: string, answer: unknown): void {
+  const held = store.get<SignIns>(SIGN_INS) ?? {};
+  const next = withFlow(held, host, id, answer);
+  if (next !== held) store.set(SIGN_INS, next);
+}
+
+/** Forget one agent's flow, when it ended or was given up. */
+export function dropSignInFlow(store: ReactiveStore, host: string, id: string): void {
+  const held = store.get<SignIns>(SIGN_INS) ?? {};
+  const key = signInKey(host, id);
+  if (held[key]?.flow === undefined) return;
+  const { [key]: _gone, ...rest } = held;
+  store.set(SIGN_INS, rest);
+}
+
+/** Ask for the caller's own waiting sign-in back, as a page does after a reload. It starts none. */
+export async function resumeAgentSignIn(host: string, id: string): Promise<unknown> {
+  return await hostBridge(host).request(AGENTS.signin as never, { id, resume: true } as never) as unknown;
+}
+
+/** Finish a flow: send the pasted code to a `code` flow, or wait for the approval of the others. */
+export async function finishAgentSignIn(host: string, id: string, state: string, code?: string): Promise<void> {
+  const params = code === undefined ? { id, state } : { id, state, code };
+  await hostBridge(host).request(AGENTS.signinFinish as never, params as never);
+}
+
+/**
+ * Wait for a flow that ends by itself. The host holds the finish until the
+ * person is done, which may outlast the client's request timeout, and answers
+ * the same outcome to each finish until the sign-in ends, so a finish that
+ * timed out is sent again.
+ */
+export async function awaitAgentSignIn(host: string, id: string, state: string, until: number, now: () => number = Date.now): Promise<void> {
+  for (;;) {
+    try {
+      await finishAgentSignIn(host, id, state);
+      return;
+    } catch (caught) {
+      if (!(caught instanceof RpcTimeoutError) || now() >= until) throw caught;
+    }
   }
 }

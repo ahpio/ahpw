@@ -20,13 +20,16 @@ import type { Operation } from '../../bridges/operations.js';
 import { settleProgress } from '../../shell/notify/progress.js';
 import { operationItems, runOperation, type OperationPlace } from '../operations/run.js';
 import { done, warn } from '../../shell/notify/say.js';
-import { noteSignInAnswer, openSignInPage, verifyAnswer } from './sign-in.js';
+import { noteSignInAnswer, noteSignInFlow, openSignInPage, verifyAnswer } from './sign-in.js';
 
 /** The operations drawn first by a row that says no sign-in state, in this order. */
 export const MAIN_ACTIONS: readonly string[] = ['install', 'login'];
 
-/** The operation that signs an agent in. */
+/** The operation that signs an agent in, as a terminal program. */
 export const LOGIN_ACTION = 'login';
+
+/** The operation that signs an agent in as a flow the host keeps; a row that offers it is drawn by it, not by `login`. */
+export const SIGNIN_ACTION = 'signin';
 
 /** The operation that signs an agent out, offered in the row's menu only. */
 export const LOGOUT_ACTION = 'logout';
@@ -52,9 +55,9 @@ export interface AgentActions {
 }
 
 /** The ids drawn first for a sign-in state: Install, then the one sign-in action, if any. */
-const mainIds = (signIn: SignInState | undefined): readonly string[] => {
-  if (signIn === undefined) return MAIN_ACTIONS;
-  if (signIn === 'required') return ['install', LOGIN_ACTION];
+const mainIds = (signIn: SignInState | undefined, login: string = LOGIN_ACTION): readonly string[] => {
+  if (signIn === undefined) return login === LOGIN_ACTION ? MAIN_ACTIONS : ['install', login];
+  if (signIn === 'required') return ['install', login];
   if (signIn === 'verify') return ['install', VERIFY_ACTION];
   return ['install'];
 };
@@ -67,14 +70,17 @@ const mainIds = (signIn: SignInState | undefined): readonly string[] => {
  * Sign out is never drawn here; the row's menu holds it.
  */
 export function agentActions(operations: readonly Operation[], signIn?: SignInState): AgentActions {
-  const leading = mainIds(signIn);
+  // A row that offers `signin` is drawn by it, and `login` is left out while both are offered.
+  const flows = operations.some((one) => one.id === SIGNIN_ACTION);
+  const loginId = flows ? SIGNIN_ACTION : LOGIN_ACTION;
+  const leading = mainIds(signIn, loginId);
   const main = leading.flatMap((id) => operations.filter((one) => one.id === id));
   const code = operations.find((one) => one.id === CODE_ACTION);
-  const login = operations.find((one) => one.id === LOGIN_ACTION);
+  const login = operations.find((one) => one.id === loginId);
   const again = signIn === 'verify' || signIn === 'ready' ? login : undefined;
   // With a state, the sign-in operations are drawn only where the state puts them.
-  const placed = signIn === undefined ? [] : [LOGIN_ACTION, VERIFY_ACTION];
-  const rest = operations.filter((one) => !leading.includes(one.id) && one.id !== CODE_ACTION && one.id !== LOGOUT_ACTION && !placed.includes(one.id));
+  const placed = signIn === undefined ? [] : [LOGIN_ACTION, SIGNIN_ACTION, VERIFY_ACTION];
+  const rest = operations.filter((one) => !leading.includes(one.id) && one.id !== CODE_ACTION && one.id !== LOGOUT_ACTION && !placed.includes(one.id) && (!flows || one.id !== LOGIN_ACTION));
   return {
     main,
     ...(code === undefined ? {} : { code }),
@@ -192,6 +198,7 @@ export async function runAgentOperation(scena: Scena, place: OperationPlace, ope
   if (answer === undefined) return undefined;
   if (operation.id === VERIFY_ACTION) actOnVerify(answer);
   if (operation.id === LOGIN_ACTION && place.target !== undefined) noteSignInAnswer(scena.store, place.host, place.target, answer);
+  if (operation.id === SIGNIN_ACTION && place.target !== undefined) noteSignInFlow(scena.store, place.host, place.target, answer);
   settleAnswer(place.host, answer);
   return answer;
 }

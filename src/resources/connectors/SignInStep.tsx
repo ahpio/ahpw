@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@softov/scena/react';
-import { Alert, Button, CheckBox, Link, Note, PageActions, Row, TextField } from '../../ui/index.js';
+import { Alert, Button, CheckBox, Note, Row } from '../../ui/index.js';
+import { StartedFlow } from '../signin/StartedFlow.js';
 import { awaitSignIn, finishSignIn, startSignIn, type ConnectorRow, type ConnectorWanted, type SignInRow, type SignInStarted } from '../../bridges/connectors.js';
 import { hostSaid } from '../../bridges/said.js';
-import { CopyButton } from '../../ui/control/CopyButton.js';
 import { ALERT_LEVELS } from '../../shell/view/AlertList.js';
 import { signedInOf } from './form.js';
 import { openSite } from '../../shell/sites/index.js';
@@ -126,38 +126,18 @@ export function SignInStep({ host, signIn, held, provider, wanted, begin, disabl
             ? (onByHand === undefined ? null : <CheckBox label={t('connectors/signIn/byHand')} value={byHand} onChange={onByHand} />)
             : (onByHand === undefined && begin !== undefined ? null : <Note>{t('connectors/signIn/orType')}</Note>)}
         </>
-      ) : started.flow === 'device' ? (
-        <>
-          {/* A dialog that only signs in is titled with it already. */}
-          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
-          <Note>
-            {t('connectors/signIn/device')}{' '}
-            <Link href={started.url} external>{t('connectors/signIn/openPage')}</Link>{' '}
-            <CopyButton text={started.url} label={t('connectors/signIn/copyLink')} />
-          </Note>
-          <div className="web-connector-form__device-code">
-            <code>{started.code}</code>
-            <CopyButton text={started.code} label={t('connectors/signIn/copyCode')} />
-          </div>
-          <Note>{t('connectors/signIn/waiting')}</Note>
-          <PageActions>
-            <Button label={t('connectors/signIn/cancel')} onClick={end} />
-          </PageActions>
-        </>
       ) : (
-        <>
-          {/* A dialog that only signs in is titled with it already. */}
-          {begin === undefined ? <span className="web-connector-form__label">{signIn.title}</span> : null}
-          <Note>
-            {t('connectors/signIn/step')}{' '}
-            <Link href={started.url} external>{t('connectors/signIn/openAgain')}</Link>
-          </Note>
-          <TextField label={t('connectors/signIn/code')} type="password" value={code} disabled={busy} onChange={setCode} />
-          <PageActions>
-            <Button label={t('connectors/signIn/finish')} variant="primary" disabled={code === '' || busy} onClick={finish} />
-            <Button label={t('connectors/signIn/cancel')} disabled={busy} onClick={end} />
-          </PageActions>
-        </>
+        <StartedFlow
+          flow={started.flow}
+          url={started.url}
+          {...(started.flow === 'device' ? { code: started.code } : {})}
+          {...(begin === undefined ? { heading: signIn.title } : {})}
+          busy={busy}
+          pasted={code}
+          onPasted={setCode}
+          onFinish={finish}
+          onCancel={end}
+        />
       )}
       {failure === null ? null : <Alert tone="danger" title={t('connectors/signIn/failed')} message={failure} />}
     </div>
