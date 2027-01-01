@@ -12,6 +12,8 @@ export const soundOf = (notification: Pick<Notification, 'tone'>): SoundKind =>
 /** What a pointer resting on makes a tick: the press targets, and the rows, tabs and items of lists and bars. */
 const HOVERABLE = [
   'button', '[role="button"]', '[role="menuitem"]', '[role="tab"]', '[role="option"]', '[role="treeitem"]', 'a[href]', 'summary', '.web-row',
+  // scena's two bars draw their tabs as plain divs: the tab strip's and the sidebar bar's.
+  '.tab-bar__tab', '.oo-bar__entry',
   'input[type="checkbox"]', 'input[type="radio"]', '[role="switch"]', '[role="checkbox"]',
 ].join(', ');
 /** Ticks closer together than this are one: a pointer crossing a dense list does not buzz. */

@@ -81,6 +81,13 @@ body {
   border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
 
+/* A tab the pointer is on reads as the sidebar bar's entry does (scena's `.oo-bar__entry:hover`), which the tab strip's tab lacked. */
+
+.tab-bar__tab:not([data-active="true"]):hover {
+  color: var(--oo-color-text);
+  background: var(--oo-color-hover);
+}
+
 /* Active tab */
 
 .tab-bar__tab[data-active="true"],
