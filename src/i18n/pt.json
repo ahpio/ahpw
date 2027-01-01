@@ -3081,7 +3081,8 @@
       },
       "tabs": {
         "host": "Host",
-        "ui": "Interface"
+        "ui": "Interface",
+        "sites": "Sites confiáveis"
       },
       "pluginNotSaved": "{plugin} não foi salvo",
       "pluginLocked": "Você pode ver as configurações deste plugin, mas não alterá-las."

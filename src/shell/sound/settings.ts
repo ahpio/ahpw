@@ -16,7 +16,7 @@ export const SOUND_VOLUME = chatChoice('$/sound/volume' as BindingPath, 'ahpw.so
 /**
  * How much of the app makes a sound: `minimal` only what the app says (its
  * notifications), `normal` adds presses and switches, `intense` adds a tick
- * on hover. It chooses which sounds play, where the theme chooses what they
+ * on hover, on a field taking the cursor, and when a choice is picked. It chooses which sounds play, where the theme chooses what they
  * sound like.
  */
 export const SOUND_SCOPE = chatChoice('$/sound/scope' as BindingPath, 'ahpw.sound.scope', ['minimal', 'normal', 'intense'], 'normal');
@@ -29,6 +29,8 @@ export const KIND_SCOPE: Readonly<Record<SoundKind, string>> = {
   click: 'normal',
   toggle: 'normal',
   hover: 'intense',
+  focus: 'intense',
+  select: 'intense',
 };
 
 /** Whether a kind plays in a scope. */

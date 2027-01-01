@@ -32,6 +32,9 @@ describe('sound feedback', () => {
     expect(inScope('click', 'normal')).toBe(true);
     expect(inScope('hover', 'normal')).toBe(false);
     expect(inScope('hover', 'intense')).toBe(true);
+    expect(inScope('focus', 'normal')).toBe(false);
+    expect(inScope('select', 'normal')).toBe(false);
+    expect(inScope('select', 'intense')).toBe(true);
   });
 
   it('gives every kind a scope', () => {

@@ -180,13 +180,12 @@ function InterfaceSettings(): ReactElement {
       <PageActions>
         <Note inline>{t('host/settings/ui/atOnce')}</Note>
       </PageActions>
-      <TrustedSites />
     </div>
   );
 }
 
 /**
- * The settings: the host's on one tab, the browser's own on the other. The
+ * The settings: the host's on one tab, the browser's own on the next, and the sites it trusts on the last. The
  * place draws the title and *Open in*: the window on its title bar, a tab as
  * its name and a strip button (`ahp.settings.openIn`).
  */
@@ -198,6 +197,7 @@ export default function SettingsPage({ host, place = 'main' }: { host: string; p
         tabs={[
           { key: 'host', title: t('host/settings/tabs/host'), child: <HostSettings host={host} /> },
           { key: 'ui', title: t('host/settings/tabs/ui'), child: <InterfaceSettings /> },
+          { key: 'sites', title: t('host/settings/tabs/sites'), child: <div className="web-settings__tab"><TrustedSites /></div> },
         ]}
         defaultValue={settingsTab()}
         onChange={keepSettingsTab}

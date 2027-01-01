@@ -9,19 +9,22 @@ import { SOUND_THEME } from './settings.js';
 export const soundOf = (notification: Pick<Notification, 'tone'>): SoundKind =>
   notification.tone === 'success' ? 'confirm' : notification.tone === 'danger' ? 'error' : 'notify';
 
-/** What a pointer resting on makes a tick: the press targets, and the rows, tabs and items of lists and bars. */
-const HOVERABLE = [
+/** The switches: a press on one toggles, and it ticks on hover as a button does. */
+const TOGGLE = 'input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"]';
+/** The fields one types in or picks from: they tick on hover and on focus, and a select sounds when its value changes. */
+const FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"]';
+/** What a press clicks: buttons, links, and the rows, tabs and items of lists and bars. */
+const CLICKABLE = [
   'button', '[role="button"]', '[role="menuitem"]', '[role="tab"]', '[role="option"]', '[role="treeitem"]', 'a[href]', 'summary', '.web-row',
   // scena's two bars draw their tabs as plain divs: the tab strip's and the sidebar bar's.
   '.tab-bar__tab', '.oo-bar__entry',
-  'input[type="checkbox"]', 'input[type="radio"]', '[role="switch"]', '[role="checkbox"]',
 ].join(', ');
+/** What a pointer resting on makes a tick. */
+const HOVERABLE = `${CLICKABLE}, ${TOGGLE}, ${FIELD}`;
 /** Ticks closer together than this are one: a pointer crossing a dense list does not buzz. */
 const HOVER_GAP_MS = 45;
 
-/** What a press clicks: the same as what a hover ticks, and the toggles take their own sound first. */
-const CLICKABLE = HOVERABLE;
-const TOGGLE = 'input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"]';
+
 
 /**
  * Plays a tick when the pointer reaches a button, row or tab, the click of a press on a button, the toggle of a switch or checkbox,
@@ -51,6 +54,16 @@ export function registerSound(scena: Scena): Disposable {
     play(scena.store, 'hover');
   };
   document.addEventListener('pointerover', onOver, true);
+  // A field taking the cursor ticks; typing in it stays silent.
+  const onFocus = (event: FocusEvent): void => {
+    if (event.target instanceof Element && event.target.matches(FIELD) && event.target.closest('[disabled]') === null) play(scena.store, 'focus');
+  };
+  document.addEventListener('focusin', onFocus, true);
+  // A dropdown's value changing is a choice made.
+  const onChange = (event: Event): void => {
+    if (event.target instanceof HTMLSelectElement) play(scena.store, 'select');
+  };
+  document.addEventListener('change', onChange, true);
   const channel = getNotifications().channels.register({
     id: 'sound',
     available: () => true,
@@ -61,6 +74,8 @@ export function registerSound(scena: Scena): Disposable {
     dispose: () => {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('pointerover', onOver, true);
+      document.removeEventListener('focusin', onFocus, true);
+      document.removeEventListener('change', onChange, true);
       channel.dispose();
       theme.dispose();
       resetSound();

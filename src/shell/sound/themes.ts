@@ -4,9 +4,9 @@
  */
 
 /** What a sound marks. */
-export type SoundKind = 'hover' | 'click' | 'toggle' | 'confirm' | 'error' | 'notify';
+export type SoundKind = 'hover' | 'focus' | 'select' | 'click' | 'toggle' | 'confirm' | 'error' | 'notify';
 
-export const SOUND_KINDS: readonly SoundKind[] = ['hover', 'click', 'toggle', 'confirm', 'error', 'notify'];
+export const SOUND_KINDS: readonly SoundKind[] = ['hover', 'focus', 'select', 'click', 'toggle', 'confirm', 'error', 'notify'];
 
 /** One tone: its pitch in Hz, when it starts and how long it lasts in seconds, and its peak gain. */
 export interface Note {
@@ -29,6 +29,8 @@ export const SOUND_THEMES: Readonly<Record<string, SoundTheme>> = {
     wave: 'sine',
     sounds: {
       hover: [note(1320, 0, 0.025, 0.12)],
+      focus: [note(740, 0, 0.04, 0.18)],
+      select: [note(587, 0, 0.05, 0.3), note(880, 0.045, 0.07, 0.3)],
       click: [note(660, 0, 0.05, 0.35)],
       toggle: [note(520, 0, 0.06, 0.4), note(780, 0.05, 0.08, 0.4)],
       confirm: [note(523, 0, 0.09), note(784, 0.08, 0.16)],
@@ -41,6 +43,8 @@ export const SOUND_THEMES: Readonly<Record<string, SoundTheme>> = {
     wave: 'triangle',
     sounds: {
       hover: [note(2400, 0, 0.012, 0.1)],
+      focus: [note(1100, 0, 0.02, 0.2)],
+      select: [note(1200, 0, 0.025, 0.35), note(1800, 0.025, 0.035, 0.35)],
       click: [note(1400, 0, 0.025, 0.4)],
       toggle: [note(1000, 0, 0.03, 0.45), note(1500, 0.03, 0.04, 0.45)],
       confirm: [note(988, 0, 0.05), note(1319, 0.05, 0.09)],
@@ -53,6 +57,8 @@ export const SOUND_THEMES: Readonly<Record<string, SoundTheme>> = {
     wave: 'square',
     sounds: {
       hover: [note(1760, 0, 0.015, 0.07)],
+      focus: [note(587, 0, 0.025, 0.12)],
+      select: [note(659, 0, 0.03, 0.18), note(988, 0.03, 0.04, 0.18)],
       click: [note(880, 0, 0.03, 0.2)],
       toggle: [note(440, 0, 0.04, 0.22), note(660, 0.04, 0.05, 0.22)],
       confirm: [note(523, 0, 0.06, 0.25), note(659, 0.06, 0.06, 0.25), note(784, 0.12, 0.1, 0.25)],
