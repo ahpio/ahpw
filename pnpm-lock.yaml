@@ -109,8 +109,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@softov/scena':
-        specifier: ^0.10.10
-        version: 0.10.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.11
+        version: 0.10.11(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
@@ -1189,8 +1189,8 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@softov/scena@0.10.10':
-    resolution: {integrity: sha512-QdHGSwKA12RX4uxlgKJ90EXwMjyG2MuMzbI4x8tU8/89nSdHM+1RmBwtm8nIanTce5EoX8PIcWL54dgNN1F86A==}
+  '@softov/scena@0.10.11':
+    resolution: {integrity: sha512-nBsJGofAIQF7BYxuLx92SwOdKHYNnvIyLrTX8ep+rgTTIYRT8C0Mej/IiZAysC6+dPqZIIhugXxjA0LoPw2V4g==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -3005,7 +3005,7 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@softov/scena@0.10.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@softov/scena@0.10.11(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
