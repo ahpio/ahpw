@@ -58,12 +58,11 @@ describe('log', () => {
     expect(JSON.stringify(logLines())).not.toContain('pasted-code');
   });
 
-  it("masks an agent sign-in's code, sent as an operation or as its command, in the detail and in a refusal", () => {
-    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'x-ahpd/invokeOperation', params: { channel: 'x-ahpd-agents://', operationId: 'loginCode', target: { id: 'mine' }, input: { code: '4/0Ab-pasted' } } }));
-    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', id: 4, error: { code: -32009, message: 'Only who started the sign-in of mine may send its code.' } }));
-    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'x-ahpd/agents/loginCode', params: { id: 'mine', code: '4/0Ab-pasted' } }));
+  it("masks an agent sign-in's code, sent with signin-finish, in the detail and in a refusal", () => {
+    noteFrame('daemon', 'sent', JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'x-ahpd/agents/signin-finish', params: { id: 'mine', state: 's1', code: '4/0Ab-pasted' } }));
+    noteFrame('daemon', 'received', JSON.stringify({ jsonrpc: '2.0', id: 4, error: { code: -32602, message: 'The code was refused' } }));
     expect(JSON.stringify(logLines())).not.toContain('4/0Ab-pasted');
-    expect(JSON.parse(String(logLines()[0]?.detail)).params).toMatchObject({ operationId: 'loginCode', target: { id: 'mine' }, input: '••••••' });
+    expect(JSON.parse(String(logLines()[0]?.detail)).params).toMatchObject({ id: 'mine', state: 's1', code: '••••••' });
   });
 
   it("keeps a page link's host and path, and drops its query, in an answer, a frame's _meta and a chat error", () => {

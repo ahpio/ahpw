@@ -27,7 +27,7 @@ const op = (id: string, more: Partial<Operation> = {}): Operation => ({ id, kind
 /** The agents channel's operations, as the matching ahpd lists them. */
 const OPERATIONS: Operation[] = [
   op('check', { label: 'Check' }),
-  op('login', { label: 'Log in', confirmation: "Sign this agent's program in on this host?" }),
+  op('signin', { label: 'Sign in', confirmation: "Sign this agent's program in on this host?" }),
   op('logout', { label: 'Sign out', confirmation: "Sign this agent's program out on this host?" }),
   op('verify', { label: 'Open verification page' }),
   op('remove', { label: 'Remove', confirmation: 'Remove this agent?' }),
@@ -39,7 +39,7 @@ const info = (models: number): AgentInfo => ({
   models: Array.from({ length: models }, (_, at) => ({ id: `m${String(at)}`, provider: 'agy', name: `Model ${String(at)}` })),
 } as unknown as AgentInfo);
 const row = (more: Partial<AgentRow>): AgentRow => ({
-  id: 'agy', engine: 'acp', owner: 'host', name: 'Antigravity', config: {}, state: 'ready', operations: ['check', 'login', 'remove'], ...more,
+  id: 'agy', engine: 'acp', owner: 'host', name: 'Antigravity', config: {}, state: 'ready', operations: ['check', 'signin', 'remove'], ...more,
 });
 
 let scena: Scena;
@@ -74,11 +74,11 @@ const render = async (): Promise<void> => {
 };
 
 describe('the agent page', () => {
-  it('shows Log in alone while the sign-in is required, and the models a login reads with no reload', async () => {
+  it('shows Sign in alone while the sign-in is required, and the models a login reads with no reload', async () => {
     scena.store.set(ahpPaths(HOST).agents, [info(0)]);
     await writeRow(row({ signIn: 'required' }));
     await render();
-    expect(buttons()).toContain('Log in');
+    expect(buttons()).toContain('Sign in');
     expect(buttons()).not.toContain('Open verification page');
     expect(tab()).toBe('Models 0');
 
@@ -86,16 +86,16 @@ describe('the agent page', () => {
     await writeAgents([info(3)]);
     expect(tab()).toBe('Models 3');
     await writeRow(row({ signIn: 'ready' }));
-    expect(buttons()).not.toContain('Log in');
+    expect(buttons()).not.toContain('Sign in');
     expect(buttons()).not.toContain('Open verification page');
   });
 
   it('shows Open verification page alone while the account waits, and its alert until the row drops it', async () => {
     scena.store.set(ahpPaths(HOST).agents, [info(2)]);
-    await writeRow(row({ signIn: 'verify', operations: ['check', 'login', 'verify', 'remove'], alerts: [{ level: 'warning', text: 'Verify your account to continue.', ref: 'verify' }] }));
+    await writeRow(row({ signIn: 'verify', operations: ['check', 'signin', 'verify', 'remove'], alerts: [{ level: 'warning', text: 'Verify your account to continue.', ref: 'verify' }] }));
     await render();
     expect(buttons().filter((one) => one === 'Open verification page')).toHaveLength(1);
-    expect(buttons()).not.toContain('Log in');
+    expect(buttons()).not.toContain('Sign in');
     expect(container.textContent).toContain('Verify your account to continue.');
 
     await writeRow(row({ signIn: 'ready' }));
@@ -117,15 +117,15 @@ describe('the agent page', () => {
 
   it("keeps today's buttons for a host that sends no signIn", async () => {
     scena.store.set(ahpPaths(HOST).agents, [info(1)]);
-    await writeRow(row({ operations: ['check', 'login', 'verify', 'remove'] }));
+    await writeRow(row({ operations: ['check', 'signin', 'verify', 'remove'] }));
     await render();
-    expect(buttons()).toContain('Log in');
+    expect(buttons()).toContain('Sign in');
     expect(buttons()).toContain('Open verification page');
   });
 
   it("opens the row's menu from the head, with the secondary items once and no button they replace", async () => {
     scena.store.set(ahpPaths(HOST).agents, [info(1)]);
-    await writeRow(row({ signIn: 'ready', operations: ['check', 'login', 'logout', 'remove'] }));
+    await writeRow(row({ signIn: 'ready', operations: ['check', 'signin', 'logout', 'remove'] }));
     await render();
     // Check moved from the head into the menu, so it is drawn once.
     expect(buttons()).not.toContain('Check');
@@ -134,13 +134,13 @@ describe('the agent page', () => {
     await act(async () => more!.click());
     const items = [...document.querySelectorAll('.oo-action-list__title')].map((one) => one.textContent ?? '');
     expect(items).toEqual(['Sign in again', 'Sign out', 'Check']);
-    expect(items).not.toContain('Log in');
+    expect(items).not.toContain('Sign in');
     expect(items).not.toContain('Remove');
   });
 
   it('shows no Sign out when the row does not offer logout', async () => {
     scena.store.set(ahpPaths(HOST).agents, [info(1)]);
-    await writeRow(row({ signIn: 'ready', operations: ['check', 'login', 'remove'] }));
+    await writeRow(row({ signIn: 'ready', operations: ['check', 'signin', 'remove'] }));
     await render();
     const more = [...container.querySelectorAll('button')].find((one) => (one.textContent ?? '') === '⋯');
     await act(async () => more!.click());

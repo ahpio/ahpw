@@ -175,7 +175,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
           {main === null || actions?.main.length === 0 ? null : <span className="web-agent-actions">{main}</span>}
         </Alert>
       )}
-      {record === undefined || actions === undefined ? null : <SignInPanel host={host} record={record} {...(actions.code === undefined ? {} : { code: actions.code })} />}
+      {record === undefined || actions === undefined ? null : <SignInPanel host={host} record={record} />}
       {tabs.length === 1 ? overview : (
         <KeptTabs
           key={ask?.host === host && ask.provider === provider ? ask.at : 0}

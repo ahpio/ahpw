@@ -1,29 +1,17 @@
 /**
- * An agent's sign-in as its page draws it, from ahpd's `login` operation.
+ * An agent's sign-in as its page draws it, from ahpd's `signin` operation.
  *
- * The host answers `login` with the terminal the sign-in runs in, its
- * progress token and, once the program printed it, the sign-in link; each
- * frame of that token names the same in `_meta`. Both fill one entry for each
- * host and agent, kept in the store for the page and never written to disk:
- * the link, the terminal and the token. Nothing secret is in it.
- *
- * A sign-in the host keeps as a flow (`signin`) is kept in the same entry, with
- * the page and the one-time code it shows. The host holds the rest, so a page
- * that reloaded asks for it back with `signin` and `resume`.
- *
- * The code the sign-in page shows and the person pastes back is never kept. The page's field holds it,
- * `sendCode` reads it once, sends it with `loginCode` and empties the field,
- * whatever the host answers.
+ * A sign-in the host keeps as a flow is kept for the page, in memory and never
+ * written to disk, with the page and the one-time code it shows. The host
+ * holds the rest, so a page that reloaded asks for it back with `signin` and
+ * `resume`. The code a person pastes back is never kept: the step's field
+ * holds it until `finishAgentSignIn` sends it once.
  */
 
 import type { BindingPath, ReactiveStore } from '@softov/scena/types';
 import { AGENTS } from '../../bridges/agents.js';
-import { invokeOperation, type Operation } from '../../bridges/operations.js';
-import { isLastFrame, metaText, type ProgressFrame } from '../../bridges/progress.js';
-import { hostSaid } from '../../bridges/said.js';
 import { RpcTimeoutError } from '@microsoft/agent-host-protocol/client';
 import { hostBridge } from '../../bridges/data.js';
-import { TERMINAL_META } from '../../shell/notify/progress.js';
 import { openSite } from '../../shell/sites/open.js';
 
 /** A sign-in the host keeps as a flow, as its `signin` answered it. */
@@ -42,18 +30,9 @@ export interface AgentFlow {
   until: number;
 }
 
-/** One agent's last sign-in on this page. */
+/** One agent's sign-in on this page, the flow the host keeps for this person. */
 export interface SignIn {
-  /** The progress token of the sign-in, which tells a new one from the last. */
-  token: string;
-  /** The page to sign in on, `https:` only. */
-  link?: string;
-  /** The terminal the sign-in runs in, kept after it ends to read what went wrong. */
-  terminal?: string;
-  /** Whether its last frame came. */
-  ended?: boolean;
-  /** The flow the host keeps for this person, while there is one. */
-  flow?: AgentFlow;
+  flow: AgentFlow;
 }
 
 /** Each agent's last sign-in, by `signInKey`. */
@@ -61,9 +40,6 @@ export type SignIns = Readonly<Record<string, SignIn>>;
 
 /** Where the sign-ins are kept, in memory. */
 export const SIGN_INS = '$/ahp/agents/signIns' as BindingPath;
-
-/** The tokens ahpd gives a sign-in: `x-ahpd-agents/login/<id>/<uuid>`. */
-const LOGIN_TOKEN = 'x-ahpd-agents/login/';
 
 /** The key of one agent's sign-in. */
 export const signInKey = (host: string, id: string): string => `${host}\u{0000}${id}`;
@@ -110,83 +86,6 @@ export function verifyAnswer(answer: unknown): VerifyAnswer {
   return { verified: false, ...(link === undefined ? {} : { link }) };
 }
 
-/** The sign-ins with what one frame says; the same object when the frame is not a sign-in's. */
-export function withFrame(held: SignIns, host: string, frame: ProgressFrame): SignIns {
-  if (!frame.progressToken.startsWith(LOGIN_TOKEN)) return held;
-  const id = metaText(frame, 'x-ahpd.agent') ?? frame.progressToken.slice(LOGIN_TOKEN.length).split('/')[0];
-  if (id === undefined || id === '') return held;
-  const key = signInKey(host, id);
-  const before = held[key]?.token === frame.progressToken ? held[key] : undefined;
-  const link = signInLink(frame._meta?.['x-ahpd.link']) ?? before?.link;
-  const terminal = metaText(frame, TERMINAL_META) ?? before?.terminal;
-  const next: SignIn = {
-    token: frame.progressToken,
-    ...(link === undefined ? {} : { link }),
-    ...(terminal === undefined ? {} : { terminal }),
-    ...(isLastFrame(frame) || before?.ended === true ? { ended: true } : {}),
-  };
-  return { ...held, [key]: next };
-}
-
-/** The sign-ins with what a `login` answer says; the same object for an answer with no token. */
-export function withAnswer(held: SignIns, host: string, id: string, answer: unknown): SignIns {
-  const said = typeof answer === 'object' && answer !== null ? answer as Record<string, unknown> : {};
-  const token = said.progressToken;
-  if (typeof token !== 'string') return held;
-  const key = signInKey(host, id);
-  const before = held[key]?.token === token ? held[key] : undefined;
-  const link = signInLink(said.link) ?? before?.link;
-  const terminal = typeof said.terminal === 'string' && said.terminal !== '' ? said.terminal : before?.terminal;
-  return {
-    ...held,
-    [key]: {
-      token,
-      ...(link === undefined ? {} : { link }),
-      ...(terminal === undefined ? {} : { terminal }),
-      ...(said.running === false || before?.ended === true ? { ended: true } : {}),
-    },
-  };
-}
-
-/** Keep what a frame says of a sign-in. */
-export function noteSignInFrame(store: ReactiveStore, host: string, frame: ProgressFrame): void {
-  const held = store.get<SignIns>(SIGN_INS) ?? {};
-  const next = withFrame(held, host, frame);
-  if (next !== held) store.set(SIGN_INS, next);
-}
-
-/** Keep what a `login` answer says of a sign-in. */
-export function noteSignInAnswer(store: ReactiveStore, host: string, id: string, answer: unknown): void {
-  const held = store.get<SignIns>(SIGN_INS) ?? {};
-  const next = withAnswer(held, host, id, answer);
-  if (next !== held) store.set(SIGN_INS, next);
-}
-
-/** What holds the code until it is sent: the page's input, or anything with a `value`. */
-export interface CodeHolder {
-  value: string;
-}
-
-/**
- * Send the code a person pasted into `field` with `loginCode`, and empty the
- * field once the host answered, whatever it answered. Answers null when the
- * host took it, else the host's refusal in its words, with the code taken
- * out should the words hold it. The code goes only into the request's body.
- */
-export async function sendCode(host: string, id: string, operation: Operation, field: CodeHolder): Promise<string | null> {
-  const code = field.value.trim();
-  try {
-    if (code === '') return null;
-    await invokeOperation(host, AGENTS.channel, operation, id, { code });
-    return null;
-  } catch (error) {
-    const words = hostSaid(error);
-    return words.split(code).join('\u{2022}\u{2022}\u{2022}');
-  } finally {
-    field.value = '';
-  }
-}
-
 /** Read a `signin` answer, `{ state, kind, url, code?, message?, expires, row }`; nothing for one that is not a sign-in. */
 export function flowOf(answer: unknown, now: number = Date.now()): AgentFlow | undefined {
   const said = typeof answer === 'object' && answer !== null ? answer as Record<string, unknown> : {};
@@ -210,7 +109,7 @@ export function withFlow(held: SignIns, host: string, id: string, answer: unknow
   const flow = flowOf(answer, now);
   if (flow === undefined) return held;
   const key = signInKey(host, id);
-  return { ...held, [key]: { token: `flow:${flow.state}`, ...(flow.url === '' ? {} : { link: flow.url }), flow } };
+  return { ...held, [key]: { flow } };
 }
 
 /** Keep the flow a `signin` answer names. */
@@ -224,7 +123,7 @@ export function noteSignInFlow(store: ReactiveStore, host: string, id: string, a
 export function dropSignInFlow(store: ReactiveStore, host: string, id: string): void {
   const held = store.get<SignIns>(SIGN_INS) ?? {};
   const key = signInKey(host, id);
-  if (held[key]?.flow === undefined) return;
+  if (held[key] === undefined) return;
   const { [key]: _gone, ...rest } = held;
   store.set(SIGN_INS, rest);
 }
