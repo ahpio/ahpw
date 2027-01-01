@@ -33,11 +33,30 @@ export const openTerminalAction = (host: string, uri: string): NotificationActio
   dismisses: false,
 });
 
+/**
+ * What a frame's message says, fit for a toast: a host may send the raw output
+ * of a terminal, with its colour codes and braille spinner frames, and only the
+ * last readable line of it is words. Empty when none is.
+ */
+export function readableMessage(message: string | undefined): string | undefined {
+  if (message === undefined) return undefined;
+  const lines = message
+    // eslint-disable-next-line no-control-regex
+    .replace(/\u{1B}\[[0-9;?]*[A-Za-z]/gu, '')
+    .replace(/[\u{2800}-\u{28FF}]/gu, '')
+    .split(/[\r\n]+/u)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  const last = lines[lines.length - 1];
+  return last === undefined ? undefined : last.length > 120 ? `${last.slice(0, 119)}\u{2026}` : last;
+}
+
 /** The notification one frame draws, with its id. */
 export function progressNotice(host: string, frame: ProgressFrame): NotificationInput & { id: string } {
   const last = isLastFrame(frame);
   const terminal = metaText(frame, TERMINAL_META);
-  const title = metaText(frame, TITLE_META) ?? frame.message ?? translate('shell/notify/progress/working');
+  const message = readableMessage(frame.message);
+  const title = metaText(frame, TITLE_META) ?? message ?? translate('shell/notify/progress/working');
   return {
     id: progressId(host, frame.progressToken),
     type: 'progress',
@@ -45,7 +64,7 @@ export function progressNotice(host: string, frame: ProgressFrame): Notification
     icon: last ? EMOJIcon.terminal : EMOJIcon.waiting,
     title,
     // The first frame's message is its title, which is said once.
-    ...(frame.message === undefined || frame.message === title ? {} : { description: frame.message }),
+    ...(message === undefined || message === title ? {} : { description: message }),
     ...(terminal === undefined ? {} : { actions: [openTerminalAction(host, terminal)] }),
     dismissAuto: last,
     ...(last ? { dismissTime: DISMISS_SLOW_MS } : {}),

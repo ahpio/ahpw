@@ -101,7 +101,7 @@ function Toast({ notification, animation }: { notification: Notification; animat
       onClick={clicked}
     >
       <Row align="center" gap="var(--oo-spacing-sm)">
-        <span className="web-toast__icon" aria-hidden="true">{notification.icon ?? TONE_ICON[notification.tone]}</span>
+        <span className="web-toast__icon" data-spinning={notification.icon === EMOJIcon.waiting ? '' : undefined} aria-hidden="true">{notification.icon ?? TONE_ICON[notification.tone]}</span>
         <span className="web-toast__title">{notification.title}</span>
         {notification.count > 1 ? <span className="web-toast__count" title={plural('shell/notify/raised', notification.count)}>{`\u{D7}${notification.count}`}</span> : null}
         {notification.tone === 'danger' ? <CopyButton text={failureText(notification)} label={t('shell/notify/copy')} /> : null}

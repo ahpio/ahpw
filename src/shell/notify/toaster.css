@@ -54,6 +54,17 @@
   color: var(--web-toast-tone, var(--oo-color-info));
 }
 
+.web-toast__icon[data-spinning] {
+  display: inline-block;
+  animation: web-toast-spin 1.2s linear infinite;
+}
+@keyframes web-toast-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-toast__icon[data-spinning] { animation: none; }
+}
+
 .web-toast__title {
   flex: 1;
   min-width: 0;
