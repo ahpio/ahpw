@@ -1795,16 +1795,7 @@
     },
     "signIn": {
       "title": "Iniciar sesión en {name}",
-      "step": "Abre la página de inicio de sesión e inicia sesión. Luego pega el código que muestra, o la dirección de la página a la que llegas, y envíalo.",
-      "waiting": "El inicio de sesión está empezando. Su terminal muestra lo que dice el programa.",
       "elsewhere": "Hay un inicio de sesión de {name} en curso.",
-      "openPage": "Abrir página de inicio de sesión",
-      "openTerminal": "Abrir terminal",
-      "code": "Código o dirección",
-      "send": "Enviar código",
-      "sent": "Código enviado. El inicio de sesión termina cuando el programa lo acepta.",
-      "refused": "No se envió el código",
-      "failed": "El inicio de sesión en {name} falló",
       "again": "Iniciar sesión de nuevo",
       "signOut": "Cerrar sesión"
     },

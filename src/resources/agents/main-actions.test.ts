@@ -4,7 +4,7 @@ import type { Operation } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
 import { operationItems } from '../operations/run.js';
 import { createScena } from '@softov/scena/core';
-import { agentActions, agentMenu, agentMenuItems, agentPageMenuItems, MAIN_ACTIONS, menuOperations, runAgentOperation, settleAnswer } from './main-actions.js';
+import { agentActions, agentMenu, agentMenuItems, agentPageMenuItems, MAIN_ACTIONS, runAgentOperation, settleAnswer } from './main-actions.js';
 import { SIGN_INS, signInKey, type SignIns } from './sign-in.js';
 
 const { confirm, failed, done, warn, request, settleProgress, openSite } = vi.hoisted(() => ({
@@ -23,8 +23,7 @@ const OPERATIONS: Operation[] = [
   op('pause', 'agent:put'),
   op('check', 'agent:put'),
   op('install', 'config:change', { confirmation: "Install this agent's program on this host?" }),
-  op('login', 'config:change', { confirmation: "Sign this agent's program in on this host?" }),
-  op('loginCode', 'config:change', { input: { type: 'object', properties: { code: { type: 'string', writeOnly: true, secret: true } } } }),
+  op('signin', 'config:change', { label: 'Sign in', confirmation: "Sign this agent's program in on this host?" }),
   op('verify', 'config:change', { label: 'Open verification page' }),
   op('remove', 'agent:remove', { confirmation: 'Remove this agent?' }),
 ];
@@ -57,29 +56,27 @@ beforeEach(() => {
 });
 
 describe('agentActions', () => {
-  it('draws Install and Log in first, the code as no button, and Remove alone in the danger zone', () => {
+  it('draws Install and Sign in first, and Remove alone in the danger zone', () => {
     const split = agentActions(WITHOUT_VERIFY);
-    expect(ids(split.main)).toEqual(['install', 'login']);
-    expect(split.code?.id).toBe('loginCode');
+    expect(ids(split.main)).toEqual(['install', 'signin']);
     expect(ids(split.plain)).toEqual(['pause', 'check']);
     expect(ids(split.danger)).toEqual(['remove']);
   });
 
-  it('gives a person without config:change no main action and no code field', () => {
+  it('gives a person without config:change no main action', () => {
     const split = agentActions(runnableBy(WITHOUT_VERIFY, ['agent:put', 'agent:remove']));
     expect(split.main).toEqual([]);
-    expect(split.code).toBeUndefined();
     expect(ids(split.danger)).toEqual(['remove']);
   });
 
   it('gives one who holds config:change, or every grant, both', () => {
-    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, ['config:change'])).main)).toEqual(['install', 'login']);
-    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, null)).main)).toEqual(['install', 'login']);
+    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, ['config:change'])).main)).toEqual(['install', 'signin']);
+    expect(ids(agentActions(runnableBy(WITHOUT_VERIFY, null)).main)).toEqual(['install', 'signin']);
   });
 
-  it('never offers the code in a menu, and leads the menu with the main actions, out of the red group', () => {
-    const items = operationItems(scena, place, menuOperations(WITHOUT_VERIFY), MAIN_ACTIONS) as Item[];
-    expect(items.map((one) => one.title)).toEqual(['install', 'login', 'pause', 'check', 'remove']);
+  it('leads the menu with the main actions, out of the red group', () => {
+    const items = operationItems(scena, place, WITHOUT_VERIFY, MAIN_ACTIONS) as Item[];
+    expect(items.map((one) => one.title)).toEqual(['install', 'Sign in', 'pause', 'check', 'remove']);
     expect(items[0]).not.toHaveProperty('color');
     expect(items[4]).toMatchObject({ group: 'more', color: 'red' });
   });
@@ -94,46 +91,25 @@ describe('agentActions by sign-in state', () => {
   /** A signed-in agent's program is found, so Install is not offered. */
   const found = (list: readonly Operation[]): Operation[] => list.filter((one) => one.id !== 'install');
 
-  it('shows Log in alone while the sign-in is required', () => {
-    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'required'))).toEqual({ main: ['login'], again: undefined, plain: ['pause', 'check'], danger: ['remove'] });
+  it('shows Sign in alone while the sign-in is required', () => {
+    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'required'))).toEqual({ main: ['signin'], again: undefined, plain: ['pause', 'check'], danger: ['remove'] });
   });
 
-  it('shows Open verification page alone while the account waits, with Log in kept for the menu', () => {
-    expect(drawn(agentActions(found(OPERATIONS), 'verify'))).toEqual({ main: ['verify'], again: 'login', plain: ['pause', 'check'], danger: ['remove'] });
+  it('shows Open verification page alone while the account waits, with Sign in kept for the menu', () => {
+    expect(drawn(agentActions(found(OPERATIONS), 'verify'))).toEqual({ main: ['verify'], again: 'signin', plain: ['pause', 'check'], danger: ['remove'] });
   });
 
-  it('shows no sign-in action once ready, with Log in kept for the menu', () => {
-    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'ready'))).toEqual({ main: [], again: 'login', plain: ['pause', 'check'], danger: ['remove'] });
+  it('shows no sign-in action once ready, with Sign in kept for the menu', () => {
+    expect(drawn(agentActions(found(WITHOUT_VERIFY), 'ready'))).toEqual({ main: [], again: 'signin', plain: ['pause', 'check'], danger: ['remove'] });
   });
 
-  it('never draws Log in or Open verification page twice, whatever the host offers', () => {
+  it('never draws Sign in or Open verification page twice, whatever the host offers', () => {
     for (const state of ['required', 'verify', 'ready'] as const) {
       const split = agentActions(OPERATIONS, state);
       const all = [...ids(split.main), ...ids(split.plain), ...ids(split.danger)];
-      expect(all.filter((id) => id === 'login' || id === 'verify').length).toBeLessThanOrEqual(1);
+      expect(all.filter((id) => id === 'signin' || id === 'verify').length).toBeLessThanOrEqual(1);
     }
-    expect(ids(agentActions(OPERATIONS, 'required').main)).toEqual(['install', 'login']);
-  });
-
-  describe('a row that offers the flow sign-in', () => {
-    const WITH_SIGNIN: Operation[] = [...OPERATIONS.slice(0, 4), op('signin', 'config:change', { label: 'Sign in', confirmation: 'Sign in?' }), ...OPERATIONS.slice(4)];
-
-    it('draws Sign in, and never Log in beside it', () => {
-      const split = agentActions(WITH_SIGNIN, 'required');
-      expect(ids(split.main)).toEqual(['install', 'signin']);
-      const all = [...ids(split.main), ...ids(split.plain), ...ids(split.danger), ...(split.again === undefined ? [] : [split.again.id])];
-      expect(all).not.toContain('login');
-    });
-
-    it('keeps Sign in for the menu once ready, and Log in out of it', () => {
-      const split = agentActions(found(WITH_SIGNIN), 'ready');
-      expect(split.again?.id).toBe('signin');
-      expect(ids([...split.plain, ...split.danger])).not.toContain('login');
-    });
-
-    it("leads a row with no state with Install and Sign in", () => {
-      expect(ids(agentActions(WITH_SIGNIN).main)).toEqual(['install', 'signin']);
-    });
+    expect(ids(agentActions(OPERATIONS, 'required').main)).toEqual(['install', 'signin']);
   });
 
   it('keeps Install first beside the sign-in action', () => {
@@ -141,10 +117,10 @@ describe('agentActions by sign-in state', () => {
   });
 
   it("keeps today's split for a row that says no state", () => {
-    expect(drawn(agentActions(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, plain: ['pause', 'check', 'verify'], danger: ['remove'] });
+    expect(drawn(agentActions(OPERATIONS))).toEqual({ main: ['install', 'signin'], again: undefined, plain: ['pause', 'check', 'verify'], danger: ['remove'] });
   });
 
-  it('gives no Sign in again to a person who may not run login', () => {
+  it('gives no Sign in again to a person who may not run signin', () => {
     expect(agentActions(runnableBy(OPERATIONS, ['agent:put', 'agent:remove']), 'ready').again).toBeUndefined();
   });
 });
@@ -153,16 +129,16 @@ describe('agentMenu', () => {
   const titles = (menu: ReturnType<typeof agentMenu>) => ({ main: ids(menu.main), again: menu.again?.id, rest: ids(menu.rest) });
 
   it('holds Sign in again in the verify and ready states', () => {
-    expect(titles(agentMenu(OPERATIONS, 'verify'))).toEqual({ main: ['install', 'verify'], again: 'login', rest: ['pause', 'check', 'remove'] });
-    expect(titles(agentMenu(WITHOUT_VERIFY, 'ready'))).toEqual({ main: ['install'], again: 'login', rest: ['pause', 'check', 'remove'] });
+    expect(titles(agentMenu(OPERATIONS, 'verify'))).toEqual({ main: ['install', 'verify'], again: 'signin', rest: ['pause', 'check', 'remove'] });
+    expect(titles(agentMenu(WITHOUT_VERIFY, 'ready'))).toEqual({ main: ['install'], again: 'signin', rest: ['pause', 'check', 'remove'] });
   });
 
-  it('holds no Sign in again while the sign-in is required, or when login is not offered', () => {
-    expect(titles(agentMenu(WITHOUT_VERIFY, 'required'))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'remove'] });
-    expect(agentMenu(WITHOUT_VERIFY.filter((one) => one.id !== 'login'), 'ready').again).toBeUndefined();
+  it('holds no Sign in again while the sign-in is required, or when signin is not offered', () => {
+    expect(titles(agentMenu(WITHOUT_VERIFY, 'required'))).toEqual({ main: ['install', 'signin'], again: undefined, rest: ['pause', 'check', 'remove'] });
+    expect(agentMenu(WITHOUT_VERIFY.filter((one) => one.id !== 'signin'), 'ready').again).toBeUndefined();
   });
 
-  it('titles Sign in again, first in the last group and not red, and runs login', async () => {
+  it('titles Sign in again, first in the last group and not red, and runs signin', async () => {
     const items = agentMenuItems(scena, place, OPERATIONS, 'verify') as (Item & { onSelect: (menu: { closeMenu: () => void }) => void })[];
     expect(items.map((one) => one.title)).toEqual(['install', 'Open verification page', 'Sign in again', 'pause', 'check', 'remove']);
     expect(items[1]).not.toHaveProperty('group');
@@ -174,8 +150,8 @@ describe('agentMenu', () => {
     await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ body: "Sign this agent's program in on this host?" })));
   });
 
-  it("keeps today's menu for a row that says no state, and never the code", () => {
-    expect(titles(agentMenu(OPERATIONS))).toEqual({ main: ['install', 'login'], again: undefined, rest: ['pause', 'check', 'verify', 'remove'] });
+  it("keeps today's menu for a row that says no state", () => {
+    expect(titles(agentMenu(OPERATIONS))).toEqual({ main: ['install', 'signin'], again: undefined, rest: ['pause', 'check', 'verify', 'remove'] });
   });
 });
 
@@ -286,13 +262,13 @@ describe('runAgentOperation', () => {
     expect(settleProgress).toHaveBeenCalledWith('h', 'x-ahpd-agents/install/mine/1', false, 'curl: (6) Could not resolve host');
   });
 
-  it("keeps a sign-in's link and terminal from the login answer, for its page", async () => {
+  it("keeps a sign-in's flow from the signin answer, for its page", async () => {
     confirm.mockResolvedValue(true);
-    const link = 'https://accounts.google.com/o/oauth2/auth?client_id=fake';
-    request.mockResolvedValue({ terminal: 'ahp-terminal://login', progressToken: 'x-ahpd-agents/login/mine/1', link, code: true, running: true, row: {} });
+    const url = 'https://accounts.google.com/o/oauth2/auth?client_id=fake';
+    request.mockResolvedValue({ kind: 'code', state: 's1', url, expires: 600, resumed: false, row: {} });
     const { store } = createScena();
     await runAgentOperation({ ...scena, store } as unknown as Scena, place, OPERATIONS[3]!);
-    expect(store.get<SignIns>(SIGN_INS)?.[signInKey('h', 'mine')]).toEqual({ token: 'x-ahpd-agents/login/mine/1', terminal: 'ahp-terminal://login', link });
+    expect(store.get<SignIns>(SIGN_INS)?.[signInKey('h', 'mine')]).toEqual({ flow: { kind: 'code', url, state: 's1', until: expect.any(Number) } });
     expect(settleProgress).not.toHaveBeenCalled();
   });
 

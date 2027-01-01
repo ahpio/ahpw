@@ -159,11 +159,8 @@ function actionLine(host: string, envelope: Bag): void {
   }
 }
 
-/** The command, and the operation, that send an agent's sign-in code. */
-const AGENT_LOGIN_CODE = 'x-ahpd/agents/loginCode';
-const LOGIN_CODE = 'loginCode';
-/** The command every operation runs through; written here so the log loads no host connection. */
-const INVOKE_OPERATION = 'x-ahpd/invokeOperation';
+/** The command that sends an agent's sign-in code; written here so the log loads no host connection. */
+const AGENT_SIGNIN_FINISH = 'x-ahpd/agents/signin-finish';
 
 /** What the log shows in place of a credential. */
 const HIDDEN = '••••••';
@@ -214,17 +211,15 @@ function withoutLinks(value: unknown): unknown {
  * none, since the log is readable by anyone at the screen. `authenticate`
  * sends a resource's token in `params.token`, a connector `put` and `signin`
  * send a typed key in `params.config`, and `signin-finish` sends the code the
- * provider showed in `params.code`. An agent's sign-in sends its code in
- * `params.code` of `x-ahpd/agents/loginCode`, or as the whole `input` of an
- * `x-ahpd/invokeOperation` of `loginCode`. A page link under a `link` or
+ * provider showed in `params.code`, and so does an agent's sign-in, through
+ * `x-ahpd/agents/signin-finish`. A page link under a `link` or
  * `x-ahpd.link` key, anywhere in the frame, loses its query and fragment.
  */
 function masked(sent: Bag): Bag {
   const frame = withoutLinks(sent) as Bag;
   const params = bag(frame.params);
   if (frame.method === 'authenticate' && typeof params.token === 'string') return { ...frame, params: { ...params, token: HIDDEN } };
-  if ((frame.method === CONNECTORS.signinFinish || frame.method === AGENT_LOGIN_CODE) && params.code !== undefined) return { ...frame, params: { ...params, code: HIDDEN } };
-  if (frame.method === INVOKE_OPERATION && params.operationId === LOGIN_CODE && params.input !== undefined) return { ...frame, params: { ...params, input: HIDDEN } };
+  if ((frame.method === CONNECTORS.signinFinish || frame.method === AGENT_SIGNIN_FINISH) && params.code !== undefined) return { ...frame, params: { ...params, code: HIDDEN } };
   if ((frame.method === CONNECTORS.put || frame.method === CONNECTORS.signin) && typeof params.config === 'object' && params.config !== null) {
     return { ...frame, params: { ...params, config: hiddenConfig(bag(params.config)) } };
   }
