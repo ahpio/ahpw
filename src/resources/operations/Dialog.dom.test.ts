@@ -111,3 +111,13 @@ describe('an operation form with its own parameters', () => {
     expect(text()).toContain('Back to');
   });
 });
+
+describe('a maximized form', () => {
+  it('marks the dialog so the editor can take the room', async () => {
+    await open({ host: 'h', channel: 'x-ahpd-collections://', operation: operation('definition/create') });
+    expect(document.querySelector('.oo-modal--maximized')).toBeNull();
+    const maximize = document.querySelector('button[aria-label="Maximize"]') as HTMLButtonElement;
+    await act(async () => { maximize.click(); });
+    expect(document.querySelector('.oo-modal--maximized > .oo-col')).not.toBeNull();
+  });
+});

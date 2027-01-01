@@ -1,3 +1,4 @@
+import { ValueTree } from './ValueTree.js';
 import { useMemo, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
 import { Alert, Badge, Button, type DetailItem, DetailList, Page, PageHead, Text } from '../../ui/index.js';
@@ -66,12 +67,17 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
     : Object.entries(entry.record).map(([key, value]) => ({ key, label: key, def: undefined, value }));
 
   const simpleDetails: DetailItem[] = [...details];
-  const complexBlocks: { label: string; json: string }[] = [];
+  const complexBlocks: { label: string; value: unknown }[] = [];
   for (const field of fields) {
     if (field.value === undefined || field.value === null || field.value === '') continue;
     if (typeof field.value === 'object' && !Array.isArray(field.value)) {
       if (Object.keys(field.value as Bag).length === 0) continue;
-      complexBlocks.push({ label: field.label, json: JSON.stringify(field.value, null, 2) });
+      complexBlocks.push({ label: field.label, value: field.value });
+      continue;
+    }
+    // A list of objects, such as a collection's lists, reads as a tree, not as one line of JSON.
+    if (Array.isArray(field.value) && field.value.some((one) => typeof one === 'object' && one !== null)) {
+      complexBlocks.push({ label: field.label, value: field.value });
       continue;
     }
     simpleDetails.push({ label: field.label, value: formatFieldValue(field.value, field.def) });
@@ -138,9 +144,7 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
       {complexBlocks.map((block) => (
         <div key={block.label} style={{ marginTop: 12 }}>
           <Text variant="h3" text={block.label} />
-          <pre style={{ margin: '6px 0 0', padding: 10, borderRadius: 6, background: 'var(--oo-surface-raised, rgba(127,127,127,0.08))', overflowX: 'auto', fontSize: 12 }}>
-            {block.json}
-          </pre>
+          <ValueTree value={block.value} />
         </div>
       ))}
 
