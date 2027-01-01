@@ -2826,6 +2826,7 @@
           "language": "Idioma",
           "layout": "Disposición",
           "dialogs": "Diálogos",
+          "sound": "Sonido",
           "actions": "Acciones",
           "sessions": "Sesiones",
           "canvas": "Lienzo",
@@ -3035,6 +3036,28 @@
           "120": "Tras 2 minutos",
           "300": "Tras 5 minutos"
         },
+        "soundTheme": {
+          "title": "Tema de sonido",
+          "description": "Los sonidos breves al pulsar, al cambiar interruptores y en las notificaciones. Desactivado mantiene la app en silencio.",
+          "off": "Desactivado",
+          "soft": "Suave",
+          "crisp": "Nítido",
+          "retro": "Retro"
+        },
+        "soundScope": {
+          "title": "Alcance del sonido",
+          "description": "Cuánto de la app hace sonido. Mínimo es solo notificaciones, Normal añade pulsaciones e interruptores, Intenso añade un tic cuando el puntero llega a un botón, fila o pestaña.",
+          "minimal": "Mínimo",
+          "normal": "Normal",
+          "intense": "Intenso"
+        },
+        "soundVolume": {
+          "title": "Volumen del sonido",
+          "description": "Qué tan fuerte suenan los sonidos.",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        },
         "toastCorner": {
           "title": "Esquina de las notificaciones",
           "description": "La esquina de la ventana donde aparecen las notificaciones.",
@@ -3058,7 +3081,8 @@
       },
       "tabs": {
         "host": "Host",
-        "ui": "Interfaz"
+        "ui": "Interfaz",
+        "sites": "Sitios de confianza"
       },
       "pluginNotSaved": "{plugin} no se guardó",
       "pluginLocked": "Puedes ver los ajustes de este plugin, pero no cambiarlos."

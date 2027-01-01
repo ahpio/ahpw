@@ -2826,6 +2826,7 @@
           "language": "Language",
           "layout": "Layout",
           "dialogs": "Dialogs",
+          "sound": "Sound",
           "actions": "Actions",
           "sessions": "Sessions",
           "canvas": "Canvas",
@@ -3035,6 +3036,28 @@
           "120": "After 2 minutes",
           "300": "After 5 minutes"
         },
+        "soundTheme": {
+          "title": "Sound theme",
+          "description": "The short sounds played for presses, switches and notifications. Off keeps the app silent.",
+          "off": "Off",
+          "soft": "Soft",
+          "crisp": "Crisp",
+          "retro": "Retro"
+        },
+        "soundScope": {
+          "title": "Sound scope",
+          "description": "How much of the app makes a sound. Minimal is notifications only, Normal adds presses and switches, Intense adds a tick when the pointer reaches a button, row or tab.",
+          "minimal": "Minimal",
+          "normal": "Normal",
+          "intense": "Intense"
+        },
+        "soundVolume": {
+          "title": "Sound volume",
+          "description": "How loud the sounds play.",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        },
         "toastCorner": {
           "title": "Notification corner",
           "description": "The corner of the window where notifications show.",
@@ -3058,7 +3081,8 @@
       },
       "tabs": {
         "host": "Host",
-        "ui": "Interface"
+        "ui": "Interface",
+        "sites": "Trusted sites"
       },
       "pluginNotSaved": "{plugin} was not saved",
       "pluginLocked": "You can see this plugin's settings but not change them."

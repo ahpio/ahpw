@@ -40,13 +40,13 @@ export function keepSettingsPlace(place: SettingsPlace, store?: ReactiveStore): 
 }
 
 /** The settings' tabs: the host's, and the browser's own. */
-export type SettingsTab = 'host' | 'ui';
+export type SettingsTab = 'host' | 'ui' | 'sites';
 
 /** The tab the settings open on: the one chosen last, kept while the page lives. */
 let chosenTab: SettingsTab = 'host';
 export const settingsTab = (): SettingsTab => chosenTab;
 export function keepSettingsTab(tab: string): void {
-  if (tab === 'host' || tab === 'ui') chosenTab = tab;
+  if (tab === 'host' || tab === 'ui' || tab === 'sites') chosenTab = tab;
 }
 
 /** The mount key of a host's settings, wherever they are. */

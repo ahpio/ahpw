@@ -29,8 +29,10 @@ describe('settingsTab', () => {
     expect(settingsTab()).toBe('host');
     keepSettingsTab('ui');
     expect(settingsTab()).toBe('ui');
+    keepSettingsTab('sites');
+    expect(settingsTab()).toBe('sites');
     keepSettingsTab('elsewhere');
-    expect(settingsTab()).toBe('ui');
+    expect(settingsTab()).toBe('sites');
     keepSettingsTab('host');
   });
 });

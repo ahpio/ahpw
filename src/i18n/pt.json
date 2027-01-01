@@ -2826,6 +2826,7 @@
           "language": "Idioma",
           "layout": "Disposição",
           "dialogs": "Diálogos",
+          "sound": "Som",
           "actions": "Ações",
           "sessions": "Sessões",
           "canvas": "Canvas",
@@ -3035,6 +3036,28 @@
           "120": "Após 2 minutos",
           "300": "Após 5 minutos"
         },
+        "soundTheme": {
+          "title": "Tema de som",
+          "description": "Os sons curtos ao pressionar, ao alternar chaves e nas notificações. Desligado mantém o app em silêncio.",
+          "off": "Desligado",
+          "soft": "Suave",
+          "crisp": "Nítido",
+          "retro": "Retrô"
+        },
+        "soundScope": {
+          "title": "Alcance do som",
+          "description": "Quanto do app faz som. Mínimo é só notificações, Normal inclui cliques e chaves, Intenso inclui um tique quando o ponteiro chega a um botão, linha ou aba.",
+          "minimal": "Mínimo",
+          "normal": "Normal",
+          "intense": "Intenso"
+        },
+        "soundVolume": {
+          "title": "Volume do som",
+          "description": "O quão alto os sons tocam.",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        },
         "toastCorner": {
           "title": "Canto das notificações",
           "description": "O canto da janela onde as notificações aparecem.",
@@ -3058,7 +3081,8 @@
       },
       "tabs": {
         "host": "Host",
-        "ui": "Interface"
+        "ui": "Interface",
+        "sites": "Sites confiáveis"
       },
       "pluginNotSaved": "{plugin} não foi salvo",
       "pluginLocked": "Você pode ver as configurações deste plugin, mas não alterá-las."
