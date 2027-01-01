@@ -72,6 +72,7 @@ describe('the connector sign-in step', () => {
     const field = container.querySelector('input[type="password"]') as HTMLInputElement;
     expect(field).not.toBeNull();
     expect(container.querySelector('code')).toBeNull();
+    expect(container.querySelector('button[aria-label="Copy the link"]')).not.toBeNull();
     expect(bridge.awaitSignIn).not.toHaveBeenCalled();
   });
 });

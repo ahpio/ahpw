@@ -63,7 +63,8 @@ export function StartedFlow({ flow, url, code, message, heading, busy, pasted, o
       {heading === undefined ? null : <span className="web-connector-form__label">{heading}</span>}
       <Note>
         {t('connectors/signIn/step')}{' '}
-        <Link href={url} external>{t('connectors/signIn/openAgain')}</Link>
+        <Link href={url} external>{t('connectors/signIn/openAgain')}</Link>{' '}
+        <CopyButton text={url} label={t('connectors/signIn/copyLink')} />
       </Note>
       <TextField label={t('connectors/signIn/code')} type="password" value={pasted} disabled={busy} onChange={onPasted} />
       <PageActions>
