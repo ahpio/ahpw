@@ -65,28 +65,8 @@ function YamlView({ schema, value, onChange }: SchemaFormViewProps): ReactElemen
 }
 
 /** The YAML view of a `SchemaForm`, beside its fields and json views. */
-export const yamlView: SchemaFormView = { id: 'yaml', label: '≣', render: YamlView };
+export const yamlView: SchemaFormView = { id: 'yaml', label: '≣', title: 'YAML', render: YamlView };
 
 /** The views of a record's settings form: its fields, json and yaml. */
-// Scena draws a view's `label` as the button's text and gives the button no tooltip, so each view is one glyph.
-export const SETTINGS_VIEWS: SchemaFormView[] = [{ ...fieldsView, label: '☷' }, { ...jsonView, label: '{…}' }, yamlView];
-
-const VIEW_TITLES: Readonly<Record<string, string>> = { '☷': 'Fields', '{…}': 'JSON', '≣': 'YAML' };
-
-/**
- * Names the form's view buttons, which Scena draws as a glyph with no title.
- * Until Scena takes a view's `title`, a button's title is set as the pointer
- * or focus first reaches it.
- */
-export function nameFormViews(): { dispose: () => void } {
-  const name = (event: Event): void => {
-    const target = event.target instanceof Element ? event.target.closest('.oo-schema-form__modebar button') : null;
-    const title = target === null ? undefined : VIEW_TITLES[target.textContent?.trim() ?? ''];
-    if (target === null || title === undefined || target.hasAttribute('title')) return;
-    target.setAttribute('title', title);
-    target.setAttribute('aria-label', title);
-  };
-  document.addEventListener('pointerover', name);
-  document.addEventListener('focusin', name);
-  return { dispose: () => { document.removeEventListener('pointerover', name); document.removeEventListener('focusin', name); } };
-}
+// Each view is one glyph, and its `title` is the button's tooltip and name.
+export const SETTINGS_VIEWS: SchemaFormView[] = [{ ...fieldsView, label: '☷', title: 'Fields' }, { ...jsonView, label: '{…}', title: 'JSON' }, yamlView];
