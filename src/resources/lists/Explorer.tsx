@@ -6,7 +6,7 @@ import { useChannelOnEach } from '../../bridges/channel.js';
 import { ahpPaths } from '../../bridges/data.js';
 import { refKey, refOf, useEach, useHostNames, useShownHosts } from '../../bridges/hosts.js';
 import type { AdvertisedListChannel, Offers } from '../../bridges/offers.js';
-import { runnableBy, useOwnGrantsOnEach } from '../../bridges/own-grants.js';
+import { mayReadChannel, runnableBy, useOwnGrantsOnEach } from '../../bridges/own-grants.js';
 import { useServingHosts } from '../../bridges/served.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { embedMode } from '../../shell/embed/index.js';
@@ -21,15 +21,41 @@ import './explorer.css';
 
 type Bag = Record<string, unknown>;
 
-/** Generic dynamic sidebar explorer for any plugin `registerList` channel, with host-declared filters & sorts. */
-export default function PluginListExplorer({ scheme }: { scheme: string }): ReactElement {
+/** What an explorer shows: a list channel, and optionally a query of it on one host. */
+export interface PluginListExplorerProps {
+  scheme: string;
+  /** The channel's query with its `?`, such as `?done=false`; the explorer then follows that channel, not the whole list. */
+  query?: string;
+  /** Shows the list of this host alone, and says so when the host does not serve it or the reader may not read it; without it, every shown host. */
+  host?: string;
+}
+
+/**
+ * Generic dynamic sidebar explorer for any plugin `registerList` channel, with host-declared filters & sorts.
+ * Given `query` and `host`, it is one application view's list: the same rows, filters, sorts, open and row
+ * operations, over that query of the channel.
+ */
+export default function PluginListExplorer({ scheme, query = '', host: pinned }: PluginListExplorerProps): ReactElement {
   const scena = useScena();
-  const channelUri = `${scheme}://`;
+  // Row operations and a record's page run on the list as a whole; only the rows followed carry the query.
+  const baseUri = `${scheme}://`;
+  const channelUri = `${baseUri}${query}`;
   const reducer = useMemo(() => pluginListReducer(scheme), [scheme]);
-  const shown = useShownHosts();
-  const hosts = useServingHosts(shown, scheme);
+  const shownAll = useShownHosts();
+  const shown = useMemo(() => (pinned === undefined ? shownAll : [pinned]), [pinned, shownAll]);
+  const served = useServingHosts(shown, scheme);
+  const servedOffers = useEach<Offers>(served.map((one) => ahpPaths(one).offers));
+  const servedGrants = useOwnGrantsOnEach(served, servedOffers);
+  // A pinned host that the reader may not read the list on is followed no further.
+  const hosts = useMemo(
+    () => (pinned === undefined ? served : served.filter((_, at) => {
+      const held = servedOffers[at];
+      return held !== undefined && mayReadChannel(held, servedGrants[at] ?? null, scheme);
+    })),
+    [pinned, served, servedOffers, servedGrants, scheme],
+  );
   const hostName = useHostNames();
-  const multi = embedMode() === 'multi';
+  const multi = embedMode() === 'multi' && pinned === undefined;
   const { states, errors } = useChannelOnEach<PluginListState>(hosts, channelUri, reducer);
   const offers = useEach<Offers>(hosts.map((host) => ahpPaths(host).offers));
   const grants = useOwnGrantsOnEach(hosts, offers);
@@ -109,7 +135,7 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
       const busy = row.operation?.status === 'running';
       const errored = row.operation?.status === 'error';
       const ops = runnableBy(rowScopeOperations(meta, state, row), mine);
-      const place = { host, channel: channelUri, target: row.id, held: row.record };
+      const place = { host, channel: baseUri, target: row.id, held: row.record };
       const item = (label: string, run: () => void, extra: Partial<PickerAction> = {}): PickerAction => ({
         title: label,
         onSelect: (menu) => { menu.closeMenu(); run(); },
@@ -132,7 +158,7 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
       };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosts, states, offers, grants, listMeta, hostName, multi, scheme, channelUri, filterValues, effectiveSort]);
+  }, [hosts, states, offers, grants, listMeta, hostName, multi, scheme, baseUri, filterValues, effectiveSort]);
 
   const declaredFilters = listMeta?.filters ?? [];
   const declaredSorts = listMeta?.sorts ?? [];
@@ -142,7 +168,7 @@ export default function PluginListExplorer({ scheme }: { scheme: string }): Reac
   const error = multi ? null : errors[0] ?? null;
   const state = multi ? states.find((one) => one !== undefined) : states[0];
   const notice = hosts.length === 0
-    ? <Note inset>{`No connected host serves ${title}.`}</Note>
+    ? <Note inset>{pinned === undefined ? `No connected host serves ${title}.` : `${title} is not available on this host.`}</Note>
     : error !== null
       ? <Alert tone="danger" title={`Could not read ${title}`} message={error} />
       : state === undefined

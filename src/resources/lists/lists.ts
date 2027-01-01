@@ -45,6 +45,9 @@ export interface PluginListState {
   operations?: { id: string; status: OperationStatus; error?: string }[];
 }
 
+/** Whether a list gets an activity-bar item or a Manage command of its own: a `hidden` one shows only inside an application. */
+export const isMountedByNav = (list: Pick<AdvertisedListChannel, 'display'>): boolean => list.display?.placement !== 'hidden';
+
 export const activeListRecordPath = (scheme: string): BindingPath => `$/ahp/lists/${scheme}/active` as BindingPath;
 export const listSectionOf = (scheme: string): string => `ahp:list:${scheme}`;
 

@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { INVOKE_OPERATION, invokeOperation, listOperations, madeId, OPERATION_FORM, operationForm, operationsReducer, rowOperations, startingInput, type Operation, type OperationsState } from './operations.js';
 import { runnableBy } from './own-grants.js';
 
-const request = vi.hoisted(() => vi.fn());
+const { request, refreshOffers } = vi.hoisted(() => ({ request: vi.fn(), refreshOffers: vi.fn() }));
 
-vi.mock('./data.js', () => ({ hostBridge: () => ({ request }) }));
+vi.mock('./data.js', () => ({ hostBridge: () => ({ request, refreshOffers }) }));
 
 beforeEach(() => {
   request.mockReset();
+  refreshOffers.mockReset();
+  refreshOffers.mockResolvedValue(undefined);
 });
 
 const op = (id: string, kind: string, scopes: string[]): Operation => ({ id, kind, scopes, grant: 'g', status: 'idle' });
@@ -145,5 +147,30 @@ describe('operationForm', () => {
     expect(request).not.toHaveBeenCalled();
     request.mockRejectedValue(new Error('no'));
     expect(await operationForm('h', [OPERATION_FORM], 'x-ahpd-connectors://', edit, 'ci')).toBe(edit);
+  });
+});
+
+describe('an operation that moves the channels a host serves', () => {
+  const create = op('definition/create', 'definition', ['list']);
+
+  it('reads the offers again after it succeeds, on collections and applications', async () => {
+    request.mockResolvedValue({});
+    await invokeOperation('h', 'x-ahpd-collections://', create, undefined, { document: {} });
+    await invokeOperation('h', 'x-ahpd-apps://', op('application/create', 'application', ['list']), undefined, { descriptor: {} });
+    expect(refreshOffers).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not after a refusal, or on another channel', async () => {
+    request.mockRejectedValueOnce(new Error('no'));
+    await expect(invokeOperation('h', 'x-ahpd-collections://', create)).rejects.toThrow('no');
+    request.mockResolvedValue({});
+    await invokeOperation('h', 'x-ahpd-tunnels://', op('devtunnel/create', 'devtunnel', ['list']));
+    expect(refreshOffers).not.toHaveBeenCalled();
+  });
+
+  it('does not fail the operation when the offers cannot be read again', async () => {
+    request.mockResolvedValue({ id: 'x' });
+    refreshOffers.mockRejectedValue(new Error('gone'));
+    await expect(invokeOperation('h', 'x-ahpd-collections://', create)).resolves.toEqual({ id: 'x' });
   });
 });

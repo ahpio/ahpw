@@ -6,7 +6,7 @@
 
 import { combineDisposables, translate } from '@softov/scena';
 import type { BindingPath, Disposable, PickerAction, Scena } from '@softov/scena/types';
-import { askBefore, askFirst, invokeOperation, labelOf, madeId, readsOnly, sayRefused, type Operation } from '../../bridges/operations.js';
+import { askBefore, askFirst, invokeOperation, isDanger, labelOf, madeId, readsOnly, sayRefused, type Operation } from '../../bridges/operations.js';
 import { iconForAction } from '../emojis.js';
 
 type Bag = Record<string, unknown>;
@@ -96,7 +96,7 @@ export function operationItems(
       title: labelOf(operation),
       ...(icon === undefined ? {} : { icon }),
       ...(operation.description === undefined ? {} : { tooltip: operation.description }),
-      ...(operation.confirmation === undefined || leading.includes(operation.id) ? {} : { group: 'more', color: 'red' as const }),
+      ...(!isDanger(operation) || leading.includes(operation.id) ? {} : { group: 'more', color: 'red' as const }),
       ...(running(operation) ? { disabled: true } : {}),
       onSelect: (menu) => {
         menu.closeMenu();

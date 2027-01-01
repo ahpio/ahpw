@@ -13,6 +13,7 @@ import { PageAlert } from '../../ui/display/PageAlert.js';
 import { PageSpinner } from '../../ui/display/PageSpinner.js';
 import { copyText } from '../../ui/control/CopyButton.js';
 import { EMOJIcon } from '../emojis.js';
+import { isDanger } from '../../bridges/operations.js';
 import { operationItems, runOperation } from '../operations/run.js';
 import { FileUrls } from '../files/media.js';
 import { Bood } from '../bots/Bood.js';
@@ -249,8 +250,8 @@ export default function InboxChatPage({ host, conversationId }: { host: string; 
   const windowText = windowRemainingText(conv);
 
   const buildHeaderMenuItems = (): PickerAction[] => {
-    const plainOps = operationItems(scena, place, operations.filter((one) => one.confirmation === undefined));
-    const dangerOps = operationItems(scena, place, operations.filter((one) => one.confirmation !== undefined));
+    const plainOps = operationItems(scena, place, operations.filter((one) => !isDanger(one)));
+    const dangerOps = operationItems(scena, place, operations.filter(isDanger));
     const navItems: PickerAction[] = [
       ...(conv.contactId ? [{
         title: 'Contact',
