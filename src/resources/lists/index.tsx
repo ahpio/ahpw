@@ -44,12 +44,12 @@ export function registerPluginLists(scena: Scena): Disposable {
   };
 
   const mountSignature = (meta: AdvertisedListChannel): string =>
-    `${placementOf(meta)}\u0000${meta.title}\u0000${meta.icon ?? ''}`;
+    `${placementOf(meta)}\u0000${meta.title}\u0000${meta.icon ?? ''}\u0000${meta.emoji ?? ''}`;
 
   const mountScheme = (scheme: string, meta: AdvertisedListChannel): Disposable => {
     const section = listSectionOf(scheme);
     const channelUri = `${scheme}://`;
-    const icon = iconForList(meta.icon, scheme);
+    const icon = iconForList(meta.icon, scheme, meta.emoji);
     const placement = placementOf(meta);
     const componentName = `PluginListExplorer:${scheme}`;
     const newCmd = `list.${scheme}.new`;

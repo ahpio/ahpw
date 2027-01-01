@@ -8,6 +8,7 @@ import type { BindingPath, Disposable, Scena } from '@softov/scena/types';
 import { combineDisposables, type ModusClass } from '@softov/scena';
 import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { MANAGE_SLOT } from '../../shell/manage.js';
+import { oneEmoji } from '../one-emoji.js';
 import { LIST_PLACES } from '../../shell/places.js';
 import { ahpPaths, channelPath, hostBridge } from '../../bridges/data.js';
 import { hostNameOf, onEachHost } from '../../bridges/hosts.js';
@@ -40,8 +41,8 @@ export const appViewKey = (host: string, id: string, view: string): string => `a
 const HOME_KEY = '~views';
 
 /** A glyph for an application: its icon when it is a glyph, else the list icon its name maps to. */
-export const iconForApp = (icon: string | undefined, id: string): string =>
-  icon !== undefined && icon !== '' && !/^[\w.-]+$/u.test(icon) ? icon : iconForList(icon, id);
+export const iconForApp = (icon: string | undefined, id: string, emoji?: string): string =>
+  oneEmoji(emoji) ?? (icon !== undefined && icon !== '' && !/^[\w.-]+$/u.test(icon) ? icon : iconForList(icon, id));
 
 /** Mounts every application the connected hosts serve, and keeps them as the rows and the hosts change. */
 export function registerApplications(scena: Scena): Disposable {
@@ -98,7 +99,7 @@ export function registerApplications(scena: Scena): Disposable {
   const mountApp = (host: string, app: AppDescriptor, greyed: boolean): Disposable => {
     const section = appSectionOf(host, app.id);
     const placement = app.placement ?? 'secondary';
-    const icon = iconForApp(app.icon, app.id);
+    const icon = iconForApp(app.icon, app.id, app.emoji);
     const label = embedMode() === 'multi' ? `${app.title} (${hostNameOf(scena.store, host)})` : app.title;
     const views = navViews(app);
     const entry = entryView(app);

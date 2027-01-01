@@ -9,6 +9,7 @@
 import type { AdvertisedListChannel, Offers } from '../../bridges/offers.js';
 import { mayDo, mayReadChannel, type OwnGrants } from '../../bridges/own-grants.js';
 import type { Operation } from '../../bridges/operations-state.js';
+import { oneEmoji } from '../one-emoji.js';
 import { fullOperationsOf, type PluginListRow } from '../lists/lists.js';
 
 type Bag = Record<string, unknown>;
@@ -46,6 +47,8 @@ export interface AppAction {
 export interface AppDescriptor {
   id: string;
   title: string;
+  /** One emoji, drawn before `icon`. */
+  emoji?: string;
   description?: string;
   icon?: string;
   placement?: AppPlacement;
@@ -133,6 +136,7 @@ export function descriptorOf(row: PluginListRow): AppDescriptor | null {
     title: textOf(held.title) ?? id,
     ...(textOf(held.description) === undefined ? {} : { description: textOf(held.description) as string }),
     ...(textOf(held.icon) === undefined ? {} : { icon: textOf(held.icon) as string }),
+    ...(oneEmoji(held.emoji) === undefined ? {} : { emoji: oneEmoji(held.emoji) as string }),
     ...(placement === undefined ? {} : { placement }),
     ...(channels === undefined && grants === undefined ? {} : { requires: { ...(channels === undefined ? {} : { channels }), ...(grants === undefined ? {} : { grants }) } }),
     views,

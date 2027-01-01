@@ -113,7 +113,7 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
     <Page>
       <PageHead>
         <PageTitle
-          emoji={iconForList(listMeta?.icon, scheme)}
+          emoji={iconForList(listMeta?.icon, scheme, listMeta?.emoji)}
           title={title}
           uri={`${listMeta?.name ?? scheme}://${entry.id}`}
           {...(badgeText === '' ? {} : { state: <Badge tone="info" text={badgeText} /> })}

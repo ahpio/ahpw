@@ -4,6 +4,7 @@
  * create schema. A host that is not ahpd names none.
  */
 
+import { oneEmoji } from '../resources/one-emoji.js';
 import { ahpdKey } from './ahpd-meta.js';
 import { grantCatalog, type GrantCatalog } from './grants.js';
 import type { Operation } from './operations-state.js';
@@ -61,6 +62,7 @@ export interface AdvertisedListKind {
   title: string;
   description?: string;
   icon?: string;
+  emoji?: string;
   schema: Record<string, unknown>;
   operations: Operation[];
 }
@@ -72,6 +74,7 @@ export interface AdvertisedListChannel {
   title: string;
   description?: string;
   icon?: string;
+  emoji?: string;
   grant?: string;
   filters?: { field: string; type: string; channel?: string }[];
   search?: string[];
@@ -224,6 +227,7 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
         title: typeof k.title === 'string' && k.title !== '' ? k.title : kindName,
         ...(typeof k.description === 'string' && k.description !== '' ? { description: k.description } : {}),
         ...(typeof k.icon === 'string' && k.icon !== '' ? { icon: k.icon } : {}),
+        ...(oneEmoji(k.emoji) === undefined ? {} : { emoji: oneEmoji(k.emoji) as string }),
         schema: bag(k.schema) ?? {},
         operations: ops,
       };
@@ -249,6 +253,7 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
       title: typeof entry.title === 'string' && entry.title !== '' ? entry.title : entry.scheme,
       ...(typeof entry.description === 'string' && entry.description !== '' ? { description: entry.description } : {}),
       ...(typeof entry.icon === 'string' && entry.icon !== '' ? { icon: entry.icon } : {}),
+      ...(oneEmoji(entry.emoji) === undefined ? {} : { emoji: oneEmoji(entry.emoji) as string }),
       ...(typeof entry.grant === 'string' ? { grant: entry.grant } : {}),
       ...(filters !== undefined && filters.length > 0 ? { filters } : {}),
       ...(Array.isArray(entry.search) ? { search: entry.search.filter((s): s is string => typeof s === 'string') } : {}),

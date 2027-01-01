@@ -9,6 +9,7 @@ import type { BindingPath } from '@softov/scena/types';
 import type { AdvertisedListChannel, ListDisplayHint } from '../../bridges/offers.js';
 import type { Operation, OperationStatus } from '../../bridges/operations-state.js';
 import { EMOJIcon } from '../emojis.js';
+import { oneEmoji } from '../one-emoji.js';
 
 type Bag = Record<string, unknown>;
 
@@ -150,7 +151,10 @@ export function rowScopeOperations(list: AdvertisedListChannel | undefined, stat
 }
 
 /** Map a list icon hint string to a monochrome glyph. */
-export function iconForList(icon: string | undefined, scheme: string): string {
+export function iconForList(icon: string | undefined, scheme: string, emoji?: string): string {
+  // The host's own emoji comes first; an icon name, then the scheme, are the fallback.
+  const own = oneEmoji(emoji);
+  if (own !== undefined) return own;
   const key = (icon ?? scheme).toLowerCase();
   if (key.includes('contact')) return EMOJIcon.users;
   if (key.includes('flow')) return EMOJIcon.flows;
