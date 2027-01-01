@@ -3044,6 +3044,13 @@
           "crisp": "Nítido",
           "retro": "Retro"
         },
+        "soundScope": {
+          "title": "Alcance del sonido",
+          "description": "Cuánto de la app hace sonido. Mínimo es solo notificaciones, Normal añade pulsaciones e interruptores, Intenso añade un tic cuando el puntero llega a un botón, fila o pestaña.",
+          "minimal": "Mínimo",
+          "normal": "Normal",
+          "intense": "Intenso"
+        },
         "soundVolume": {
           "title": "Volumen del sonido",
           "description": "Qué tan fuerte suenan los sonidos.",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SOUND_KINDS, SOUND_THEMES } from './themes.js';
-import { SOUND_THEME, SOUND_VOLUME, VOLUME_GAIN } from './settings.js';
+import { inScope, KIND_SCOPE, SOUND_SCOPE, SOUND_THEME, SOUND_VOLUME, VOLUME_GAIN } from './settings.js';
 import { soundOf } from './index.js';
 
 describe('sound feedback', () => {
@@ -23,5 +23,18 @@ describe('sound feedback', () => {
     expect(soundOf({ tone: 'success' })).toBe('confirm');
     expect(soundOf({ tone: 'danger' })).toBe('error');
     expect(soundOf({ tone: 'warning' })).toBe('notify');
+  });
+
+  it('widens from minimal to intense', () => {
+    expect(SOUND_SCOPE.usual).toBe('normal');
+    expect(inScope('notify', 'minimal')).toBe(true);
+    expect(inScope('click', 'minimal')).toBe(false);
+    expect(inScope('click', 'normal')).toBe(true);
+    expect(inScope('hover', 'normal')).toBe(false);
+    expect(inScope('hover', 'intense')).toBe(true);
+  });
+
+  it('gives every kind a scope', () => {
+    for (const kind of SOUND_KINDS) expect(SOUND_SCOPE.values).toContain(KIND_SCOPE[kind]);
   });
 });

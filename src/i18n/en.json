@@ -3044,6 +3044,13 @@
           "crisp": "Crisp",
           "retro": "Retro"
         },
+        "soundScope": {
+          "title": "Sound scope",
+          "description": "How much of the app makes a sound. Minimal is notifications only, Normal adds presses and switches, Intense adds a tick when the pointer reaches a button, row or tab.",
+          "minimal": "Minimal",
+          "normal": "Normal",
+          "intense": "Intense"
+        },
         "soundVolume": {
           "title": "Sound volume",
           "description": "How loud the sounds play.",

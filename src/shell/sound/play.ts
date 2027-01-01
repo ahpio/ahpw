@@ -1,6 +1,6 @@
 import type { ReactiveStore } from '@softov/scena/types';
 import { SOUND_THEMES, type SoundKind } from './themes.js';
-import { SOUND_THEME, SOUND_VOLUME, VOLUME_GAIN } from './settings.js';
+import { inScope, SOUND_SCOPE, SOUND_THEME, SOUND_VOLUME, VOLUME_GAIN } from './settings.js';
 
 let context: AudioContext | undefined;
 
@@ -20,7 +20,7 @@ function audio(): AudioContext | undefined {
 /** Plays a sound of the chosen theme at the chosen volume; nothing when the theme is off or the browser cannot. */
 export function play(store: ReactiveStore, kind: SoundKind): void {
   const theme = SOUND_THEMES[SOUND_THEME.read(store)];
-  if (theme === undefined) return;
+  if (theme === undefined || !inScope(kind, SOUND_SCOPE.read(store))) return;
   const out = audio();
   if (out === undefined) return;
   if (out.state === 'suspended') void out.resume().catch(() => undefined);
