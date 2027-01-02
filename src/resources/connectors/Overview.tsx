@@ -129,9 +129,8 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
             {adapter.title}
             {plugin === undefined ? null : (
               <>
-                {' ('}
+                {' \u{00B7} '}
                 <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>
-                {')'}
               </>
             )}
           </span>
