@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { allows, offersOf } from './offers.js';
+import { allows, offersFromRoot, offersOf } from './offers.js';
 
 const manifest = { type: 'object', properties: { image: { type: 'string' } } };
 
@@ -76,8 +76,16 @@ test('advertised registerList channels preserve valid display placements and ign
         kinds: { flow: { title: 'Flow', schema: {}, operations: [] } },
       },
       {
+        scheme: 'x-ahpd-col-todos',
+        title: 'Todos',
+        emoji: '✅',
+        display: { placement: 'hidden' },
+        kinds: { todo: { title: 'Todo', emoji: '📋', schema: {}, operations: [] } },
+      },
+      {
         scheme: 'x-ahpd-other',
         title: 'Other',
+        emoji: 'other',
         display: { layout: 'compact', placement: 'bogus' },
         kinds: { other: { title: 'Other', schema: {}, operations: [] } },
       },
@@ -85,5 +93,21 @@ test('advertised registerList channels preserve valid display placements and ign
   });
   expect(offers.listChannels?.['x-ahpd-contacts']?.display?.placement).toBe('primary');
   expect(offers.listChannels?.['x-ahpd-flows']?.display?.placement).toBe('manage');
+  expect(offers.listChannels?.['x-ahpd-col-todos']?.display?.placement).toBe('hidden');
   expect(offers.listChannels?.['x-ahpd-other']?.display?.placement).toBeUndefined();
+  // An emoji is kept when it is one, and left out when it is a word.
+  expect(offers.listChannels?.['x-ahpd-col-todos']?.emoji).toBe('✅');
+  expect(offers.listChannels?.['x-ahpd-col-todos']?.kinds['todo']?.emoji).toBe('📋');
+  expect(offers.listChannels?.['x-ahpd-other']?.emoji).toBeUndefined();
+});
+
+test('offers read again from the root state keep what only initialize says', () => {
+  const before = { ...offersOf({}), principal: 'user:bob', removesArtifacts: true as const };
+  const root = { 'ahpd.channels': [{ scheme: 'x-ahpd-col-todos', title: 'Todos', kinds: { item: { title: 'Item', schema: {}, operations: [] } } }] };
+  const after = offersFromRoot(before, root);
+  expect(Object.keys(after.listChannels ?? {})).toEqual(['x-ahpd-col-todos']);
+  expect(after.channels).toEqual(['x-ahpd-col-todos']);
+  expect(after.principal).toBe('user:bob');
+  expect(after.removesArtifacts).toBe(true);
+  expect(offersFromRoot(undefined, root).principal).toBeUndefined();
 });

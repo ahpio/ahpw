@@ -2,6 +2,7 @@
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useI18n, useWriteBack } from '@softov/scena/react';
 import { NAMED_GLYPH } from '@softov/scena/ui/display';
+import './modal.css';
 
 // a2ui v0.10: required `trigger` (ComponentId) + `content` (ComponentId).
 // scena's controlled model (`open`/`defaultOpen`/`child`) diverges from spec
@@ -118,6 +119,7 @@ export function Modal({
     >
       <Card
         ref={card}
+        {...(maximized ? { className: 'oo-modal--maximized' } : {})}
         tabIndex={-1}
         role={alert === true ? 'alertdialog' : 'dialog'}
         aria-modal="true"
@@ -134,7 +136,7 @@ export function Modal({
           padding: 16,
           minWidth: 320,
           ...(maximized
-            ? { width: 'calc(100% - 32px)', height: 'calc(100% - 32px)', maxWidth: 'none', maxHeight: 'none', boxSizing: 'border-box' as const }
+            ? { width: 'calc(100% - 32px)', height: 'calc(100% - 32px)', maxWidth: 'none', maxHeight: 'none', boxSizing: 'border-box' as const, display: 'flex', flexDirection: 'column' as const }
             : {
               ...(width === undefined ? {} : { width: `min(80vw, ${width}px)`, boxSizing: 'border-box' as const }),
               maxWidth: maxWidth === undefined ? '80vw' : `min(80vw, ${maxWidth}px)`,

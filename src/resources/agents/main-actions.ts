@@ -15,7 +15,7 @@
 import { translate } from '@softov/scena';
 import type { PickerAction, Scena } from '@softov/scena/types';
 import type { SignInState } from '../../bridges/agents.js';
-import type { Operation } from '../../bridges/operations.js';
+import { isDanger, type Operation } from '../../bridges/operations.js';
 import { settleProgress } from '../../shell/notify/progress.js';
 import { operationItems, runOperation, type OperationPlace } from '../operations/run.js';
 import { done, warn } from '../../shell/notify/say.js';
@@ -70,8 +70,8 @@ export function agentActions(operations: readonly Operation[], signIn?: SignInSt
   return {
     main,
     ...(again === undefined ? {} : { again }),
-    plain: rest.filter((one) => one.confirmation === undefined),
-    danger: rest.filter((one) => one.confirmation !== undefined),
+    plain: rest.filter((one) => !isDanger(one)),
+    danger: rest.filter(isDanger),
   };
 }
 
@@ -137,7 +137,7 @@ export function agentPageMenuItems(scena: Scena, place: OperationPlace, operatio
     main: [],
     ...(menu.again === undefined ? {} : { again: menu.again }),
     ...(menu.signOut === undefined ? {} : { signOut: menu.signOut }),
-    rest: menu.rest.filter((one) => one.confirmation === undefined),
+    rest: menu.rest.filter((one) => !isDanger(one)),
   });
 }
 

@@ -20,9 +20,9 @@ import { confirm } from '../shell/notify/confirm.js';
 import { failed } from '../shell/notify/say.js';
 import { textOf } from './words.js';
 import { hostBridge } from './data.js';
-import type { Operation, OperationsState } from './operations-state.js';
+import { isDanger, type Operation, type OperationsState } from './operations-state.js';
 
-export { operationsReducer, type Operation, type OperationsState, type OperationStatus } from './operations-state.js';
+export { isDanger, operationsReducer, type Operation, type OperationsState, type OperationStatus } from './operations-state.js';
 
 type Bag = Record<string, unknown>;
 
@@ -119,8 +119,14 @@ export function madeId(answer: unknown): string | undefined {
 
 /** Run one operation on the host; the host's answer, the record or `{}`. A refusal throws. */
 export async function invokeOperation(host: string, channel: string, operation: Operation, target?: string, input?: Bag): Promise<unknown> {
-  return await hostBridge(host).request(INVOKE_OPERATION as never, invokeParams(channel, operation, target, input) as never);
+  const answer = await hostBridge(host).request(INVOKE_OPERATION as never, invokeParams(channel, operation, target, input) as never);
+  // Making, archiving or removing a collection or an application moves the channels the host serves, which the page read at connect.
+  if (MOVES_CHANNELS.includes(channel)) void hostBridge(host).refreshOffers().catch(() => undefined);
+  return answer;
 }
+
+/** The channels whose operations add or remove channels the host serves. */
+export const MOVES_CHANNELS: readonly string[] = ['x-ahpd-collections://', 'x-ahpd-apps://'];
 
 /** The host's command that answers an operation's form as the caller would fill it. */
 export const OPERATION_FORM = 'x-ahpd/operationForm';
@@ -156,9 +162,10 @@ export const readsOnly = (channel: string, operation: Operation): boolean => REA
 
 /** Ask the operation's own question, when it has one; true when there is none. */
 export async function askFirst(operation: Operation): Promise<boolean> {
+  if (operation.ask === false) return true;
   const question = textOf(operation.confirmation);
   if (question === '') return true;
-  return await confirm({ title: labelOf(operation), body: question, confirmLabel: labelOf(operation), tone: 'danger' });
+  return await confirm({ title: labelOf(operation), body: question, confirmLabel: labelOf(operation), tone: isDanger(operation) || operation.tone === 'danger' ? 'danger' : 'default' });
 }
 
 /**
@@ -167,6 +174,7 @@ export async function askFirst(operation: Operation): Promise<boolean> {
  * question and its description as the answer's note.
  */
 export async function askBefore(operation: Operation, name: string | undefined): Promise<boolean> {
+  if (operation.ask === false) return true;
   if (textOf(operation.confirmation) !== '') return await askFirst(operation);
   const label = labelOf(operation);
   return await confirm({

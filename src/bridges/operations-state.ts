@@ -22,13 +22,22 @@ export interface Operation {
   icon?: string;
   /** The JSON Schema its input is drawn from; absent, it takes none. */
   input?: Bag;
-  /** The question to ask first; its presence says the operation is destructive. */
+  /** The words of the question asked first; it changes the question only. */
   confirmation?: string;
+  /** False runs the operation at once, with no question; absent asks. */
+  ask?: boolean;
+  /** `danger` draws its button red among the page's actions. */
+  tone?: 'danger';
+  /** True puts it in the danger zone; absent, a `confirmation` does, as older kinds expect. */
+  danger?: boolean;
   scopes: string[];
   grant: string;
   status: OperationStatus;
   error?: string;
 }
+
+/** Whether an operation belongs in the danger zone. */
+export const isDanger = (operation: Pick<Operation, 'danger' | 'confirmation'>): boolean => operation.danger ?? operation.confirmation !== undefined;
 
 export interface OperationsState<R = Bag> {
   records: { id: string; record: R }[];

@@ -4,6 +4,7 @@
  * create schema. A host that is not ahpd names none.
  */
 
+import { oneEmoji } from '../resources/one-emoji.js';
 import { ahpdKey } from './ahpd-meta.js';
 import { grantCatalog, type GrantCatalog } from './grants.js';
 import type { Operation } from './operations-state.js';
@@ -26,8 +27,16 @@ export interface ChannelWords {
   icon?: string;
 }
 
-/** Where a dynamic plugin list's default navigation shortcut lives. */
-export type ListPlacement = 'primary' | 'secondary' | 'manage';
+/**
+ * Where a dynamic plugin list's default navigation shortcut lives. A `hidden`
+ * list is served and granted like any other, but a client mounts no item of
+ * its own for it: it shows only where an application brings it in.
+ */
+export type ListPlacement = 'primary' | 'secondary' | 'manage' | 'hidden';
+
+/** Whether a value is a placement a list may name. */
+export const isListPlacement = (value: unknown): value is ListPlacement =>
+  value === 'primary' || value === 'secondary' || value === 'manage' || value === 'hidden';
 
 /** Display hints advertised by a `registerList` channel. */
 export interface ListDisplayHint {
@@ -53,6 +62,7 @@ export interface AdvertisedListKind {
   title: string;
   description?: string;
   icon?: string;
+  emoji?: string;
   schema: Record<string, unknown>;
   operations: Operation[];
 }
@@ -64,6 +74,7 @@ export interface AdvertisedListChannel {
   title: string;
   description?: string;
   icon?: string;
+  emoji?: string;
   grant?: string;
   filters?: { field: string; type: string; channel?: string }[];
   search?: string[];
@@ -186,6 +197,9 @@ function operationOf(raw: unknown, fallbackKind: string): Operation | null {
     ...(typeof held.icon === 'string' ? { icon: held.icon } : {}),
     ...(bag(held.input) === null ? {} : { input: bag(held.input)! }),
     ...(typeof held.confirmation === 'string' ? { confirmation: held.confirmation } : {}),
+    ...(typeof held.ask === 'boolean' ? { ask: held.ask } : {}),
+    ...(held.tone === 'danger' ? { tone: 'danger' as const } : {}),
+    ...(typeof held.danger === 'boolean' ? { danger: held.danger } : {}),
     scopes,
     grant,
     status,
@@ -213,6 +227,7 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
         title: typeof k.title === 'string' && k.title !== '' ? k.title : kindName,
         ...(typeof k.description === 'string' && k.description !== '' ? { description: k.description } : {}),
         ...(typeof k.icon === 'string' && k.icon !== '' ? { icon: k.icon } : {}),
+        ...(oneEmoji(k.emoji) === undefined ? {} : { emoji: oneEmoji(k.emoji) as string }),
         schema: bag(k.schema) ?? {},
         operations: ops,
       };
@@ -238,6 +253,7 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
       title: typeof entry.title === 'string' && entry.title !== '' ? entry.title : entry.scheme,
       ...(typeof entry.description === 'string' && entry.description !== '' ? { description: entry.description } : {}),
       ...(typeof entry.icon === 'string' && entry.icon !== '' ? { icon: entry.icon } : {}),
+      ...(oneEmoji(entry.emoji) === undefined ? {} : { emoji: oneEmoji(entry.emoji) as string }),
       ...(typeof entry.grant === 'string' ? { grant: entry.grant } : {}),
       ...(filters !== undefined && filters.length > 0 ? { filters } : {}),
       ...(Array.isArray(entry.search) ? { search: entry.search.filter((s): s is string => typeof s === 'string') } : {}),
@@ -253,9 +269,7 @@ function listChannelsOf(value: unknown): Record<string, AdvertisedListChannel> {
           ...(typeof display.counter === 'string' ? { counter: display.counter } : {}),
           ...(typeof display.icon === 'string' ? { icon: display.icon } : {}),
           ...(Array.isArray(display.meta) ? { meta: display.meta.filter((m): m is string => typeof m === 'string') } : {}),
-          ...(display.placement === 'primary' || display.placement === 'secondary' || display.placement === 'manage'
-            ? { placement: display.placement }
-            : {}),
+          ...(isListPlacement(display.placement) ? { placement: display.placement } : {}),
         },
       }),
       ...(open !== null && (open.kind === 'detail' || open.kind === 'session') ? {
@@ -296,6 +310,20 @@ export function offersOf(meta: unknown): Offers {
     ...(typeof principal === 'string' && principal !== '' ? { principal } : {}),
     ...(bag(meta)?.['vscode.removeSessionArtifact'] === true ? { removesArtifacts: true as const } : {}),
     ...(bag(ahpdKey(meta, 'tags')) === null ? {} : { tags: true as const }),
+  };
+}
+
+/**
+ * The offers after the host's channels moved, read from its root state's `_meta`, which carries what `initialize`
+ * did about channels, methods, providers and grants. What only `initialize` says, who the connection is and the
+ * artifact flag, stays as it was.
+ */
+export function offersFromRoot(before: Offers | undefined, rootMeta: unknown): Offers {
+  const next = offersOf(rootMeta);
+  return {
+    ...next,
+    ...(before?.principal === undefined ? {} : { principal: before.principal }),
+    ...(before?.removesArtifacts === undefined ? {} : { removesArtifacts: before.removesArtifacts }),
   };
 }
 

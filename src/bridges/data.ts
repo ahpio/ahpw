@@ -11,7 +11,7 @@ import { embedder, embedMode, type EmbedHost } from '../shell/embed/index.js';
 import { offering } from './protocol-versions.js';
 import { windowing } from './chat-view.js';
 import { readingServerInfo } from './server-info.js';
-import { NO_OFFERS, offersOf, type Offers } from './offers.js';
+import { NO_OFFERS, offersFromRoot, offersOf, type Offers } from './offers.js';
 import { aboutOf, rootMetaOf } from './host-about.js';
 import { hostTrustOf, joinedUris, keepTrust, readTrust, trustAction, trustedOnHost, trustedUris } from './trust.js';
 import { hostSocketUrl, plainUrl, socketUrl } from './socket.js';
@@ -333,6 +333,11 @@ export interface HostBridge {
   follow(uri: string, reducer: Reducer): () => void;
   /** Read a followed channel again from the host. */
   refresh(uri: string): Promise<void>;
+  /**
+   * Read what the host's plugins offer again, from its root state's `_meta`, for a host whose channels moved
+   * while the page was open, such as a collection made now. The page reads offers once, at connect.
+   */
+  refreshOffers(): Promise<void>;
   /** Ask the host for its sessions again, rather than wait for it to say they changed. */
   reloadSessions(): Promise<void>;
   /** A channel's state read once, without holding the subscription unless a page follows it. */
@@ -419,6 +424,15 @@ function makeBridge(id: string): HostBridge {
     },
     async refresh(uri) {
       if (dataOf(id).followed.has(uri)) await snapshot(id, uri);
+    },
+    async refreshOffers() {
+      const store = held;
+      if (store === undefined) return;
+      const multi = await ready(id);
+      const result = await subscribeShared(multi, id, ROOT);
+      const meta = (result.snapshot?.state as { _meta?: unknown } | undefined)?._meta;
+      if (meta === undefined) return;
+      store.set(ahpPaths(id).offers, offersFromRoot(store.get<Offers>(ahpPaths(id).offers), meta));
     },
     async reloadSessions() {
       const store = held;

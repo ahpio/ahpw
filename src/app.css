@@ -52,7 +52,7 @@ body {
 }
 
 .tab-bar__strip,
-.oo-bar__scroll {
+.oo-bar[data-orientation="horizontal"]  .oo-bar__scroll {
   mask-image: linear-gradient(
     to right,
     transparent,

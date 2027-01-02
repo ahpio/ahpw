@@ -9,6 +9,7 @@ import { registerThemeController } from '@softov/scena/styles';
 import { registerConnection } from '../bridges/index.js';
 import { trackMe } from '../bridges/me.js';
 import { registerHosts, sessionCountPaths } from '../bridges/hosts.js';
+import { registerChannelsWatch } from '../bridges/channels-watch.js';
 import { registerSummary, summaryPaths } from '../bridges/summary.js';
 import { SESSIONS_SECTION, hideOverlaidSidebar, registerSessionFiles, registerSessions, registerSessionTooling } from '../resources/sessions/index.js';
 import { AGENTS_SECTION, registerAgents } from '../resources/agents/index.js';
@@ -21,6 +22,7 @@ import { COMPUTERS_SERVED } from '../resources/computers/state.js';
 import { BOTS_SECTION, registerBots } from '../resources/bots/index.js';
 import { INBOX_SECTION, INBOX_SERVED, INBOX_UNREAD, registerInbox } from '../resources/inbox/index.js';
 import { registerPluginLists } from '../resources/lists/index.js';
+import { registerApplications } from '../resources/apps/index.js';
 import { registerCanvases } from '../resources/canvases/index.js';
 import { BOTS_SERVED } from '../resources/bots/state.js';
 import { registerUsers } from '../resources/users/index.js';
@@ -351,6 +353,7 @@ export function registerShell(scena: Scena): Disposable {
 
     registerConnection(scena),
     registerSummary(scena),
+    registerChannelsWatch(scena),
     registerHosts(scena),
     trackMe(scena),
     registerSessions(scena),
@@ -369,6 +372,7 @@ export function registerShell(scena: Scena): Disposable {
     registerBots(scena),
     registerInbox(scena),
     registerPluginLists(scena),
+    registerApplications(scena),
     registerDock(scena),
     registerCanvases(scena),
     registerUsers(scena),
