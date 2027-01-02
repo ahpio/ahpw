@@ -17,6 +17,9 @@ import { inputsOf } from './inputs.js';
 import { viewRows, type ViewRow } from './view-rows.js';
 import './overview.css';
 
+/** What the host names as the plugin of what it serves itself; it is no plugin to open. */
+const HOST_PLUGIN = 'host';
+
 /** The capability types ahpd names, in the order their groups show, with each one's icon. Another type is shown by its name, last. */
 const KNOWN_TYPES = new Map([
   ['receive', EMOJIcon.receive],
@@ -104,8 +107,8 @@ function ViewBlock({ host, plugin, id, row }: { host: string; plugin: string | u
 }
 
 /**
- * What a connector is: the problems the host found on it, its adapter and the
- * plugin that offers it, whose it is, its state, the views its plugin draws
+ * What a connector is: the problems the host found on it, its adapter with the
+ * plugin that offers it, whose it is, the views its plugin draws
  * for it, and what its adapter declares it does. The views come before the
  * capabilities, which do not repeat them, and a connector with no view has no views section. An
  * adapter no plugin registers now is named by its name. Capabilities are
@@ -118,19 +121,25 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
   const plugin = adapter?.plugin;
   const facts: DetailItem[] = [
     ...(embedMode() === 'multi' ? [{ label: t('common/host'), value: <HostTag host={host} />, span: true }] : []),
-    { label: t('connectors/page/id'), value: row.id },
-    { label: t('connectors/page/state'), value: t(`connectors/states/${row.state}`) },
+    // The ID and the state are in the page head, in its address and its badge.
     {
       label: t('connectors/page/adapter'),
       value: adapter === undefined
         ? (row.adapter === undefined ? t('connectors/page/noAdapterShort') : t('connectors/page/unknownAdapter', { adapter: row.adapter }))
-        : <span className="web-host-label"><HostIcon icons={adapter.icons} size={16} />{adapter.title}</span>,
+        : (
+          <span className="web-host-label">
+            <HostIcon icons={adapter.icons} size={16} />
+            {adapter.title}
+            {plugin === undefined ? null : (
+              <>
+                {' \u{00B7} '}
+                {plugin === HOST_PLUGIN ? plugin : <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>}
+              </>
+            )}
+          </span>
+        ),
     },
     { label: t('connectors/page/owner'), value: ownerWord(t, row.owner, meOn(offers)) },
-    ...(plugin === undefined ? [] : [{
-      label: t('connectors/page/plugin'),
-      value: <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>,
-    }]),
   ];
   // A view shows in Views above with what its plugin drew; it is not listed again here.
   const capabilities = (adapter?.capabilities ?? []).filter((one) => one.type !== 'view');

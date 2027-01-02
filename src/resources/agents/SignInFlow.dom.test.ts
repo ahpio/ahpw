@@ -52,7 +52,9 @@ let root: ReturnType<typeof createRoot>;
 const writeRow = async (record: AgentRow): Promise<void> => {
   await act(async () => scena.store.set(channelPath(HOST, AGENTS), { records: [{ id: record.id, record }], operations: OPERATIONS } satisfies OperationsState<AgentRow>));
 };
-const buttons = (): string[] => [...container.querySelectorAll('button')].map((one) => one.textContent ?? '');
+/** A button's words, without its icon, which is hidden from a reader. */
+const wordsOf = (button: Element): string => [...button.childNodes].filter((node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true')).map((node) => node.textContent ?? '').join('');
+const buttons = (): string[] => [...container.querySelectorAll('button')].map(wordsOf);
 const render = async (): Promise<void> => {
   await act(async () => root.render(createElement(ScenaProvider, { scena, children: createElement(AgentPage, { host: HOST, provider: 'codex' }) })));
 };

@@ -12,27 +12,35 @@ export function OperationLabel({ operation, label }: { operation: Operation; lab
 }
 
 /** A record's operations as the page's buttons, then the page's own `children`; one that asks first is left to `DangerOperations`. */
-export function OperationButtons({ place, operations, children, run }: {
+export function OperationButtons({ place, operations, children, first, run, icons = false }: {
   place: OperationPlace;
   operations: readonly Operation[];
   children?: ReactNode;
+  /** The page's own buttons that come before the operations. */
+  first?: ReactNode;
   /** How one runs; `runOperation` by default. */
   run?: (operation: Operation) => unknown;
+  /** Draws each one's icon before its label. */
+  icons?: boolean;
 }): ReactElement | null {
   const scena = useScena();
   const plain = operations.filter((one) => !isDanger(one));
-  if (plain.length === 0 && (children === undefined || children === null || children === false)) return null;
+  const none = (node: ReactNode): boolean => node === undefined || node === null || node === false;
+  if (plain.length === 0 && none(children) && none(first)) return null;
   return (
     <PageActions>
+      {first}
       {plain.map((operation) => (
         <Button
           key={operation.id}
-          label={labelOf(operation)}
+          {...(icons ? {} : { label: labelOf(operation) })}
           disabled={running(operation)}
           {...(operation.tone === 'danger' ? { variant: 'danger' as const } : {})}
           {...(operation.description === undefined ? {} : { title: operation.description })}
           onClick={() => void (run === undefined ? runOperation(scena, place, operation) : run(operation))}
-        />
+        >
+          {icons ? <OperationLabel operation={operation} /> : undefined}
+        </Button>
       ))}
       {children}
     </PageActions>
