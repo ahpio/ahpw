@@ -17,6 +17,9 @@ import { inputsOf } from './inputs.js';
 import { viewRows, type ViewRow } from './view-rows.js';
 import './overview.css';
 
+/** What the host names as the plugin of what it serves itself; it is no plugin to open. */
+const HOST_PLUGIN = 'host';
+
 /** The capability types ahpd names, in the order their groups show, with each one's icon. Another type is shown by its name, last. */
 const KNOWN_TYPES = new Map([
   ['receive', EMOJIcon.receive],
@@ -130,7 +133,7 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
             {plugin === undefined ? null : (
               <>
                 {' \u{00B7} '}
-                <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>
+                {plugin === HOST_PLUGIN ? plugin : <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>}
               </>
             )}
           </span>

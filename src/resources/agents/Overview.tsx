@@ -48,7 +48,7 @@ export function Overview({ host, info, record, engine }: { host: string; info?: 
             <HostIcon icons={engine.icons} size={16} />
             {engine.title}
             {' \u{00B7} '}
-            {offers.channels.includes(PLUGINS.scheme)
+            {engine.plugin !== 'host' && offers.channels.includes(PLUGINS.scheme)
               ? <Button variant="link" title={t('agents/page/openPlugin', { id: engine.plugin })} onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: engine.plugin })}>{engine.plugin}</Button>
               : engine.plugin}
           </span>
