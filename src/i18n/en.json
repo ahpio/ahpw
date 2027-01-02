@@ -3886,6 +3886,7 @@
       "again": "Sign in again"
     },
     "page": {
+      "menu": "More actions",
       "gone": "This connector no longer exists.",
       "overview": "Overview",
       "settings": "Settings",

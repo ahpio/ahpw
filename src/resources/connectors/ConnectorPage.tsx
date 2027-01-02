@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Badge, type BadgeTone, Button, DangerZone, Modal, Page, PageActions, PageHead, Text } from '../../ui/index.js';
+import { Alert, Badge, type BadgeTone, Button, ContextMenu, DangerZone, Modal, Page, PageActions, PageHead, Text } from '../../ui/index.js';
 import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
 import { useChannel } from '../../bridges/channel.js';
 import { ADAPTERS, adaptersReducer, CONNECTORS, connectorsReducer, type AdapterRow, type ConnectorRow, type ConnectorState } from '../../bridges/connectors.js';
@@ -14,7 +14,9 @@ import { connectorOff, deleteConnector, mayTurn, turnConnector, turnMethod } fro
 import { useOwnGrants } from '../../bridges/own-grants.js';
 import { labelOf, rowOperations, type Operation, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
-import { DangerOperations, OperationButtons } from '../operations/Buttons.js';
+import { DangerOperations, MainOperations } from '../operations/Buttons.js';
+import type { PickerAction } from '@softov/scena/types';
+import { connectorActions, connectorMenuItems } from './connector-actions.js';
 import { runOperation } from '../operations/run.js';
 import { SignInDialog } from './SignInDialog.js';
 import { ConnectorForm } from './ConnectorForm.js';
@@ -55,6 +57,8 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
   const [signing, setSigning] = useState<Operation | null>(null);
   // The record's own Edit, open in its dialog; null when none is.
   const [editing, setEditing] = useState<Operation | null>(null);
+  // The head's "..." menu, open where it was clicked; null when closed.
+  const [menu, setMenu] = useState<{ x: number; y: number; items: PickerAction[] } | null>(null);
 
   if (error !== null) return <PageAlert tone="danger" title={t('connectors/notices/none')} message={error} />;
   if (state === undefined) return <PageSpinner label={t('connectors/notices/reading')} />;
@@ -67,7 +71,14 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
   const chosen = connectorTabKey();
   // A host that lists the connectors' operations draws the buttons from them; an older host gets ahpw's own.
   const operations = state.operations === undefined ? undefined : runnableBy(rowOperations(state, row), grants);
+  const actions = operations === undefined ? undefined : connectorActions(operations);
+  // Sign in shows the page or the code and waits, which no plain call does; Edit is the Settings form.
+  const runHere = (operation: Operation): unknown => (operation.id === SIGNIN_OPERATION ? setSigning(operation)
+    : operation.id === UPDATE_OPERATION ? setEditing(operation)
+      : runOperation(scena, place, operation));
   const place = { host, channel: CONNECTORS.channel, target: row.id, held: row as unknown as Record<string, unknown> };
+
+  const menuItems = actions === undefined ? [] : connectorMenuItems(scena, place, actions, t('connectors/signIn/again'), runHere);
 
   return (
     <Page>
@@ -79,15 +90,18 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
           uri={`${CONNECTORS.channel}${id}`}
           state={<Badge tone={TONE[row.state]} text={t(`connectors/states/${row.state}`)} />}
         />
-        {operations !== undefined ? (
-          <OperationButtons
-            place={place}
-            operations={operations}
-            // Sign in shows the page or the code and waits, which no plain call does; Edit is the Settings form.
-            run={(operation) => (operation.id === SIGNIN_OPERATION ? setSigning(operation)
-              : operation.id === UPDATE_OPERATION ? setEditing(operation)
-                : void runOperation(scena, place, operation))}
-          />
+        {actions !== undefined ? (
+          <PageActions>
+            <MainOperations place={place} operations={actions.main} run={runHere} />
+            {menuItems.length === 0 ? null : (
+              <Button variant="tool" title={t('connectors/page/menu')} ariaLabel={t('connectors/page/menu')} hasPopup="menu" onClick={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                setMenu({ x: box.left, y: box.bottom, items: menuItems });
+              }}>
+                {EMOJIcon.more}
+              </Button>
+            )}
+          </PageActions>
         ) : mayTurn(offers, row, grants) ? (
           <PageActions>
             <Button
@@ -98,6 +112,7 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
           </PageActions>
         ) : null}
       </PageHead>
+      {menu === null ? null : <ContextMenu spec={{ items: menu.items }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       {row.state === 'ready' || row.state === 'failed' ? null : (
         <Alert tone={row.state === 'disabled' ? 'info' : row.state === 'unavailable' ? 'danger' : 'warning'} message={row.adapter === undefined ? t('connectors/page/noAdapter') : t(`connectors/stateNotes/${row.state}`, { adapter: row.adapter })} />
       )}
@@ -108,7 +123,7 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
           { key: 'settings', title: t('connectors/page/settings'), child: (
             <>
               <ConnectorForm host={host} connector={row} />
-              {operations !== undefined ? <DangerOperations place={place} operations={operations} /> : (
+              {operations !== undefined ? <DangerOperations place={place} operations={actions?.danger ?? []} /> : (
                 <DangerZone
                   label={t('connectors/actions/delete')}
                   onConfirm={() => void deleteConnector(host, row).then((gone) => { if (gone) scena.surfaces.close(connectorTab(host, id)); })}
