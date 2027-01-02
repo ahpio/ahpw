@@ -21,3 +21,11 @@ describe('connectorActions', () => {
     expect(actions.signedIn).toBe(true);
   });
 });
+
+describe('connectorActions, while the connector is off', () => {
+  it('draws Enable as a main button, out of the menu', () => {
+    const actions = connectorActions([op('connector/update'), op('connector/enable'), op('connector/remove', 'Sure?')]);
+    expect(actions.main.map((one) => one.id)).toEqual(['connector/enable']);
+    expect(actions.menu.map((one) => one.id)).toEqual(['connector/update']);
+  });
+});

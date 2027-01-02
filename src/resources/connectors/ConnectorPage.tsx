@@ -16,7 +16,7 @@ import { labelOf, rowOperations, type Operation, type OperationsState } from '..
 import { runnableBy } from '../../bridges/own-grants.js';
 import { DangerOperations, MainOperations } from '../operations/Buttons.js';
 import type { PickerAction } from '@softov/scena/types';
-import { connectorActions, connectorMenuItems } from './connector-actions.js';
+import { connectorActions, connectorMenuItems, FEW } from './connector-actions.js';
 import { runOperation } from '../operations/run.js';
 import { SignInDialog } from './SignInDialog.js';
 import { ConnectorForm } from './ConnectorForm.js';
@@ -93,7 +93,15 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
         {actions !== undefined ? (
           <PageActions>
             <MainOperations place={place} operations={actions.main} run={runHere} />
-            {menuItems.length === 0 ? null : (
+            {actions.menu.length > 0 && actions.menu.length <= FEW ? actions.menu.map((operation) => (
+              <Button
+                key={operation.id}
+                label={operation.id === SIGNIN_OPERATION && actions.signedIn ? t('connectors/signIn/again') : labelOf(operation)}
+                disabled={operation.status === 'running'}
+                {...(operation.description === undefined ? {} : { title: operation.description })}
+                onClick={() => void runHere(operation)}
+              />
+            )) : menuItems.length === 0 ? null : (
               <Button variant="tool" title={t('connectors/page/menu')} ariaLabel={t('connectors/page/menu')} hasPopup="menu" onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 setMenu({ x: box.left, y: box.bottom, items: menuItems });
