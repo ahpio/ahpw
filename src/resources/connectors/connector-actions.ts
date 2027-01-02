@@ -5,7 +5,7 @@
  */
 import type { Scena } from '@softov/scena/types';
 import type { PickerAction } from '@softov/scena/types';
-import { type Operation } from '../../bridges/operations.js';
+import { isDanger, type Operation } from '../../bridges/operations.js';
 import { operationItems, type OperationPlace } from '../operations/run.js';
 
 const SIGNIN_OPERATION = 'connector/signin';
@@ -32,11 +32,11 @@ export function connectorActions(operations: readonly Operation[]): ConnectorAct
   const others = operations.filter((one) => one !== signIn && one !== signOut && one.id !== UPDATE_OPERATION);
   const edit = operations.filter((one) => one.id === UPDATE_OPERATION);
   const enable = operations.find((one) => one.id === ENABLE_OPERATION);
-  const plain = others.filter((one) => one.confirmation === undefined && one !== enable);
+  const plain = others.filter((one) => !isDanger(one) && one !== enable);
   return {
     main: [...(signIn === undefined || signedIn ? [] : [signIn]), ...(enable === undefined ? [] : [enable])],
     menu: [...edit, ...(signIn !== undefined && signedIn ? [signIn] : []), ...plain, ...(signOut === undefined ? [] : [signOut])],
-    danger: others.filter((one) => one.confirmation !== undefined),
+    danger: others.filter(isDanger),
     signedIn,
   };
 }

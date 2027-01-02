@@ -1,0 +1,18 @@
+/*
+ * A maximized modal gives the room it has to the body's column, and that to an
+ * editor the form shows (its json or yaml view), which otherwise stays 20rem tall.
+ * A form drawn as fields keeps its own height and scrolls in the card.
+ */
+.oo-modal--maximized > .oo-col {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.oo-modal--maximized .oo-schema-form:has(> .oo-schema-form__json-editor) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.oo-modal--maximized .oo-schema-form > .oo-schema-form__json-editor {
+  flex: 1 1 auto;
+  height: auto;
+  resize: none;
+}

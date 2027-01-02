@@ -10,7 +10,7 @@ export { TextField, type TextFieldProps } from './control/TextField.js';
 export { Checks, type CheckRuleResolved, type ChecksProps } from './control/Checks.js';
 export { ChoicePicker, type ChoiceOption, type ChoicePickerProps } from './control/ChoicePicker.js';
 export { FormRow } from './forms/FormRow.js';
-export { DangerZone, type DangerZoneProps } from './forms/DangerZone.js';
+export { DangerActions, DangerZone, type DangerAction, type DangerZoneProps } from './forms/DangerZone.js';
 export { Modal, type ModalProps } from './overlay/Modal.js';
 export { HoverCard, useHoverCard, HOVER_OPEN_MS, HOVER_CLOSE_MS, type HoverPlace } from './overlay/HoverCard.js';
 export { MessageBox, MessageText, type MessageBoxProps } from './forms/MessageBox.js';

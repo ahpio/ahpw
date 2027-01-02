@@ -6,20 +6,20 @@
 
 import type { BindingPath, Disposable, Scena } from '@softov/scena/types';
 import { combineDisposables, type ModusClass } from '@softov/scena';
-import { PALETTE_SLOT, openPalette } from '../../shell/CommandPalette.js';
+import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { MANAGE_SLOT } from '../../shell/manage.js';
 import { LIST_PLACES } from '../../shell/places.js';
 import { ahpPaths, channelPath, hostBridge } from '../../bridges/data.js';
-import { HOST_FILTER_ACTION, hostNameOf, onEachHost, shownHosts } from '../../bridges/hosts.js';
-import type { AdvertisedListChannel, Offers } from '../../bridges/offers.js';
-import { ownGrantsOf, runnableBy } from '../../bridges/own-grants.js';
+import { oneEmoji } from '../one-emoji.js';
+import { HOST_FILTER_ACTION, onEachHost, shownHosts } from '../../bridges/hosts.js';
+import type { AdvertisedListChannel, ListPlacement, Offers } from '../../bridges/offers.js';
 import { embedMode } from '../../shell/embed/index.js';
 import { EMOJIcon } from '../emojis.js';
 import { hideOverlaidSidebar } from '../sessions/index.js';
-import { listChoices, runOperation } from '../operations/run.js';
+import { createChoices, startCreate } from './create.js';
 import {
-  BUILT_IN_LIST_SCHEMES, activeListRecordPath, iconForList,
-  listScopeOperations, listSectionOf, type PluginListState,
+  BUILT_IN_LIST_SCHEMES, activeListRecordPath, iconForList, titleOfRow, type PluginListState,
+  isMountedByNav, listSectionOf,
 } from './lists.js';
 
 const MODUS_CLASS = '$/modus/class' as BindingPath;
@@ -29,6 +29,8 @@ export interface OpenListRecordArgs {
   host: string;
   scheme: string;
   id: string;
+  /** The tab's words; the row's id when the caller has no better. */
+  title?: string;
 }
 
 /** Mounts dynamic explorers for every plugin `registerList` channel across connected hosts. */
@@ -39,16 +41,18 @@ export function registerPluginLists(scena: Scena): Disposable {
   const servingHosts = (scheme: string): string[] =>
     shownHosts(scena.store).filter((host) => scena.store.get<Offers>(ahpPaths(host).offers)?.listChannels?.[scheme] !== undefined);
 
-  const placementOf = (meta: AdvertisedListChannel): 'primary' | 'secondary' | 'manage' =>
-    meta.display?.placement ?? 'secondary';
+  const placementOf = (meta: AdvertisedListChannel): Exclude<ListPlacement, 'hidden'> => {
+    const placement = meta.display?.placement ?? 'secondary';
+    return placement === 'hidden' ? 'secondary' : placement;
+  };
 
   const mountSignature = (meta: AdvertisedListChannel): string =>
-    `${placementOf(meta)}\u0000${meta.title}\u0000${meta.icon ?? ''}`;
+    `${placementOf(meta)}\u0000${meta.title}\u0000${meta.icon ?? ''}\u0000${meta.emoji ?? ''}`;
 
   const mountScheme = (scheme: string, meta: AdvertisedListChannel): Disposable => {
     const section = listSectionOf(scheme);
     const channelUri = `${scheme}://`;
-    const icon = iconForList(meta.icon, scheme);
+    const icon = iconForList(meta.icon, scheme, meta.emoji);
     const placement = placementOf(meta);
     const componentName = `PluginListExplorer:${scheme}`;
     const newCmd = `list.${scheme}.new`;
@@ -114,24 +118,9 @@ export function registerPluginLists(scena: Scena): Disposable {
         icon: '+',
         category: meta.title,
         slots: [PALETTE_SLOT],
-        run: (ctx) => {
-          const multi = embedMode() === 'multi';
-          const choices = servingHosts(scheme).flatMap((host) => {
-            const list = ctx.store.get<Offers>(ahpPaths(host).offers)?.listChannels?.[scheme];
-            const state = ctx.store.get<PluginListState>(channelPath(host, channelUri));
-            return runnableBy(listScopeOperations(list, state), ownGrantsOf(ctx.scena, host)).map((operation) => ({
-              place: { host, channel: channelUri, opens: 'ahp.openListRecord' },
-              operation,
-              ...(multi ? { hostName: hostNameOf(ctx.store, host) } : {}),
-            }));
-          });
-          const [only] = choices;
-          if (only === undefined) return;
-          if (choices.length === 1) {
-            void runOperation(ctx.scena, only.place, only.operation);
-            return;
-          }
-          openPalette(ctx.scena, listChoices(ctx.scena, `Create ${meta.title}`, choices));
+        run: () => {
+          const choices = createChoices(scena, scheme, channelUri, servingHosts(scheme), embedMode() === 'multi');
+          startCreate(scena, meta.title, choices);
         },
       }),
       scena.commands.register({
@@ -180,7 +169,8 @@ export function registerPluginLists(scena: Scena): Disposable {
       const next = new Map<string, AdvertisedListChannel>();
       for (const [scheme, meta] of Object.entries(offers?.listChannels ?? {})) {
         if (BUILT_IN_LIST_SCHEMES.has(scheme)) continue;
-        next.set(scheme, meta);
+        // A hidden list is served and granted, but it shows only where an application brings it in.
+        if (isMountedByNav(meta)) next.set(scheme, meta);
       }
       hostSchemes.set(host, next);
       reconcile();
@@ -209,11 +199,15 @@ export function registerPluginLists(scena: Scena): Disposable {
         const target = args as OpenListRecordArgs | undefined;
         if (target?.id === undefined || target?.scheme === undefined) return;
         ctx.store.set(activeListRecordPath(target.scheme), { host: target.host, id: target.id });
+        // The tab wears the list's own emoji, or its icon, as the list does in the bar.
+        const meta = ctx.store.get<Offers>(ahpPaths(target.host).offers)?.listChannels?.[target.scheme];
+        // The row, when the page holds the list: its own title and emoji, whoever opened it.
+        const row = ctx.store.get<PluginListState>(channelPath(target.host, `${target.scheme}://`))?.records.find((one) => one.id === target.id);
         ctx.surfaces.open({
           surface: 'main',
           key: `list:${target.scheme}:${target.host}:${target.id}`,
           resource: { component: 'PluginListPage', host: target.host, scheme: target.scheme, recordId: target.id },
-          props: { title: target.id },
+          props: { title: target.title ?? (row === undefined ? target.id : titleOfRow(row, meta?.display)), icon: oneEmoji(row?.record.emoji) ?? iconForList(meta?.icon, target.scheme, meta?.emoji) },
         });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
       },

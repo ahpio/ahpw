@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useI18n, useScena, useStore } from '@softov/scena/react';
-import { Alert, Button, fieldsView, type JsonSchemaObject, jsonView, Note, Page, PageActions, SchemaForm, sectionsView, Spinner } from '../../ui/index.js';
+import { Alert, Button, type JsonSchemaObject, Note, Page, PageActions, SchemaForm, Spinner } from '../../ui/index.js';
 import { KeptTabs } from '../../ui/navigation/KeptTabs.js';
 import { rootReducer, type RootState, type StateAction } from '@microsoft/agent-host-protocol';
 import { ahpPaths, hostBridge, ROOT } from '../../bridges/data.js';
@@ -18,7 +18,7 @@ import { keepSettingsTab, settingsTab, type SettingsPlace } from './place.js';
 import { PageAlert } from '../../ui/display/PageAlert.js';
 import { TrustedSites } from './Trusted.js';
 import { JsonCodeEditor } from '../editor/JsonCodeEditor.js';
-import { yamlView } from '../editor/yamlView.js';
+import { fieldsGlyphView, jsonGlyphView, sectionsGlyphView, yamlView } from '../editor/yamlView.js';
 import './settings.css';
 
 /**
@@ -70,7 +70,7 @@ function HostSettings({ host }: { host: string }): ReactElement {
   );
   // The section titles are translated when the groups are built, so a language switch builds them again.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const views = useMemo(() => (schema === undefined ? [] : [fieldsView, jsonView, yamlView, sectionsView(settingsGroups(schema))]), [schema, locale]);
+  const views = useMemo(() => (schema === undefined ? [] : [fieldsGlyphView, jsonGlyphView, yamlView, sectionsGlyphView(settingsGroups(schema))]), [schema, locale]);
 
   // What the host holds, again whenever it changes; a draft carried in from another place survives the first read.
   const first = useRef(true);
@@ -159,7 +159,7 @@ function InterfaceSettings(): ReactElement {
     [locale, ui, scena],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const views = useMemo(() => [fieldsView, jsonView, yamlView, sectionsView(interfaceGroups())], [locale]);
+  const views = useMemo(() => [fieldsGlyphView, jsonGlyphView, yamlView, sectionsGlyphView(interfaceGroups())], [locale]);
   // A key taken out, by its Reset or the JSON view, goes back to its usual value.
   const change = (next: Record<string, unknown>): void => {
     for (const one of uiSettings()) writeUi(scena, one.key, next[one.key]);

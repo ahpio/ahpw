@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useScena } from '@softov/scena/react';
-import { Button, DangerZone, PageActions } from '../../ui/index.js';
-import { labelOf, type Operation } from '../../bridges/operations.js';
+import { Button, DangerActions, PageActions } from '../../ui/index.js';
+import { isDanger, labelOf, type Operation } from '../../bridges/operations.js';
 import { iconForAction } from '../emojis.js';
 import { runOperation, running, type OperationPlace } from './run.js';
 
@@ -24,7 +24,7 @@ export function OperationButtons({ place, operations, children, first, run, icon
   icons?: boolean;
 }): ReactElement | null {
   const scena = useScena();
-  const plain = operations.filter((one) => one.confirmation === undefined);
+  const plain = operations.filter((one) => !isDanger(one));
   const none = (node: ReactNode): boolean => node === undefined || node === null || node === false;
   if (plain.length === 0 && none(children) && none(first)) return null;
   return (
@@ -35,6 +35,7 @@ export function OperationButtons({ place, operations, children, first, run, icon
           key={operation.id}
           {...(icons ? {} : { label: labelOf(operation) })}
           disabled={running(operation)}
+          {...(operation.tone === 'danger' ? { variant: 'danger' as const } : {})}
           {...(operation.description === undefined ? {} : { title: operation.description })}
           onClick={() => void (run === undefined ? runOperation(scena, place, operation) : run(operation))}
         >
@@ -79,21 +80,18 @@ export function MainOperations({ place, operations, run, icons = false }: {
   );
 }
 
-/** A record's operations that ask first, each in the page's danger zone with the host's question as its note. */
+/** A record's operations that belong in the danger zone, together in the page's one zone, each as a button with the operation's words under it. */
 export function DangerOperations({ place, operations }: { place: OperationPlace; operations: readonly Operation[] }): ReactElement | null {
   const scena = useScena();
-  const asking = operations.filter((one) => one.confirmation !== undefined);
+  const asking = operations.filter(isDanger);
   if (asking.length === 0) return null;
   return (
-    <>
-      {asking.map((operation) => (
-        <DangerZone
-          key={operation.id}
-          label={labelOf(operation)}
-          {...(operation.description === undefined ? {} : { note: operation.description })}
-          onConfirm={() => void runOperation(scena, place, operation)}
-        />
-      ))}
-    </>
+    <DangerActions
+      actions={asking.map((operation) => ({
+        label: labelOf(operation),
+        ...(operation.description === undefined ? {} : { note: operation.description }),
+        onConfirm: () => void runOperation(scena, place, operation),
+      }))}
+    />
   );
 }
