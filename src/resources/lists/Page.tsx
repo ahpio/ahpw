@@ -1,3 +1,4 @@
+import { oneEmoji } from '../one-emoji.js';
 import { ValueTree } from './ValueTree.js';
 import { useMemo, type ReactElement } from 'react';
 import { useScena, useStore } from '@softov/scena/react';
@@ -119,7 +120,7 @@ export default function PluginListPage({ host, scheme, recordId }: { host: strin
     <Page>
       <PageHead>
         <PageTitle
-          emoji={iconForList(listMeta?.icon, scheme, listMeta?.emoji)}
+          emoji={oneEmoji(entry.record.emoji) ?? iconForList(listMeta?.icon, scheme, listMeta?.emoji)}
           title={title}
           uri={`${listMeta?.name ?? scheme}://${entry.id}`}
           {...(badgeText === '' ? {} : { state: <Badge tone="info" text={badgeText} /> })}

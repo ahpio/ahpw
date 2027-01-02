@@ -9,7 +9,8 @@ import { combineDisposables, type ModusClass } from '@softov/scena';
 import { PALETTE_SLOT } from '../../shell/CommandPalette.js';
 import { MANAGE_SLOT } from '../../shell/manage.js';
 import { LIST_PLACES } from '../../shell/places.js';
-import { ahpPaths, hostBridge } from '../../bridges/data.js';
+import { ahpPaths, channelPath, hostBridge } from '../../bridges/data.js';
+import { oneEmoji } from '../one-emoji.js';
 import { HOST_FILTER_ACTION, onEachHost, shownHosts } from '../../bridges/hosts.js';
 import type { AdvertisedListChannel, ListPlacement, Offers } from '../../bridges/offers.js';
 import { embedMode } from '../../shell/embed/index.js';
@@ -17,7 +18,7 @@ import { EMOJIcon } from '../emojis.js';
 import { hideOverlaidSidebar } from '../sessions/index.js';
 import { createChoices, startCreate } from './create.js';
 import {
-  BUILT_IN_LIST_SCHEMES, activeListRecordPath, iconForList,
+  BUILT_IN_LIST_SCHEMES, activeListRecordPath, iconForList, titleOfRow, type PluginListState,
   isMountedByNav, listSectionOf,
 } from './lists.js';
 
@@ -200,11 +201,13 @@ export function registerPluginLists(scena: Scena): Disposable {
         ctx.store.set(activeListRecordPath(target.scheme), { host: target.host, id: target.id });
         // The tab wears the list's own emoji, or its icon, as the list does in the bar.
         const meta = ctx.store.get<Offers>(ahpPaths(target.host).offers)?.listChannels?.[target.scheme];
+        // The row, when the page holds the list: its own title and emoji, whoever opened it.
+        const row = ctx.store.get<PluginListState>(channelPath(target.host, `${target.scheme}://`))?.records.find((one) => one.id === target.id);
         ctx.surfaces.open({
           surface: 'main',
           key: `list:${target.scheme}:${target.host}:${target.id}`,
           resource: { component: 'PluginListPage', host: target.host, scheme: target.scheme, recordId: target.id },
-          props: { title: target.title ?? target.id, icon: iconForList(meta?.icon, target.scheme, meta?.emoji) },
+          props: { title: target.title ?? (row === undefined ? target.id : titleOfRow(row, meta?.display)), icon: oneEmoji(row?.record.emoji) ?? iconForList(meta?.icon, target.scheme, meta?.emoji) },
         });
         hideOverlaidSidebar(ctx.scena, ctx.store.get<ModusClass>(MODUS_CLASS) ?? 'large');
       },

@@ -26,3 +26,9 @@ it('shares the same glyph views with the host settings, which add a sections vie
   expect(SETTINGS_VIEWS).toEqual([fieldsGlyphView, jsonGlyphView, yamlView]);
   expect([fieldsGlyphView, jsonGlyphView, yamlView].map((one) => [one.label, one.title])).toEqual([['☷', 'Fields'], ['{…}', 'JSON'], ['≣', 'YAML']]);
 });
+
+it('draws the sections view as a glyph with a title too', async () => {
+  const { sectionsGlyphView } = await import('./yamlView.js');
+  const view = sectionsGlyphView([{ id: 'general', title: 'General', keys: ['name'] }] as never);
+  expect([view.label, view.title]).toEqual(['§', 'Sections']);
+});

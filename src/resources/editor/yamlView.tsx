@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { EditorState } from '@codemirror/state';
-import { fieldsView, jsonView, type SchemaFormView, type SchemaFormViewProps } from '../../ui/index.js';
+import { fieldsView, jsonView, sectionsView, type SchemaFormView, type SchemaFormViewProps } from '../../ui/index.js';
 import { parse, stringify } from 'yaml';
 import CodeEditor from './CodeEditor.js';
 import { yamlCompletions } from './yaml-hints.js';
@@ -71,4 +71,6 @@ export const yamlView: SchemaFormView = { id: 'yaml', label: '≣', title: 'YAML
 // Each view is one glyph, and its `title` is the button's tooltip and name.
 export const fieldsGlyphView: SchemaFormView = { ...fieldsView, label: '☷', title: 'Fields' };
 export const jsonGlyphView: SchemaFormView = { ...jsonView, label: '{…}', title: 'JSON' };
+/** A `sectionsView` drawn as a glyph, named by its title. */
+export const sectionsGlyphView = (groups: Parameters<typeof sectionsView>[0]): SchemaFormView => ({ ...sectionsView(groups), label: '§', title: 'Sections' });
 export const SETTINGS_VIEWS: SchemaFormView[] = [fieldsGlyphView, jsonGlyphView, yamlView];
