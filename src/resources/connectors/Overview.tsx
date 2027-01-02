@@ -107,7 +107,7 @@ function ViewBlock({ host, plugin, id, row }: { host: string; plugin: string | u
  * What a connector is: the problems the host found on it, its adapter and the
  * plugin that offers it, whose it is, its state, the views its plugin draws
  * for it, and what its adapter declares it does. The views come before the
- * capabilities, and a connector with no view has no views section. An
+ * capabilities, which do not repeat them, and a connector with no view has no views section. An
  * adapter no plugin registers now is named by its name. Capabilities are
  * grouped by type.
  */
@@ -132,9 +132,10 @@ export function Overview({ host, row, adapter }: { host: string; row: ConnectorR
       value: <Button variant="link" onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: plugin })}>{plugin}</Button>,
     }]),
   ];
-  const capabilities = adapter?.capabilities ?? [];
+  // A view shows in Views above with what its plugin drew; it is not listed again here.
+  const capabilities = (adapter?.capabilities ?? []).filter((one) => one.type !== 'view');
   const root = httpRoot(host);
-  const views = viewRows(capabilities, row.views);
+  const views = viewRows(adapter?.capabilities ?? [], row.views);
 
   return (
     <Blocks>

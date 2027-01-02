@@ -14,7 +14,7 @@ import { connectorOff, deleteConnector, mayTurn, turnConnector, turnMethod } fro
 import { useOwnGrants } from '../../bridges/own-grants.js';
 import { labelOf, rowOperations, type Operation, type OperationsState } from '../../bridges/operations.js';
 import { runnableBy } from '../../bridges/own-grants.js';
-import { DangerOperations, MainOperations } from '../operations/Buttons.js';
+import { DangerOperations, MainOperations, OperationLabel } from '../operations/Buttons.js';
 import type { PickerAction } from '@softov/scena/types';
 import { connectorActions, connectorMenuItems, FEW } from './connector-actions.js';
 import { runOperation } from '../operations/run.js';
@@ -92,15 +92,16 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
         />
         {actions !== undefined ? (
           <PageActions>
-            <MainOperations place={place} operations={actions.main} run={runHere} />
+            <MainOperations place={place} operations={actions.main} run={runHere} icons />
             {actions.menu.length > 0 && actions.menu.length <= FEW ? actions.menu.map((operation) => (
               <Button
                 key={operation.id}
-                label={operation.id === SIGNIN_OPERATION && actions.signedIn ? t('connectors/signIn/again') : labelOf(operation)}
                 disabled={operation.status === 'running'}
                 {...(operation.description === undefined ? {} : { title: operation.description })}
                 onClick={() => void runHere(operation)}
-              />
+              >
+                <OperationLabel operation={operation} label={operation.id === SIGNIN_OPERATION && actions.signedIn ? t('connectors/signIn/again') : labelOf(operation)} />
+              </Button>
             )) : menuItems.length === 0 ? null : (
               <Button variant="tool" title={t('connectors/page/menu')} ariaLabel={t('connectors/page/menu')} hasPopup="menu" onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
@@ -122,7 +123,7 @@ export default function ConnectorPage({ host, connector: id }: { host: string; c
       </PageHead>
       {menu === null ? null : <ContextMenu spec={{ items: menu.items }} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       {row.state === 'ready' || row.state === 'failed' ? null : (
-        <Alert tone={row.state === 'disabled' ? 'info' : row.state === 'unavailable' ? 'danger' : 'warning'} message={row.adapter === undefined ? t('connectors/page/noAdapter') : t(`connectors/stateNotes/${row.state}`, { adapter: row.adapter })} />
+        <Alert tone={row.state === 'disabled' ? 'info' : row.state === 'unavailable' ? 'danger' : 'warning'} message={row.adapter === undefined ? t('connectors/page/noAdapter') : t(row.state === 'invalid' && actions?.main.some((one) => one.id === SIGNIN_OPERATION) ? 'connectors/stateNotes/signedOut' : `connectors/stateNotes/${row.state}`, { adapter: row.adapter })} />
       )}
       <KeptTabs
         tabs={[

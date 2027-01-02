@@ -3814,6 +3814,7 @@
     },
     "stateNotes": {
       "unauthorized": "The provider refused its credential at the last check. Sign in again, or update its settings.",
+      "signedOut": "Signed out. Sign in to open it again.",
       "invalid": "Its settings don't match its adapter, or the adapter couldn't open it. Update its settings to open it again.",
       "unavailable": "No plugin provides its adapter right now. Enable the plugin that offers {adapter} to open it again.",
       "disabled": "Disabled. It answers no call and lists no model. Agents that name it keep it."

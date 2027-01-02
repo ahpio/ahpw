@@ -3814,6 +3814,7 @@
     },
     "stateNotes": {
       "unauthorized": "O provedor recusou a credencial na última verificação. Entre de novo, ou atualize as configurações.",
+      "signedOut": "Sem sessão. Entre para abri-lo de novo.",
       "invalid": "As configurações não correspondem ao adaptador, ou o adaptador não conseguiu abri-lo. Atualize as configurações para abri-lo de novo.",
       "unavailable": "Nenhum plugin oferece o adaptador no momento. Ative o plugin que oferece {adapter} para abri-lo de novo.",
       "disabled": "Desativado. Não responde chamadas nem lista modelos. Os agentes que o nomeiam o mantêm."
