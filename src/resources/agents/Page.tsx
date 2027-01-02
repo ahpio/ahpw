@@ -97,10 +97,10 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
   const standby = agent.status === 'standby' && record !== undefined && record.state !== 'failed';
   const main = actions === undefined || place === undefined
     ? null
-    : <MainOperations place={place} operations={actions.main} run={(operation) => runAgentOperation(scena, place, operation)} />;
+    : <MainOperations place={place} operations={actions.main} run={(operation) => runAgentOperation(scena, place, operation)} icons />;
   const newSession = isAgentOff(record)
-    ? <Button label={t('agents/newSession')} variant="primary" disabled />
-    : info === undefined ? null : <Button label={t('agents/newSession')} variant="primary" onClick={() => void scena.commands.execute('ahp.newSession', { host, provider })} />;
+    ? <Button variant="primary" disabled><span aria-hidden="true">{EMOJIcon.add}</span>{t('agents/newSession')}</Button>
+    : info === undefined ? null : <Button variant="primary" onClick={() => void scena.commands.execute('ahp.newSession', { host, provider })}><span aria-hidden="true">{EMOJIcon.add}</span>{t('agents/newSession')}</Button>;
 
   const kinds = customizationKinds(info?.customizations);
   const tabs = [
@@ -157,7 +157,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
             )}
           </PageActions>
         ) : actions !== undefined && place !== undefined ? (
-          <OperationButtons place={place} operations={actions.plain} run={(operation) => runAgentOperation(scena, place, operation)}>{standby ? null : main}{newSession}</OperationButtons>
+          <OperationButtons place={place} operations={actions.plain} run={(operation) => runAgentOperation(scena, place, operation)} icons>{standby ? null : main}{newSession}</OperationButtons>
         ) : (
           <PageActions>
             {record === undefined ? null : agentModes(offers, record, grants).map((mode) => (

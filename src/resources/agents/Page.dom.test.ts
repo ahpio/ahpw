@@ -54,7 +54,9 @@ const writeRow = async (record: AgentRow): Promise<void> => {
 const writeAgents = async (agents: AgentInfo[]): Promise<void> => {
   await act(async () => scena.store.set(ahpPaths(HOST).agents, agents));
 };
-const buttons = (): string[] => [...container.querySelectorAll('button')].map((one) => one.textContent ?? '');
+/** A button's words, without its icon, which is hidden from a reader. */
+const wordsOf = (button: Element): string => [...button.childNodes].filter((node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true')).map((node) => node.textContent ?? '').join('');
+const buttons = (): string[] => [...container.querySelectorAll('button')].map(wordsOf);
 const tab = (): string | undefined => buttons().find((one) => one.startsWith('Models'));
 
 beforeEach(async () => {
