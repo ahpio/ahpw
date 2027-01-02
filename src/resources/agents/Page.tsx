@@ -145,8 +145,8 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
         />
         {actions !== undefined && place !== undefined && pageMenu ? (
           <PageActions>
-            {standby ? null : main}
             {newSession}
+            {standby ? null : main}
             {menuItems.length === 0 ? null : (
               <Button variant="tool" title={t('agents/page/menu')} ariaLabel={t('agents/page/menu')} hasPopup="menu" onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
@@ -157,7 +157,7 @@ export default function AgentPage({ host, provider }: { host: string; provider?:
             )}
           </PageActions>
         ) : actions !== undefined && place !== undefined ? (
-          <OperationButtons place={place} operations={actions.plain} run={(operation) => runAgentOperation(scena, place, operation)} icons>{standby ? null : main}{newSession}</OperationButtons>
+          <OperationButtons place={place} operations={actions.plain} run={(operation) => runAgentOperation(scena, place, operation)} icons first={newSession}>{standby ? null : main}</OperationButtons>
         ) : (
           <PageActions>
             {record === undefined ? null : agentModes(offers, record, grants).map((mode) => (
