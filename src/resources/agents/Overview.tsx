@@ -11,6 +11,7 @@ import { embedMode } from '../../shell/embed/index.js';
 import { HostTag } from '../../shell/explorer/HostLines.js';
 import { AlertList } from '../../shell/view/AlertList.js';
 import { meOn, ownerWord } from '../connectors/actions.js';
+import { HostIcon } from '../../shell/HostIcon.js';
 import { PluginViewPanel } from '../plugins/PluginViewPanel.js';
 import { customizationKinds, emptyKinds } from './kinds.js';
 import { capabilitiesOf, signInOf } from './words.js';
@@ -35,17 +36,25 @@ export function Overview({ host, info, record, engine }: { host: string; info?: 
   const missing = (info?.customizations ?? []).length === 0 ? [] : emptyKinds(customizationKinds(info?.customizations).filter((tab) => tab.count > 0));
   const facts: DetailItem[] = [
     ...(embedMode() === 'multi' ? [{ label: t('common/host'), value: <HostTag host={host} /> }] : []),
-    { label: t('agents/page/facts/provider'), value: <code>{id}</code> },
+    // A record's ID is in the page head, in its address.
+    ...(record === undefined ? [{ label: t('agents/page/facts/provider'), value: <code>{id}</code> }] : []),
     ...(record === undefined ? [] : [
-      { label: t('agents/page/facts/engine'), value: engine?.title ?? record.engine },
       { label: t('agents/page/facts/owner'), value: ownerWord(t, record.owner, meOn(offers)) },
-      // A person who may read the host's plugins opens the plugin's page from here.
-      ...(engine === undefined ? [] : [{
-        label: t('agents/page/facts/plugin'),
-        value: offers.channels.includes(PLUGINS.scheme)
-          ? <Button variant="link" title={t('agents/page/openPlugin', { id: engine.plugin })} onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: engine.plugin })}><code>{engine.plugin}</code></Button>
-          : <code>{engine.plugin}</code>,
-      }]),
+      // The engine with the plugin that registered it; a person who may read the host's plugins opens the plugin's page from here.
+      {
+        label: t('agents/page/facts/engine'),
+        value: engine === undefined ? record.engine : (
+          <span className="web-host-label">
+            <HostIcon icons={engine.icons} size={16} />
+            {engine.title}
+            {' ('}
+            {offers.channels.includes(PLUGINS.scheme)
+              ? <Button variant="link" title={t('agents/page/openPlugin', { id: engine.plugin })} onClick={() => void scena.commands.execute('ahp.openPlugin', { host, id: engine.plugin })}>{engine.plugin}</Button>
+              : engine.plugin}
+            {')'}
+          </span>
+        ),
+      },
       { label: t('agents/page/facts/state'), value: t(`connectors/states/${record.state}`) },
     ]),
     ...(info === undefined ? [] : [
