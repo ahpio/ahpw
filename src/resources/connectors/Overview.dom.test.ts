@@ -44,9 +44,9 @@ const order = (): string[] => [...container.querySelectorAll('.oo-blocks > .oo-t
   one.matches('.oo-text') ? one.textContent ?? '' : `view:${one.getAttribute('aria-label') ?? ''}`));
 
 describe('the connector overview', () => {
-  it('shows its views before its capabilities', async () => {
+  it('shows its views before its capabilities, and does not list them in both', async () => {
     await render(row({ views: { main: VIEW } }), [RECEIVE, ACTIVITY]);
-    expect(order()).toEqual(['Views (1)', 'view:Webhook activity', 'Capabilities (2)']);
+    expect(order()).toEqual(['Views (1)', 'view:Webhook activity', 'Capabilities (1)']);
     expect(container.querySelector('.web-connector__view .web-plugin__view')).not.toBeNull();
     // The view is drawn once, in the views section, and not again in its capability's row.
     expect(container.querySelectorAll('.web-plugin__view')).toHaveLength(1);
@@ -59,7 +59,7 @@ describe('the connector overview', () => {
 
   it('says a declared view the plugin has not sent is missing', async () => {
     await render(row(), [RECEIVE, ACTIVITY]);
-    expect(order()).toEqual(['Views (1)', 'view:Webhook activity', 'Capabilities (2)']);
+    expect(order()).toEqual(['Views (1)', 'view:Webhook activity', 'Capabilities (1)']);
     expect(container.querySelector('.web-connector__view')?.textContent).toContain("Its plugin hasn't sent this view.");
   });
 });

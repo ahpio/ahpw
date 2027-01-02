@@ -3814,6 +3814,7 @@
     },
     "stateNotes": {
       "unauthorized": "El proveedor rechazó su credencial en la última comprobación. Inicia sesión de nuevo, o actualiza su configuración.",
+      "signedOut": "Sin sesión. Inicia sesión para abrirlo de nuevo.",
       "invalid": "Su configuración no coincide con su adaptador, o el adaptador no pudo abrirlo. Actualiza su configuración para abrirlo de nuevo.",
       "unavailable": "Ningún plugin proporciona su adaptador en este momento. Activa el plugin que ofrece {adapter} para abrirlo de nuevo.",
       "disabled": "Desactivado. No responde llamadas ni lista modelos. Los agentes que lo nombran lo conservan."
@@ -3886,6 +3887,7 @@
       "again": "Iniciar sesión de nuevo"
     },
     "page": {
+      "menu": "Más acciones",
       "gone": "Este conector ya no existe.",
       "overview": "Resumen",
       "settings": "Configuración",
